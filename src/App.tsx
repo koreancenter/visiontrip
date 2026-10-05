@@ -31,6 +31,7 @@ import { VenuesView } from './components/VenuesView';
 import { VendorsView } from './components/VendorsView';
 import { TasksView } from './components/TasksView';
 import { BudgetView } from './components/BudgetView';
+import { MobileConciergeView } from './components/mobile/MobileConciergeView';
 import { UnsavedChangesModal } from './components/UnsavedChangesModal';
 import { ProjectSelectorModal } from './components/ProjectSelectorModal';
 import { LoginModal } from './components/LoginModal';
@@ -62,14 +63,92 @@ export default function App() {
   const [isResetting, setIsResetting] = useState(false);
   const [serverStatus, setServerStatus] = useState<'connected' | 'connecting' | 'error'>('connecting');
 
+  // Mobile / Desktop adaptive view mode
+  const [isMobileScreen, setIsMobileScreen] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth <= 768;
+    }
+    return false;
+  });
+  const [viewModeOverride, setViewModeOverride] = useState<'mobile' | 'desktop' | null>(null);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobileScreen(window.innerWidth <= 768);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const isMobileMode =
+    viewModeOverride === 'mobile' ||
+    (viewModeOverride !== 'desktop' && isMobileScreen);
+
   // Global unsaved changes state across tab switching
   const [isDirty, setIsDirty] = useState(false);
   const saveFnRef = useRef<(() => Promise<void> | void) | null>(null);
   const [pendingTab, setPendingTab] = useState<MainTabType | null>(null);
+  const tabFetchTimestampRef = useRef<Record<string, number>>({});
 
   const handleDirtyChange = useCallback((dirty: boolean, saveFn?: () => Promise<void> | void) => {
     saveFnRef.current = dirty && saveFn ? saveFn : null;
     setIsDirty((prev) => (prev !== dirty ? dirty : prev));
+  }, []);
+
+  // Granular On-Demand Fetcher for specific tab domain
+  const fetchTabData = useCallback(async (tab: MainTabType) => {
+    if (!navigator.onLine) return;
+    const now = Date.now();
+    const lastFetch = tabFetchTimestampRef.current[tab] || 0;
+    // Debounce/TTL 25 seconds per tab domain
+    if (now - lastFetch < 25000) return;
+    tabFetchTimestampRef.current[tab] = now;
+
+    try {
+      if (tab === 'documents') {
+        const docs = await api.getDocuments();
+        setDocuments(docs);
+        offlineStorage.set(offlineStorage.KEYS.DOCUMENTS, docs);
+      } else if (tab === 'budget') {
+        const bgts = await api.getBudget();
+        setBudget(bgts);
+        offlineStorage.set(offlineStorage.KEYS.BUDGET, bgts);
+      } else if (tab === 'attendees') {
+        const atts = await api.getAttendees();
+        setAttendees(atts);
+        offlineStorage.set(offlineStorage.KEYS.ATTENDEES, atts);
+      } else if (tab === 'accommodations') {
+        const [accs, atts] = await Promise.all([api.getAccommodations(), api.getAttendees()]);
+        setAccommodations(accs);
+        setAttendees(atts);
+        offlineStorage.set(offlineStorage.KEYS.ACCOMMODATIONS, accs);
+        offlineStorage.set(offlineStorage.KEYS.ATTENDEES, atts);
+      } else if (tab === 'vehicles') {
+        const [vehs, atts] = await Promise.all([api.getVehicles(), api.getAttendees()]);
+        setVehicles(vehs);
+        setAttendees(atts);
+        offlineStorage.set(offlineStorage.KEYS.VEHICLES, vehs);
+        offlineStorage.set(offlineStorage.KEYS.ATTENDEES, atts);
+      } else if (tab === 'venues') {
+        const vens = await api.getVenues();
+        setVenues(vens);
+        offlineStorage.set(offlineStorage.KEYS.VENUES, vens);
+      } else if (tab === 'vendors') {
+        const vnds = await api.getVendors();
+        setVendors(vnds);
+        offlineStorage.set(offlineStorage.KEYS.VENDORS, vnds);
+      } else if (tab === 'tasks') {
+        const tsks = await api.getTasks();
+        setTasks(tsks);
+        offlineStorage.set(offlineStorage.KEYS.TASKS, tsks);
+      } else if (tab === 'schedule') {
+        const evts = await api.getEvents();
+        setEvents(evts);
+        offlineStorage.set(offlineStorage.KEYS.EVENTS, evts);
+      }
+    } catch (err) {
+      console.warn(`[On-Demand Fetch] Domain load deferred for tab '${tab}':`, err);
+    }
   }, []);
 
   const handleTabChange = (targetTab: MainTabType) => {
@@ -78,39 +157,20 @@ export default function App() {
       setPendingTab(targetTab);
     } else {
       setCurrentTab(targetTab);
+      fetchTabData(targetTab);
     }
   };
 
-  // Load all data from backend API
+  // 2-Tier Decoupled Resilient Data Loader
   const loadData = useCallback(async (showLoading = true) => {
     try {
       if (showLoading) setLoading(true);
       setServerStatus('connecting');
-      const [
-        projData,
-        evts,
-        docs,
-        atts,
-        accs,
-        vehs,
-        vens,
-        vnds,
-        tsks,
-        bgts,
-        sum,
-        userMe,
-        usersData,
-      ] = await Promise.all([
+
+      // TIER 1: Core Essential Datasets (Projects, UserMe, Events, Summary)
+      const [projData, evts, sum, userMe, usersData] = await Promise.all([
         api.getProjects(),
         api.getEvents(),
-        api.getDocuments(),
-        api.getAttendees(),
-        api.getAccommodations(),
-        api.getVehicles(),
-        api.getVenues(),
-        api.getVendors(),
-        api.getTasks(),
-        api.getBudget(),
         api.getSummary(),
         api.getCurrentUser().catch(() => null),
         api.getUsers().catch(() => ({ users: [] })),
@@ -119,47 +179,75 @@ export default function App() {
       setProjects(projData.projects);
       setActiveProjectId(projData.activeProjectId);
       setEvents(evts);
-      setDocuments(docs);
-      setAttendees(atts);
-      setAccommodations(accs);
-      setVehicles(vehs);
-      setVenues(vens);
-      setVendors(vnds);
-      setTasks(tsks);
-      setBudget(bgts);
       setSummary(sum);
-      if (userMe?.user) {
-        setCurrentUser(userMe.user);
-      }
-      if (usersData?.users) {
-        setAllUsers(usersData.users);
-      }
-      setServerStatus('connected');
+      if (userMe?.user) setCurrentUser(userMe.user);
+      if (usersData?.users) setAllUsers(usersData.users);
 
-      // Persist fresh data to offline storage (IndexedDB)
+      setServerStatus('connected');
+      // Unblock UI immediately after Tier 1 completes (high speed TTI)
+      setLoading(false);
+
+      // Save Tier 1 to offline storage
       await offlineStorage.saveAllData({
         projects: projData.projects,
         activeProjectId: projData.activeProjectId,
         events: evts,
-        documents: docs,
-        attendees: atts,
-        accommodations: accs,
-        vehicles: vehs,
-        venues: vens,
-        vendors: vnds,
-        tasks: tsks,
-        budget: bgts,
         summary: sum,
         currentUser: userMe?.user,
         allUsers: usersData?.users,
       });
+
+      // TIER 2: Secondary Domains (Non-blocking background fetch)
+      // On mobile devices, prioritize tasks & logistics, defer documents & budget
+      const secondaryFetches = [
+        api.getTasks().then((tsks) => {
+          setTasks(tsks);
+          offlineStorage.set(offlineStorage.KEYS.TASKS, tsks);
+        }),
+        api.getAttendees().then((atts) => {
+          setAttendees(atts);
+          offlineStorage.set(offlineStorage.KEYS.ATTENDEES, atts);
+        }),
+        api.getAccommodations().then((accs) => {
+          setAccommodations(accs);
+          offlineStorage.set(offlineStorage.KEYS.ACCOMMODATIONS, accs);
+        }),
+        api.getVehicles().then((vehs) => {
+          setVehicles(vehs);
+          offlineStorage.set(offlineStorage.KEYS.VEHICLES, vehs);
+        }),
+        api.getVenues().then((vens) => {
+          setVenues(vens);
+          offlineStorage.set(offlineStorage.KEYS.VENUES, vens);
+        }),
+        api.getVendors().then((vnds) => {
+          setVendors(vnds);
+          offlineStorage.set(offlineStorage.KEYS.VENDORS, vnds);
+        }),
+      ];
+
+      // Only fetch heavy administrative datasets (Documents & Budget) if on desktop or explicitly needed
+      if (!isMobileScreen) {
+        secondaryFetches.push(
+          api.getDocuments().then((docs) => {
+            setDocuments(docs);
+            offlineStorage.set(offlineStorage.KEYS.DOCUMENTS, docs);
+          }),
+          api.getBudget().then((bgts) => {
+            setBudget(bgts);
+            offlineStorage.set(offlineStorage.KEYS.BUDGET, bgts);
+          })
+        );
+      }
+
+      await Promise.allSettled(secondaryFetches);
     } catch (err) {
-      console.warn('[Offline Mode] Network unavailable; operating with local cached data:', err);
+      console.warn('[Offline Mode] Operating with local cached data:', err);
       setServerStatus('error');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isMobileScreen]);
 
   const offlineSync = useOfflineSync(async () => {
     await loadData(false);
@@ -798,6 +886,55 @@ export default function App() {
     api.getSummary().then(setSummary).catch(console.error);
   };
 
+  if (isMobileMode) {
+    return (
+      <>
+        <MobileConciergeView
+          currentUser={currentUser}
+          activeProject={projects.find((p) => p.id === activeProjectId) || null}
+          events={events}
+          tasks={tasks}
+          accommodations={accommodations}
+          vehicles={vehicles}
+          attendees={attendees}
+          venues={venues}
+          vendors={vendors}
+          onToggleTask={handleToggleTask}
+          onAddTask={handleAddTask}
+          onSwitchToDesktopMode={() => setViewModeOverride('desktop')}
+          onOpenLogin={() => setIsLoginModalOpen(true)}
+          serverStatus={serverStatus}
+          isOnline={offlineSync.isOnline}
+          isSyncing={offlineSync.isSyncing}
+          pendingSyncCount={offlineSync.pendingCount}
+          onManualSync={offlineSync.syncNow}
+        />
+
+        {/* Team Member & Admin Login Modal */}
+        <LoginModal
+          isOpen={isLoginModalOpen}
+          onClose={() => setIsLoginModalOpen(false)}
+          onLogin={handleLogin}
+          onFastSwitch={handleFastSwitch}
+          onOpenSuperAdminRegister={() => {
+            setIsLoginModalOpen(false);
+            setIsSuperAdminModalOpen(true);
+          }}
+          users={allUsers}
+          currentUserId={currentUser?.id}
+        />
+
+        {/* Super Admin Registration Modal */}
+        <SuperAdminRegisterModal
+          isOpen={isSuperAdminModalOpen}
+          onClose={() => setIsSuperAdminModalOpen(false)}
+          onRegister={handleRegisterSuperAdmin}
+          currentSuperAdmin={allUsers.find((u) => u.isSuperAdmin || u.role === 'SUPER_ADMIN')}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 flex flex-col font-sans antialiased">
       {/* Top Application Header */}
@@ -817,6 +954,7 @@ export default function App() {
         isSyncing={offlineSync.isSyncing}
         pendingSyncCount={offlineSync.pendingCount}
         onManualSync={offlineSync.syncNow}
+        onSwitchToMobileMode={() => setViewModeOverride('mobile')}
       />
 
       {/* Metrics Summary Strip */}

@@ -1,0 +1,1008 @@
+import { useState, useMemo } from 'react';
+import {
+  Calendar,
+  Bed,
+  Car,
+  CheckSquare,
+  Phone,
+  MapPin,
+  Clock,
+  User,
+  CheckCircle2,
+  Circle,
+  ChevronRight,
+  Plus,
+  X,
+  MessageCircle,
+  Copy,
+  BookOpen,
+  Monitor,
+  RefreshCw,
+  WifiOff,
+  LogIn,
+  Send,
+  AlertCircle,
+} from 'lucide-react';
+import {
+  ScheduleEvent,
+  Task,
+  Accommodation,
+  Vehicle,
+  Attendee,
+  Venue,
+  Vendor,
+  VisionTripProject,
+  UserAccount,
+} from '../../types';
+import { formatDateStr } from '../../utils/format';
+
+interface MobileConciergeViewProps {
+  currentUser: UserAccount | null;
+  activeProject: VisionTripProject | null;
+  events: ScheduleEvent[];
+  tasks: Task[];
+  accommodations: Accommodation[];
+  vehicles: Vehicle[];
+  attendees: Attendee[];
+  venues: Venue[];
+  vendors: Vendor[];
+  onToggleTask: (taskId: string) => Promise<void>;
+  onAddTask?: (task: Partial<Task>) => Promise<void>;
+  onSwitchToDesktopMode: () => void;
+  onOpenLogin: () => void;
+  serverStatus: 'connected' | 'connecting' | 'error';
+  isOnline: boolean;
+  isSyncing: boolean;
+  pendingSyncCount: number;
+  onManualSync: () => void;
+}
+
+type MobileTab = 'today' | 'logistics' | 'tasks' | 'emergency';
+
+export function MobileConciergeView({
+  currentUser,
+  activeProject,
+  events,
+  tasks,
+  accommodations,
+  vehicles,
+  attendees,
+  venues,
+  vendors,
+  onToggleTask,
+  onAddTask,
+  onSwitchToDesktopMode,
+  onOpenLogin,
+  serverStatus,
+  isOnline,
+  isSyncing,
+  pendingSyncCount,
+  onManualSync,
+}: MobileConciergeViewProps) {
+  const [activeTab, setActiveTab] = useState<MobileTab>('today');
+  const [copiedText, setCopiedText] = useState<string | null>(null);
+  const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
+  const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
+  const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [newTaskCategory, setNewTaskCategory] = useState<Task['category']>('물품/패킹');
+
+  // Find linked attendee for current logged-in user
+  const linkedAttendee = useMemo(() => {
+    if (!currentUser) return null;
+    return (
+      attendees.find(
+        (a) =>
+          a.id === currentUser.attendeeId ||
+          a.name.trim().toLowerCase() === currentUser.name.trim().toLowerCase()
+      ) || null
+    );
+  }, [currentUser, attendees]);
+
+  // Unique sorted dates from events list
+  const uniqueDates = useMemo(() => {
+    const dates = Array.from(new Set(events.map((e) => e.date).filter(Boolean))).sort();
+    if (dates.length > 0) return dates;
+    return [formatDateStr(new Date())];
+  }, [events]);
+
+  const [selectedDate, setSelectedDate] = useState<string>(() => {
+    const todayStr = formatDateStr(new Date());
+    if (uniqueDates.includes(todayStr)) return todayStr;
+    return uniqueDates[0] || todayStr;
+  });
+
+  // Filter events for selected day
+  const dayEvents = useMemo(() => {
+    return events
+      .filter((e) => e.date === selectedDate && !e.isArchived)
+      .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+  }, [events, selectedDate]);
+
+  // Today's QT & Prayer
+  const dayQtAndPrayer = useMemo(() => {
+    const withQt = dayEvents.find((e) => e.qtPassage || e.prayerTopic);
+    return {
+      passage: withQt?.qtPassage || '',
+      prayer: withQt?.prayerTopic || '',
+    };
+  }, [dayEvents]);
+
+  // User's assigned accommodation
+  const myAccommodation = useMemo(() => {
+    if (!linkedAttendee) return accommodations[0] || null;
+    return (
+      accommodations.find((acc) => {
+        if (linkedAttendee.accommodationId === acc.id) return true;
+        if (acc.assignedAttendeeIds?.includes(linkedAttendee.id)) return true;
+        return false;
+      }) ||
+      accommodations[0] ||
+      null
+    );
+  }, [accommodations, linkedAttendee]);
+
+  // Roommates
+  const roommates = useMemo(() => {
+    if (!myAccommodation) return [];
+    return attendees.filter(
+      (a) =>
+        myAccommodation.assignedAttendeeIds?.includes(a.id) &&
+        (!linkedAttendee || a.id !== linkedAttendee.id)
+    );
+  }, [myAccommodation, attendees, linkedAttendee]);
+
+  // User's assigned vehicle
+  const myVehicle = useMemo(() => {
+    if (!linkedAttendee) return vehicles[0] || null;
+    return (
+      vehicles.find((v) => v.assignedAttendeeIds?.includes(linkedAttendee.id)) ||
+      vehicles[0] ||
+      null
+    );
+  }, [vehicles, linkedAttendee]);
+
+  // Vehicle co-passengers
+  const coPassengers = useMemo(() => {
+    if (!myVehicle) return [];
+    return attendees.filter(
+      (a) =>
+        myVehicle.assignedAttendeeIds?.includes(a.id) &&
+        (!linkedAttendee || a.id !== linkedAttendee.id)
+    );
+  }, [myVehicle, attendees, linkedAttendee]);
+
+  // Filter tasks (User assigned or general)
+  const myTasks = useMemo(() => {
+    if (!currentUser && !linkedAttendee) return tasks;
+    const userName = currentUser?.name || linkedAttendee?.name || '';
+    return tasks.filter((t) => {
+      if (!t.assignee) return true;
+      return t.assignee.includes(userName);
+    });
+  }, [tasks, currentUser, linkedAttendee]);
+
+  const handleCopy = (text: string, label: string) => {
+    navigator.clipboard?.writeText(text);
+    setCopiedText(label);
+    setTimeout(() => setCopiedText(null), 2000);
+  };
+
+  const handleCreateTask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTaskTitle.trim() || !onAddTask) return;
+    await onAddTask({
+      title: newTaskTitle.trim(),
+      category: newTaskCategory,
+      status: '대기',
+      assignee: currentUser?.name || linkedAttendee?.name || '공통',
+    });
+    setNewTaskTitle('');
+    setIsNewTaskModalOpen(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col font-sans pb-24 antialiased selection:bg-teal-500 selection:text-white">
+      {/* Top Mobile Concierge Header */}
+      <header className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+        <div className="flex items-center justify-between gap-3">
+          {/* Brand & Project Info */}
+          <div className="flex flex-col min-w-0">
+            <span className="text-[11px] font-medium tracking-wider uppercase text-teal-400">
+              Vision Trip Concierge
+            </span>
+            <h1 className="text-sm font-semibold tracking-tight text-white truncate max-w-[200px] xs:max-w-[240px]">
+              {activeProject?.name || '비전트립 사역 관리'}
+            </h1>
+          </div>
+
+          {/* Right Action Icons (Icon-Only buttons) */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {/* Network / Offline Status Badge */}
+            <div
+              className={`flex items-center justify-center w-8 h-8 rounded-lg border transition ${
+                !isOnline
+                  ? 'bg-amber-950/70 border-amber-700/80 text-amber-400'
+                  : serverStatus === 'connected'
+                  ? 'bg-slate-800/80 border-slate-700/80 text-emerald-400'
+                  : 'bg-slate-800/80 border-slate-700/80 text-amber-400'
+              }`}
+              title={
+                !isOnline
+                  ? '오프라인 모드: 로컬에 캐시된 데이터로 작동 중입니다.'
+                  : serverStatus === 'connected'
+                  ? '서버와 실시간 연동 중'
+                  : '서버 연결 확인 중'
+              }
+            >
+              {!isOnline ? (
+                <WifiOff className="w-3.5 h-3.5" />
+              ) : serverStatus === 'connected' ? (
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              ) : (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              )}
+            </div>
+
+            {/* Manual Sync Icon-Only Button */}
+            <button
+              type="button"
+              onClick={onManualSync}
+              disabled={isSyncing || (!isOnline && pendingSyncCount === 0)}
+              className="relative w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-300 hover:text-white transition flex items-center justify-center cursor-pointer disabled:opacity-40"
+              title={
+                isSyncing
+                  ? '서버와 동기화 중...'
+                  : pendingSyncCount > 0
+                  ? `${pendingSyncCount}건의 오프라인 변경사항을 서버와 동기화`
+                  : '서버와 수동 동기화'
+              }
+              aria-label={
+                isSyncing
+                  ? '서버와 동기화 중...'
+                  : pendingSyncCount > 0
+                  ? `${pendingSyncCount}건의 오프라인 변경사항을 서버와 동기화`
+                  : '서버와 수동 동기화'
+              }
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-teal-400 ${isSyncing ? 'animate-spin' : ''}`} />
+              {pendingSyncCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-slate-950 font-bold text-[9px] flex items-center justify-center ring-2 ring-slate-950">
+                  {pendingSyncCount > 9 ? '9+' : pendingSyncCount}
+                </span>
+              )}
+            </button>
+
+            {/* Desktop Mode Switcher Icon-Only Button */}
+            <button
+              type="button"
+              onClick={onSwitchToDesktopMode}
+              className="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-300 hover:text-white transition flex items-center justify-center cursor-pointer"
+              title="데스크탑 전체 관리자 화면으로 전환"
+              aria-label="데스크탑 전체 관리자 화면으로 전환"
+            >
+              <Monitor className="w-3.5 h-3.5 text-slate-300" />
+            </button>
+
+            {/* User Profile / Login Icon-Only Button */}
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-300 hover:text-white transition flex items-center justify-center cursor-pointer"
+              title={currentUser ? `${currentUser.name} (${currentUser.role}) 로그인됨` : '팀원 로그인'}
+              aria-label={currentUser ? `${currentUser.name} 계정` : '팀원 로그인'}
+            >
+              {currentUser ? (
+                <div className="w-5 h-5 rounded-full bg-teal-600 text-white font-bold text-[10px] flex items-center justify-center">
+                  {currentUser.name.slice(0, 1)}
+                </div>
+              ) : (
+                <LogIn className="w-3.5 h-3.5 text-teal-400" />
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Copy Toast Notification */}
+      {copiedText && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800 border border-teal-500/40 text-teal-300 text-xs shadow-lg flex items-center gap-2">
+          <span>{copiedText} 복사되었습니다</span>
+        </div>
+      )}
+
+      {/* Main Tab Content */}
+      <main className="flex-1 px-4 py-5 max-w-lg mx-auto w-full space-y-5">
+        {/* ==================== 1. TODAY TAB ==================== */}
+        {activeTab === 'today' && (
+          <div className="space-y-4">
+            {/* Date Selector Row */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+              {uniqueDates.map((dateStr, idx) => {
+                const isSelected = selectedDate === dateStr;
+                const d = new Date(dateStr);
+                const monthDay = `${d.getMonth() + 1}.${d.getDate()}`;
+                const dayName = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+                return (
+                  <button
+                    key={dateStr}
+                    type="button"
+                    onClick={() => setSelectedDate(dateStr)}
+                    className={`flex flex-col items-center justify-center min-w-[56px] py-2 px-2.5 rounded-xl border transition cursor-pointer ${
+                      isSelected
+                        ? 'bg-teal-950/70 border-teal-500/70 text-white shadow-sm'
+                        : 'bg-slate-950/40 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                    }`}
+                    title={`${dateStr} (${dayName}요일) 사역 일정 보기`}
+                    aria-label={`${dateStr} (${dayName}요일) 사역 일정 보기`}
+                  >
+                    <span className="text-[10px] font-medium tracking-tight opacity-75">
+                      {idx + 1}일차
+                    </span>
+                    <span className="text-sm font-bold text-slate-100">{monthDay}</span>
+                    <span className="text-[10px] text-teal-400">{dayName}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* QT / Prayer Topic Minimal Card */}
+            {(dayQtAndPrayer.passage || dayQtAndPrayer.prayer) && (
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-950/80 to-slate-900/60 border border-slate-800/80 shadow-xs space-y-2">
+                <div className="flex items-center gap-1.5 text-xs text-teal-400 font-medium">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>오늘의 말씀 & 중보기도</span>
+                </div>
+                {dayQtAndPrayer.passage && (
+                  <p className="text-xs text-slate-200 font-serif leading-relaxed">
+                    {dayQtAndPrayer.passage}
+                  </p>
+                )}
+                {dayQtAndPrayer.prayer && (
+                  <div className="pt-1.5 border-t border-slate-800/60 text-[11px] text-slate-400">
+                    <span className="text-teal-400/80 mr-1.5">중보:</span>
+                    {dayQtAndPrayer.prayer}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Timeline Events List */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs text-slate-400 px-1">
+                <span>사역 일정</span>
+                <span className="text-[11px]">총 {dayEvents.length}개</span>
+              </div>
+
+              {dayEvents.length === 0 ? (
+                <div className="py-12 text-center rounded-2xl bg-slate-950/40 border border-slate-800/60 text-slate-400 text-xs">
+                  등록된 사역 일정이 없습니다.
+                </div>
+              ) : (
+                dayEvents.map((evt, idx) => {
+                  const isExpanded = expandedEventId === evt.id;
+                  const isDone = evt.status === '완료';
+
+                  return (
+                    <div
+                      key={evt.id}
+                      className={`rounded-2xl border transition overflow-hidden ${
+                        isDone
+                          ? 'bg-slate-950/30 border-slate-900/80 opacity-70'
+                          : 'bg-slate-950/60 border-slate-800/90 shadow-sm'
+                      }`}
+                    >
+                      <div
+                        className="p-4 cursor-pointer"
+                        onClick={() => setExpandedEventId(isExpanded ? null : evt.id)}
+                      >
+                        {/* Time & Unboxed Metadata */}
+                        <div className="flex items-center justify-between gap-2 text-xs text-slate-400 mb-1.5">
+                          <div className="flex items-center gap-1.5 text-teal-300 font-mono font-medium">
+                            <Clock className="w-3 h-3 text-teal-400" />
+                            <span>
+                              {evt.startTime || '00:00'} - {evt.endTime || '00:00'}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                            <span>{evt.category}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className={isDone ? 'text-emerald-400' : 'text-slate-400'}>
+                              {evt.status}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Title */}
+                        <h3 className="text-sm font-semibold text-slate-100 mb-1">
+                          {evt.title}
+                        </h3>
+
+                        {/* Location & Staff */}
+                        <div className="flex items-center gap-2 text-xs text-slate-400">
+                          {evt.location && (
+                            <span className="flex items-center gap-1 truncate">
+                              <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+                              <span className="truncate">{evt.location}</span>
+                            </span>
+                          )}
+                          {evt.assignedStaff && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="text-slate-400 truncate">
+                                담당: {evt.assignedStaff}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Expanded Memo / Markdown Details */}
+                      {isExpanded && (
+                        <div className="px-4 pb-4 pt-2 border-t border-slate-800/80 bg-slate-900/40 space-y-3">
+                          {evt.memo ? (
+                            <div className="text-xs text-slate-300 whitespace-pre-wrap leading-relaxed font-sans">
+                              {evt.memo}
+                            </div>
+                          ) : (
+                            <p className="text-xs text-slate-400">상세 메모가 없습니다.</p>
+                          )}
+
+                          {/* Quick Icon-Only Actions */}
+                          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800/60">
+                            {evt.location && (
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(evt.location, '장소')}
+                                className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition flex items-center justify-center cursor-pointer"
+                                title="장소 주소 복사"
+                                aria-label="장소 주소 복사"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            {evt.contact && (
+                              <a
+                                href={`tel:${evt.contact}`}
+                                className="w-8 h-8 rounded-lg bg-teal-900/80 hover:bg-teal-800 text-teal-200 transition flex items-center justify-center"
+                                title={`담당자 전화 걸기: ${evt.contact}`}
+                                aria-label={`담당자 전화 걸기: ${evt.contact}`}
+                              >
+                                <Phone className="w-3.5 h-3.5" />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 2. LOGISTICS TAB (내 배정) ==================== */}
+        {activeTab === 'logistics' && (
+          <div className="space-y-5">
+            {/* User ID Card Strip */}
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 border border-slate-800/90 shadow-sm flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-teal-600/30 border border-teal-500/40 text-teal-300 font-bold text-sm flex items-center justify-center">
+                  {(currentUser?.name || linkedAttendee?.name || '팀').slice(0, 1)}
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-sm font-bold text-white">
+                      {currentUser?.name || linkedAttendee?.name || '방문자'}
+                    </h2>
+                    <span className="text-[11px] text-teal-400">
+                      {linkedAttendee?.role || currentUser?.role || '팀원'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    {linkedAttendee?.organization || activeProject?.name || '비전트립 선교팀'}
+                  </p>
+                </div>
+              </div>
+
+              {!currentUser && (
+                <button
+                  type="button"
+                  onClick={onOpenLogin}
+                  className="w-8 h-8 rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition flex items-center justify-center cursor-pointer"
+                  title="팀원 로그인"
+                  aria-label="팀원 로그인"
+                >
+                  <LogIn className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Accommodation Card */}
+            <div className="rounded-2xl bg-slate-950/70 border border-slate-800/90 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-teal-400 text-xs font-semibold">
+                  <Bed className="w-4 h-4" />
+                  <span>배정 숙소 & 방 번호</span>
+                </div>
+                {linkedAttendee?.roomNumber && (
+                  <span className="text-xs font-bold text-slate-100 px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700">
+                    {linkedAttendee.roomNumber}
+                  </span>
+                )}
+              </div>
+
+              {myAccommodation ? (
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold text-slate-100">
+                    {myAccommodation.name}
+                  </h3>
+                  <div className="flex items-center justify-between text-xs text-slate-400">
+                    <span className="truncate pr-2">{myAccommodation.address}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(myAccommodation.address, '숙소 주소')}
+                      className="w-7 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center shrink-0 cursor-pointer"
+                      title="숙소 주소 복사"
+                      aria-label="숙소 주소 복사"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {/* Roommates list */}
+                  <div className="pt-3 border-t border-slate-800/80">
+                    <span className="text-[11px] text-slate-400 block mb-2">
+                      함께 쓰는 룸메이트 ({roommates.length}명)
+                    </span>
+                    {roommates.length === 0 ? (
+                      <p className="text-xs text-slate-400">배정된 룸메이트가 없습니다.</p>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {roommates.map((rm) => (
+                          <div
+                            key={rm.id}
+                            className="flex items-center justify-between py-1 px-2.5 rounded-lg bg-slate-900/60 border border-slate-800/60 text-xs"
+                          >
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-slate-200">{rm.name}</span>
+                              <span className="text-[11px] text-slate-400">{rm.role}</span>
+                            </div>
+                            {rm.phone && (
+                              <a
+                                href={`tel:${rm.phone}`}
+                                className="w-6 h-6 rounded-md bg-slate-800 hover:bg-teal-900 text-teal-300 flex items-center justify-center"
+                                title={`${rm.name} 통화`}
+                                aria-label={`${rm.name} 통화`}
+                              >
+                                <Phone className="w-3 h-3" />
+                              </a>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400">배정된 숙소 정보가 없습니다.</p>
+              )}
+            </div>
+
+            {/* Vehicle Card */}
+            <div className="rounded-2xl bg-slate-950/70 border border-slate-800/90 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-teal-400 text-xs font-semibold">
+                  <Car className="w-4 h-4" />
+                  <span>배정 탑승 차량</span>
+                </div>
+                {myVehicle?.licensePlate && (
+                  <span className="text-xs font-mono font-medium text-slate-300">
+                    {myVehicle.licensePlate}
+                  </span>
+                )}
+              </div>
+
+              {myVehicle ? (
+                <div className="space-y-3">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-100">
+                      {myVehicle.name} ({myVehicle.model})
+                    </h3>
+                    <div className="text-xs text-slate-400 mt-1">
+                      <span>{myVehicle.type}</span>
+                      <span aria-hidden="true" className="mx-1.5">·</span>
+                      <span>정원 {myVehicle.capacity}인승</span>
+                    </div>
+                  </div>
+
+                  {/* Driver Contact & WhatsApp */}
+                  {myVehicle.driverName && (
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                      <div>
+                        <span className="text-[10px] text-slate-400 block">운전 기사</span>
+                        <span className="text-xs font-semibold text-slate-200">
+                          {myVehicle.driverName}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {myVehicle.driverContact && (
+                          <>
+                            <a
+                              href={`https://wa.me/${myVehicle.driverContact.replace(/[^0-9]/g, '')}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="w-8 h-8 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/60 flex items-center justify-center transition"
+                              title="기사님 WhatsApp 메시지"
+                              aria-label="기사님 WhatsApp 메시지"
+                            >
+                              <MessageCircle className="w-4 h-4" />
+                            </a>
+                            <a
+                              href={`tel:${myVehicle.driverContact}`}
+                              className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 flex items-center justify-center transition"
+                              title="기사님 직통 전화"
+                              aria-label="기사님 직통 전화"
+                            >
+                              <Phone className="w-4 h-4" />
+                            </a>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Co-passengers list */}
+                  <div className="pt-2">
+                    <span className="text-[11px] text-slate-400 block mb-1.5">
+                      동승 팀원 ({coPassengers.length}명)
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {coPassengers.map((cp) => (
+                        <span
+                          key={cp.id}
+                          className="text-xs px-2 py-0.5 rounded-md bg-slate-900 text-slate-300 border border-slate-800"
+                        >
+                          {cp.name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400">배정된 차량 정보가 없습니다.</p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 3. TASKS TAB (내 과제 & 체크리스트) ==================== */}
+        {activeTab === 'tasks' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-semibold text-white">준비 과제 & 물품</h2>
+                <span className="text-[11px] text-slate-400">
+                  완료 {myTasks.filter((t) => t.status === '완료').length} / {myTasks.length}건
+                </span>
+              </div>
+
+              {/* Add Task Icon-Only Button */}
+              <button
+                type="button"
+                onClick={() => setIsNewTaskModalOpen(true)}
+                className="w-8 h-8 rounded-lg bg-teal-600 hover:bg-teal-500 text-white flex items-center justify-center transition cursor-pointer shadow-sm"
+                title="새 준비 과제 또는 물품 등록"
+                aria-label="새 준비 과제 또는 물품 등록"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Tasks List with One-Touch Offline Checkbox */}
+            <div className="space-y-2">
+              {myTasks.length === 0 ? (
+                <div className="py-12 text-center rounded-2xl bg-slate-950/40 border border-slate-800/60 text-slate-400 text-xs">
+                  등록된 과제나 물품이 없습니다.
+                </div>
+              ) : (
+                myTasks.map((task) => {
+                  const isDone = task.status === '완료';
+
+                  return (
+                    <div
+                      key={task.id}
+                      className={`p-3.5 rounded-2xl border transition flex items-start gap-3 ${
+                        isDone
+                          ? 'bg-slate-950/30 border-slate-900 opacity-60'
+                          : 'bg-slate-950/70 border-slate-800/90'
+                      }`}
+                    >
+                      {/* Icon-Only Toggle Button */}
+                      <button
+                        type="button"
+                        onClick={() => onToggleTask(task.id)}
+                        className="mt-0.5 w-6 h-6 rounded-md text-teal-400 hover:text-teal-300 flex items-center justify-center shrink-0 cursor-pointer"
+                        title={isDone ? '완료 취소' : '과제 완료 처리'}
+                        aria-label={isDone ? '완료 취소' : '과제 완료 처리'}
+                      >
+                        {isDone ? (
+                          <CheckCircle2 className="w-5 h-5 text-teal-400" />
+                        ) : (
+                          <Circle className="w-5 h-5 text-slate-400 hover:text-slate-200" />
+                        )}
+                      </button>
+
+                      <div className="flex-1 min-w-0">
+                        <p
+                          className={`text-xs font-medium leading-snug break-words ${
+                            isDone ? 'line-through text-slate-400' : 'text-slate-100'
+                          }`}
+                        >
+                          {task.title}
+                        </p>
+                        <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-1">
+                          <span>{task.category}</span>
+                          {task.assignee && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>담당: {task.assignee}</span>
+                            </>
+                          )}
+                          {task.dueDate && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>마감: {task.dueDate}</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 4. EMERGENCY TAB (비상 연락망) ==================== */}
+        {activeTab === 'emergency' && (
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-sm font-semibold text-white">현지 비상 연락망</h2>
+              <span className="text-[11px] text-slate-400">
+                위급 상황 발생 시 즉시 연락 바랍니다
+              </span>
+            </div>
+
+            {/* Leader Emergency Card */}
+            {activeProject?.leaderName && (
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-rose-950/40 via-slate-950 to-slate-900 border border-rose-900/40 shadow-xs space-y-2">
+                <span className="text-[10px] font-bold text-rose-400 uppercase tracking-wider">
+                  인솔 단장 / 책임 교역자
+                </span>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-bold text-white">
+                      {activeProject.leaderName}
+                    </h3>
+                    <p className="text-xs text-slate-400">{activeProject.leaderContact}</p>
+                  </div>
+                  {activeProject.leaderContact && (
+                    <a
+                      href={`tel:${activeProject.leaderContact}`}
+                      className="w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center transition shadow-sm"
+                      title="단장님께 전화 걸기"
+                      aria-label="단장님께 전화 걸기"
+                    >
+                      <Phone className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Mission Vendors / Missionaries Card */}
+            <div className="space-y-2">
+              <span className="text-xs font-semibold text-slate-400 px-1">
+                협력 선교사 및 현지 동역자 ({vendors.length}명)
+              </span>
+              {vendors.map((vnd) => (
+                <div
+                  key={vnd.id}
+                  className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-center justify-between"
+                >
+                  <div className="min-w-0 pr-2">
+                    <h4 className="text-xs font-semibold text-slate-100 truncate">
+                      {vnd.name}
+                    </h4>
+                    <p className="text-[11px] text-slate-400 truncate">
+                      {vnd.category} · {vnd.contactPerson || ''}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {vnd.phone && (
+                      <a
+                        href={`https://wa.me/${vnd.phone.replace(/[^0-9]/g, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="w-8 h-8 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/60 flex items-center justify-center transition"
+                        title="WhatsApp 대화"
+                        aria-label="WhatsApp 대화"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                    {vnd.phone && (
+                      <a
+                        href={`tel:${vnd.phone}`}
+                        className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 flex items-center justify-center transition"
+                        title="전화 통화"
+                        aria-label="전화 통화"
+                      >
+                        <Phone className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Mission Venues List */}
+            <div className="space-y-2 pt-2">
+              <span className="text-xs font-semibold text-slate-400 px-1">
+                사역지 및 현지 교회 위치 ({venues.length}곳)
+              </span>
+              {venues.map((venue) => (
+                <div
+                  key={venue.id}
+                  className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-semibold text-slate-100">{venue.name}</h4>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(venue.address, '사역지 주소')}
+                      className="w-7 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer"
+                      title="주소 복사"
+                      aria-label="주소 복사"
+                    >
+                      <Copy className="w-3 h-3" />
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-slate-400">{venue.address}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* New Task Modal */}
+      {isNewTaskModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white">새 과제 / 개인 준비물</h3>
+              <button
+                type="button"
+                onClick={() => setIsNewTaskModalOpen(false)}
+                className="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer"
+                title="닫기"
+                aria-label="닫기"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateTask} className="space-y-3">
+              <div>
+                <label className="text-[11px] text-slate-400 block mb-1">내용 / 물품명</label>
+                <input
+                  type="text"
+                  required
+                  value={newTaskTitle}
+                  onChange={(e) => setNewTaskTitle(e.target.value)}
+                  placeholder="예: 상비약 챙기기, 통역 자료 복사"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-slate-100 focus:outline-hidden focus:border-teal-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] text-slate-400 block mb-1">분류</label>
+                <select
+                  value={newTaskCategory}
+                  onChange={(e) => setNewTaskCategory(e.target.value as any)}
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-slate-100 focus:outline-hidden focus:border-teal-500"
+                >
+                  <option value="물품/패킹">물품/패킹</option>
+                  <option value="사역준비/대본">사역준비/대본</option>
+                  <option value="영적훈련/기도">영적훈련/기도</option>
+                  <option value="행정/여권비자">행정/여권비자</option>
+                  <option value="미디어/보고">미디어/보고</option>
+                  <option value="기타">기타</option>
+                </select>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="submit"
+                  className="w-10 h-10 rounded-xl bg-teal-600 hover:bg-teal-500 text-white flex items-center justify-center transition cursor-pointer"
+                  title="과제 저장"
+                  aria-label="과제 저장"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== 4-ICON BOTTOM NAVIGATION BAR ==================== */}
+      <nav className="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/80 px-6 py-2.5">
+        <div className="max-w-md mx-auto flex items-center justify-between">
+          {/* Tab 1: Today */}
+          <button
+            type="button"
+            onClick={() => setActiveTab('today')}
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center transition cursor-pointer ${
+              activeTab === 'today'
+                ? 'bg-teal-500/20 text-teal-400 border border-teal-500/40 shadow-xs'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+            }`}
+            title="오늘 사역 타임라인"
+            aria-label="오늘 사역 타임라인"
+          >
+            <Calendar className="w-5 h-5" />
+          </button>
+
+          {/* Tab 2: Logistics */}
+          <button
+            type="button"
+            onClick={() => setActiveTab('logistics')}
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center transition cursor-pointer ${
+              activeTab === 'logistics'
+                ? 'bg-teal-500/20 text-teal-400 border border-teal-500/40 shadow-xs'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+            }`}
+            title="내 배정 숙소 및 차량"
+            aria-label="내 배정 숙소 및 차량"
+          >
+            <Bed className="w-5 h-5" />
+          </button>
+
+          {/* Tab 3: Tasks */}
+          <button
+            type="button"
+            onClick={() => setActiveTab('tasks')}
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center transition cursor-pointer ${
+              activeTab === 'tasks'
+                ? 'bg-teal-500/20 text-teal-400 border border-teal-500/40 shadow-xs'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+            }`}
+            title="준비 과제 및 물품 체크리스트"
+            aria-label="준비 과제 및 물품 체크리스트"
+          >
+            <CheckSquare className="w-5 h-5" />
+          </button>
+
+          {/* Tab 4: Emergency */}
+          <button
+            type="button"
+            onClick={() => setActiveTab('emergency')}
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center transition cursor-pointer ${
+              activeTab === 'emergency'
+                ? 'bg-teal-500/20 text-teal-400 border border-teal-500/40 shadow-xs'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+            }`}
+            title="현지 비상 연락망 및 사역지 안내"
+            aria-label="현지 비상 연락망 및 사역지 안내"
+          >
+            <Phone className="w-5 h-5" />
+          </button>
+        </div>
+      </nav>
+    </div>
+  );
+}

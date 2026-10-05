@@ -17,6 +17,7 @@ import {
   UserPlus,
   LogIn,
   WifiOff,
+  Smartphone,
 } from 'lucide-react';
 import { MainTabType, VisionTripProject, UserAccount } from '../types';
 
@@ -36,6 +37,7 @@ interface HeaderProps {
   isSyncing?: boolean;
   pendingSyncCount?: number;
   onManualSync?: () => void;
+  onSwitchToMobileMode?: () => void;
 }
 
 export function Header({
@@ -54,6 +56,7 @@ export function Header({
   isSyncing = false,
   pendingSyncCount = 0,
   onManualSync,
+  onSwitchToMobileMode,
 }: HeaderProps) {
   const tabs: { id: MainTabType; label: string; icon: typeof Calendar }[] = [
     { id: 'projects', label: '프로젝트 관리', icon: FolderKanban },
@@ -195,6 +198,20 @@ export function Header({
                 aria-label="최고 관리자 등록 및 설정"
               >
                 <UserPlus className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            {/* Switch to Mobile Concierge View Button */}
+            {onSwitchToMobileMode && (
+              <button
+                type="button"
+                id="switch-to-mobile-view-btn"
+                onClick={onSwitchToMobileMode}
+                className="p-1.5 rounded-md text-xs font-medium text-teal-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition cursor-pointer flex items-center justify-center"
+                title="모바일 팀원 컨시어지 뷰로 전환"
+                aria-label="모바일 팀원 컨시어지 뷰로 전환"
+              >
+                <Smartphone className="w-3.5 h-3.5" />
               </button>
             )}
 
