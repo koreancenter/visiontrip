@@ -1,0 +1,128 @@
+import { Router, Request, Response } from 'express';
+import { store } from '../store';
+import { Attendee, Accommodation } from '../../src/types';
+
+const router = Router();
+
+// --- ATTENDEES (참석자 관리) ---
+router.get('/attendees', (_req: Request, res: Response) => {
+  res.json(store.attendees);
+});
+
+router.post('/attendees', (req: Request, res: Response) => {
+  const body = req.body;
+  const newAttendee: Attendee = {
+    id: 'att-' + Date.now(),
+    name: body.name || '팀원',
+    organization: body.organization || '',
+    position: body.position || '',
+    role: body.role || '팀원/청년',
+    phone: body.phone || '',
+    email: body.email || '',
+    status: body.status || '참여확정',
+    accommodationId: body.accommodationId,
+    roomNumber: body.roomNumber,
+    dietaryReq: body.dietaryReq,
+    passportExpiry: body.passportExpiry,
+    emergencyContact: body.emergencyContact,
+    trainingStatus: body.trainingStatus || '훈련이수',
+    notes: body.notes,
+  };
+  store.attendees.push(newAttendee);
+
+  // If assigned to accommodation, sync
+  if (newAttendee.accommodationId) {
+    const acc = store.accommodations.find((a) => a.id === newAttendee.accommodationId);
+    if (acc && !acc.assignedAttendeeIds.includes(newAttendee.id)) {
+      acc.assignedAttendeeIds.push(newAttendee.id);
+    }
+  }
+
+  res.status(201).json(newAttendee);
+});
+
+router.put('/attendees/:id', (req: Request, res: Response) => {
+  const { id } = req.params;
+  const idx = store.attendees.findIndex((a) => a.id === id);
+  if (idx === -1) {
+    return res.status(404).json({ error: '참석자를 찾을 수 없습니다.' });
+  }
+
+  const prevAccId = store.attendees[idx].accommodationId;
+  const updated = { ...store.attendees[idx], ...req.body, id };
+  store.attendees[idx] = updated;
+
+  // Sync accommodation change
+  if (prevAccId !== updated.accommodationId) {
+    if (prevAccId) {
+      const oldAcc = store.accommodations.find((a) => a.id === prevAccId);
+      if (oldAcc) oldAcc.assignedAttendeeIds = oldAcc.assignedAttendeeIds.filter((attId) => attId !== id);
+    }
+    if (updated.accommodationId) {
+      const newAcc = store.accommodations.find((a) => a.id === updated.accommodationId);
+      if (newAcc && !newAcc.assignedAttendeeIds.includes(id)) {
+        newAcc.assignedAttendeeIds.push(id);
+      }
+    }
+  }
+
+  res.json(updated);
+});
+
+router.delete('/attendees/:id', (req: Request, res: Response) => {
+  const { id } = req.params;
+  store.attendees = store.attendees.filter((a) => a.id !== id);
+  store.accommodations.forEach((acc) => {
+    acc.assignedAttendeeIds = acc.assignedAttendeeIds.filter((attId) => attId !== id);
+  });
+  res.json({ success: true, id });
+});
+
+// --- ACCOMMODATIONS (숙소 관리) ---
+router.get('/accommodations', (_req: Request, res: Response) => {
+  res.json(store.accommodations);
+});
+
+router.post('/accommodations', (req: Request, res: Response) => {
+  const body = req.body;
+  const newAcc: Accommodation = {
+    id: 'acc-' + Date.now(),
+    name: body.name || '신규 숙소',
+    roomType: body.roomType || '스탠다드',
+    roomNumber: body.roomNumber || '',
+    capacity: Number(body.capacity) || 2,
+    checkIn: body.checkIn || '2026-09-15',
+    checkOut: body.checkOut || '2026-09-18',
+    contact: body.contact || '',
+    address: body.address || '',
+    assignedAttendeeIds: body.assignedAttendeeIds || [],
+    costPerNight: Number(body.costPerNight) || 0,
+    status: body.status || '배정여유',
+  };
+  store.accommodations.push(newAcc);
+  res.status(201).json(newAcc);
+});
+
+router.put('/accommodations/:id', (req: Request, res: Response) => {
+  const { id } = req.params;
+  const idx = store.accommodations.findIndex((a) => a.id === id);
+  if (idx === -1) {
+    return res.status(404).json({ error: '숙소 정보를 찾을 수 없습니다.' });
+  }
+  store.accommodations[idx] = { ...store.accommodations[idx], ...req.body, id };
+  res.json(store.accommodations[idx]);
+});
+
+router.delete('/accommodations/:id', (req: Request, res: Response) => {
+  const { id } = req.params;
+  store.accommodations = store.accommodations.filter((a) => a.id !== id);
+  store.attendees.forEach((att) => {
+    if (att.accommodationId === id) {
+      att.accommodationId = undefined;
+      att.roomNumber = undefined;
+    }
+  });
+  res.json({ success: true, id });
+});
+
+export default router;

@@ -1,0 +1,740 @@
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useEditor, EditorContent } from '@tiptap/react';
+import { BubbleMenu } from '@tiptap/react/menus';
+import StarterKit from '@tiptap/starter-kit';
+import Placeholder from '@tiptap/extension-placeholder';
+import { Markdown } from 'tiptap-markdown';
+import {
+  Bold,
+  Italic,
+  Strikethrough,
+  Code,
+  Heading1,
+  Heading2,
+  Heading3,
+  List,
+  ListOrdered,
+  Quote,
+  Minus,
+  Undo,
+  Redo,
+  RemoveFormatting,
+  Code2,
+  AtSign,
+  Sparkles,
+} from 'lucide-react';
+import {
+  SlashMentionDropdown,
+  MentionCategory,
+  MentionItem,
+} from './SlashMentionDropdown';
+import { Attendee, Accommodation, Venue, Vendor, Task } from '../types';
+import { api } from '../services/api';
+
+export interface UniversalRichEditorProps {
+  content: string;
+  onChange?: (markdown: string) => void;
+  placeholder?: string;
+  emptyMessage?: string;
+  editable?: boolean;
+  minHeight?: string;
+  className?: string;
+  // Available data entities for slash mention
+  attendees?: Attendee[];
+  accommodations?: Accommodation[];
+  venues?: Venue[];
+  vendors?: Vendor[];
+  tasks?: Task[];
+}
+
+export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
+  content,
+  onChange,
+  placeholder = '내용을 입력하세요... (/ 입력 시 참가자, 숙소, 장소, 거래처, 할 일 멘션 가능)',
+  emptyMessage = '작성된 상세 메모나 내용이 없습니다.',
+  editable = true,
+  minHeight = '320px',
+  className = '',
+  attendees = [],
+  accommodations = [],
+  venues = [],
+  vendors = [],
+  tasks = [],
+}) => {
+  const editorRef = useRef<HTMLDivElement>(null);
+
+  // Slash Mention States
+  const [isSlashOpen, setIsSlashOpen] = useState(false);
+  const [slashPosition, setSlashPosition] = useState<{ top: number; left: number; isBelow?: boolean }>({
+    top: 0,
+    left: 0,
+    isBelow: true,
+  });
+  const [slashCategory, setSlashCategory] = useState<MentionCategory>('all');
+  const [slashSearchTerm, setSlashSearchTerm] = useState('');
+  const [slashSelectedIndex, setSlashSelectedIndex] = useState(0);
+  const [slashTriggerPos, setSlashTriggerPos] = useState<number | null>(null);
+
+  // Keep latest onChange in ref to prevent unnecessary re-creations
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  // Initialize Tiptap Editor
+  const editor = useEditor({
+    immediatelyRender: false,
+    editable,
+    extensions: [
+      StarterKit.configure({
+        heading: {
+          levels: [1, 2, 3],
+        },
+      }),
+      Placeholder.configure({
+        placeholder,
+        emptyEditorClass:
+          'before:content-[attr(data-placeholder)] before:text-slate-400 before:float-left before:pointer-events-none before:h-0',
+      }),
+      Markdown.configure({
+        html: false,
+        transformPastedText: true,
+        transformCopiedText: true,
+      }),
+    ],
+    content,
+    editorProps: {
+      attributes: {
+        class:
+          'focus:outline-hidden prose prose-slate max-w-none text-slate-800 text-sm leading-relaxed p-4 min-h-full font-sans',
+      },
+    },
+    onUpdate: ({ editor: ed }) => {
+      // Get markdown string from tiptap-markdown storage
+      const markdown = (ed.storage as any).markdown?.getMarkdown?.() ?? ed.getText();
+      onChangeRef.current?.(markdown);
+      checkSlashTrigger(ed);
+    },
+    onSelectionUpdate: ({ editor: ed }) => {
+      checkSlashTrigger(ed);
+    },
+  });
+
+  // Sync external content update if changed outside
+  useEffect(() => {
+    if (!editor) return;
+    const currentMarkdown = (editor.storage as any).markdown?.getMarkdown?.() ?? editor.getText();
+    if (content !== currentMarkdown) {
+      editor.commands.setContent(content || '', { emitUpdate: false });
+    }
+  }, [content, editor]);
+
+  // Update editable mode
+  useEffect(() => {
+    if (editor) {
+      editor.setEditable(editable);
+    }
+  }, [editable, editor]);
+
+  // Calculate coordinates for slash dropdown
+  const checkSlashTrigger = useCallback(
+    (ed: any) => {
+      if (!editable) {
+        setIsSlashOpen(false);
+        return;
+      }
+
+      const { state, view } = ed;
+      const { selection } = state;
+      const { $from, empty } = selection;
+
+      if (!empty) {
+        setIsSlashOpen(false);
+        return;
+      }
+
+      // Get text before cursor in current text block
+      const textBefore = $from.parent.textBetween(0, $from.parentOffset, undefined, '\ufffc');
+      const lastSlashIdx = textBefore.lastIndexOf('/');
+
+      if (lastSlashIdx !== -1) {
+        // Ensure slash is at start of line or preceded by space
+        const charBeforeSlash = lastSlashIdx > 0 ? textBefore[lastSlashIdx - 1] : ' ';
+        if (charBeforeSlash === ' ' || charBeforeSlash === '\n' || lastSlashIdx === 0) {
+          const query = textBefore.slice(lastSlashIdx + 1);
+          // Only trigger if no newline and reasonable query length
+          if (!query.includes('\n') && query.length < 25) {
+            const absoluteSlashPos = $from.start() + lastSlashIdx;
+            setSlashTriggerPos(absoluteSlashPos);
+            setSlashSearchTerm(query);
+
+            // Calculate DOM coordinates of cursor
+            try {
+              const coords = view.coordsAtPos($from.pos);
+              const editorContainer = editorRef.current;
+              if (editorContainer) {
+                const rect = editorContainer.getBoundingClientRect();
+                const top = coords.bottom - rect.top + 6;
+                const left = Math.max(10, Math.min(coords.left - rect.left, rect.width - 320));
+                setSlashPosition({
+                  top,
+                  left,
+                  isBelow: top < 350,
+                });
+                setIsSlashOpen(true);
+                return;
+              }
+            } catch (err) {
+              console.warn('Error calculating slash coordinates', err);
+            }
+          }
+        }
+      }
+
+      setIsSlashOpen(false);
+    },
+    [editable]
+  );
+
+  // Entities converted to MentionItems
+  const allMentionItems = useMemo<MentionItem[]>(() => {
+    const list: MentionItem[] = [];
+
+    // Attendees
+    attendees.forEach((att) => {
+      list.push({
+        id: `att-${att.id}`,
+        category: 'attendee',
+        title: att.name,
+        subtitle: `${att.organization || '소속 미지정'} · ${att.position || '직책 미지정'}`,
+        badge: att.role,
+        extra: att.phone ? `연락처: ${att.phone}` : undefined,
+        raw: att,
+      });
+    });
+
+    // Accommodations
+    accommodations.forEach((acc) => {
+      list.push({
+        id: `acc-${acc.id}`,
+        category: 'accommodation',
+        title: `${acc.name} (${acc.roomNumber || '호수 미정'})`,
+        subtitle: `${acc.roomType} · 정원 ${acc.capacity}명`,
+        badge: acc.status,
+        extra: acc.address ? `주소: ${acc.address}` : undefined,
+        raw: acc,
+      });
+    });
+
+    // Venues
+    venues.forEach((v) => {
+      list.push({
+        id: `ven-${v.id}`,
+        category: 'venue',
+        title: v.name,
+        subtitle: `${v.facilityType || '시설'} · 수용 ${v.capacity || 0}명`,
+        badge: v.status,
+        extra: v.address ? `위치: ${v.address}` : undefined,
+        raw: v,
+      });
+    });
+
+    // Vendors
+    vendors.forEach((vd) => {
+      list.push({
+        id: `vnd-${vd.id}`,
+        category: 'vendor',
+        title: vd.name,
+        subtitle: `${vd.category} · 담당: ${vd.contactPerson || '미지정'}`,
+        badge: vd.contractStatus,
+        extra: vd.phone ? `전화: ${vd.phone}` : undefined,
+        raw: vd,
+      });
+    });
+
+    // Tasks
+    tasks.forEach((t) => {
+      list.push({
+        id: `tsk-${t.id}`,
+        category: 'task',
+        title: t.title,
+        subtitle: `담당: ${t.assignee || '미정'} · 기한: ${t.dueDate || '미정'}`,
+        badge: t.status,
+        raw: t,
+      });
+    });
+
+    return list;
+  }, [attendees, accommodations, venues, vendors, tasks]);
+
+  // Filtered items
+  const filteredMentionItems = useMemo(() => {
+    let items = allMentionItems;
+    if (slashCategory !== 'all') {
+      items = items.filter((item) => item.category === slashCategory);
+    }
+    if (slashSearchTerm.trim()) {
+      const q = slashSearchTerm.toLowerCase().trim();
+      items = items.filter(
+        (item) =>
+          item.title.toLowerCase().includes(q) ||
+          item.subtitle.toLowerCase().includes(q) ||
+          (item.extra && item.extra.toLowerCase().includes(q))
+      );
+    }
+    return items.slice(0, 15);
+  }, [allMentionItems, slashCategory, slashSearchTerm]);
+
+  // Handle Mention Selection
+  const handleSelectMentionItem = (item: MentionItem) => {
+    if (!editor || slashTriggerPos === null) return;
+
+    let insertionText = '';
+    if (item.category === 'attendee') {
+      const a = item.raw as Attendee;
+      insertionText = `**${a.name}** (${a.organization || ''} ${a.position || ''}${
+        a.phone ? ` / ${a.phone}` : ''
+      })`;
+    } else if (item.category === 'accommodation') {
+      const acc = item.raw as Accommodation;
+      insertionText = `**${acc.name} ${acc.roomNumber || ''}** (${acc.roomType}, 정원 ${
+        acc.capacity
+      }명${acc.address ? `, ${acc.address}` : ''})`;
+    } else if (item.category === 'venue') {
+      const v = item.raw as Venue;
+      insertionText = `**${v.name}** (${v.facilityType || '장소'}, 수용 ${v.capacity || 0}명${
+        v.managerContact ? `, 담당: ${v.managerContact}` : ''
+      })`;
+    } else if (item.category === 'vendor') {
+      const vd = item.raw as Vendor;
+      insertionText = `**${vd.name}** (${vd.category}, 담당자: ${vd.contactPerson || '미정'}${
+        vd.phone ? `, ${vd.phone}` : ''
+      })`;
+    } else if (item.category === 'task') {
+      const t = item.raw as Task;
+      insertionText = `- [ ] **${t.title}** (담당: ${t.assignee || '미정'}, 기한: ${
+        t.dueDate || '미정'
+      })`;
+    }
+
+    const { state } = editor;
+    const currentCursor = state.selection.$from.pos;
+
+    // Delete trigger slash and typed query, then insert formatted text
+    editor
+      .chain()
+      .focus()
+      .deleteRange({ from: slashTriggerPos, to: currentCursor })
+      .insertContent(insertionText + ' ')
+      .run();
+
+    setIsSlashOpen(false);
+    setSlashTriggerPos(null);
+  };
+
+  // Keyboard navigation for slash dropdown
+  const handleEditorKeyDown = (e: React.KeyboardEvent) => {
+    if (!isSlashOpen) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSlashSelectedIndex((prev) =>
+        prev < filteredMentionItems.length - 1 ? prev + 1 : 0
+      );
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSlashSelectedIndex((prev) =>
+        prev > 0 ? prev - 1 : filteredMentionItems.length - 1
+      );
+    } else if (e.key === 'Enter') {
+      if (filteredMentionItems.length > 0 && filteredMentionItems[slashSelectedIndex]) {
+        e.preventDefault();
+        handleSelectMentionItem(filteredMentionItems[slashSelectedIndex]);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setIsSlashOpen(false);
+    }
+  };
+
+  // Character and word counts
+  const stats = useMemo(() => {
+    if (!editor) return { characters: 0, words: 0 };
+    const text = editor.getText();
+    const characters = text.length;
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    return { characters, words };
+  }, [editor?.getText()]);
+
+  if (!editor) {
+    return (
+      <div className="w-full h-48 bg-slate-50 animate-pulse rounded-lg border border-slate-200" />
+    );
+  }
+
+  return (
+    <div
+      ref={editorRef}
+      onKeyDown={handleEditorKeyDown}
+      className={`relative w-full border border-slate-200 rounded-lg bg-white overflow-hidden shadow-2xs focus-within:border-indigo-500 focus-within:ring-1.5 focus-within:ring-indigo-500/20 transition flex flex-col ${className}`}
+    >
+      {/* ============================================================ */}
+      {/* 1. UNIFIED FIXED TOP MAIN TOOLBAR (ICON-ONLY BUTTONS)         */}
+      {/* ============================================================ */}
+      {editable && (
+        <div
+          id="universal-rich-editor-toolbar"
+          className="px-2 py-1.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-1 select-none shrink-0"
+        >
+          {/* Action buttons left side */}
+          <div className="flex flex-wrap items-center gap-0.5">
+            {/* History: Undo / Redo */}
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().undo().run()}
+              disabled={!editor.can().undo()}
+              className="p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
+              title="실행 취소 (Ctrl+Z)"
+              aria-label="실행 취소"
+            >
+              <Undo className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().redo().run()}
+              disabled={!editor.can().redo()}
+              className="p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
+              title="다시 실행 (Ctrl+Y)"
+              aria-label="다시 실행"
+            >
+              <Redo className="w-3.5 h-3.5" />
+            </button>
+
+            <span className="w-px h-4 bg-slate-200 mx-1" />
+
+            {/* Headings */}
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                editor.isActive('heading', { level: 1 })
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="대제목 (H1)"
+              aria-label="대제목"
+            >
+              <Heading1 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                editor.isActive('heading', { level: 2 })
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="중제목 (H2)"
+              aria-label="중제목"
+            >
+              <Heading2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                editor.isActive('heading', { level: 3 })
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="소제목 (H3)"
+              aria-label="소제목"
+            >
+              <Heading3 className="w-3.5 h-3.5" />
+            </button>
+
+            <span className="w-px h-4 bg-slate-200 mx-1" />
+
+            {/* Basic Formatting: Bold, Italic, Strike, Code */}
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleBold().run()}
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                editor.isActive('bold')
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="굵게 (Ctrl+B)"
+              aria-label="굵게"
+            >
+              <Bold className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleItalic().run()}
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                editor.isActive('italic')
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="기울임 (Ctrl+I)"
+              aria-label="기울임"
+            >
+              <Italic className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleStrike().run()}
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                editor.isActive('strike')
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="취소선"
+              aria-label="취소선"
+            >
+              <Strikethrough className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleCode().run()}
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                editor.isActive('code')
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="인라인 코드"
+              aria-label="인라인 코드"
+            >
+              <Code className="w-3.5 h-3.5" />
+            </button>
+
+            <span className="w-px h-4 bg-slate-200 mx-1" />
+
+            {/* Lists & Quotes */}
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleBulletList().run()}
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                editor.isActive('bulletList')
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="글머리 기호 목록"
+              aria-label="글머리 기호 목록"
+            >
+              <List className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleOrderedList().run()}
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                editor.isActive('orderedList')
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="번호 매기기 목록"
+              aria-label="번호 매기기 목록"
+            >
+              <ListOrdered className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleBlockquote().run()}
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                editor.isActive('blockquote')
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="인용구 블록"
+              aria-label="인용구 블록"
+            >
+              <Quote className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                editor.isActive('codeBlock')
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="코드 블록"
+              aria-label="코드 블록"
+            >
+              <Code2 className="w-3.5 h-3.5" />
+            </button>
+
+            <span className="w-px h-4 bg-slate-200 mx-1" />
+
+            {/* Separator / Clear */}
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().setHorizontalRule().run()}
+              className="p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition cursor-pointer"
+              title="가로 구분선 삽입"
+              aria-label="가로 구분선"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
+              className="p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition cursor-pointer"
+              title="서식 지우기"
+              aria-label="서식 지우기"
+            >
+              <RemoveFormatting className="w-3.5 h-3.5" />
+            </button>
+
+            <span className="w-px h-4 bg-slate-200 mx-1" />
+
+            {/* Slash Mention Button */}
+            <button
+              type="button"
+              onClick={() => {
+                editor.chain().focus().insertContent('/').run();
+              }}
+              className="p-1.5 rounded-md text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 border border-indigo-200/60 transition cursor-pointer flex items-center justify-center"
+              title="데이터 멘션 삽입 ('/' 단축키: 참가자, 숙소, 장소, 거래처, 할 일)"
+              aria-label="데이터 멘션 삽입"
+            >
+              <AtSign className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Right side stats */}
+          <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono px-1">
+            <span>{stats.characters}자</span>
+            <span>·</span>
+            <span>{stats.words}단어</span>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* 2. UNIFIED INLINE BUBBLE MENU (FLOATING SELECTION MENU)       */}
+      {/* ============================================================ */}
+      {editable && (
+        <BubbleMenu
+          editor={editor}
+          className="flex items-center gap-0.5 p-1 bg-slate-900/95 backdrop-blur-md text-white rounded-lg shadow-xl border border-slate-700/60 select-none animate-in fade-in zoom-in-95 duration-100"
+        >
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleBold().run()}
+            className={`p-1.5 rounded hover:bg-slate-800 transition cursor-pointer ${
+              editor.isActive('bold') ? 'bg-indigo-600 text-white' : 'text-slate-200'
+            }`}
+            title="굵게 (Ctrl+B)"
+            aria-label="굵게"
+          >
+            <Bold className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleItalic().run()}
+            className={`p-1.5 rounded hover:bg-slate-800 transition cursor-pointer ${
+              editor.isActive('italic') ? 'bg-indigo-600 text-white' : 'text-slate-200'
+            }`}
+            title="기울임 (Ctrl+I)"
+            aria-label="기울임"
+          >
+            <Italic className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleStrike().run()}
+            className={`p-1.5 rounded hover:bg-slate-800 transition cursor-pointer ${
+              editor.isActive('strike') ? 'bg-indigo-600 text-white' : 'text-slate-200'
+            }`}
+            title="취소선"
+            aria-label="취소선"
+          >
+            <Strikethrough className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleCode().run()}
+            className={`p-1.5 rounded hover:bg-slate-800 transition cursor-pointer ${
+              editor.isActive('code') ? 'bg-indigo-600 text-white' : 'text-slate-200'
+            }`}
+            title="인라인 코드"
+            aria-label="인라인 코드"
+          >
+            <Code className="w-3.5 h-3.5" />
+          </button>
+
+          <span className="w-px h-4 bg-slate-700 mx-0.5" />
+
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+            className={`p-1.5 rounded hover:bg-slate-800 transition cursor-pointer ${
+              editor.isActive('heading', { level: 2 }) ? 'bg-indigo-600 text-white' : 'text-slate-200'
+            }`}
+            title="소제목 (H2)"
+            aria-label="소제목"
+          >
+            <Heading2 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleBulletList().run()}
+            className={`p-1.5 rounded hover:bg-slate-800 transition cursor-pointer ${
+              editor.isActive('bulletList') ? 'bg-indigo-600 text-white' : 'text-slate-200'
+            }`}
+            title="글머리 기호 목록"
+            aria-label="글머리 기호 목록"
+          >
+            <List className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleBlockquote().run()}
+            className={`p-1.5 rounded hover:bg-slate-800 transition cursor-pointer ${
+              editor.isActive('blockquote') ? 'bg-indigo-600 text-white' : 'text-slate-200'
+            }`}
+            title="인용구"
+            aria-label="인용구"
+          >
+            <Quote className="w-3.5 h-3.5" />
+          </button>
+        </BubbleMenu>
+      )}
+
+      {/* ============================================================ */}
+      {/* 3. TIPTAP EDITOR CONTENT CANVAS                               */}
+      {/* ============================================================ */}
+      <div
+        className="flex-1 overflow-y-auto custom-scrollbar bg-white transition-all duration-300 ease-out"
+        style={{ minHeight: isSlashOpen ? '480px' : minHeight }}
+      >
+        {!editable && (!content || content.trim() === '') ? (
+          <div className="py-10 text-center text-slate-400 text-xs">
+            {emptyMessage}
+          </div>
+        ) : (
+          <EditorContent editor={editor} />
+        )}
+      </div>
+
+      {/* ============================================================ */}
+      {/* 4. SLASH MENTION DROPDOWN OVERLAY                            */}
+      {/* ============================================================ */}
+      {isSlashOpen && editable && (
+        <SlashMentionDropdown
+          position={slashPosition}
+          currentCategory={slashCategory}
+          searchTerm={slashSearchTerm}
+          items={filteredMentionItems}
+          selectedIndex={slashSelectedIndex}
+          onSelectCategory={(cat) => {
+            setSlashCategory(cat);
+            setSlashSelectedIndex(0);
+          }}
+          onSelectItem={handleSelectMentionItem}
+          onClose={() => setIsSlashOpen(false)}
+        />
+      )}
+    </div>
+  );
+};

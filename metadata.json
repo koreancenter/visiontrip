@@ -1,0 +1,8 @@
+{
+  "name": "Remix 행사 관리 3단 캘린더 시스템",
+  "description": "교회 단기선교 및 비전트립을 위한 3단 계층형 사역 캘린더(월-주-일정) 및 선교 팀원, 선교관 숙소, 사역지 현지교회, 동역자, 준비과제·화물, 공문, 선교재정 통합 관리 시스템",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

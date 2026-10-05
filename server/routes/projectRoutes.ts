@@ -1,0 +1,135 @@
+import { Router, Request, Response } from 'express';
+import { store } from '../store';
+import { VisionTripProject } from '../../src/types';
+
+const router = Router();
+
+// GET all projects with summary stats
+router.get('/projects', (_req: Request, res: Response) => {
+  const projectsWithStats = store.projects.map((project) => {
+    const dataset = store.getDataset(project.id);
+    const totalEvents = dataset.events.length;
+    const totalAttendees = dataset.attendees.length;
+    const confirmedAttendees = dataset.attendees.filter(
+      (a) => a.status === '참여확정' || a.status === '현지합류'
+    ).length;
+    const totalTasks = dataset.tasks.length;
+    const completedTasks = dataset.tasks.filter((t) => t.status === '완료').length;
+    const totalBudgetIncome = dataset.budget.reduce((sum, b) => sum + (Number(b.income) || 0), 0);
+    const totalBudgetExpense = dataset.budget.reduce((sum, b) => sum + (Number(b.expense) || 0), 0);
+    const currentBudgetBalance = totalBudgetIncome - totalBudgetExpense;
+
+    return {
+      ...project,
+      isActive: project.id === store.activeProjectId,
+      stats: {
+        totalEvents,
+        totalAttendees,
+        confirmedAttendees,
+        totalTasks,
+        completedTasks,
+        totalBudgetIncome,
+        totalBudgetExpense,
+        currentBudgetBalance,
+      },
+    };
+  });
+
+  res.json({
+    activeProjectId: store.activeProjectId,
+    projects: projectsWithStats,
+  });
+});
+
+// GET active project
+router.get('/projects/active', (_req: Request, res: Response) => {
+  const active = store.getActiveProject();
+  res.json({
+    activeProjectId: store.activeProjectId,
+    project: active,
+  });
+});
+
+// POST create new project
+router.post('/projects', (req: Request, res: Response) => {
+  const { projectData, copyFromActive, activateNow } = req.body;
+  if (!projectData?.name) {
+    return res.status(400).json({ error: '프로젝트 명칭은 필수 입력값입니다.' });
+  }
+
+  const created = store.addProject(projectData as Partial<VisionTripProject>, Boolean(copyFromActive));
+  if (activateNow) {
+    store.setActiveProject(created.id);
+  }
+
+  res.status(201).json({
+    success: true,
+    message: '새로운 비전트립 프로젝트가 등록되었습니다.',
+    project: created,
+    activeProjectId: store.activeProjectId,
+  });
+});
+
+// POST activate project
+router.post('/projects/:id/activate', (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const activated = store.setActiveProject(id);
+    res.json({
+      success: true,
+      message: `'${activated.name}' 프로젝트가 활성화되었습니다.`,
+      activeProjectId: activated.id,
+      project: activated,
+    });
+  } catch (err: any) {
+    res.status(404).json({ error: err.message || '프로젝트를 찾을 수 없습니다.' });
+  }
+});
+
+// PUT update project
+router.put('/projects/:id', (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const updated = store.updateProject(id, req.body);
+    res.json({
+      success: true,
+      message: '프로젝트 정보가 수정되었습니다.',
+      project: updated,
+    });
+  } catch (err: any) {
+    res.status(404).json({ error: err.message || '프로젝트를 찾을 수 없습니다.' });
+  }
+});
+
+// DELETE project
+router.delete('/projects/:id', (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const result = store.deleteProject(id);
+    res.json({
+      success: true,
+      message: '프로젝트가 삭제되었습니다.',
+      newActiveId: result.newActiveId,
+    });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || '프로젝트 삭제에 실패했습니다.' });
+  }
+});
+
+// POST duplicate project
+router.post('/projects/:id/duplicate', (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { customName } = req.body;
+  try {
+    const duplicated = store.duplicateProject(id, customName);
+    res.status(201).json({
+      success: true,
+      message: `'${duplicated.name}' 프로젝트가 복제되었습니다.`,
+      project: duplicated,
+    });
+  } catch (err: any) {
+    res.status(404).json({ error: err.message || '프로젝트 복제 실패' });
+  }
+});
+
+export default router;
