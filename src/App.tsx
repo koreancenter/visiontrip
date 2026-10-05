@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { api, DashboardSummary, ProjectWithStats } from './services/api';
+import { offlineStorage } from './services/offlineStorage';
+import { useOfflineSync } from './hooks/useOfflineSync';
 import {
   ScheduleEvent,
   Attendee,
@@ -80,8 +82,9 @@ export default function App() {
   };
 
   // Load all data from backend API
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (showLoading = true) => {
     try {
+      if (showLoading) setLoading(true);
       setServerStatus('connecting');
       const [
         projData,
@@ -132,16 +135,71 @@ export default function App() {
         setAllUsers(usersData.users);
       }
       setServerStatus('connected');
+
+      // Persist fresh data to offline storage (IndexedDB)
+      await offlineStorage.saveAllData({
+        projects: projData.projects,
+        activeProjectId: projData.activeProjectId,
+        events: evts,
+        documents: docs,
+        attendees: atts,
+        accommodations: accs,
+        vehicles: vehs,
+        venues: vens,
+        vendors: vnds,
+        tasks: tsks,
+        budget: bgts,
+        summary: sum,
+        currentUser: userMe?.user,
+        allUsers: usersData?.users,
+      });
     } catch (err) {
-      console.error('Failed to load data from server:', err);
+      console.warn('[Offline Mode] Network unavailable; operating with local cached data:', err);
       setServerStatus('error');
     } finally {
       setLoading(false);
     }
   }, []);
 
+  const offlineSync = useOfflineSync(async () => {
+    await loadData(false);
+  });
+
+  // Hydrate immediately from offline storage in 0ms on initial mount
   useEffect(() => {
-    loadData();
+    let mounted = true;
+    async function initFromCache() {
+      try {
+        const cached = await offlineStorage.loadAllData();
+        if (!mounted) return;
+        if (cached.projects && cached.projects.length > 0) {
+          setProjects(cached.projects);
+          if (cached.activeProjectId) setActiveProjectId(cached.activeProjectId);
+          if (cached.events) setEvents(cached.events);
+          if (cached.documents) setDocuments(cached.documents);
+          if (cached.attendees) setAttendees(cached.attendees);
+          if (cached.accommodations) setAccommodations(cached.accommodations);
+          if (cached.vehicles) setVehicles(cached.vehicles);
+          if (cached.venues) setVenues(cached.venues);
+          if (cached.vendors) setVendors(cached.vendors);
+          if (cached.tasks) setTasks(cached.tasks);
+          if (cached.budget) setBudget(cached.budget);
+          if (cached.summary) setSummary(cached.summary);
+          if (cached.currentUser) setCurrentUser(cached.currentUser);
+          if (cached.allUsers) setAllUsers(cached.allUsers);
+          setLoading(false);
+        }
+      } catch (err) {
+        console.warn('Failed to load local offline cache:', err);
+      }
+      // Revalidate from backend in background without full blocking spinner
+      loadData(false);
+    }
+
+    initFromCache();
+    return () => {
+      mounted = false;
+    };
   }, [loadData]);
 
   // Auth & Permissions Handlers
@@ -271,36 +329,84 @@ export default function App() {
   const handleSaveEvent = async (eventData: Partial<ScheduleEvent>, isNew?: boolean) => {
     if (eventData.id && !isNew) {
       // Optimistic update
-      setEvents((prev) =>
-        prev.map((e) => (e.id === eventData.id ? ({ ...e, ...eventData } as ScheduleEvent) : e))
-      );
+      setEvents((prev) => {
+        const next = prev.map((e) => (e.id === eventData.id ? ({ ...e, ...eventData } as ScheduleEvent) : e));
+        offlineStorage.set(offlineStorage.KEYS.EVENTS, next);
+        return next;
+      });
       try {
+        if (!navigator.onLine) throw new Error('Offline');
         const updated = await api.updateEvent(eventData.id, eventData);
-        setEvents((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
+        setEvents((prev) => {
+          const next = prev.map((e) => (e.id === updated.id ? updated : e));
+          offlineStorage.set(offlineStorage.KEYS.EVENTS, next);
+          return next;
+        });
         api.getSummary().then(setSummary).catch(console.error);
         return updated;
       } catch (err) {
-        console.error('Failed to update event:', err);
+        console.warn('Network unavailable, queued event update to outbox:', err);
+        await offlineSync.enqueueAction({
+          description: `사역 일정 수정: ${eventData.title || eventData.id}`,
+          endpoint: `/api/events/${eventData.id}`,
+          method: 'PUT',
+          body: eventData,
+          entityType: 'event',
+          entityId: eventData.id,
+        });
+        return { ...eventData } as ScheduleEvent;
       }
     } else {
+      const tempId = eventData.id || `evt-offline-${Date.now()}`;
+      const tempEvent = { ...eventData, id: tempId } as ScheduleEvent;
+      setEvents((prev) => {
+        const next = [...prev, tempEvent];
+        offlineStorage.set(offlineStorage.KEYS.EVENTS, next);
+        return next;
+      });
       try {
+        if (!navigator.onLine) throw new Error('Offline');
         const created = await api.createEvent(eventData);
-        setEvents((prev) => [...prev, created]);
+        setEvents((prev) => {
+          const next = prev.map((e) => (e.id === tempId ? created : e));
+          offlineStorage.set(offlineStorage.KEYS.EVENTS, next);
+          return next;
+        });
         api.getSummary().then(setSummary).catch(console.error);
         return created;
       } catch (err) {
-        console.error('Failed to create event:', err);
+        console.warn('Network unavailable, queued event creation to outbox:', err);
+        await offlineSync.enqueueAction({
+          description: `사역 일정 등록: ${eventData.title || '새 일정'}`,
+          endpoint: '/api/events',
+          method: 'POST',
+          body: eventData,
+          entityType: 'event',
+        });
+        return tempEvent;
       }
     }
   };
 
   const handleDeleteEvent = async (id: string) => {
+    setEvents((prev) => {
+      const next = prev.filter((e) => e.id !== id);
+      offlineStorage.set(offlineStorage.KEYS.EVENTS, next);
+      return next;
+    });
     try {
+      if (!navigator.onLine) throw new Error('Offline');
       await api.deleteEvent(id);
-      setEvents((prev) => prev.filter((e) => e.id !== id));
       api.getSummary().then(setSummary).catch(console.error);
     } catch (err) {
-      console.error('Failed to delete event:', err);
+      console.warn('Network unavailable, queued event deletion to outbox:', err);
+      await offlineSync.enqueueAction({
+        description: `사역 일정 삭제 (${id})`,
+        endpoint: `/api/events/${id}`,
+        method: 'DELETE',
+        entityType: 'event',
+        entityId: id,
+      });
     }
   };
 
@@ -495,28 +601,127 @@ export default function App() {
 
   // Task handlers
   const handleAddTask = async (data: Partial<Task>) => {
-    const created = await api.createTask(data);
-    setTasks((prev) => [created, ...prev]);
-    loadData();
+    const tempId = data.id || `task-offline-${Date.now()}`;
+    const tempTask = {
+      id: tempId,
+      title: data.title || '',
+      category: data.category || '사전준비',
+      status: data.status || '대기',
+      dueDate: data.dueDate || '',
+      priority: data.priority || '보통',
+      ...data,
+    } as Task;
+
+    setTasks((prev) => {
+      const next = [tempTask, ...prev];
+      offlineStorage.set(offlineStorage.KEYS.TASKS, next);
+      return next;
+    });
+
+    try {
+      if (!navigator.onLine) throw new Error('Offline');
+      const created = await api.createTask(data);
+      setTasks((prev) => {
+        const next = prev.map((t) => (t.id === tempId ? created : t));
+        offlineStorage.set(offlineStorage.KEYS.TASKS, next);
+        return next;
+      });
+      loadData(false);
+    } catch (err) {
+      console.warn('Network unavailable, queued task creation to outbox:', err);
+      await offlineSync.enqueueAction({
+        description: `준비 과제 등록: ${data.title || '새 과제'}`,
+        endpoint: '/api/tasks',
+        method: 'POST',
+        body: data,
+        entityType: 'task',
+      });
+    }
   };
 
   const handleUpdateTask = async (id: string, data: Partial<Task>) => {
-    const updated = await api.updateTask(id, data);
-    setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
-    loadData();
+    setTasks((prev) => {
+      const next = prev.map((t) => (t.id === id ? { ...t, ...data } : t));
+      offlineStorage.set(offlineStorage.KEYS.TASKS, next);
+      return next;
+    });
+
+    try {
+      if (!navigator.onLine) throw new Error('Offline');
+      const updated = await api.updateTask(id, data);
+      setTasks((prev) => {
+        const next = prev.map((t) => (t.id === id ? updated : t));
+        offlineStorage.set(offlineStorage.KEYS.TASKS, next);
+        return next;
+      });
+      loadData(false);
+    } catch (err) {
+      console.warn('Network unavailable, queued task update to outbox:', err);
+      await offlineSync.enqueueAction({
+        description: `준비 과제 수정: ${data.title || id}`,
+        endpoint: `/api/tasks/${id}`,
+        method: 'PUT',
+        body: data,
+        entityType: 'task',
+        entityId: id,
+      });
+    }
   };
 
   const handleToggleTask = async (id: string) => {
-    const updated = await api.toggleTaskStatus(id);
-    setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
-    loadData();
+    setTasks((prev) => {
+      const next = prev.map((t) =>
+        t.id === id
+          ? { ...t, status: t.status === '완료' ? ('진행중' as const) : ('완료' as const) }
+          : t
+      );
+      offlineStorage.set(offlineStorage.KEYS.TASKS, next);
+      return next;
+    });
+
+    try {
+      if (!navigator.onLine) throw new Error('Offline');
+      const updated = await api.toggleTaskStatus(id);
+      setTasks((prev) => {
+        const next = prev.map((t) => (t.id === id ? updated : t));
+        offlineStorage.set(offlineStorage.KEYS.TASKS, next);
+        return next;
+      });
+      loadData(false);
+    } catch (err) {
+      console.warn('Network unavailable, queued task toggle to outbox:', err);
+      await offlineSync.enqueueAction({
+        description: `준비 과제 토글 (${id})`,
+        endpoint: `/api/tasks/${id}/toggle`,
+        method: 'PUT',
+        entityType: 'task',
+        entityId: id,
+      });
+    }
   };
 
   const handleDeleteTask = async (id: string) => {
     if (!confirm('이 할 일을 삭제하시겠습니까?')) return;
-    await api.deleteTask(id);
-    setTasks((prev) => prev.filter((t) => t.id !== id));
-    loadData();
+    setTasks((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      offlineStorage.set(offlineStorage.KEYS.TASKS, next);
+      return next;
+    });
+
+    try {
+      if (!navigator.onLine) throw new Error('Offline');
+      await api.deleteTask(id);
+      loadData(false);
+    } catch (err) {
+      console.warn('Network unavailable, queued task deletion to outbox:', err);
+      await offlineSync.enqueueAction({
+        description: `준비 과제 삭제 (${id})`,
+        endpoint: `/api/tasks/${id}`,
+        method: 'DELETE',
+        entityType: 'task',
+        entityId: id,
+      });
+    }
   };
 
   // Budget Handlers (예산 관리 - 엑셀 화면)
@@ -608,6 +813,10 @@ export default function App() {
         onOpenLogin={() => setIsLoginModalOpen(true)}
         onOpenSuperAdminRegister={() => setIsSuperAdminModalOpen(true)}
         onOpenPermissionsManage={() => setIsPermissionsModalOpen(true)}
+        isOnline={offlineSync.isOnline}
+        isSyncing={offlineSync.isSyncing}
+        pendingSyncCount={offlineSync.pendingCount}
+        onManualSync={offlineSync.syncNow}
       />
 
       {/* Metrics Summary Strip */}

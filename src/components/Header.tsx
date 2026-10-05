@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   UserPlus,
   LogIn,
+  WifiOff,
 } from 'lucide-react';
 import { MainTabType, VisionTripProject, UserAccount } from '../types';
 
@@ -31,6 +32,10 @@ interface HeaderProps {
   onOpenLogin?: () => void;
   onOpenSuperAdminRegister?: () => void;
   onOpenPermissionsManage?: () => void;
+  isOnline?: boolean;
+  isSyncing?: boolean;
+  pendingSyncCount?: number;
+  onManualSync?: () => void;
 }
 
 export function Header({
@@ -45,6 +50,10 @@ export function Header({
   onOpenLogin,
   onOpenSuperAdminRegister,
   onOpenPermissionsManage,
+  isOnline = true,
+  isSyncing = false,
+  pendingSyncCount = 0,
+  onManualSync,
 }: HeaderProps) {
   const tabs: { id: MainTabType; label: string; icon: typeof Calendar }[] = [
     { id: 'projects', label: '프로젝트 관리', icon: FolderKanban },
@@ -203,9 +212,33 @@ export function Header({
               </button>
             )}
 
-            {/* Server Status Indicator */}
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium bg-slate-800/80 border border-slate-700/80">
-              {serverStatus === 'connected' ? (
+            {/* Network & Offline Status Indicator */}
+            <div
+              className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium border transition ${
+                !isOnline
+                  ? 'bg-amber-950/60 border-amber-700/60 text-amber-300'
+                  : serverStatus === 'connected'
+                  ? 'bg-slate-800/80 border-slate-700/80 text-emerald-400'
+                  : serverStatus === 'connecting'
+                  ? 'bg-slate-800/80 border-slate-700/80 text-amber-400'
+                  : 'bg-amber-950/40 border-amber-800/50 text-amber-300'
+              }`}
+              title={
+                !isOnline
+                  ? '오프라인 모드: 네트워크가 연결되지 않아 로컬 저장소 데이터로 작동 중입니다.'
+                  : serverStatus === 'connected'
+                  ? '서버와 실시간 연동 중'
+                  : serverStatus === 'connecting'
+                  ? '서버와 동기화 중...'
+                  : '로컬 데이터로 작동 중'
+              }
+            >
+              {!isOnline ? (
+                <>
+                  <WifiOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="text-amber-400 text-[10px] font-semibold hidden sm:inline">오프라인</span>
+                </>
+              ) : serverStatus === 'connected' ? (
                 <>
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span className="text-emerald-400 text-[10px] hidden sm:inline">연동됨</span>
@@ -217,11 +250,50 @@ export function Header({
                 </>
               ) : (
                 <>
-                  <AlertCircle className="w-3 h-3 text-rose-400" />
-                  <span className="text-rose-400 text-[10px]">오프라인</span>
+                  <AlertCircle className="w-3 h-3 text-amber-400" />
+                  <span className="text-amber-400 text-[10px]">로컬모드</span>
                 </>
               )}
             </div>
+
+            {/* Manual Sync Icon-Only Button with Pending Outbox Count */}
+            {onManualSync && (
+              <button
+                type="button"
+                id="manual-offline-sync-btn"
+                onClick={onManualSync}
+                disabled={isSyncing || (!isOnline && pendingSyncCount === 0)}
+                className="relative p-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition cursor-pointer disabled:opacity-40 flex items-center justify-center"
+                title={
+                  isSyncing
+                    ? '서버와 데이터 동기화 진행 중...'
+                    : !isOnline
+                    ? `현재 오프라인 상태입니다 (${pendingSyncCount}건의 대기 변경사항)`
+                    : pendingSyncCount > 0
+                    ? `${pendingSyncCount}건의 오프라인 변경사항을 서버와 동기화`
+                    : '서버와 최신 데이터 동기화'
+                }
+                aria-label={
+                  isSyncing
+                    ? '서버와 데이터 동기화 진행 중...'
+                    : !isOnline
+                    ? `현재 오프라인 상태입니다 (${pendingSyncCount}건의 대기 변경사항)`
+                    : pendingSyncCount > 0
+                    ? `${pendingSyncCount}건의 오프라인 변경사항을 서버와 동기화`
+                    : '서버와 최신 데이터 동기화'
+                }
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-teal-400 ${isSyncing ? 'animate-spin' : ''}`} />
+                {pendingSyncCount > 0 && (
+                  <span
+                    className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-500 text-slate-950 font-bold text-[9px] flex items-center justify-center ring-2 ring-slate-900"
+                    title={`${pendingSyncCount}개의 동기화 대기 항목`}
+                  >
+                    {pendingSyncCount > 9 ? '9+' : pendingSyncCount}
+                  </span>
+                )}
+              </button>
+            )}
 
             {/* Reset Seed Button */}
             <button

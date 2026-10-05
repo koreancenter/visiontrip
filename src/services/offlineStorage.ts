@@ -1,0 +1,230 @@
+import { get, set, del } from 'idb-keyval';
+
+export interface QueuedMutation {
+  id: string;
+  timestamp: number;
+  description: string;
+  endpoint: string;
+  method: 'POST' | 'PUT' | 'DELETE';
+  body?: any;
+  entityType: string;
+  entityId?: string;
+  retryCount?: number;
+}
+
+const STORAGE_KEYS = {
+  PROJECTS: 'vt_projects',
+  ACTIVE_PROJECT_ID: 'vt_activeProjectId',
+  EVENTS: 'vt_events',
+  DOCUMENTS: 'vt_documents',
+  ATTENDEES: 'vt_attendees',
+  ACCOMMODATIONS: 'vt_accommodations',
+  VEHICLES: 'vt_vehicles',
+  VENUES: 'vt_venues',
+  VENDORS: 'vt_vendors',
+  TASKS: 'vt_tasks',
+  BUDGET: 'vt_budget',
+  SUMMARY: 'vt_summary',
+  CURRENT_USER: 'vt_currentUser',
+  ALL_USERS: 'vt_allUsers',
+  MUTATIONS_QUEUE: 'vt_mutations_queue',
+  LAST_SYNC: 'vt_last_sync_timestamp',
+};
+
+// Safe fallback to localStorage if IndexedDB is blocked
+async function safeGet<T>(key: string): Promise<T | null> {
+  try {
+    const val = await get<T>(key);
+    if (val !== undefined && val !== null) return val;
+  } catch (err) {
+    console.warn(`[OfflineStorage] idb get failed for ${key}, falling back to localStorage`, err);
+  }
+
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function safeSet<T>(key: string, value: T): Promise<void> {
+  try {
+    await set(key, value);
+  } catch (err) {
+    console.warn(`[OfflineStorage] idb set failed for ${key}, falling back to localStorage`, err);
+  }
+
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // quota exceeded or storage disabled
+  }
+}
+
+async function safeDel(key: string): Promise<void> {
+  try {
+    await del(key);
+  } catch (err) {
+    console.warn(`[OfflineStorage] idb del failed for ${key}`, err);
+  }
+
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+}
+
+export const offlineStorage = {
+  KEYS: STORAGE_KEYS,
+
+  async get<T>(key: string): Promise<T | null> {
+    return safeGet<T>(key);
+  },
+
+  async set<T>(key: string, value: T): Promise<void> {
+    return safeSet<T>(key, value);
+  },
+
+  async delete(key: string): Promise<void> {
+    return safeDel(key);
+  },
+
+  // Save all main datasets at once
+  async saveAllData(data: {
+    projects?: any[];
+    activeProjectId?: string;
+    events?: any[];
+    documents?: any[];
+    attendees?: any[];
+    accommodations?: any[];
+    vehicles?: any[];
+    venues?: any[];
+    vendors?: any[];
+    tasks?: any[];
+    budget?: any[];
+    summary?: any;
+    currentUser?: any;
+    allUsers?: any[];
+  }): Promise<void> {
+    const promises: Promise<void>[] = [];
+    if (data.projects !== undefined) promises.push(safeSet(STORAGE_KEYS.PROJECTS, data.projects));
+    if (data.activeProjectId !== undefined) promises.push(safeSet(STORAGE_KEYS.ACTIVE_PROJECT_ID, data.activeProjectId));
+    if (data.events !== undefined) promises.push(safeSet(STORAGE_KEYS.EVENTS, data.events));
+    if (data.documents !== undefined) promises.push(safeSet(STORAGE_KEYS.DOCUMENTS, data.documents));
+    if (data.attendees !== undefined) promises.push(safeSet(STORAGE_KEYS.ATTENDEES, data.attendees));
+    if (data.accommodations !== undefined) promises.push(safeSet(STORAGE_KEYS.ACCOMMODATIONS, data.accommodations));
+    if (data.vehicles !== undefined) promises.push(safeSet(STORAGE_KEYS.VEHICLES, data.vehicles));
+    if (data.venues !== undefined) promises.push(safeSet(STORAGE_KEYS.VENUES, data.venues));
+    if (data.vendors !== undefined) promises.push(safeSet(STORAGE_KEYS.VENDORS, data.vendors));
+    if (data.tasks !== undefined) promises.push(safeSet(STORAGE_KEYS.TASKS, data.tasks));
+    if (data.budget !== undefined) promises.push(safeSet(STORAGE_KEYS.BUDGET, data.budget));
+    if (data.summary !== undefined) promises.push(safeSet(STORAGE_KEYS.SUMMARY, data.summary));
+    if (data.currentUser !== undefined) promises.push(safeSet(STORAGE_KEYS.CURRENT_USER, data.currentUser));
+    if (data.allUsers !== undefined) promises.push(safeSet(STORAGE_KEYS.ALL_USERS, data.allUsers));
+
+    promises.push(safeSet(STORAGE_KEYS.LAST_SYNC, Date.now()));
+    await Promise.all(promises);
+  },
+
+  // Load all cached data in 0ms
+  async loadAllData(): Promise<{
+    projects: any[] | null;
+    activeProjectId: string | null;
+    events: any[] | null;
+    documents: any[] | null;
+    attendees: any[] | null;
+    accommodations: any[] | null;
+    vehicles: any[] | null;
+    venues: any[] | null;
+    vendors: any[] | null;
+    tasks: any[] | null;
+    budget: any[] | null;
+    summary: any | null;
+    currentUser: any | null;
+    allUsers: any[] | null;
+    lastSync: number | null;
+  }> {
+    const [
+      projects,
+      activeProjectId,
+      events,
+      documents,
+      attendees,
+      accommodations,
+      vehicles,
+      venues,
+      vendors,
+      tasks,
+      budget,
+      summary,
+      currentUser,
+      allUsers,
+      lastSync,
+    ] = await Promise.all([
+      safeGet<any[]>(STORAGE_KEYS.PROJECTS),
+      safeGet<string>(STORAGE_KEYS.ACTIVE_PROJECT_ID),
+      safeGet<any[]>(STORAGE_KEYS.EVENTS),
+      safeGet<any[]>(STORAGE_KEYS.DOCUMENTS),
+      safeGet<any[]>(STORAGE_KEYS.ATTENDEES),
+      safeGet<any[]>(STORAGE_KEYS.ACCOMMODATIONS),
+      safeGet<any[]>(STORAGE_KEYS.VEHICLES),
+      safeGet<any[]>(STORAGE_KEYS.VENUES),
+      safeGet<any[]>(STORAGE_KEYS.VENDORS),
+      safeGet<any[]>(STORAGE_KEYS.TASKS),
+      safeGet<any[]>(STORAGE_KEYS.BUDGET),
+      safeGet<any>(STORAGE_KEYS.SUMMARY),
+      safeGet<any>(STORAGE_KEYS.CURRENT_USER),
+      safeGet<any[]>(STORAGE_KEYS.ALL_USERS),
+      safeGet<number>(STORAGE_KEYS.LAST_SYNC),
+    ]);
+
+    return {
+      projects,
+      activeProjectId,
+      events,
+      documents,
+      attendees,
+      accommodations,
+      vehicles,
+      venues,
+      vendors,
+      tasks,
+      budget,
+      summary,
+      currentUser,
+      allUsers,
+      lastSync,
+    };
+  },
+
+  // Outbox / Mutation Queue Management
+  async getQueuedMutations(): Promise<QueuedMutation[]> {
+    const list = await safeGet<QueuedMutation[]>(STORAGE_KEYS.MUTATIONS_QUEUE);
+    return Array.isArray(list) ? list : [];
+  },
+
+  async enqueueMutation(mutation: Omit<QueuedMutation, 'id' | 'timestamp' | 'retryCount'>): Promise<QueuedMutation> {
+    const list = await this.getQueuedMutations();
+    const newMutation: QueuedMutation = {
+      ...mutation,
+      id: `mut-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      timestamp: Date.now(),
+      retryCount: 0,
+    };
+    list.push(newMutation);
+    await safeSet(STORAGE_KEYS.MUTATIONS_QUEUE, list);
+    return newMutation;
+  },
+
+  async removeMutation(id: string): Promise<void> {
+    const list = await this.getQueuedMutations();
+    const updated = list.filter((m) => m.id !== id);
+    await safeSet(STORAGE_KEYS.MUTATIONS_QUEUE, updated);
+  },
+
+  async clearMutations(): Promise<void> {
+    await safeSet(STORAGE_KEYS.MUTATIONS_QUEUE, []);
+  },
+};
