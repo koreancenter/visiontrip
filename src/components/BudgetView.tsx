@@ -172,20 +172,9 @@ export function BudgetView({
         }
       />
 
-      {/* Spreadsheet Container */}
+      {/* Spreadsheet / Ledger Container */}
       <div className="bg-white border border-slate-300 rounded-lg shadow-xs overflow-hidden">
-        {/* Excel Formula & Cell Coordinate Bar */}
-        <div className="bg-slate-50 border-b border-slate-300 px-4 py-2 flex items-center gap-3 text-xs text-slate-700">
-          <div className="flex items-center gap-1 font-mono font-semibold px-2 py-1 bg-white border border-slate-300 rounded shadow-2xs min-w-16 text-center text-slate-800">
-            {selectedCell ? `${selectedCell.colKey}${selectedCell.rowIdx + 1}` : 'A1'}
-          </div>
-          <div className="text-slate-400 font-serif italic select-none">fx</div>
-          <div className="flex-1 font-mono px-2.5 py-1 bg-white border border-slate-300 rounded text-slate-600 truncate">
-            =SUM(C2:C{sortedWithBalance.length + 1}) - SUM(D2:D{sortedWithBalance.length + 1}) = 잔액 ₩{formatCurrency(totals.netBalance)}
-          </div>
-        </div>
-
-        {/* 2. Visual KPI Stats, Health Ratio & Charts */}
+        {/* 1. Visual KPI Stats & Mobile-Optimized Collapsible Analytics */}
         <BudgetStats
           budget={budget}
           totals={totals}
