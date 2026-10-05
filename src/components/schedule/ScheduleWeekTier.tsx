@@ -182,8 +182,8 @@ export function ScheduleWeekTier({
                         {day.dateStr.slice(5).replace('-', '월 ')}일 ({dayName}요일)
                       </span>
                       {day.isToday && (
-                        <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200/60">
-                          오늘
+                        <span className="text-[10px] font-semibold text-slate-900">
+                          · 오늘
                         </span>
                       )}
                     </div>
@@ -270,8 +270,8 @@ export function ScheduleWeekTier({
                       >
                         <div className="flex items-center gap-1.5 min-w-0 flex-1">
                           <GripVertical className="w-3 h-3 text-slate-300 group-hover:text-slate-500 shrink-0" />
-                          <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 group-hover:bg-slate-200/80 group-hover:text-slate-800 shrink-0 border border-slate-200/60">
-                            [{e.startTime}]
+                          <span className="text-[10px] font-mono tabular-nums font-medium text-slate-500 group-hover:text-slate-800 shrink-0">
+                            {e.startTime}
                           </span>
                           <span className="truncate font-medium text-slate-800 group-hover:text-slate-950 flex-1">
                             {e.title}

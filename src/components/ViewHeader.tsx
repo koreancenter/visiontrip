@@ -28,34 +28,40 @@ export function ViewHeader({
   return (
     <div
       id={id}
-      className="bg-white rounded-lg border border-slate-200/90 px-3 py-1.5 shadow-2xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 min-h-[42px]"
+      className="bg-white rounded-xl border border-slate-200/80 px-3.5 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.02)] flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 min-h-[44px]"
     >
       {/* Left: Icon, Title, Badge, and optional Subtitle */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-7 h-7 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 border border-slate-200/80">
-          <Icon className="w-3.5 h-3.5" />
+        <div className="w-7 h-7 rounded-lg bg-slate-50 text-slate-700 flex items-center justify-center shrink-0 border border-slate-200/80">
+          <Icon className="w-3.5 h-3.5 text-slate-600" />
         </div>
         <div className="flex items-center gap-2 min-w-0">
-          <h2 className="text-sm font-bold text-slate-800 tracking-tight whitespace-nowrap">
+          <h2 className="text-sm font-semibold text-slate-900 tracking-tight whitespace-nowrap">
             {title}
           </h2>
           {badge && (
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/70 whitespace-nowrap">
-              {badge}
-            </span>
+            <>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span className="text-xs font-medium text-slate-500 font-mono tabular-nums whitespace-nowrap">
+                {badge}
+              </span>
+            </>
           )}
           {subtitle && (
-            <span className="hidden xl:inline text-xs text-slate-400 font-normal truncate">
-              · {subtitle}
-            </span>
+            <>
+              <span aria-hidden="true" className="text-slate-300 hidden xl:inline">·</span>
+              <span className="hidden xl:inline text-xs text-slate-400 font-normal truncate">
+                {subtitle}
+              </span>
+            </>
           )}
         </div>
       </div>
 
       {/* Right: Quick KPI chips & Action buttons */}
-      <div className="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
+      <div className="flex items-center gap-2.5 shrink-0 ml-auto sm:ml-0">
         {stats && (
-          <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200/60">
+          <div className="flex items-center gap-1.5 text-xs text-slate-600 font-mono tabular-nums">
             {stats}
           </div>
         )}

@@ -213,7 +213,7 @@ export function BudgetTable({
             <p>검색 조건에 맞는 전표가 없습니다.</p>
           </div>
         ) : (
-          filteredItems.map((item, rowIdx) => {
+          filteredItems.map((item) => {
             const isIncome = Number(item.income) > 0;
             const amount = isIncome ? item.income : item.expense;
 
@@ -223,28 +223,29 @@ export function BudgetTable({
                 className="p-3 hover:bg-slate-50/80 transition flex items-start justify-between gap-3 text-xs"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[11px] font-mono text-slate-400">{item.date}</span>
-                    <span className="text-[10px] px-1.5 py-0.2 rounded font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                  <div className="flex items-center gap-1.5 mb-1 text-slate-500 text-xs">
+                    <span className="font-mono tabular-nums text-slate-400">{item.date}</span>
+                    <span aria-hidden="true" className="text-slate-300">·</span>
+                    <span className="font-medium text-slate-600">
                       {item.category || (isIncome ? '수입' : '지출')}
                     </span>
                   </div>
 
-                  <p className="font-bold text-slate-900 text-sm truncate">{item.description}</p>
+                  <p className="font-semibold text-slate-900 text-sm truncate">{item.description}</p>
                   {item.remarks && (
-                    <p className="text-[11px] text-slate-500 mt-0.5 truncate">{item.remarks}</p>
+                    <p className="text-[11px] text-slate-400 mt-0.5 truncate">{item.remarks}</p>
                   )}
                 </div>
 
                 <div className="text-right shrink-0">
                   <p
-                    className={`font-mono font-bold text-sm ${
+                    className={`font-mono tabular-nums font-semibold text-sm ${
                       isIncome ? 'text-emerald-700' : 'text-rose-600'
                     }`}
                   >
                     {isIncome ? `+₩${formatCurrency(amount)}` : `-₩${formatCurrency(amount)}`}
                   </p>
-                  <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                  <p className="text-[10px] text-slate-400 font-mono tabular-nums mt-0.5">
                     잔액 ₩{formatCurrency(item.calculatedBalance ?? item.balance ?? 0)}
                   </p>
 
@@ -279,29 +280,23 @@ export function BudgetTable({
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse select-text text-xs">
           <thead>
-            <tr className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200 text-xs">
-              <th className="w-12 px-2.5 py-2 text-center border-r border-slate-200">#</th>
-              <th className="w-28 px-3 py-2 border-r border-slate-200">일자</th>
-              <th className="w-28 px-3 py-2 border-r border-slate-200">항목</th>
-              <th className="px-4 py-2 border-r border-slate-200">내역</th>
-              <th className="w-32 px-3 py-2 border-r border-slate-200 text-right text-emerald-800">
-                수입 (₩)
-              </th>
-              <th className="w-32 px-3 py-2 border-r border-slate-200 text-right text-rose-800">
-                지출 (₩)
-              </th>
-              <th className="w-32 px-3 py-2 border-r border-slate-200 text-right text-slate-900 bg-slate-100/70">
-                잔액 (₩)
-              </th>
-              <th className="w-40 px-3 py-2 border-r border-slate-200">비고</th>
-              <th className="w-20 px-2 py-2 text-center">관리</th>
+            <tr className="bg-slate-50/80 text-slate-600 font-medium border-b border-slate-200/80 text-xs">
+              <th className="w-12 px-3 py-2.5 text-center">#</th>
+              <th className="w-28 px-3 py-2.5">일자</th>
+              <th className="w-28 px-3 py-2.5">항목</th>
+              <th className="px-4 py-2.5">내역</th>
+              <th className="w-32 px-3 py-2.5 text-right font-mono">수입 (₩)</th>
+              <th className="w-32 px-3 py-2.5 text-right font-mono">지출 (₩)</th>
+              <th className="w-32 px-3 py-2.5 text-right font-mono text-slate-900">잔액 (₩)</th>
+              <th className="w-40 px-3 py-2.5">비고</th>
+              <th className="w-20 px-2 py-2.5 text-center">관리</th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-slate-100">
             {filteredItems.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-12 text-center text-slate-400 bg-slate-50">
+                <td colSpan={9} className="py-12 text-center text-slate-400 bg-white">
                   <FileSpreadsheet className="w-8 h-8 mx-auto mb-2 text-slate-300" />
                   <p className="text-sm font-medium">검색 조건에 맞는 예산 내역이 없습니다.</p>
                 </td>
@@ -312,66 +307,66 @@ export function BudgetTable({
 
                 if (isEditing) {
                   return (
-                    <tr key={item.id} className="bg-amber-50/70 border-b border-amber-300">
-                      <td className="px-2 py-2 text-center text-slate-400 font-mono bg-slate-50 border-r border-slate-200">
+                    <tr key={item.id} className="bg-amber-50/50 border-b border-amber-200">
+                      <td className="px-3 py-2 text-center text-slate-400 font-mono">
                         {rowIdx + 1}
                       </td>
 
-                      <td className="px-2 py-1.5 border-r border-slate-200">
+                      <td className="px-2 py-1.5">
                         <input
                           type="date"
                           value={editForm.date || ''}
                           onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
-                          className="w-full px-2 py-1 bg-white border border-amber-400 rounded text-xs text-slate-800"
+                          className="w-full px-2 py-1 bg-white border border-amber-300 rounded text-xs text-slate-800"
                         />
                       </td>
 
-                      <td className="px-2 py-1.5 border-r border-slate-200">
+                      <td className="px-2 py-1.5">
                         <input
                           type="text"
                           value={editForm.category || ''}
                           onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
-                          className="w-full px-2 py-1 bg-white border border-amber-400 rounded text-xs text-slate-800"
+                          className="w-full px-2 py-1 bg-white border border-amber-300 rounded text-xs text-slate-800"
                         />
                       </td>
 
-                      <td className="px-2 py-1.5 border-r border-slate-200">
+                      <td className="px-2 py-1.5">
                         <input
                           type="text"
                           value={editForm.description || ''}
                           onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                          className="w-full px-2 py-1 bg-white border border-amber-400 rounded text-xs text-slate-800"
+                          className="w-full px-2 py-1 bg-white border border-amber-300 rounded text-xs text-slate-800"
                         />
                       </td>
 
-                      <td className="px-2 py-1.5 border-r border-slate-200">
+                      <td className="px-2 py-1.5">
                         <input
                           type="text"
                           value={editForm.income || ''}
                           onChange={(e) => setEditForm({ ...editForm, income: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })}
-                          className="w-full px-2 py-1 bg-white border border-amber-400 rounded text-xs text-emerald-700 font-mono text-right"
+                          className="w-full px-2 py-1 bg-white border border-amber-300 rounded text-xs text-emerald-700 font-mono text-right"
                         />
                       </td>
 
-                      <td className="px-2 py-1.5 border-r border-slate-200">
+                      <td className="px-2 py-1.5">
                         <input
                           type="text"
                           value={editForm.expense || ''}
                           onChange={(e) => setEditForm({ ...editForm, expense: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })}
-                          className="w-full px-2 py-1 bg-white border border-amber-400 rounded text-xs text-rose-700 font-mono text-right"
+                          className="w-full px-2 py-1 bg-white border border-amber-300 rounded text-xs text-rose-700 font-mono text-right"
                         />
                       </td>
 
-                      <td className="px-3 py-1.5 border-r border-slate-200 text-right font-mono text-slate-500">
+                      <td className="px-3 py-1.5 text-right font-mono tabular-nums text-slate-500">
                         ₩{formatCurrency(item.calculatedBalance ?? item.balance ?? 0)}
                       </td>
 
-                      <td className="px-2 py-1.5 border-r border-slate-200">
+                      <td className="px-2 py-1.5">
                         <input
                           type="text"
                           value={editForm.remarks || ''}
                           onChange={(e) => setEditForm({ ...editForm, remarks: e.target.value })}
-                          className="w-full px-2 py-1 bg-white border border-amber-400 rounded text-xs text-slate-800"
+                          className="w-full px-2 py-1 bg-white border border-amber-300 rounded text-xs text-slate-800"
                         />
                       </td>
 
@@ -380,7 +375,7 @@ export function BudgetTable({
                           <button
                             type="button"
                             onClick={() => handleSaveEdit(item.id)}
-                            className="p-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+                            className="p-1 rounded bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
                             title="수정사항 저장"
                             aria-label="수정사항 저장"
                           >
@@ -404,48 +399,46 @@ export function BudgetTable({
                 return (
                   <tr
                     key={item.id}
-                    className="hover:bg-slate-50/80 transition"
+                    className="hover:bg-slate-50/70 transition"
                   >
-                    <td className="px-2.5 py-2 text-center text-slate-400 font-mono border-r border-slate-200">
+                    <td className="px-3 py-2.5 text-center text-slate-400 font-mono text-[11px]">
                       {rowIdx + 1}
                     </td>
 
-                    <td className="px-3 py-2 font-mono text-slate-600 border-r border-slate-200">
+                    <td className="px-3 py-2.5 font-mono tabular-nums text-slate-600">
                       {item.date}
                     </td>
 
-                    <td className="px-3 py-2 border-r border-slate-200">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
-                        {item.category || (Number(item.income) > 0 ? '수입' : '지출')}
-                      </span>
+                    <td className="px-3 py-2.5 text-slate-600 font-medium">
+                      {item.category || (Number(item.income) > 0 ? '수입' : '지출')}
                     </td>
 
-                    <td className="px-4 py-2 font-medium text-slate-900 border-r border-slate-200">
+                    <td className="px-4 py-2.5 font-medium text-slate-900">
                       {item.description}
                     </td>
 
-                    <td className="px-3 py-2 text-right font-mono font-semibold text-emerald-700 border-r border-slate-200">
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums font-semibold text-emerald-700">
                       {item.income ? `+₩${formatCurrency(item.income)}` : '-'}
                     </td>
 
-                    <td className="px-3 py-2 text-right font-mono font-semibold text-rose-600 border-r border-slate-200">
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums font-semibold text-rose-600">
                       {item.expense ? `-₩${formatCurrency(item.expense)}` : '-'}
                     </td>
 
-                    <td className="px-3 py-2 text-right font-mono font-bold text-slate-900 bg-slate-50/70 border-r border-slate-200">
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums font-semibold text-slate-900">
                       ₩{formatCurrency(item.calculatedBalance ?? item.balance ?? 0)}
                     </td>
 
-                    <td className="px-3 py-2 text-slate-500 border-r border-slate-200 truncate max-w-xs">
+                    <td className="px-3 py-2.5 text-slate-500 truncate max-w-xs">
                       {item.remarks || '-'}
                     </td>
 
-                    <td className="px-2 py-2 text-center">
+                    <td className="px-2 py-2.5 text-center">
                       <div className="flex items-center justify-center gap-1">
                         <button
                           type="button"
                           onClick={() => handleStartEdit(item)}
-                          className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                          className="p-1 rounded text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer"
                           title="수정"
                           aria-label="수정"
                         >

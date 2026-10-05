@@ -817,35 +817,30 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
               />
             </div>
 
-            {/* Event Metadata Preview Bar */}
-            <div className="shrink-0 flex items-center gap-2.5 flex-wrap text-xs bg-slate-50/90 px-3.5 py-2.5 rounded-lg border border-slate-200/80">
-              <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span>{parsedData.date || selectedDate}</span>
-              </div>
-              <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span>
-                  {parsedData.startTime || '10:00'} ~ {parsedData.endTime || '11:00'}
-                </span>
-              </div>
+            {/* Event Metadata Preview Bar - Zero-Pill Editorial Typography */}
+            <div className="shrink-0 flex items-center gap-2 flex-wrap text-xs text-slate-500 font-medium py-1">
+              <span className="font-mono tabular-nums text-slate-700">{parsedData.date || selectedDate}</span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span className="font-mono tabular-nums text-slate-700">
+                {parsedData.startTime || '10:00'} ~ {parsedData.endTime || '11:00'}
+              </span>
               {parsedData.location && (
-                <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span>{parsedData.location}</span>
-                </div>
+                <>
+                  <span aria-hidden="true" className="text-slate-300">·</span>
+                  <span className="text-slate-800">@{parsedData.location}</span>
+                </>
               )}
               {parsedData.category && (
-                <div className="flex items-center gap-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200/70">
-                  <Tag className="w-3 h-3 text-slate-400 shrink-0" />
-                  <span>{parsedData.category}</span>
-                </div>
+                <>
+                  <span aria-hidden="true" className="text-slate-300">·</span>
+                  <span className="text-slate-600">#{parsedData.category}</span>
+                </>
               )}
               {parsedData.assignedStaff && (
-                <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                  <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span>{parsedData.assignedStaff}</span>
-                </div>
+                <>
+                  <span aria-hidden="true" className="text-slate-300">·</span>
+                  <span className="text-slate-500">담당: {parsedData.assignedStaff}</span>
+                </>
               )}
             </div>
 
