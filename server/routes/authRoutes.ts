@@ -200,4 +200,13 @@ router.post('/auth/switch-user', (req: Request, res: Response) => {
   });
 });
 
+// 10. POST Logout
+router.post('/auth/logout', (_req: Request, res: Response) => {
+  store.currentUserId = '';
+  res.json({
+    success: true,
+    message: '로그아웃되었습니다.',
+  });
+});
+
 export default router;

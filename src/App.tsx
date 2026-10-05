@@ -32,6 +32,7 @@ import { VendorsView } from './components/VendorsView';
 import { TasksView } from './components/TasksView';
 import { BudgetView } from './components/BudgetView';
 import { MobileConciergeView } from './components/mobile/MobileConciergeView';
+import { LoginView } from './components/auth/LoginView';
 import { UnsavedChangesModal } from './components/UnsavedChangesModal';
 import { ProjectSelectorModal } from './components/ProjectSelectorModal';
 import { LoginModal } from './components/LoginModal';
@@ -71,6 +72,7 @@ export default function App() {
     return false;
   });
   const [viewModeOverride, setViewModeOverride] = useState<'mobile' | 'desktop' | null>(null);
+  const [isGuestMode, setIsGuestMode] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -294,18 +296,31 @@ export default function App() {
   const handleLogin = async (identifier: string, password?: string) => {
     const res = await api.login(identifier, password);
     setCurrentUser(res.user);
+    setIsGuestMode(false);
+    if (res.user.role === 'TEAM_MEMBER') {
+      setViewModeOverride('mobile');
+    } else if (!isMobileScreen) {
+      setViewModeOverride('desktop');
+    }
     await loadData();
   };
 
   const handleFastSwitch = async (userId: string) => {
     const res = await api.switchUser(userId);
     setCurrentUser(res.user);
+    setIsGuestMode(false);
+    if (res.user.role === 'TEAM_MEMBER') {
+      setViewModeOverride('mobile');
+    } else if (!isMobileScreen) {
+      setViewModeOverride('desktop');
+    }
     await loadData();
   };
 
   const handleRegisterSuperAdmin = async (data: Partial<UserAccount>) => {
     const res = await api.registerSuperAdmin(data);
     setCurrentUser(res.user);
+    setIsGuestMode(false);
     await loadData();
   };
 
@@ -330,12 +345,15 @@ export default function App() {
     await loadData();
   };
 
-  const handleLogout = () => {
-    if (allUsers.length > 0) {
-      const normalUser = allUsers.find((u) => u.role === 'TEAM_MEMBER') || allUsers[0];
-      handleFastSwitch(normalUser.id);
+  const handleLogout = async () => {
+    try {
+      await api.logout().catch(() => null);
+    } finally {
+      setCurrentUser(null);
+      setIsGuestMode(false);
+      setViewModeOverride(null);
+      await offlineStorage.delete(offlineStorage.KEYS.CURRENT_USER);
     }
-    setIsLoginModalOpen(true);
   };
 
   // Project Management Handlers
@@ -886,6 +904,30 @@ export default function App() {
     api.getSummary().then(setSummary).catch(console.error);
   };
 
+  // Dedicated Full-Screen Login Gate (when not logged in and not in guest preview mode)
+  if (!currentUser && !isGuestMode) {
+    return (
+      <>
+        <LoginView
+          onLogin={handleLogin}
+          onFastSwitch={handleFastSwitch}
+          onOpenSuperAdminRegister={() => setIsSuperAdminModalOpen(true)}
+          onContinueAsGuest={() => setIsGuestMode(true)}
+          users={allUsers}
+          isOnline={offlineSync.isOnline}
+        />
+
+        {/* Super Admin Registration Modal */}
+        <SuperAdminRegisterModal
+          isOpen={isSuperAdminModalOpen}
+          onClose={() => setIsSuperAdminModalOpen(false)}
+          onRegister={handleRegisterSuperAdmin}
+          currentSuperAdmin={allUsers.find((u) => u.isSuperAdmin || u.role === 'SUPER_ADMIN')}
+        />
+      </>
+    );
+  }
+
   if (isMobileMode) {
     return (
       <>
@@ -903,6 +945,7 @@ export default function App() {
           onAddTask={handleAddTask}
           onSwitchToDesktopMode={() => setViewModeOverride('desktop')}
           onOpenLogin={() => setIsLoginModalOpen(true)}
+          onLogout={handleLogout}
           serverStatus={serverStatus}
           isOnline={offlineSync.isOnline}
           isSyncing={offlineSync.isSyncing}
@@ -948,6 +991,7 @@ export default function App() {
         onOpenProjectSelector={() => setIsProjectSelectorOpen(true)}
         currentUser={currentUser}
         onOpenLogin={() => setIsLoginModalOpen(true)}
+        onLogout={handleLogout}
         onOpenSuperAdminRegister={() => setIsSuperAdminModalOpen(true)}
         onOpenPermissionsManage={() => setIsPermissionsModalOpen(true)}
         isOnline={offlineSync.isOnline}

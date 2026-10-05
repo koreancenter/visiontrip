@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   UserPlus,
   LogIn,
+  LogOut,
   WifiOff,
   Smartphone,
 } from 'lucide-react';
@@ -31,6 +32,7 @@ interface HeaderProps {
   onOpenProjectSelector?: () => void;
   currentUser?: UserAccount | null;
   onOpenLogin?: () => void;
+  onLogout?: () => void;
   onOpenSuperAdminRegister?: () => void;
   onOpenPermissionsManage?: () => void;
   isOnline?: boolean;
@@ -50,6 +52,7 @@ export function Header({
   onOpenProjectSelector,
   currentUser,
   onOpenLogin,
+  onLogout,
   onOpenSuperAdminRegister,
   onOpenPermissionsManage,
   isOnline = true,
@@ -170,6 +173,19 @@ export function Header({
                     aria-label="계정 전환 및 로그인"
                   >
                     <LogIn className="w-3.5 h-3.5" />
+                  </button>
+                )}
+
+                {/* Logout Button */}
+                {onLogout && (
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    className="p-1 rounded text-slate-400 hover:text-rose-400 hover:bg-slate-700 transition cursor-pointer flex items-center justify-center"
+                    title="로그아웃 및 로그인 화면으로 이동"
+                    aria-label="로그아웃 및 로그인 화면으로 이동"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>

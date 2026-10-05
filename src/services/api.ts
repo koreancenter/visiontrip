@@ -685,4 +685,10 @@ export const api = {
     }
     return res.json();
   },
+
+  async logout(): Promise<{ success: boolean; message: string }> {
+    const res = await fetch('/api/auth/logout', { method: 'POST' });
+    if (!res.ok) throw new Error('로그아웃 실패');
+    return res.json();
+  },
 };

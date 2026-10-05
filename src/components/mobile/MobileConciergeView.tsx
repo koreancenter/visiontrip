@@ -20,6 +20,7 @@ import {
   RefreshCw,
   WifiOff,
   LogIn,
+  LogOut,
   Send,
   AlertCircle,
 } from 'lucide-react';
@@ -50,6 +51,7 @@ interface MobileConciergeViewProps {
   onAddTask?: (task: Partial<Task>) => Promise<void>;
   onSwitchToDesktopMode: () => void;
   onOpenLogin: () => void;
+  onLogout?: () => void;
   serverStatus: 'connected' | 'connecting' | 'error';
   isOnline: boolean;
   isSyncing: boolean;
@@ -73,6 +75,7 @@ export function MobileConciergeView({
   onAddTask,
   onSwitchToDesktopMode,
   onOpenLogin,
+  onLogout,
   serverStatus,
   isOnline,
   isSyncing,
@@ -299,6 +302,19 @@ export function MobileConciergeView({
                 <LogIn className="w-3.5 h-3.5 text-teal-400" />
               )}
             </button>
+
+            {/* Logout Icon-Only Button (When logged in) */}
+            {currentUser && onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-rose-400 hover:text-rose-300 transition flex items-center justify-center cursor-pointer"
+                title="로그아웃 및 로그인 화면으로 이동"
+                aria-label="로그아웃 및 로그인 화면으로 이동"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
       </header>
