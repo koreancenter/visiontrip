@@ -374,24 +374,27 @@ export function AccommodationsView({
     }
   };
 
-  // Status Badge Helper
+  // Status Badge Helper - Zero-Pill Editorial Typography
   const getStatusBadge = (status: Accommodation['status']) => {
     switch (status) {
       case '배정여유':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             배정여유
           </span>
         );
       case '배정완료':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
             배정완료
           </span>
         );
       case '예약대기':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
             예약대기
           </span>
         );
@@ -413,11 +416,11 @@ export function AccommodationsView({
         badge={`총 ${totalRooms}개 호실`}
         stats={
           <div className="flex items-center gap-2">
-            <span>정원 <strong className="text-slate-800">{totalCapacity}명</strong></span>
+            <span>정원 <strong className="text-slate-800 font-mono tabular-nums">{totalCapacity}명</strong></span>
             <span className="text-slate-300">|</span>
-            <span>배정 <strong className="text-teal-700">{totalAssignedAttendees}명</strong></span>
+            <span>배정 <strong className="text-slate-900 font-mono tabular-nums">{totalAssignedAttendees}명</strong></span>
             <span className="text-slate-300">|</span>
-            <span>잔여 <strong className="text-emerald-700">{Math.max(0, totalCapacity - totalAssignedAttendees)}석</strong></span>
+            <span>잔여 <strong className="text-emerald-700 font-mono tabular-nums">{Math.max(0, totalCapacity - totalAssignedAttendees)}석</strong></span>
           </div>
         }
         actions={
@@ -425,7 +428,7 @@ export function AccommodationsView({
             type="button"
             id="btn-new-accommodation"
             onClick={handleNewClick}
-            className="p-1.5 rounded-md text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-2xs transition cursor-pointer flex items-center justify-center"
+            className="p-1.5 rounded-md text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs transition cursor-pointer flex items-center justify-center"
             title="신규 숙소 호실 등록"
             aria-label="신규 숙소 호실 등록"
           >
@@ -507,21 +510,21 @@ export function AccommodationsView({
                     onClick={() => handleCardClick(acc)}
                     className={`p-3 transition cursor-pointer select-none relative ${
                       isSelected
-                        ? 'bg-indigo-50/80 border-l-4 border-indigo-600'
-                        : 'hover:bg-slate-50 border-l-4 border-transparent'
+                        ? 'bg-slate-50/90 border-l-2 border-slate-900'
+                        : 'hover:bg-slate-50/70 border-l-2 border-transparent'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-bold text-sm text-slate-900">{acc.name}</span>
+                          <span className="font-semibold text-sm text-slate-900">{acc.name}</span>
                           {acc.roomNumber && (
-                            <span className="text-xs font-mono font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700">
-                              {acc.roomNumber}
+                            <span className="text-xs font-mono tabular-nums text-slate-500 font-medium">
+                              · {acc.roomNumber}호
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-slate-600 mt-0.5">{acc.roomType}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{acc.roomType}</div>
                       </div>
 
                       <div className="shrink-0">{getStatusBadge(acc.status)}</div>
@@ -531,10 +534,10 @@ export function AccommodationsView({
                       <div className="flex items-center gap-1">
                         <Users className="w-3 h-3 text-slate-400" />
                         <span>
-                          정원 {acc.capacity}명 (배정: <strong className={assignedCount >= acc.capacity ? 'text-rose-600' : 'text-indigo-600'}>{assignedCount}</strong>명)
+                          정원 <span className="font-mono tabular-nums">{acc.capacity}명</span> (배정: <strong className={`font-mono tabular-nums ${assignedCount >= acc.capacity ? 'text-rose-600' : 'text-slate-900'}`}>{assignedCount}</strong>명)
                         </span>
                       </div>
-                      <div className="flex items-center gap-1 font-mono text-slate-600">
+                      <div className="flex items-center gap-1 font-mono tabular-nums text-slate-600">
                         <span>₩{acc.costPerNight ? acc.costPerNight.toLocaleString() : '0'}/박</span>
                       </div>
                     </div>
@@ -619,69 +622,81 @@ export function AccommodationsView({
                     />
                   </div>
 
-                  {/* Metadata Preview Bar */}
-                  <div className="shrink-0 flex items-center gap-2 flex-wrap text-xs bg-slate-50/90 px-3.5 py-2.5 rounded-lg border border-slate-200/80">
-                    <div className="flex items-center gap-1 font-medium text-indigo-700 bg-indigo-50/80 px-2 py-0.5 rounded border border-indigo-200/60">
-                      <Bed className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  {/* Metadata Preview Bar - Zero-Pill Editorial Ribbon */}
+                  <div className="shrink-0 flex items-center gap-2.5 flex-wrap text-xs bg-slate-50/80 px-3.5 py-2.5 rounded-lg border border-slate-200/80">
+                    <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+                      <Bed className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       <span>{selectedAcc.roomType}</span>
                     </div>
 
-                    <div className="flex items-center gap-1 font-semibold px-2 py-0.5 rounded border bg-slate-100 text-slate-700 border-slate-200">
-                      <Users className="w-3 h-3 text-slate-500 shrink-0" />
+                    <span className="text-slate-300">·</span>
+                    <div>{getStatusBadge(selectedAcc.status)}</div>
+
+                    <span className="text-slate-300">·</span>
+                    <div className="flex items-center gap-1.5 font-medium text-slate-700">
+                      <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       <span>
-                        배정 {assignedAttendees.length} / {selectedAcc.capacity}명
+                        배정 <strong className="font-mono tabular-nums text-slate-900">{assignedAttendees.length}</strong> / <span className="font-mono tabular-nums">{selectedAcc.capacity}명</span>
                       </span>
                     </div>
 
-                    <div className="shrink-0">{getStatusBadge(selectedAcc.status)}</div>
-
-                    <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                      <Calendar className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                      <span>
+                    <span className="text-slate-300">·</span>
+                    <div className="flex items-center gap-1.5 font-medium text-slate-600">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span className="font-mono tabular-nums">
                         {selectedAcc.checkIn} ~ {selectedAcc.checkOut}
                       </span>
                     </div>
 
                     {selectedAcc.costPerNight ? (
-                      <div className="flex items-center gap-1 font-mono font-medium text-slate-700">
-                        <DollarSign className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span>₩{selectedAcc.costPerNight.toLocaleString()}/박</span>
-                      </div>
+                      <>
+                        <span className="text-slate-300">·</span>
+                        <div className="flex items-center gap-1 font-mono tabular-nums font-medium text-slate-700">
+                          <DollarSign className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>₩{selectedAcc.costPerNight.toLocaleString()}/박</span>
+                        </div>
+                      </>
                     ) : null}
 
                     {selectedAcc.contact && (
-                      <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                        <Phone className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                        <a href={`tel:${selectedAcc.contact}`} className="hover:text-indigo-600 hover:underline">
-                          {selectedAcc.contact}
-                        </a>
-                      </div>
+                      <>
+                        <span className="text-slate-300">·</span>
+                        <div className="flex items-center gap-1.5 font-medium text-slate-600">
+                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <a href={`tel:${selectedAcc.contact}`} className="hover:text-slate-900 hover:underline font-mono tabular-nums">
+                            {selectedAcc.contact}
+                          </a>
+                        </div>
+                      </>
                     )}
 
                     {selectedAcc.address && (
-                      <div className="flex items-center gap-1.5 font-medium text-slate-600">
-                        <MapPin className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                        <span className="truncate max-w-[200px]" title={selectedAcc.address}>
-                          {selectedAcc.address}
-                        </span>
-                      </div>
+                      <>
+                        <span className="text-slate-300">·</span>
+                        <div className="flex items-center gap-1.5 font-medium text-slate-600">
+                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span className="truncate max-w-[200px]" title={selectedAcc.address}>
+                            {selectedAcc.address}
+                          </span>
+                        </div>
+                      </>
                     )}
                   </div>
 
-                  {/* Assigned Attendees Chips Bar */}
+                  {/* Assigned Attendees Clean Bar */}
                   {assignedAttendees.length > 0 && (
-                    <div className="shrink-0 flex items-center gap-2 flex-wrap text-xs bg-indigo-50/50 p-2.5 rounded-lg border border-indigo-100">
-                      <span className="text-[11px] font-bold text-indigo-900 flex items-center gap-1 shrink-0">
-                        <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
+                    <div className="shrink-0 flex items-center gap-2 flex-wrap text-xs bg-slate-50/60 p-2.5 rounded-lg border border-slate-200/80">
+                      <span className="text-[11px] font-semibold text-slate-700 flex items-center gap-1 shrink-0">
+                        <UserCheck className="w-3.5 h-3.5 text-slate-400" />
                         배정 팀원:
                       </span>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {assignedAttendees.map((att) => (
                           <span
                             key={att.id}
-                            className="bg-white text-slate-800 px-2 py-0.5 rounded border border-indigo-200 text-xs font-medium shadow-2xs"
+                            className="bg-white text-slate-800 px-2 py-0.5 rounded border border-slate-200 text-xs font-medium"
                           >
-                            {att.name} ({att.organization || att.role})
+                            {att.name} <span className="text-slate-400 text-[11px]">({att.organization || att.role})</span>
                           </span>
                         ))}
                       </div>

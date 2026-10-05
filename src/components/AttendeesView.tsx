@@ -381,58 +381,34 @@ export function AttendeesView({
     }
   };
 
-  // Role Badge Helper
-  const getRoleBadge = (role: Attendee['role']) => {
-    switch (role) {
-      case '인솔목회자/팀장':
-        return 'bg-purple-100 text-purple-800 border-purple-200';
-      case '총무/행정':
-        return 'bg-slate-100 text-slate-800 border-slate-300';
-      case '회계/재정':
-        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-      case '찬양/예배':
-        return 'bg-amber-100 text-amber-800 border-amber-200';
-      case '사역팀(VBS/전도)':
-        return 'bg-teal-100 text-teal-800 border-teal-200';
-      case '미디어/기록':
-        return 'bg-cyan-100 text-cyan-800 border-cyan-200';
-      case '의료/보건':
-        return 'bg-rose-100 text-rose-800 border-rose-200';
-      case '통역/현지소통':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
-      default:
-        return 'bg-sky-100 text-sky-800 border-sky-200';
-    }
-  };
-
-  // Status Badge Helper
+  // Status Badge Helper - Zero-Pill Editorial Typography
   const getStatusBadge = (status: Attendee['status']) => {
     switch (status) {
       case '참여확정':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-            <CheckCircle className="w-3 h-3 text-emerald-600" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             참여확정
           </span>
         );
       case '현지합류':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">
-            <UserCheck className="w-3 h-3 text-blue-600" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
             현지합류
           </span>
         );
       case '보류/취소':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">
-            <AlertCircle className="w-3 h-3 text-rose-600" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
             보류/취소
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
-            <Clock className="w-3 h-3 text-amber-600" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
             등록대기
           </span>
         );
@@ -454,9 +430,9 @@ export function AttendeesView({
         badge={`총 ${totalCount}명`}
         stats={
           <div className="flex items-center gap-2">
-            <span>참여확정 <strong className="text-emerald-700">{confirmedCount}명</strong></span>
+            <span>참여확정 <strong className="text-emerald-700 font-mono tabular-nums">{confirmedCount}명</strong></span>
             <span className="text-slate-300">|</span>
-            <span>훈련 이수 <strong className="text-teal-700">{trainedCount}명</strong></span>
+            <span>훈련 이수 <strong className="text-slate-800 font-mono tabular-nums">{trainedCount}명</strong></span>
           </div>
         }
         actions={
@@ -464,7 +440,7 @@ export function AttendeesView({
             type="button"
             id="btn-new-attendee"
             onClick={handleNewClick}
-            className="p-1.5 rounded-md text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-2xs transition cursor-pointer flex items-center justify-center"
+            className="p-1.5 rounded-md text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs transition cursor-pointer flex items-center justify-center"
             title="신규 팀원 등록"
             aria-label="신규 팀원 등록"
           >
@@ -567,23 +543,17 @@ export function AttendeesView({
                     onClick={() => handleCardClick(att)}
                     className={`p-3 transition cursor-pointer select-none relative ${
                       isSelected
-                        ? 'bg-teal-50/80 border-l-4 border-teal-600'
-                        : 'hover:bg-slate-50 border-l-4 border-transparent'
+                        ? 'bg-slate-50/90 border-l-2 border-slate-900'
+                        : 'hover:bg-slate-50/70 border-l-2 border-transparent'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-bold text-sm text-slate-900">{att.name}</span>
-                          <span
-                            className={`text-[10px] font-semibold px-1.5 py-0.2 rounded border ${getRoleBadge(
-                              att.role
-                            )}`}
-                          >
-                            {att.role}
-                          </span>
+                          <span className="font-semibold text-sm text-slate-900">{att.name}</span>
+                          <span className="text-xs text-slate-500 font-medium">· {att.role}</span>
                         </div>
-                        <div className="text-xs text-slate-600 mt-0.5 flex items-center gap-1">
+                        <div className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
                           <span>{att.organization || '소속 미입력'}</span>
                           {att.position && <span className="text-slate-400">· {att.position}</span>}
                         </div>
@@ -595,7 +565,7 @@ export function AttendeesView({
                     <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
                       <div className="flex items-center gap-1">
                         <Phone className="w-3 h-3 text-slate-400" />
-                        <span>{att.phone || '연락처 없음'}</span>
+                        <span className="font-mono tabular-nums">{att.phone || '연락처 없음'}</span>
                       </div>
                       {acc ? (
                         <div className="flex items-center gap-1 text-teal-700 font-medium">
@@ -686,72 +656,89 @@ export function AttendeesView({
                     />
                   </div>
 
-                  {/* Metadata Preview Bar */}
-                  <div className="shrink-0 flex items-center gap-2 flex-wrap text-xs bg-slate-50/90 px-3.5 py-2.5 rounded-lg border border-slate-200/80">
-                    <div className="flex items-center gap-1 font-medium text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                      <Tag className="w-3 h-3 text-teal-600 shrink-0" />
+                  {/* Metadata Preview Bar - Zero-Pill Editorial Ribbon */}
+                  <div className="shrink-0 flex items-center gap-2.5 flex-wrap text-xs bg-slate-50/80 px-3.5 py-2.5 rounded-lg border border-slate-200/80">
+                    <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+                      <Tag className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       <span>{selectedAttendee.role}</span>
                     </div>
 
-                    <div className="flex items-center gap-1 font-semibold px-2 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200">
-                      <CheckCircle className="w-3 h-3 shrink-0" />
-                      <span>{selectedAttendee.status}</span>
-                    </div>
+                    <span className="text-slate-300">·</span>
+                    <div>{getStatusBadge(selectedAttendee.status)}</div>
 
-                    <div className="flex items-center gap-1 font-medium text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-                      <ShieldCheck className="w-3 h-3 text-teal-600 shrink-0" />
-                      <span>훈련상태: {selectedAttendee.trainingStatus || '훈련이수'}</span>
+                    <span className="text-slate-300">·</span>
+                    <div className="flex items-center gap-1.5 font-medium text-slate-600">
+                      <ShieldCheck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>훈련: {selectedAttendee.trainingStatus || '훈련이수'}</span>
                     </div>
 
                     {(selectedAttendee.organization || selectedAttendee.position) && (
-                      <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                        <Building className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                        <span>
-                          {[selectedAttendee.organization, selectedAttendee.position].filter(Boolean).join(' · ')}
-                        </span>
-                      </div>
+                      <>
+                        <span className="text-slate-300">·</span>
+                        <div className="flex items-center gap-1.5 font-medium text-slate-600">
+                          <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>
+                            {[selectedAttendee.organization, selectedAttendee.position].filter(Boolean).join(' · ')}
+                          </span>
+                        </div>
+                      </>
                     )}
 
                     {selectedAttendee.phone && (
-                      <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                        <Phone className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                        <a href={`tel:${selectedAttendee.phone}`} className="hover:text-teal-600 hover:underline">
-                          {selectedAttendee.phone}
-                        </a>
-                      </div>
+                      <>
+                        <span className="text-slate-300">·</span>
+                        <div className="flex items-center gap-1.5 font-medium text-slate-600">
+                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <a href={`tel:${selectedAttendee.phone}`} className="hover:text-slate-900 hover:underline font-mono tabular-nums">
+                            {selectedAttendee.phone}
+                          </a>
+                        </div>
+                      </>
                     )}
 
                     {selectedAttendee.email && (
-                      <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                        <Mail className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                        <a href={`mailto:${selectedAttendee.email}`} className="hover:text-teal-600 hover:underline">
-                          {selectedAttendee.email}
-                        </a>
-                      </div>
+                      <>
+                        <span className="text-slate-300">·</span>
+                        <div className="flex items-center gap-1.5 font-medium text-slate-600">
+                          <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <a href={`mailto:${selectedAttendee.email}`} className="hover:text-slate-900 hover:underline">
+                            {selectedAttendee.email}
+                          </a>
+                        </div>
+                      </>
                     )}
 
                     {selectedAttendee.passportExpiry && (
-                      <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                        <Calendar className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                        <span>여권만료: {selectedAttendee.passportExpiry}</span>
-                      </div>
+                      <>
+                        <span className="text-slate-300">·</span>
+                        <div className="flex items-center gap-1.5 font-medium text-slate-600">
+                          <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>여권만료: <strong className="font-mono tabular-nums font-medium text-slate-700">{selectedAttendee.passportExpiry}</strong></span>
+                        </div>
+                      </>
                     )}
 
                     {selectedAttendee.emergencyContact && (
-                      <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                        <HeartHandshake className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                        <span>비상연락: {selectedAttendee.emergencyContact}</span>
-                      </div>
+                      <>
+                        <span className="text-slate-300">·</span>
+                        <div className="flex items-center gap-1.5 font-medium text-slate-600">
+                          <HeartHandshake className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>비상연락: {selectedAttendee.emergencyContact}</span>
+                        </div>
+                      </>
                     )}
 
                     {selectedAttendee.accommodationId && (
-                      <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                        <Bed className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                        <span>
-                          {accommodations.find((a) => a.id === selectedAttendee.accommodationId)?.name || '숙소 배정'}
-                          {selectedAttendee.roomNumber ? ` (${selectedAttendee.roomNumber})` : ''}
-                        </span>
-                      </div>
+                      <>
+                        <span className="text-slate-300">·</span>
+                        <div className="flex items-center gap-1.5 font-medium text-slate-700">
+                          <Bed className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>
+                            {accommodations.find((a) => a.id === selectedAttendee.accommodationId)?.name || '숙소 배정'}
+                            {selectedAttendee.roomNumber ? ` (${selectedAttendee.roomNumber})` : ''}
+                          </span>
+                        </div>
+                      </>
                     )}
                   </div>
 

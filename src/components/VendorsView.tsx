@@ -294,26 +294,29 @@ export function VendorsView({
     switch (status) {
       case '사역협력확정':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-            <CheckCircle className="w-3 h-3 text-emerald-600" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             협력확정
           </span>
         );
       case '요청서검토':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
             요청서검토
           </span>
         );
       case '사역지원완료':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
             사역완료
           </span>
         );
       case '후원조율중':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
             후원조율중
           </span>
         );
@@ -334,9 +337,9 @@ export function VendorsView({
         badge={`총 ${totalPartners}개처`}
         stats={
           <div className="flex items-center gap-2">
-            <span>협력확정 <strong className="text-emerald-700">{confirmedPartners}개처</strong></span>
+            <span>협력확정 <strong className="text-emerald-700 font-mono tabular-nums">{confirmedPartners}개처</strong></span>
             <span className="text-slate-300">|</span>
-            <span>사역 지원비/후원금 <strong className="text-slate-800">₩{formatCurrency(totalSupport)}</strong></span>
+            <span>사역 지원비/후원금 <strong className="text-slate-800 font-mono tabular-nums">₩{formatCurrency(totalSupport)}</strong></span>
           </div>
         }
         actions={
@@ -344,7 +347,7 @@ export function VendorsView({
             type="button"
             id="btn-new-vendor"
             onClick={handleNewClick}
-            className="p-1.5 rounded-md text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-2xs transition cursor-pointer flex items-center justify-center"
+            className="p-1.5 rounded-md text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs transition cursor-pointer flex items-center justify-center"
             title="신규 협력 선교사 등록"
             aria-label="신규 협력 선교사 등록"
           >

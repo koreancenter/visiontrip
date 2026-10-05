@@ -374,21 +374,44 @@ export function VehiclesView({
     });
   };
 
-  // Status badge styling helper
+  // Status badge helper - Zero-Pill Editorial Typography
   const getStatusBadge = (status: Vehicle['status']) => {
     switch (status) {
       case '운행중':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        return (
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            운행중
+          </span>
+        );
       case '배차완료':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+            배차완료
+          </span>
+        );
       case '대기중':
-        return 'bg-slate-100 text-slate-700 border-slate-200';
+        return (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
+            대기중
+          </span>
+        );
       case '정비중':
-        return 'bg-amber-50 text-amber-700 border-amber-200';
-      case '운행종료':
-        return 'bg-gray-100 text-gray-500 border-gray-200';
+        return (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+            정비중
+          </span>
+        );
       default:
-        return 'bg-slate-100 text-slate-600 border-slate-200';
+        return (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-200" />
+            운행종료
+          </span>
+        );
     }
   };
 
@@ -417,20 +440,20 @@ export function VehiclesView({
           <div className="flex items-center gap-3 text-xs">
             <span className="text-slate-500">
               배정 인원:{' '}
-              <strong className="text-slate-800 font-semibold">
+              <strong className="text-slate-800 font-semibold font-mono tabular-nums">
                 {totalAssigned} / {totalCapacity}명
               </strong>
             </span>
             <span className="text-slate-300">|</span>
             <span className="text-slate-500">
               가동 차량:{' '}
-              <strong className="text-teal-600 font-semibold">{activeVehiclesCount}대</strong>
+              <strong className="text-slate-900 font-semibold font-mono tabular-nums">{activeVehiclesCount}대</strong>
             </span>
             {totalCost > 0 && (
               <>
                 <span className="text-slate-300 hidden md:inline">|</span>
                 <span className="text-slate-500 hidden md:inline">
-                  총 임차/유류비: <strong className="text-slate-800 font-semibold">₩{formatCurrency(totalCost)}</strong>
+                  총 임차/유류비: <strong className="text-slate-800 font-semibold font-mono tabular-nums">₩{formatCurrency(totalCost)}</strong>
                 </span>
               </>
             )}
@@ -442,7 +465,7 @@ export function VehiclesView({
               type="button"
               id="btn-print-vehicles"
               onClick={() => window.print()}
-              className="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-md text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs transition cursor-pointer flex items-center justify-center"
               title="차량 운행 및 배차 목록 인쇄"
               aria-label="차량 운행 및 배차 목록 인쇄"
             >
@@ -452,7 +475,7 @@ export function VehiclesView({
               type="button"
               id="btn-new-vehicle"
               onClick={handleStartNew}
-              className="p-1.5 rounded-md bg-teal-600 hover:bg-teal-700 text-white shadow-xs transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-md text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs transition cursor-pointer flex items-center justify-center"
               title="신규 차량 등록"
               aria-label="신규 차량 등록"
             >
@@ -479,7 +502,7 @@ export function VehiclesView({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="차량명, 차종, 번호, 기사명 검색..."
-              className="w-full pl-9 pr-8 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition"
+              className="w-full pl-9 pr-8 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:bg-white transition"
             />
             {searchTerm && (
               <button
@@ -501,10 +524,10 @@ export function VehiclesView({
                 key={type}
                 type="button"
                 onClick={() => setTypeFilter(type)}
-                className={`px-2.5 py-1 rounded-md font-medium whitespace-nowrap transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition cursor-pointer ${
                   typeFilter === type
-                    ? 'bg-teal-600 text-white shadow-2xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+                    ? 'bg-slate-900 text-white shadow-2xs'
+                    : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200/80'
                 }`}
               >
                 {type === '전체' ? '전체 차종' : type.split('(')[0]}
@@ -556,30 +579,24 @@ export function VehiclesView({
                     }}
                     className={`p-3 rounded-lg border text-left transition cursor-pointer relative ${
                       isSelected
-                        ? 'bg-indigo-50/50 border-indigo-300 shadow-2xs'
-                        : 'bg-white hover:bg-slate-50/80 border-slate-200/80'
+                        ? 'bg-slate-50/90 border-l-2 border-slate-900 border-slate-200'
+                        : 'bg-white hover:bg-slate-50/70 border-slate-200/80'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h3 className="text-xs font-bold text-slate-900 truncate tracking-tight">
+                          <h3 className="text-xs font-semibold text-slate-900 truncate tracking-tight">
                             {veh.name}
                           </h3>
-                          <span
-                            className={`text-[10px] font-semibold px-1.5 py-0.2 rounded border ${getStatusBadge(
-                              veh.status
-                            )}`}
-                          >
-                            {veh.status}
-                          </span>
+                          {getStatusBadge(veh.status)}
                         </div>
                         <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-                          {veh.model} · {veh.licensePlate || '번호 미등록'}
+                          {veh.model} · <span className="font-mono tabular-nums">{veh.licensePlate || '번호 미등록'}</span>
                         </p>
                       </div>
 
-                      <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">
+                      <span className="text-[11px] font-mono tabular-nums text-slate-500 font-medium shrink-0">
                         {assignedCount}/{capacity}인
                       </span>
                     </div>
@@ -1097,13 +1114,7 @@ export function VehiclesView({
 
                         <div className="flex items-center justify-between">
                           <span className="text-slate-500">현재 상태:</span>
-                          <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadge(
-                              selectedVehicle?.status || '대기중'
-                            )}`}
-                          >
-                            {selectedVehicle?.status}
-                          </span>
+                          <div>{getStatusBadge(selectedVehicle?.status || '대기중')}</div>
                         </div>
                       </div>
                     </div>

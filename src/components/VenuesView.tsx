@@ -305,24 +305,27 @@ export function VenuesView({
     }
   };
 
+  // Status Badge Helper - Zero-Pill Editorial Typography
   const getStatusBadge = (status: Venue['status']) => {
     switch (status) {
       case '사역확정':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-            <CheckCircle className="w-3 h-3 text-emerald-600" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             사역확정
           </span>
         );
       case '일정조율중':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
             일정조율중
           </span>
         );
       case '답사예정':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
             답사예정
           </span>
         );
@@ -343,9 +346,9 @@ export function VenuesView({
         badge={`총 ${totalVenues}개소`}
         stats={
           <div className="flex items-center gap-2">
-            <span>사역확정 <strong className="text-emerald-700">{confirmedVenues}개소</strong></span>
+            <span>사역확정 <strong className="text-emerald-700 font-mono tabular-nums">{confirmedVenues}개소</strong></span>
             <span className="text-slate-300">|</span>
-            <span>사역지원/후원금 <strong className="text-slate-800">₩{formatCurrency(totalRentalCost)}</strong></span>
+            <span>사역지원/후원금 <strong className="text-slate-800 font-mono tabular-nums">₩{formatCurrency(totalRentalCost)}</strong></span>
           </div>
         }
         actions={
@@ -353,7 +356,7 @@ export function VenuesView({
             type="button"
             id="btn-new-venue"
             onClick={handleNewClick}
-            className="p-1.5 rounded-md text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-2xs transition cursor-pointer flex items-center justify-center"
+            className="p-1.5 rounded-md text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs transition cursor-pointer flex items-center justify-center"
             title="신규 선교지 등록"
             aria-label="신규 선교지 등록"
           >
@@ -427,19 +430,19 @@ export function VenuesView({
                     onClick={() => handleCardClick(v)}
                     className={`p-3 transition cursor-pointer select-none relative ${
                       isSelected
-                        ? 'bg-teal-50/80 border-l-4 border-teal-600'
-                        : 'hover:bg-slate-50 border-l-4 border-transparent'
+                        ? 'bg-slate-50/90 border-l-2 border-slate-900'
+                        : 'hover:bg-slate-50/70 border-l-2 border-transparent'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-bold text-sm text-slate-900">{v.name}</span>
-                          <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-teal-50 text-teal-700 border border-teal-200">
-                            {v.facilityType}
+                          <span className="font-semibold text-sm text-slate-900">{v.name}</span>
+                          <span className="text-xs text-slate-500 font-medium">
+                            · {v.facilityType}
                           </span>
                         </div>
-                        <div className="text-xs text-slate-600 mt-0.5 line-clamp-1">{v.address}</div>
+                        <div className="text-xs text-slate-500 mt-0.5 line-clamp-1">{v.address}</div>
                       </div>
 
                       <div className="shrink-0">{getStatusBadge(v.status)}</div>
@@ -451,8 +454,8 @@ export function VenuesView({
                         <span>{v.managerName || '사역자 미지정'}</span>
                       </div>
                       <div className="flex items-center gap-1 text-slate-700 font-medium">
-                        <Users className="w-3 h-3 text-teal-500" />
-                        <span>{v.capacity}명 수용</span>
+                        <Users className="w-3 h-3 text-slate-400" />
+                        <span className="font-mono tabular-nums">{v.capacity}명 수용</span>
                       </div>
                     </div>
                   </div>
@@ -650,47 +653,47 @@ export function VenuesView({
               ) : (
                 /* PREVIEW */
                 <div className="flex-1 overflow-y-auto custom-scrollbar space-y-4">
-                  {/* Summary Bar */}
+                  {/* Summary Bar - Clean Hairline Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                    <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                    <div className="bg-slate-50/80 p-2.5 rounded-lg border border-slate-200/80">
                       <span className="text-slate-400 block text-[11px] mb-0.5">시설 구분</span>
-                      <span className="font-bold text-slate-800 flex items-center gap-1">
-                        <Building className="w-3.5 h-3.5 text-teal-600" />
+                      <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                        <Building className="w-3.5 h-3.5 text-slate-400" />
                         {selectedVenue?.facilityType}
                       </span>
                     </div>
 
-                    <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                    <div className="bg-slate-50/80 p-2.5 rounded-lg border border-slate-200/80">
                       <span className="text-slate-400 block text-[11px] mb-0.5">수용 인원</span>
-                      <span className="font-bold text-slate-800 flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-teal-600" />
-                        {selectedVenue?.capacity}명
+                      <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="font-mono tabular-nums">{selectedVenue?.capacity}명</span>
                       </span>
                     </div>
 
-                    <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                    <div className="bg-slate-50/80 p-2.5 rounded-lg border border-slate-200/80">
                       <span className="text-slate-400 block text-[11px] mb-0.5">담당 사역자</span>
-                      <span className="font-bold text-slate-800 flex items-center gap-1">
-                        <User className="w-3.5 h-3.5 text-teal-600" />
+                      <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                        <User className="w-3.5 h-3.5 text-slate-400" />
                         {selectedVenue?.managerName || '미지정'}
                       </span>
                     </div>
 
-                    <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                    <div className="bg-slate-50/80 p-2.5 rounded-lg border border-slate-200/80">
                       <span className="text-slate-400 block text-[11px] mb-0.5">사역 지원비</span>
-                      <span className="font-bold text-slate-800 flex items-center gap-1">
-                        <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="font-bold text-slate-800 flex items-center gap-1.5 font-mono tabular-nums">
+                        <DollarSign className="w-3.5 h-3.5 text-slate-400" />
                         {selectedVenue?.rentalFee ? `₩${formatCurrency(selectedVenue.rentalFee)}` : '무료/지원'}
                       </span>
                     </div>
                   </div>
 
                   {selectedVenue?.address && (
-                    <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs flex items-center gap-1.5 text-slate-700">
-                      <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                    <div className="bg-slate-50/70 p-2.5 rounded-lg border border-slate-200/80 text-xs flex items-center gap-1.5 text-slate-700">
+                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       <span className="font-medium">{selectedVenue.address}</span>
                       {selectedVenue.managerContact && (
-                        <span className="text-slate-400 ml-2">
+                        <span className="text-slate-400 ml-2 font-mono tabular-nums">
                           (연락처: {selectedVenue.managerContact})
                         </span>
                       )}
@@ -698,9 +701,9 @@ export function VenuesView({
                   )}
 
                   {selectedVenue?.equipment && (
-                    <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs">
+                    <div className="bg-slate-50/70 p-2.5 rounded-lg border border-slate-200/80 text-xs">
                       <div className="flex items-center gap-1.5 text-slate-600 font-semibold mb-1.5">
-                        <Wrench className="w-3.5 h-3.5 text-teal-600" />
+                        <Wrench className="w-3.5 h-3.5 text-slate-400" />
                         <span>현지 사용 가능 장비 / 기자재</span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -713,7 +716,7 @@ export function VenuesView({
                           .map((item, idx) => (
                             <span
                               key={idx}
-                              className="px-2 py-0.5 bg-white text-teal-800 border border-teal-200 rounded text-[11px] font-medium"
+                              className="px-2 py-0.5 bg-white text-slate-700 border border-slate-200/80 rounded text-[11px] font-medium"
                             >
                               {item}
                             </span>
