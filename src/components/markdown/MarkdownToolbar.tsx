@@ -185,7 +185,7 @@ export const MarkdownToolbar: React.FC<MarkdownToolbarProps> = ({
 
   return (
     <div
-      className={`shrink-0 flex items-center justify-between gap-1 py-1 px-1.5 bg-[#18181D] rounded-md border border-[#26262C] text-[#A29E94] ${className}`}
+      className={`shrink-0 flex items-center justify-between gap-1 py-1 px-1.5 bg-[#1C1E24] rounded-md border border-[#23262F] text-[#9BA1AE] ${className}`}
     >
       <div className="flex items-center gap-0.5 flex-wrap">
         {MARKDOWN_TOOLS.map((tool) => {
@@ -199,7 +199,7 @@ export const MarkdownToolbar: React.FC<MarkdownToolbarProps> = ({
               onClick={() => applyFormat(tool.type)}
               title={tool.label}
               aria-label={tool.label}
-              className="w-6 h-6 flex items-center justify-center rounded text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#202026] active:scale-95 transition cursor-pointer"
+              className="w-6 h-6 flex items-center justify-center rounded text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] active:scale-95 transition cursor-pointer"
             >
               <Icon className="w-3.5 h-3.5" />
             </button>
@@ -208,7 +208,7 @@ export const MarkdownToolbar: React.FC<MarkdownToolbarProps> = ({
 
         {(onSlashTrigger || onOpenSlashMention) && (
           <>
-            <div className="w-px h-3.5 bg-[#26262C] mx-0.5" />
+            <div className="w-px h-3.5 bg-[#23262F] mx-0.5" />
             <button
               type="button"
               id={`${idPrefix}-btn-slash-mention`}
@@ -216,7 +216,7 @@ export const MarkdownToolbar: React.FC<MarkdownToolbarProps> = ({
               onClick={onSlashTrigger || onOpenSlashMention}
               title="슬래시(/) 멘션 입력 (참가자, 숙소, 장소, 거래처, 할 일)"
               aria-label="슬래시(/) 멘션 입력"
-              className="w-6 h-6 flex items-center justify-center rounded text-[#F5F3ED] bg-[#202026] hover:bg-[#282832] active:scale-95 transition cursor-pointer"
+              className="w-6 h-6 flex items-center justify-center rounded text-[#ECEEF2] bg-[#252831] hover:bg-[#2F3442] active:scale-95 transition cursor-pointer border border-[#3A404F]"
             >
               <Sparkles className="w-3.5 h-3.5" />
             </button>

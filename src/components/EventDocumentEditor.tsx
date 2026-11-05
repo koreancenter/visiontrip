@@ -325,7 +325,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
     <div
       ref={containerRef}
       id="event-document-editor-container"
-      className={`flex flex-col h-full bg-[#121215] text-[#F5F3ED] rounded-xl border border-[#26262C] shadow-xs overflow-hidden transition-all duration-300 ease-out ${isSlashOpen ? 'min-h-[660px]' : ''}`}
+      className={`flex flex-col h-full bg-[#16181D] text-[#ECEEF2] rounded-xl border border-[#23262F] shadow-xs overflow-hidden transition-all duration-300 ease-out ${isSlashOpen ? 'min-h-[660px]' : ''}`}
     >
       <div className="flex-1 p-4 sm:p-5 overflow-hidden flex flex-col space-y-3 min-h-0">
         {isEditing ? (
@@ -340,7 +340,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="제목 없는 행사 (예: 기조 강연 및 오프닝 세션)"
-                className="w-full text-xl sm:text-2xl font-bold text-[#F5F3ED] placeholder:text-[#6E6A62] border-none bg-transparent focus:outline-none focus:ring-1 focus:ring-[#F5F3ED]/40 rounded px-1 py-0.5 leading-tight tracking-tight transition"
+                className="w-full text-xl sm:text-2xl font-bold text-[#ECEEF2] placeholder:text-[#616773] border-none bg-transparent focus:outline-none focus:ring-1 focus:ring-[#ECEEF2]/40 rounded px-1 py-0.5 leading-tight tracking-tight transition"
               />
               <UniversalActionGroup
                 mode="edit"
@@ -363,7 +363,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                       type="button"
                       id="btn-cancel-edit-event"
                       onClick={handleCancelEdit}
-                      className="p-1.5 rounded-md text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#18181D] transition cursor-pointer flex items-center justify-center border border-[#26262C]"
+                      className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] transition cursor-pointer flex items-center justify-center border border-[#23262F]"
                       title="수정 취소"
                       aria-label="수정 취소"
                     >
@@ -375,41 +375,41 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
             </div>
 
             {/* Date & Time Picker */}
-            <div className="shrink-0 flex items-center gap-3 flex-wrap text-xs bg-[#18181D] px-3 py-2 rounded-lg border border-[#26262C]">
+            <div className="shrink-0 flex items-center gap-3 flex-wrap text-xs bg-[#1C1E24] px-3 py-2 rounded-lg border border-[#23262F]">
               <div className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#A29E94] shrink-0" />
-                <span className="font-semibold text-[#A29E94] shrink-0">날짜:</span>
+                <Calendar className="w-3.5 h-3.5 text-[#9BA1AE] shrink-0" />
+                <span className="font-medium text-[#9BA1AE] shrink-0">날짜:</span>
                 <input
                   type="date"
                   id="event-detail-date-picker"
                   value={parsedData.date || selectedDate}
                   onChange={(e) => handleDateChange(e.target.value)}
-                  className="px-2 py-0.5 bg-[#0A0A0B] border border-[#26262C] rounded text-[#F5F3ED] text-xs font-medium focus:ring-1 focus:ring-[#F5F3ED]/40 cursor-pointer"
+                  className="px-2 py-0.5 bg-[#111215] border border-[#23262F] rounded text-[#ECEEF2] text-xs font-medium focus:ring-1 focus:ring-[#ECEEF2]/40 cursor-pointer"
                 />
               </div>
 
               <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#A29E94] shrink-0" />
-                <span className="font-semibold text-[#A29E94] shrink-0">시간:</span>
+                <Clock className="w-3.5 h-3.5 text-[#9BA1AE] shrink-0" />
+                <span className="font-medium text-[#9BA1AE] shrink-0">시간:</span>
                 <input
                   type="time"
                   id="event-detail-start-time-picker"
                   value={parsedData.startTime || '10:00'}
                   onChange={(e) => handleTimeChange(e.target.value, parsedData.endTime)}
-                  className="px-2 py-0.5 bg-[#0A0A0B] border border-[#26262C] rounded text-[#F5F3ED] text-xs font-medium focus:ring-1 focus:ring-[#F5F3ED]/40 cursor-pointer"
+                  className="px-2 py-0.5 bg-[#111215] border border-[#23262F] rounded text-[#ECEEF2] text-xs font-medium focus:ring-1 focus:ring-[#ECEEF2]/40 cursor-pointer"
                 />
-                <span className="text-[#6E6A62]">~</span>
+                <span className="text-[#616773]">~</span>
                 <input
                   type="time"
                   id="event-detail-end-time-picker"
                   value={parsedData.endTime || '11:00'}
                   onChange={(e) => handleTimeChange(parsedData.startTime, e.target.value)}
-                  className="px-2 py-0.5 bg-[#0A0A0B] border border-[#26262C] rounded text-[#F5F3ED] text-xs font-medium focus:ring-1 focus:ring-[#F5F3ED]/40 cursor-pointer"
+                  className="px-2 py-0.5 bg-[#111215] border border-[#23262F] rounded text-[#ECEEF2] text-xs font-medium focus:ring-1 focus:ring-[#ECEEF2]/40 cursor-pointer"
                 />
               </div>
             </div>
 
-            <div className="shrink-0 h-px bg-[#26262C]" />
+            <div className="shrink-0 h-px bg-[#23262F]" />
 
             {/* Unified Markdown Icon Toolbar + Slash Mention Trigger */}
             <MarkdownToolbar
@@ -448,7 +448,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                     exit={{ opacity: 0, y: bubblePos.isBelow ? -6 : 6, scale: 0.96 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
                     style={{ top: `${bubblePos.y}px`, left: `${bubblePos.x}px` }}
-                    className="markdown-bubble-menu absolute z-30 flex items-center gap-0.5 bg-[#18181D]/95 backdrop-blur-md text-[#F5F3ED] p-1 rounded-md shadow-xl border border-[#26262C]"
+                    className="markdown-bubble-menu absolute z-30 flex items-center gap-0.5 bg-[#1C1E24]/95 backdrop-blur-md text-[#ECEEF2] p-1 rounded-md shadow-xl border border-[#23262F]"
                   >
                     {MARKDOWN_TOOLS.map((tool) => {
                       const Icon = tool.icon;
@@ -463,7 +463,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                           }}
                           title={tool.label}
                           aria-label={tool.label}
-                          className="w-5 h-5 flex items-center justify-center rounded text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#202026] active:scale-95 transition cursor-pointer"
+                          className="w-5 h-5 flex items-center justify-center rounded text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831] active:scale-95 transition cursor-pointer"
                         >
                           <Icon className="w-3 h-3" />
                         </button>
@@ -473,7 +473,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                       style={{ left: `${bubblePos.arrowLeft}px` }}
                       className={`absolute ${
                         bubblePos.isBelow ? '-top-1 border-l border-t' : '-bottom-1 border-r border-b'
-                      } w-2 h-2 bg-[#18181D] rotate-45 border-[#26262C] pointer-events-none`}
+                      } w-2 h-2 bg-[#1C1E24] rotate-45 border-[#23262F] pointer-events-none`}
                     />
                   </motion.div>
                 )}
@@ -505,7 +505,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                 }}
                 onScroll={handleSelectText}
                 placeholder={`자유롭게 사역 내용을 적어보세요.\n💡 문장 첫머리에 '/' 입력 시 팀원, 숙소, 선교지, 동역자, 과제 멘션 가능\n예시:\n일시: 2026-09-08 09:00 ~ 12:30\n장소: @매림 산족어린이센터\n/팀원\n담당: 박소연 팀장\n\n### 사역 순서\n- [ ] 현지어 찬양 및 율동\n- [ ] 복음 스킷드라마 및 말씀 나눔`}
-                className={`flex-1 w-full bg-[#0A0A0B] hover:bg-[#0E0E11] focus:bg-[#0A0A0B] border border-[#26262C] rounded-lg p-3 text-sm text-[#F5F3ED] placeholder:text-[#6E6A62] focus:outline-none focus:ring-1 focus:ring-[#F5F3ED]/40 leading-relaxed font-sans resize-none transition-all duration-300 ease-out custom-scrollbar overflow-y-auto ${isSlashOpen ? 'min-h-[480px]' : 'min-h-[280px]'}`}
+                className={`flex-1 w-full bg-[#111215] hover:bg-[#13151A] focus:bg-[#111215] border border-[#23262F] rounded-lg p-3 text-sm text-[#ECEEF2] placeholder:text-[#616773] focus:outline-none focus:ring-1 focus:ring-[#ECEEF2]/40 leading-relaxed font-sans resize-none transition-all duration-300 ease-out custom-scrollbar overflow-y-auto ${isSlashOpen ? 'min-h-[480px]' : 'min-h-[280px]'}`}
               />
 
               {/* Floating Slash Mention Dropdown Menu */}
@@ -531,7 +531,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
               <div className="flex-1 min-w-0">
                 <h2
                   id="event-detail-title-preview"
-                  className="text-xl sm:text-2xl font-bold text-[#F5F3ED] tracking-tight leading-tight select-text truncate"
+                  className="text-xl sm:text-2xl font-bold text-[#ECEEF2] tracking-tight leading-tight select-text truncate"
                   title={title || selectedEvent?.title || '제목 없는 행사'}
                 >
                   {title || selectedEvent?.title || '제목 없는 행사'}
@@ -562,33 +562,33 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
             </div>
 
             {/* Event Metadata Preview Bar - Zero-Pill Editorial Typography */}
-            <div className="shrink-0 flex items-center gap-2 flex-wrap text-xs text-[#A29E94] font-medium py-1">
-              <span className="font-mono tabular-nums text-[#F5F3ED]">{parsedData.date || selectedDate}</span>
-              <span aria-hidden="true" className="text-[#6E6A62]">·</span>
-              <span className="font-mono tabular-nums text-[#F5F3ED]">
+            <div className="shrink-0 flex items-center gap-2 flex-wrap text-xs text-[#9BA1AE] font-medium py-1">
+              <span className="font-mono tabular-nums text-[#ECEEF2]">{parsedData.date || selectedDate}</span>
+              <span aria-hidden="true" className="text-[#353A47]">·</span>
+              <span className="font-mono tabular-nums text-[#ECEEF2]">
                 {parsedData.startTime || '10:00'} ~ {parsedData.endTime || '11:00'}
               </span>
               {parsedData.location && (
                 <>
-                  <span aria-hidden="true" className="text-[#6E6A62]">·</span>
-                  <span className="text-[#F5F3ED]">@{parsedData.location}</span>
+                  <span aria-hidden="true" className="text-[#353A47]">·</span>
+                  <span className="text-[#ECEEF2]">@{parsedData.location}</span>
                 </>
               )}
               {parsedData.category && (
                 <>
-                  <span aria-hidden="true" className="text-[#6E6A62]">·</span>
-                  <span className="text-[#A29E94]">#{parsedData.category}</span>
+                  <span aria-hidden="true" className="text-[#353A47]">·</span>
+                  <span className="text-[#9BA1AE]">#{parsedData.category}</span>
                 </>
               )}
               {parsedData.assignedStaff && (
                 <>
-                  <span aria-hidden="true" className="text-[#6E6A62]">·</span>
-                  <span className="text-[#A29E94]">담당: {parsedData.assignedStaff}</span>
+                  <span aria-hidden="true" className="text-[#353A47]">·</span>
+                  <span className="text-[#9BA1AE]">담당: {parsedData.assignedStaff}</span>
                 </>
               )}
             </div>
 
-            <div className="shrink-0 h-px bg-[#26262C]" />
+            <div className="shrink-0 h-px bg-[#23262F]" />
 
             {/* Document Content / Markdown Preview */}
             <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1">

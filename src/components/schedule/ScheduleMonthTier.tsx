@@ -59,22 +59,22 @@ export function ScheduleMonthTier({
           onClick={() => onToggleMonthCollapse(false)}
           title="월간 캘린더 열기"
           aria-label="월간 캘린더 열기"
-          className="hidden lg:flex flex-col items-center justify-between py-4 px-1.5 w-10 shrink-0 self-stretch min-h-[580px] bg-[#121215] hover:bg-[#18181D] border border-[#26262C] hover:border-[#383842] rounded-xl shadow-xs transition-all cursor-pointer group select-none relative mr-2"
+          className="hidden lg:flex flex-col items-center justify-between py-4 px-1.5 w-10 shrink-0 self-stretch min-h-[580px] bg-[#16181D] hover:bg-[#1C1E24] border border-[#23262F] hover:border-[#2E333F] rounded-xl shadow-xs transition-all cursor-pointer group select-none relative mr-2"
         >
           <div className="flex flex-col items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-[#18181D] text-[#F5F3ED] flex items-center justify-center text-xs font-bold transition group-hover:bg-[#202026]">
+            <div className="w-7 h-7 rounded-lg bg-[#1C1E24] text-[#ECEEF2] flex items-center justify-center text-xs font-bold transition group-hover:bg-[#252831]">
               <CalendarIcon className="w-3.5 h-3.5" />
             </div>
-            <PanelLeftOpen className="w-3.5 h-3.5 text-[#A29E94] group-hover:text-[#F5F3ED] transition" />
+            <PanelLeftOpen className="w-3.5 h-3.5 text-[#9BA1AE] group-hover:text-[#ECEEF2] transition" />
           </div>
 
-          <div className="[writing-mode:vertical-rl] flex items-center gap-2 text-xs font-semibold text-[#A29E94] group-hover:text-[#F5F3ED] tracking-wider my-auto py-3">
-            <span className="font-mono text-[11px] text-[#A29E94]">
+          <div className="[writing-mode:vertical-rl] flex items-center gap-2 text-xs font-semibold text-[#9BA1AE] group-hover:text-[#ECEEF2] tracking-wider my-auto py-3">
+            <span className="font-mono text-[11px] text-[#9BA1AE]">
               {currentYear}.{String(currentMonth + 1).padStart(2, '0')}
             </span>
           </div>
 
-          <ChevronRight className="w-4 h-4 text-[#A29E94] group-hover:text-[#F5F3ED] group-hover:translate-x-0.5 transition" />
+          <ChevronRight className="w-4 h-4 text-[#9BA1AE] group-hover:text-[#ECEEF2] group-hover:translate-x-0.5 transition" />
         </button>
 
         {/* Mobile Collapsed Banner */}
@@ -83,13 +83,13 @@ export function ScheduleMonthTier({
           onClick={() => onToggleMonthCollapse(false)}
           title="월간 캘린더 펼치기"
           aria-label="월간 캘린더 펼치기"
-          className="lg:hidden w-full flex items-center justify-between p-3 bg-[#121215] hover:bg-[#18181D] border border-[#26262C] rounded-xl shadow-xs text-xs font-semibold text-[#F5F3ED] transition cursor-pointer"
+          className="lg:hidden w-full flex items-center justify-between p-3 bg-[#16181D] hover:bg-[#1C1E24] border border-[#23262F] rounded-xl shadow-xs text-xs font-semibold text-[#ECEEF2] transition cursor-pointer"
         >
           <div className="flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-[#A29E94]" />
+            <CalendarIcon className="w-4 h-4 text-[#9BA1AE]" />
             <span>{currentYear}년 {currentMonth + 1}월 캘린더</span>
           </div>
-          <PanelLeftOpen className="w-4 h-4 text-[#A29E94]" />
+          <PanelLeftOpen className="w-4 h-4 text-[#9BA1AE]" />
         </button>
       </>
     );
@@ -101,30 +101,30 @@ export function ScheduleMonthTier({
         width: `calc(${tierWidth}% - 12px)`,
         flex: `0 0 calc(${tierWidth}% - 12px)`,
       }}
-      className="w-full lg:min-w-[210px] bg-[#121215] rounded-xl border border-[#26262C] shadow-xs overflow-hidden transition-[width] duration-75 relative select-none"
+      className="w-full lg:min-w-[210px] bg-[#16181D] rounded-xl border border-[#23262F] shadow-xs overflow-hidden transition-[width] duration-75 relative select-none"
     >
       <div className="p-3">
         {/* Minimalist Month Navigation & Controls (Icon-only buttons per conventions) */}
-        <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-[#26262C]">
+        <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#23262F]">
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={onPrevMonth}
-              className="p-1 rounded-md text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#18181D] border border-transparent hover:border-[#26262C] transition cursor-pointer"
+              className="p-1 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-transparent hover:border-[#23262F] transition cursor-pointer"
               title="이전 달"
               aria-label="이전 달"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
 
-            <span className="text-xs font-bold text-[#F5F3ED] px-1 font-mono tracking-tight">
+            <span className="text-xs font-semibold text-[#ECEEF2] px-1 font-mono tracking-tight">
               {currentYear}.{String(currentMonth + 1).padStart(2, '0')}
             </span>
 
             <button
               type="button"
               onClick={onNextMonth}
-              className="p-1 rounded-md text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#18181D] border border-transparent hover:border-[#26262C] transition cursor-pointer"
+              className="p-1 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-transparent hover:border-[#23262F] transition cursor-pointer"
               title="다음 달"
               aria-label="다음 달"
             >
@@ -134,7 +134,7 @@ export function ScheduleMonthTier({
             <button
               type="button"
               onClick={onGoToToday}
-              className="p-1 ml-0.5 rounded-md text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#18181D] border border-transparent hover:border-[#26262C] transition cursor-pointer"
+              className="p-1 ml-0.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-transparent hover:border-[#23262F] transition cursor-pointer"
               title="오늘 날짜로 이동"
               aria-label="오늘 날짜로 이동"
             >
@@ -145,7 +145,7 @@ export function ScheduleMonthTier({
           <button
             type="button"
             onClick={() => onToggleMonthCollapse(true)}
-            className="p-1 rounded-md text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#18181D] border border-transparent hover:border-[#26262C] transition cursor-pointer"
+            className="p-1 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-transparent hover:border-[#23262F] transition cursor-pointer"
             title="월간 캘린더 접기"
             aria-label="월간 캘린더 접기"
           >
@@ -153,8 +153,8 @@ export function ScheduleMonthTier({
           </button>
         </div>
 
-        {/* 7-Day Header: Clean typography in Hanji muted */}
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-[#6E6A62] mb-1">
+        {/* 7-Day Header: Clean typography in muted tone */}
+        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-[#616773] mb-1">
           <span>월</span>
           <span>화</span>
           <span>수</span>
@@ -175,7 +175,7 @@ export function ScheduleMonthTier({
                 id={`week-row-${idx}`}
                 onClick={() => onSelectWeek(idx)}
                 className={`grid grid-cols-7 gap-1 py-0.5 px-0.5 rounded-lg transition-colors cursor-pointer ${
-                  isSelectedWeek ? 'bg-[#18181D]' : 'hover:bg-[#18181D]/60'
+                  isSelectedWeek ? 'bg-[#1C1E24]' : 'hover:bg-[#1C1E24]/60'
                 }`}
               >
                 {week.days.map((day) => {
@@ -216,14 +216,14 @@ export function ScheduleMonthTier({
                       }`}
                       className={`relative w-7 h-7 mx-auto rounded-md flex flex-col items-center justify-center text-[11px] font-mono transition cursor-pointer ${
                         dragOverDate === day.dateStr
-                          ? 'bg-[#18181D] text-[#F5F3ED] font-bold ring-2 ring-[#F5F3ED] scale-105 z-10'
+                          ? 'bg-[#222631] text-[#ECEEF2] font-semibold ring-2 ring-[#ECEEF2] scale-105 z-10'
                           : isDaySelected
-                          ? 'bg-[#F5F3ED] text-[#0A0A0B] font-bold shadow-xs'
+                          ? 'bg-[#2D3342] text-[#ECEEF2] font-semibold border border-[#444C5F] shadow-xs'
                           : day.isToday
-                          ? 'text-[#F5F3ED] font-bold ring-1.5 ring-[#F5F3ED]/60 bg-[#18181D]'
+                          ? 'text-[#ECEEF2] font-semibold ring-1 ring-[#5E6678] bg-[#1C1E24]'
                           : day.isCurrentMonth
-                          ? 'text-[#F5F3ED] hover:bg-[#202026]'
-                          : 'text-[#6E6A62] hover:bg-[#18181D] hover:text-[#A29E94]'
+                          ? 'text-[#ECEEF2] hover:bg-[#222631]'
+                          : 'text-[#616773] hover:bg-[#1C1E24] hover:text-[#9BA1AE]'
                       }`}
                     >
                       <span className="leading-none">{day.dayOfMonth}</span>
@@ -232,7 +232,7 @@ export function ScheduleMonthTier({
                       {hasEvents && (
                         <span
                           className={`absolute bottom-0.5 w-1 h-1 rounded-full ${
-                            isDaySelected ? 'bg-[#0A0A0B]' : 'bg-[#F5F3ED]'
+                            isDaySelected ? 'bg-[#9BA1AE]' : 'bg-[#616773]'
                           }`}
                         />
                       )}
