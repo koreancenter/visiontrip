@@ -622,12 +622,12 @@ export function ScheduleView({
         badge={`${currentYear}년 ${currentMonth + 1}월 · ${activeWeek ? `${activeWeek.weekNumber}주차` : ''}`}
         stats={
           pastUncompletedEvents.length > 0 ? (
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#A29E94]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#F5F3ED] shrink-0" />
-              <span>미완료 지난일정 <strong className="text-[#F5F3ED] font-semibold">{pastUncompletedEvents.length}</strong>건</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#9BA1AE]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#6B7280] shrink-0" />
+              <span>미완료 지난일정 <strong className="text-[#ECEEF2] font-semibold">{pastUncompletedEvents.length}</strong>건</span>
             </span>
           ) : (
-            <span className="text-[#A29E94]">총 <strong className="text-[#F5F3ED] font-semibold">{visibleEvents.length}</strong>개 일정</span>
+            <span className="text-[#9BA1AE]">총 <strong className="text-[#ECEEF2] font-semibold">{visibleEvents.length}</strong>개 일정</span>
           )
         }
         actions={
@@ -635,7 +635,7 @@ export function ScheduleView({
             type="button"
             id="btn-schedule-manage-past"
             onClick={() => setIsManagePastModalOpen(true)}
-            className="p-1.5 rounded-md text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#18181D] border border-[#26262C] transition cursor-pointer flex items-center justify-center"
+            className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
             title="지난 일정 자동 완료 및 보관함 관리"
             aria-label="지난 일정 자동 완료 및 보관함 관리"
           >
