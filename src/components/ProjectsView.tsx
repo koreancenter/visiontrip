@@ -268,67 +268,101 @@ export function ProjectsView({
 
   return (
     <div className="space-y-4">
-      {/* View Header */}
+      {/* Unified Minimalist View Header with integrated compact search & filters */}
       <ViewHeader
         id="projects-view-header"
         icon={FolderKanban}
         title="비전트립 프로젝트 관리"
-        badge={`등록 프로젝트 ${totalProjectsCount}개`}
-        subtitle="교회 파견 비전트립 프로젝트 등록, 활성화 전환 및 사역 진행 현황"
+        badge={`${filteredProjects.length}/${totalProjectsCount}개`}
         stats={
-          <div className="flex items-center gap-3 text-xs text-[#9BA1AE]">
+          <div className="flex items-center gap-2 text-xs text-[#9BA1AE]">
             <span>
-              활성 사역: <strong className="text-[#ECEEF2]">{activeProject ? activeProject.name : '없음'}</strong>
+              활성: <strong className="text-[#ECEEF2]">{activeProject ? activeProject.name : '없음'}</strong>
             </span>
             <span className="text-[#2D313C]">·</span>
             <span>
-              목표 총 인원: <strong className="text-[#ECEEF2] font-mono tabular-nums">{totalTargetAttendees}명</strong>
+              인원: <strong className="text-[#ECEEF2] font-mono tabular-nums">{totalTargetAttendees}명</strong>
             </span>
             <span className="text-[#2D313C]">·</span>
             <span>
-              총 예산: <strong className="text-[#ECEEF2] font-mono tabular-nums">₩{formatCurrency(totalBudgetAcross)}</strong>
+              예산: <strong className="text-[#ECEEF2] font-mono tabular-nums">₩{formatCurrency(totalBudgetAcross)}</strong>
             </span>
           </div>
         }
         actions={
-          <div className="flex items-center gap-1.5">
-            {onOpenPermissionsManage && (
-              <button
-                type="button"
-                onClick={onOpenPermissionsManage}
-                className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
-                title="팀원 권한 부여 관리"
-                aria-label="팀원 권한 부여 관리"
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {/* Compact Inline Search */}
+            <div className="relative w-36 sm:w-48">
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#616773]" />
+              <input
+                type="text"
+                placeholder="프로젝트 검색..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-8 pr-6 py-1 bg-[#121316] border border-[#23262F] rounded-md focus:outline-hidden focus:ring-1 focus:ring-[#4A5060] text-xs text-[#ECEEF2] placeholder-[#616773]"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#616773] hover:text-[#ECEEF2] p-0.5 cursor-pointer"
+                  title="검색어 지우기"
+                  aria-label="검색어 지우기"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+
+            {/* Status Filter */}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-2 py-1 bg-[#121316] border border-[#23262F] rounded-md text-xs text-[#ECEEF2] focus:outline-hidden focus:ring-1 focus:ring-[#4A5060] cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+              aria-label="진행 상태 필터"
+            >
+              <option value="all">전체 상태</option>
+              <option value="계획단계">계획단계</option>
+              <option value="준비중">준비중</option>
+              <option value="진행중">진행중</option>
+              <option value="완료">완료</option>
+            </select>
+
+            {/* Country Filter (if more than 1) */}
+            {countries.length > 1 && (
+              <select
+                value={countryFilter}
+                onChange={(e) => setCountryFilter(e.target.value)}
+                className="px-2 py-1 bg-[#121316] border border-[#23262F] rounded-md text-xs text-[#ECEEF2] focus:outline-hidden focus:ring-1 focus:ring-[#4A5060] cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+                aria-label="국가 필터"
               >
-                <ShieldCheck className="w-3.5 h-3.5" />
-              </button>
+                <option value="all">전체 국가</option>
+                {countries.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             )}
-            {onOpenSuperAdminRegister && (
-              <button
-                type="button"
-                onClick={onOpenSuperAdminRegister}
-                className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
-                title="최고 관리자 등록 및 설정"
-                aria-label="최고 관리자 등록 및 설정"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-              </button>
-            )}
+
+            {/* Refresh Button (Icon-Only per RULE[AGENTS_md]) */}
             <button
               type="button"
               id="refresh-projects-btn"
               onClick={onRefresh}
-              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+              className="w-7 h-7 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center shrink-0"
               title="프로젝트 목록 새로고침"
               aria-label="프로젝트 목록 새로고침"
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
+
+            {/* Create Project Button (Icon-Only per RULE[AGENTS_md]) */}
             <button
               type="button"
               id="open-create-project-btn"
               onClick={handleOpenCreate}
-              className="p-1.5 rounded-md text-[#ECEEF2] bg-[#252831] hover:bg-[#303441] border border-[#3A404F] transition cursor-pointer flex items-center justify-center"
+              className="w-7 h-7 rounded-md text-[#ECEEF2] bg-[#252831] hover:bg-[#303441] border border-[#3A404F] transition cursor-pointer flex items-center justify-center shrink-0"
               title="새 비전트립 프로젝트 등록"
               aria-label="새 비전트립 프로젝트 등록"
             >
@@ -337,58 +371,6 @@ export function ProjectsView({
           </div>
         }
       />
-
-      {/* Filter and Search Bar */}
-      <div className="bg-[#16181D] rounded-lg border border-[#23262F] p-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[280px]">
-          {/* Search */}
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#616773]" />
-            <input
-              type="text"
-              placeholder="프로젝트명, 사역지, 국가, 인솔자 검색..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 bg-[#131417] border border-[#23262F] rounded-md focus:outline-hidden focus:ring-1 focus:ring-[#4A5060] text-xs text-[#ECEEF2] placeholder-[#616773]"
-            />
-          </div>
-
-          {/* Status Filter */}
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-2.5 py-1.5 bg-[#131417] border border-[#23262F] rounded-md text-xs text-[#ECEEF2] focus:outline-hidden focus:ring-1 focus:ring-[#4A5060] [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
-            aria-label="진행 상태 필터"
-          >
-            <option value="all">전체 상태</option>
-            <option value="계획단계">계획단계</option>
-            <option value="준비중">준비중</option>
-            <option value="진행중">진행중</option>
-            <option value="완료">완료</option>
-          </select>
-
-          {/* Country Filter */}
-          {countries.length > 1 && (
-            <select
-              value={countryFilter}
-              onChange={(e) => setCountryFilter(e.target.value)}
-              className="px-2.5 py-1.5 bg-[#131417] border border-[#23262F] rounded-md text-xs text-[#ECEEF2] focus:outline-hidden focus:ring-1 focus:ring-[#4A5060] [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
-              aria-label="국가 필터"
-            >
-              <option value="all">전체 국가</option>
-              {countries.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-
-        <div className="text-[#9BA1AE] text-[11px]">
-          검색 결과 <strong className="text-[#ECEEF2]">{filteredProjects.length}</strong>개
-        </div>
-      </div>
 
       {/* Projects Grid */}
       {filteredProjects.length === 0 ? (
