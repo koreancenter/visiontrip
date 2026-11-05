@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { store, computeRunningBalances } from '../store';
 import { BudgetItem } from '../../src/types';
+import { requirePermission } from '../middleware/authMiddleware';
 
 const router = Router();
 
@@ -35,7 +36,7 @@ router.get('/budget', (req: Request, res: Response) => {
   res.json(items);
 });
 
-router.post('/budget', (req: Request, res: Response) => {
+router.post('/budget', requirePermission('canManageFinances'), (req: Request, res: Response) => {
   const body = req.body;
   const incomeVal = Math.max(0, Number(body.income) || 0);
   const expenseVal = Math.max(0, Number(body.expense) || 0);
@@ -58,7 +59,7 @@ router.post('/budget', (req: Request, res: Response) => {
   res.status(201).json(createdWithBalance);
 });
 
-router.put('/budget/:id', (req: Request, res: Response) => {
+router.put('/budget/:id', requirePermission('canManageFinances'), (req: Request, res: Response) => {
   const { id } = req.params;
   const idx = store.budget.findIndex((b) => b.id === id);
   if (idx === -1) {
@@ -82,14 +83,14 @@ router.put('/budget/:id', (req: Request, res: Response) => {
   res.json(updatedWithBalance);
 });
 
-router.delete('/budget/:id', (req: Request, res: Response) => {
+router.delete('/budget/:id', requirePermission('canManageFinances'), (req: Request, res: Response) => {
   const { id } = req.params;
   store.budget = store.budget.filter((b) => b.id !== id);
   res.json({ success: true, id });
 });
 
 // Batch update or import multiple budget items
-router.post('/budget/batch-import', (req: Request, res: Response) => {
+router.post('/budget/batch-import', requirePermission('canManageFinances'), (req: Request, res: Response) => {
   const { items, replaceAll }: { items: Partial<BudgetItem>[]; replaceAll?: boolean } = req.body;
   if (!Array.isArray(items)) {
     return res.status(400).json({ error: '올바른 항목 목록 배열이 아닙니다.' });

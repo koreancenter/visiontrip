@@ -26,22 +26,22 @@ export function TierSplitter({
       aria-orientation="vertical"
     >
       {/* Background line */}
-      <div className="absolute inset-y-0 w-0.5 bg-slate-200 group-hover:bg-slate-400 group-active:bg-slate-600 transition-colors" />
+      <div className="absolute inset-y-0 w-0.5 bg-[#26262C] group-hover:bg-[#383842] group-active:bg-[#F5F3ED] transition-colors" />
 
       {/* Grip Indicator Handle */}
-      <div className="z-20 w-4 h-8 rounded-full bg-white border border-slate-300 shadow-sm flex items-center justify-center text-slate-400 group-hover:text-slate-700 group-hover:border-slate-400 transition-all pointer-events-none">
+      <div className="z-20 w-4 h-8 rounded-full bg-[#18181D] border border-[#26262C] shadow-sm flex items-center justify-center text-[#A29E94] group-hover:text-[#F5F3ED] group-hover:border-[#383842] transition-all pointer-events-none">
         <GripVertical className="w-3 h-3" />
       </div>
 
       {/* Hover Floating Mini Quick Action Pills (+ / -) */}
-      <div className="absolute top-3 z-30 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1 pointer-events-auto bg-white/95 backdrop-blur-xs p-0.5 rounded-md border border-slate-200 shadow-md">
+      <div className="absolute top-3 z-30 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1 pointer-events-auto bg-[#18181D]/95 backdrop-blur-xs p-0.5 rounded-md border border-[#26262C] shadow-md">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onAdjustWidth(index, -5);
           }}
-          className="p-1 rounded hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition"
+          className="p-1 rounded hover:bg-[#202026] text-[#A29E94] hover:text-[#F5F3ED] transition"
           title={`${leftTierName} 축소 / ${rightTierName} 확대`}
           aria-label={`${leftTierName} 축소 / ${rightTierName} 확대`}
         >
@@ -53,7 +53,7 @@ export function TierSplitter({
             e.stopPropagation();
             onAdjustWidth(index, 5);
           }}
-          className="p-1 rounded hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition"
+          className="p-1 rounded hover:bg-[#202026] text-[#A29E94] hover:text-[#F5F3ED] transition"
           title={`${leftTierName} 확대 / ${rightTierName} 축소`}
           aria-label={`${leftTierName} 확대 / ${rightTierName} 축소`}
         >

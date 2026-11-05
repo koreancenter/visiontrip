@@ -6,6 +6,7 @@ import {
   CalendarDays,
   AlertTriangle,
   X,
+  Trash2,
 } from 'lucide-react';
 import { ScheduleEvent, Venue, Vendor, Attendee, Accommodation, Task } from '../types';
 import { ViewHeader } from './ViewHeader';
@@ -38,12 +39,12 @@ interface ScheduleViewProps {
 }
 
 export function ScheduleView({
-  events,
-  venues,
-  vendors,
-  attendees,
-  accommodations,
-  tasks,
+  events = [],
+  venues = [],
+  vendors = [],
+  attendees = [],
+  accommodations = [],
+  tasks = [],
   onAddEvent,
   onEditEvent,
   onSaveEvent,
@@ -54,6 +55,7 @@ export function ScheduleView({
   onArchivePastEvents,
   onDirtyChange,
 }: ScheduleViewProps) {
+  const safeEvents = Array.isArray(events) ? events : [];
   // Current reference year and month (Default to Sep 2026 per current context)
   const [currentYear, setCurrentYear] = useState(2026);
   const [currentMonth, setCurrentMonth] = useState(8); // 8 is September (0-indexed)
@@ -155,22 +157,22 @@ export function ScheduleView({
     return false;
   };
 
-  const pastEvents = useMemo(() => events.filter(isEventPast), [events]);
+  const pastEvents = useMemo(() => safeEvents.filter(isEventPast), [safeEvents]);
   const pastUncompletedEvents = useMemo(
-    () => pastEvents.filter((e) => e.status !== '완료' && !e.isArchived),
+    () => pastEvents.filter((e) => e && e.status !== '완료' && !e.isArchived),
     [pastEvents]
   );
   const pastCompletedUnarchivedEvents = useMemo(
-    () => pastEvents.filter((e) => e.status === '완료' && !e.isArchived),
+    () => pastEvents.filter((e) => e && e.status === '완료' && !e.isArchived),
     [pastEvents]
   );
-  const archivedEvents = useMemo(() => events.filter((e) => Boolean(e.isArchived)), [events]);
+  const archivedEvents = useMemo(() => safeEvents.filter((e) => Boolean(e?.isArchived)), [safeEvents]);
 
   const visibleEvents = useMemo(() => {
-    if (archiveFilter === 'archived_only') return events.filter((e) => Boolean(e.isArchived));
-    if (archiveFilter === 'active') return events.filter((e) => !e.isArchived);
-    return events;
-  }, [events, archiveFilter]);
+    if (archiveFilter === 'archived_only') return safeEvents.filter((e) => Boolean(e?.isArchived));
+    if (archiveFilter === 'active') return safeEvents.filter((e) => !e?.isArchived);
+    return safeEvents;
+  }, [safeEvents, archiveFilter]);
 
   // Resizable Tier Layout
   const DEFAULT_WIDTHS: [number, number, number] = [33.33, 33.33, 33.34];
@@ -464,7 +466,7 @@ export function ScheduleView({
 
   const activeSelectedEvent = useMemo(() => {
     if (!activeEventId) return null;
-    return dayEvents.find((e) => e.id === activeEventId) || null;
+    return (dayEvents || []).find((e) => e?.id === activeEventId) || null;
   }, [activeEventId, dayEvents]);
 
   const showReorderNotice = (msg: string) => {
@@ -478,7 +480,7 @@ export function ScheduleView({
     if (onSaveEvent) {
       onSaveEvent(data, isNew);
     } else if (onEditEvent && data.id) {
-      const target = events.find((e) => e.id === data.id);
+      const target = safeEvents.find((e) => e?.id === data.id);
       if (target) onEditEvent({ ...target, ...data } as ScheduleEvent);
     }
     if (data.id) setActiveEventId(data.id);
@@ -488,9 +490,9 @@ export function ScheduleView({
   };
 
   const handleDocumentDelete = (id: string) => {
-    const target = events.find((e) => e.id === id);
+    const target = safeEvents.find((e) => e?.id === id);
     onDeleteEvent(id);
-    const remaining = dayEvents.filter((e) => e.id !== id);
+    const remaining = (dayEvents || []).filter((e) => e?.id !== id);
     if (remaining.length > 0) {
       setActiveEventId(remaining[0].id);
     } else {
@@ -523,7 +525,7 @@ export function ScheduleView({
     setDraggingEventId(null);
     if (!eventId) return;
 
-    const target = events.find((ev) => ev.id === eventId);
+    const target = safeEvents.find((ev) => ev?.id === eventId);
     if (!target) return;
     if (target.date === targetDate) {
       showReorderNotice(`'${target.title}' 일정은 이미 ${targetDate}에 있습니다.`);
@@ -620,12 +622,12 @@ export function ScheduleView({
         badge={`${currentYear}년 ${currentMonth + 1}월 · ${activeWeek ? `${activeWeek.weekNumber}주차` : ''}`}
         stats={
           pastUncompletedEvents.length > 0 ? (
-            <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-              <span>미완료 지난일정 <strong className="text-slate-800 font-bold">{pastUncompletedEvents.length}</strong>건</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#A29E94]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F5F3ED] shrink-0" />
+              <span>미완료 지난일정 <strong className="text-[#F5F3ED] font-semibold">{pastUncompletedEvents.length}</strong>건</span>
             </span>
           ) : (
-            <span className="text-slate-600">총 <strong className="text-slate-800 font-bold">{visibleEvents.length}</strong>개 일정</span>
+            <span className="text-[#A29E94]">총 <strong className="text-[#F5F3ED] font-semibold">{visibleEvents.length}</strong>개 일정</span>
           )
         }
         actions={
@@ -633,7 +635,7 @@ export function ScheduleView({
             type="button"
             id="btn-schedule-manage-past"
             onClick={() => setIsManagePastModalOpen(true)}
-            className="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 transition cursor-pointer flex items-center justify-center"
+            className="p-1.5 rounded-md text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#18181D] border border-[#26262C] transition cursor-pointer flex items-center justify-center"
             title="지난 일정 자동 완료 및 보관함 관리"
             aria-label="지난 일정 자동 완료 및 보관함 관리"
           >
@@ -727,7 +729,7 @@ export function ScheduleView({
           onDropOnDate={handleDropOnDate}
           setDragOverDate={setDragOverDate}
           setActiveEventId={(id) => {
-            const targetEvt = events.find((e) => e.id === id);
+            const targetEvt = safeEvents.find((e) => e?.id === id);
             interceptNavigation(targetEvt ? `'${targetEvt.title}' 일정` : '일정 선택', () => setActiveEventId(id));
           }}
           setPreviewTrigger={setPreviewTrigger}
@@ -751,7 +753,7 @@ export function ScheduleView({
             width: isMonthCollapsed ? `calc(${twoTierWidths[1]}% - 28px)` : `calc(${tierWidths[2]}% - 12px)`,
             flex: isMonthCollapsed ? `0 0 calc(${twoTierWidths[1]}% - 28px)` : `0 0 calc(${tierWidths[2]}% - 12px)`,
           }}
-          className="w-full lg:min-w-[210px] bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden transition-all duration-150 flex flex-col min-h-[540px] lg:min-h-[640px]"
+          className="w-full lg:min-w-[210px] bg-[#121215] rounded-xl border border-[#26262C] shadow-xs overflow-hidden transition-all duration-150 flex flex-col min-h-[540px] lg:min-h-[640px]"
         >
           {/* Toast Notification */}
           <AnimatePresence>
@@ -760,9 +762,9 @@ export function ScheduleView({
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="px-3.5 py-1.5 bg-indigo-50 border-b border-indigo-100 text-indigo-800 text-xs font-medium flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-[#18181D] border-b border-[#26262C] text-[#F5F3ED] text-xs font-medium flex items-center gap-1.5"
               >
-                <Check className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                <Check className="w-3.5 h-3.5 text-[#F5F3ED] shrink-0" />
                 <span>{reorderNotice}</span>
               </motion.div>
             )}
@@ -799,22 +801,24 @@ export function ScheduleView({
 
       {/* Delete Confirmation Modal */}
       {eventToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl max-w-sm w-full p-5 space-y-4 border border-slate-200">
-            <div className="flex items-center gap-2 text-rose-600">
-              <AlertTriangle className="w-5 h-5" />
-              <h4 className="text-sm font-bold text-slate-900">일정 삭제 확인</h4>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className="bg-[#121215] rounded-xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-[#26262C] text-[#F5F3ED]">
+            <div className="flex items-center gap-2 text-[#F5F3ED]">
+              <AlertTriangle className="w-5 h-5 text-[#A29E94]" />
+              <h4 className="text-sm font-bold text-[#F5F3ED]">일정 삭제 확인</h4>
             </div>
-            <p className="text-xs text-slate-600">
-              정말로 <strong className="text-slate-900">'{eventToDelete.title}'</strong> 일정을 삭제하시겠습니까?
+            <p className="text-xs text-[#A29E94]">
+              정말로 <strong className="text-[#F5F3ED]">'{eventToDelete.title}'</strong> 일정을 삭제하시겠습니까?
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setEventToDelete(null)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                className="w-8 h-8 rounded-lg border border-[#26262C] bg-[#18181D] hover:bg-[#202026] text-[#A29E94] hover:text-[#F5F3ED] transition cursor-pointer flex items-center justify-center"
+                title="취소"
+                aria-label="취소"
               >
-                취소
+                <X className="w-4 h-4" />
               </button>
               <button
                 type="button"
@@ -822,9 +826,11 @@ export function ScheduleView({
                   handleDocumentDelete(eventToDelete.id);
                   setEventToDelete(null);
                 }}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[#F5F3ED] hover:bg-white text-[#0A0A0B] transition cursor-pointer flex items-center justify-center shadow-xs"
+                title="삭제하기"
+                aria-label="삭제하기"
               >
-                삭제하기
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
           </div>

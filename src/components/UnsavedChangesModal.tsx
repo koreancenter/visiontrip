@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, X, Check } from 'lucide-react';
+import { ArrowRight, X, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 export interface UnsavedChangesModalProps {
@@ -24,76 +24,73 @@ export function UnsavedChangesModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 10 }}
+          initial={{ opacity: 0, scale: 0.96, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          transition={{ duration: 0.15 }}
-          className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 border border-slate-200 space-y-4"
+          exit={{ opacity: 0, scale: 0.96, y: 8 }}
+          transition={{ duration: 0.15, ease: 'easeOut' }}
+          className="bg-[#09090B] rounded-2xl max-w-md w-full p-6 border border-[#18181B] space-y-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="unsaved-modal-title"
         >
-          {/* Header */}
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 shrink-0 mt-0.5">
-              <AlertTriangle className="w-5 h-5" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 id="unsaved-modal-title" className="text-base font-bold text-slate-900">
-                {title}
-              </h3>
-              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                {message}
-              </p>
-            </div>
+          {/* Header - Pure Typography Title without Left Icon */}
+          <div className="space-y-1.5">
+            <h3 id="unsaved-modal-title" className="text-sm font-semibold text-[#FAFAFA] tracking-tight">
+              {title}
+            </h3>
+            <p className="text-xs text-[#A1A1AA] leading-relaxed">
+              {message}
+            </p>
           </div>
 
-          {/* Target Info Badge */}
+          {/* Target Info Ribbon */}
           {targetName && (
-            <div className="bg-slate-50 rounded-lg p-3 border border-slate-200 text-xs flex items-center justify-between gap-2">
-              <span className="text-slate-500 font-medium">이동하려는 대상:</span>
-              <span className="font-bold text-slate-800 truncate">{targetName}</span>
+            <div className="bg-white/[0.02] rounded-lg px-3 py-2 border border-[#18181B] text-xs flex items-center justify-between gap-2">
+              <span className="text-[#52525B] font-medium">이동 대상:</span>
+              <span className="font-semibold text-[#FAFAFA] truncate">{targetName}</span>
             </div>
           )}
 
-          {/* Actions */}
-          <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 flex-wrap">
-            <button
-              type="button"
-              onClick={onStay}
-              className="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer flex items-center gap-1.5"
-              title="편집 계속하기"
-              aria-label="편집 계속하기"
-            >
-              <X className="w-3.5 h-3.5" />
-              <span>편집 계속하기</span>
-            </button>
-
-            {onSaveAndProceed && (
+          {/* Icon-Only Action Group with Tooltips & Accessibility Labels per RULE[AGENTS_md] */}
+          <div className="pt-3 flex items-center justify-between border-t border-[#18181B]">
+            <span className="text-[11px] text-[#52525B]">
+              선택한 동작으로 계속 진행합니다.
+            </span>
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={onSaveAndProceed}
-                className="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition cursor-pointer flex items-center gap-1.5"
-                title="저장 후 이동"
-                aria-label="저장 후 이동"
+                onClick={onStay}
+                className="p-2 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center"
+                title="편집 계속하기 (취소)"
+                aria-label="편집 계속하기 (취소)"
               >
-                <Check className="w-3.5 h-3.5" />
-                <span>저장 후 이동</span>
+                <X className="w-4 h-4" />
               </button>
-            )}
 
-            <button
-              type="button"
-              onClick={onDiscard}
-              className="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition cursor-pointer flex items-center gap-1.5"
-              title="저장하지 않고 이동"
-              aria-label="저장하지 않고 이동"
-            >
-              <ArrowRight className="w-3.5 h-3.5" />
-              <span>저장하지 않고 이동</span>
-            </button>
+              {onSaveAndProceed && (
+                <button
+                  type="button"
+                  onClick={onSaveAndProceed}
+                  className="p-2 rounded-lg text-[#09090B] bg-[#E4E4E7] hover:bg-[#FAFAFA] transition cursor-pointer flex items-center justify-center"
+                  title="저장 후 이동"
+                  aria-label="저장 후 이동"
+                >
+                  <Check className="w-4 h-4" />
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={onDiscard}
+                className="p-2 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center"
+                title="저장하지 않고 이동 (변경사항 취소)"
+                aria-label="저장하지 않고 이동 (변경사항 취소)"
+              >
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </motion.div>
       </div>

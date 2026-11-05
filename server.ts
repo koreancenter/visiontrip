@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 
+import { authContext } from './server/middleware/authMiddleware';
 import systemRoutes from './server/routes/systemRoutes';
 import eventRoutes from './server/routes/eventRoutes';
 import attendeeRoutes from './server/routes/attendeeRoutes';
@@ -18,7 +19,19 @@ const PORT = 3000;
 async function startServer() {
   const app = express();
 
+  // Basic security configurations
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
   app.use(express.json());
+
+  // Mount global authentication context middleware
+  app.use(authContext as express.RequestHandler);
 
   // Mount API routers
   app.use('/api', systemRoutes);

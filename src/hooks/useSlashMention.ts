@@ -37,22 +37,22 @@ export function useSlashMention({
 
   // Update if props change
   useEffect(() => {
-    if (initialAttendees) setAttendees(initialAttendees);
+    if (initialAttendees) setAttendees(Array.isArray(initialAttendees) ? initialAttendees : []);
   }, [initialAttendees]);
   useEffect(() => {
-    if (initialAccommodations) setAccommodations(initialAccommodations);
+    if (initialAccommodations) setAccommodations(Array.isArray(initialAccommodations) ? initialAccommodations : []);
   }, [initialAccommodations]);
   useEffect(() => {
-    if (initialVehicles) setVehicles(initialVehicles);
+    if (initialVehicles) setVehicles(Array.isArray(initialVehicles) ? initialVehicles : []);
   }, [initialVehicles]);
   useEffect(() => {
-    if (initialVenues) setVenues(initialVenues);
+    if (initialVenues) setVenues(Array.isArray(initialVenues) ? initialVenues : []);
   }, [initialVenues]);
   useEffect(() => {
-    if (initialVendors) setVendors(initialVendors);
+    if (initialVendors) setVendors(Array.isArray(initialVendors) ? initialVendors : []);
   }, [initialVendors]);
   useEffect(() => {
-    if (initialTasks) setTasks(initialTasks);
+    if (initialTasks) setTasks(Array.isArray(initialTasks) ? initialTasks : []);
   }, [initialTasks]);
 
   // Fallback API fetch if lists are completely empty

@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { ScheduleEvent } from '../../src/types';
+import { requirePermission } from '../middleware/authMiddleware';
 
 const router = Router();
 
@@ -25,7 +26,7 @@ router.get('/events', (req: Request, res: Response) => {
 });
 
 // Reorder events for a specific day
-router.put('/events-reorder', (req: Request, res: Response) => {
+router.put('/events-reorder', requirePermission('canManageSchedules'), (req: Request, res: Response) => {
   const { orderedIds }: { orderedIds: string[]; date?: string } = req.body;
   if (Array.isArray(orderedIds)) {
     orderedIds.forEach((id, index) => {
@@ -39,7 +40,7 @@ router.put('/events-reorder', (req: Request, res: Response) => {
 });
 
 // Reset custom order for a day to chronological (time) order
-router.put('/events-reset-order', (req: Request, res: Response) => {
+router.put('/events-reset-order', requirePermission('canManageSchedules'), (req: Request, res: Response) => {
   const { date }: { date: string } = req.body;
   if (date) {
     const dayEvts = store.events.filter((e) => e.date === date);
@@ -52,7 +53,7 @@ router.put('/events-reset-order', (req: Request, res: Response) => {
 });
 
 // Auto-complete past events
-router.post('/events/auto-complete-past', (req: Request, res: Response) => {
+router.post('/events/auto-complete-past', requirePermission('canManageSchedules'), (req: Request, res: Response) => {
   const targetDate = typeof req.body?.targetDate === 'string' ? req.body.targetDate : '2026-09-07';
   const targetTime = typeof req.body?.targetTime === 'string' ? req.body.targetTime : '23:59';
 
@@ -74,7 +75,7 @@ router.post('/events/auto-complete-past', (req: Request, res: Response) => {
 });
 
 // Archive past events
-router.post('/events/archive-past', (req: Request, res: Response) => {
+router.post('/events/archive-past', requirePermission('canManageSchedules'), (req: Request, res: Response) => {
   const targetDate = typeof req.body?.targetDate === 'string' ? req.body.targetDate : '2026-09-07';
   const targetTime = typeof req.body?.targetTime === 'string' ? req.body.targetTime : '23:59';
   const onlyCompleted = req.body?.onlyCompleted !== false; // default true
@@ -101,7 +102,7 @@ router.post('/events/archive-past', (req: Request, res: Response) => {
 });
 
 // Toggle archive status for an event
-router.put('/events/:id/archive', (req: Request, res: Response) => {
+router.put('/events/:id/archive', requirePermission('canManageSchedules'), (req: Request, res: Response) => {
   const { id } = req.params;
   const { isArchived } = req.body;
   const evt = store.events.find((e) => e.id === id);
@@ -114,7 +115,7 @@ router.put('/events/:id/archive', (req: Request, res: Response) => {
 });
 
 // Batch update events
-router.put('/events-batch-update', (req: Request, res: Response) => {
+router.put('/events-batch-update', requirePermission('canManageSchedules'), (req: Request, res: Response) => {
   const { updates }: { updates: ScheduleEvent[] } = req.body;
   if (Array.isArray(updates)) {
     updates.forEach((u) => {
@@ -128,7 +129,7 @@ router.put('/events-batch-update', (req: Request, res: Response) => {
 });
 
 // Create new event
-router.post('/events', (req: Request, res: Response) => {
+router.post('/events', requirePermission('canManageSchedules'), (req: Request, res: Response) => {
   const body = req.body;
   const targetDate = body.date || new Date().toISOString().slice(0, 10);
   const existingForDay = store.events.filter((e) => e.date === targetDate);
@@ -157,7 +158,7 @@ router.post('/events', (req: Request, res: Response) => {
 });
 
 // Update event
-router.put('/events/:id', (req: Request, res: Response) => {
+router.put('/events/:id', requirePermission('canManageSchedules'), (req: Request, res: Response) => {
   const { id } = req.params;
   const idx = store.events.findIndex((e) => e.id === id);
   if (idx === -1) {
@@ -168,7 +169,7 @@ router.put('/events/:id', (req: Request, res: Response) => {
 });
 
 // Delete event
-router.delete('/events/:id', (req: Request, res: Response) => {
+router.delete('/events/:id', requirePermission('canManageSchedules'), (req: Request, res: Response) => {
   const { id } = req.params;
   const initialLen = store.events.length;
   store.events = store.events.filter((e) => e.id !== id);

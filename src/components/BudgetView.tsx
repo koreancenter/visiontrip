@@ -119,11 +119,11 @@ export function BudgetView({
         badge={`총 ${budget.length}건`}
         stats={
           <div className="flex items-center gap-2">
-            <span>수입 <strong className="text-emerald-700">+₩{formatCurrency(totals.totalIncome)}</strong></span>
-            <span className="text-slate-300">|</span>
-            <span>지출 <strong className="text-rose-700">-₩{formatCurrency(totals.totalExpense)}</strong></span>
-            <span className="text-slate-300">|</span>
-            <span>잔액 <strong className="text-slate-900 font-semibold">₩{formatCurrency(totals.netBalance)}</strong></span>
+            <span>수입 <strong className="text-[#F5F3ED] font-mono tabular-nums">+₩{formatCurrency(totals.totalIncome)}</strong></span>
+            <span className="text-[#3E3E48]">·</span>
+            <span>지출 <strong className="text-[#A29E94] font-mono tabular-nums">-₩{formatCurrency(totals.totalExpense)}</strong></span>
+            <span className="text-[#3E3E48]">·</span>
+            <span>잔액 <strong className="font-semibold font-mono tabular-nums text-[#F5F3ED]">₩{formatCurrency(totals.netBalance)}</strong></span>
           </div>
         }
         actions={
@@ -131,7 +131,7 @@ export function BudgetView({
             <button
               id="budget-export-csv-btn"
               onClick={handleExportCSV}
-              className="p-1.5 rounded-md text-slate-600 hover:text-indigo-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-md text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#18181D] border border-[#26262C] transition cursor-pointer flex items-center justify-center"
               title="엑셀(CSV) 다운로드"
               aria-label="엑셀(CSV) 다운로드"
             >
@@ -144,7 +144,7 @@ export function BudgetView({
                 setImportInitialText('');
                 setIsImportModalOpen(true);
               }}
-              className="p-1.5 rounded-md text-slate-600 hover:text-indigo-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-md text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#18181D] border border-[#26262C] transition cursor-pointer flex items-center justify-center"
               title="데이터 가져오기"
               aria-label="데이터 가져오기"
             >
@@ -154,7 +154,7 @@ export function BudgetView({
             <button
               id="budget-print-btn"
               onClick={() => window.print()}
-              className="p-1.5 rounded-md text-slate-600 hover:text-indigo-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-md text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#18181D] border border-[#26262C] transition cursor-pointer flex items-center justify-center"
               title="장부 인쇄"
               aria-label="장부 인쇄"
             >
@@ -173,7 +173,7 @@ export function BudgetView({
       />
 
       {/* Spreadsheet / Ledger Container */}
-      <div className="bg-white border border-slate-300 rounded-lg shadow-xs overflow-hidden">
+      <div className="bg-[#121215] border border-[#26262C] rounded-xl shadow-xs overflow-hidden">
         {/* 1. Visual KPI Stats & Mobile-Optimized Collapsible Analytics */}
         <BudgetStats
           budget={budget}

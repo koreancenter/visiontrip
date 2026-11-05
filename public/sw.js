@@ -1,4 +1,4 @@
-const CACHE_NAME = 'visiontrip-pwa-v1';
+const CACHE_NAME = 'visiontrip-pwa-v3';
 
 const STATIC_PRECACHE = [
   '/',
@@ -10,8 +10,14 @@ const STATIC_PRECACHE = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_PRECACHE);
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of STATIC_PRECACHE) {
+        try {
+          await cache.add(asset);
+        } catch (err) {
+          console.warn('[SW] Could not precache asset:', asset, err);
+        }
+      }
     }).then(() => self.skipWaiting())
   );
 });
@@ -43,23 +49,27 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
-          const cloned = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', cloned));
+          if (networkResponse && networkResponse.status === 200) {
+            const cloned = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned));
+          }
           return networkResponse;
         })
-        .catch(() => {
-          return caches.match('/') || caches.match('/index.html');
+        .catch(async () => {
+          const cached = await caches.match(event.request);
+          if (cached) return cached;
+          return (await caches.match('/')) || (await caches.match('/index.html'));
         })
     );
     return;
   }
 
-  // Stale-While-Revalidate for static assets (JS, CSS, SVGs, Fonts)
+  // Cache-first / Stale-While-Revalidate for static assets (JS, CSS, SVGs, Fonts)
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          if (networkResponse && networkResponse.status === 200) {
             const responseToCache = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
               cache.put(event.request, responseToCache);

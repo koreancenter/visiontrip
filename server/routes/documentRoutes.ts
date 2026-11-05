@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { OfficialDocument } from '../../src/types';
+import { requirePermission } from '../middleware/authMiddleware';
 
 const router = Router();
 
@@ -44,7 +45,7 @@ router.get('/documents/:id', (req: Request, res: Response) => {
   res.json(doc);
 });
 
-router.post('/documents', (req: Request, res: Response) => {
+router.post('/documents', requirePermission('canManageDocuments'), (req: Request, res: Response) => {
   const body = req.body;
   const today = new Date().toISOString().slice(0, 10);
   const randomSeq = Math.floor(1000 + Math.random() * 9000);
@@ -74,7 +75,7 @@ router.post('/documents', (req: Request, res: Response) => {
   res.status(201).json(newDoc);
 });
 
-router.put('/documents/:id', (req: Request, res: Response) => {
+router.put('/documents/:id', requirePermission('canManageDocuments'), (req: Request, res: Response) => {
   const { id } = req.params;
   const idx = store.documents.findIndex((d) => d.id === id);
   if (idx === -1) {
@@ -90,16 +91,16 @@ router.put('/documents/:id', (req: Request, res: Response) => {
   res.json(store.documents[idx]);
 });
 
-router.delete('/documents/:id', (req: Request, res: Response) => {
+router.delete('/documents/:id', requirePermission('canManageDocuments'), (req: Request, res: Response) => {
   const { id } = req.params;
   store.documents = store.documents.filter((d) => d.id !== id);
   res.json({ success: true, id });
 });
 
 // 다이렉트 이메일 발송 엔드포인트
-router.post('/documents/:id/send-email', (req: Request, res: Response) => {
+router.post('/documents/:id/send-email', requirePermission('canManageDocuments'), (req: Request, res: Response) => {
   const { id } = req.params;
-  const { toEmail, ccEmail, subject, customMessage, attachSchedule, attachAttendees } = req.body;
+  const { toEmail, ccEmail, subject, attachSchedule, attachAttendees } = req.body;
   const idx = store.documents.findIndex((d) => d.id === id);
 
   if (idx === -1) {
@@ -154,7 +155,7 @@ router.post('/documents/:id/send-email', (req: Request, res: Response) => {
 });
 
 // 카카오톡 / WhatsApp 채널 전송 완료 기록
-router.post('/documents/:id/mark-channel', (req: Request, res: Response) => {
+router.post('/documents/:id/mark-channel', requirePermission('canManageDocuments'), (req: Request, res: Response) => {
   const { id } = req.params;
   const { channel } = req.body; // 'whatsapp' | 'kakaotalk'
   const idx = store.documents.findIndex((d) => d.id === id);

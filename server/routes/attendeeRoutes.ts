@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { Attendee, Accommodation } from '../../src/types';
+import { requirePermission } from '../middleware/authMiddleware';
 
 const router = Router();
 
@@ -9,7 +10,7 @@ router.get('/attendees', (_req: Request, res: Response) => {
   res.json(store.attendees);
 });
 
-router.post('/attendees', (req: Request, res: Response) => {
+router.post('/attendees', requirePermission('canManageMembers'), (req: Request, res: Response) => {
   const body = req.body;
   const newAttendee: Attendee = {
     id: 'att-' + Date.now(),
@@ -41,7 +42,7 @@ router.post('/attendees', (req: Request, res: Response) => {
   res.status(201).json(newAttendee);
 });
 
-router.put('/attendees/:id', (req: Request, res: Response) => {
+router.put('/attendees/:id', requirePermission('canManageMembers'), (req: Request, res: Response) => {
   const { id } = req.params;
   const idx = store.attendees.findIndex((a) => a.id === id);
   if (idx === -1) {
@@ -69,7 +70,7 @@ router.put('/attendees/:id', (req: Request, res: Response) => {
   res.json(updated);
 });
 
-router.delete('/attendees/:id', (req: Request, res: Response) => {
+router.delete('/attendees/:id', requirePermission('canManageMembers'), (req: Request, res: Response) => {
   const { id } = req.params;
   store.attendees = store.attendees.filter((a) => a.id !== id);
   store.accommodations.forEach((acc) => {
@@ -83,7 +84,7 @@ router.get('/accommodations', (_req: Request, res: Response) => {
   res.json(store.accommodations);
 });
 
-router.post('/accommodations', (req: Request, res: Response) => {
+router.post('/accommodations', requirePermission('canManageAccommodations'), (req: Request, res: Response) => {
   const body = req.body;
   const newAcc: Accommodation = {
     id: 'acc-' + Date.now(),
@@ -103,7 +104,7 @@ router.post('/accommodations', (req: Request, res: Response) => {
   res.status(201).json(newAcc);
 });
 
-router.put('/accommodations/:id', (req: Request, res: Response) => {
+router.put('/accommodations/:id', requirePermission('canManageAccommodations'), (req: Request, res: Response) => {
   const { id } = req.params;
   const idx = store.accommodations.findIndex((a) => a.id === id);
   if (idx === -1) {
@@ -113,7 +114,7 @@ router.put('/accommodations/:id', (req: Request, res: Response) => {
   res.json(store.accommodations[idx]);
 });
 
-router.delete('/accommodations/:id', (req: Request, res: Response) => {
+router.delete('/accommodations/:id', requirePermission('canManageAccommodations'), (req: Request, res: Response) => {
   const { id } = req.params;
   store.accommodations = store.accommodations.filter((a) => a.id !== id);
   store.attendees.forEach((att) => {

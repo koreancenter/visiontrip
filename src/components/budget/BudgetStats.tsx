@@ -48,18 +48,18 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
     if (totals.netBalance < 0) {
       return {
         label: '예산 초과',
-        badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+        badgeClass: 'bg-[#18181D] text-[#F5F3ED] border-[#3E3E48]',
       };
     }
     if (rawExpenseRate > 85) {
       return {
         label: '소진 주의',
-        badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+        badgeClass: 'bg-[#18181D] text-[#A29E94] border-[#26262C]',
       };
     }
     return {
       label: '정상 집행',
-      badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+      badgeClass: 'bg-[#18181D] text-[#F5F3ED] border-[#26262C]',
     };
   }, [totals.netBalance, rawExpenseRate]);
 
@@ -91,7 +91,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
     });
   }, [budget]);
 
-  // Category expense breakdown
+  // Category expense breakdown in pure monochromatic Hanji White and ink shades
   const categoryPieData = useMemo(() => {
     const catMap = new Map<string, number>();
     budget.forEach((item) => {
@@ -101,7 +101,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
         catMap.set(cat, (catMap.get(cat) || 0) + exp);
       }
     });
-    const palette = ['#0d9488', '#0284c7', '#f59e0b', '#e11d48', '#8b5cf6', '#64748b'];
+    const palette = ['#F5F3ED', '#D8D4CA', '#A29E94', '#7A766E', '#524F48', '#383632'];
     return Array.from(catMap.entries()).map(([name, value], i) => ({
       name,
       value,
@@ -110,62 +110,62 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
   }, [budget]);
 
   const ratioPieData = useMemo(() => [
-    { name: '수입', value: totals.totalIncome, color: '#0d9488' },
-    { name: '지출', value: totals.totalExpense, color: '#e11d48' },
+    { name: '수입', value: totals.totalIncome, color: '#F5F3ED' },
+    { name: '지출', value: totals.totalExpense, color: '#6E6A62' },
   ], [totals]);
 
   return (
-    <div className="border-b border-slate-200 bg-white">
+    <div className="border-b border-[#26262C] bg-[#121215]">
       {/* 1. Ultra-Clean 3-Metric KPI Grid (Luxury Minimalism) */}
       <div className="p-3.5 sm:p-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* Income Card */}
-          <div className="bg-white border border-slate-200/80 rounded-xl p-3.5 sm:p-4 flex flex-col justify-between shadow-[0_1px_2px_rgba(15,23,42,0.02)]">
+          <div className="bg-[#18181D] border border-[#26262C] rounded-xl p-3.5 sm:p-4 flex flex-col justify-between shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
-                <TrendingUp className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span className="text-xs font-medium text-[#A29E94] flex items-center gap-1.5">
+                <TrendingUp className="w-3.5 h-3.5 text-[#F5F3ED] shrink-0" />
                 <span>총 수입</span>
               </span>
-              <span className="text-[11px] text-slate-400 font-normal hidden sm:inline">후원·회비</span>
+              <span className="text-[11px] text-[#6E6A62] font-normal hidden sm:inline">후원·회비</span>
             </div>
             <div className="mt-2">
-              <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-emerald-700 truncate">
+              <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-[#F5F3ED] truncate">
                 +₩{formatCurrency(totals.totalIncome)}
               </p>
             </div>
           </div>
 
           {/* Expense Card */}
-          <div className="bg-white border border-slate-200/80 rounded-xl p-3.5 sm:p-4 flex flex-col justify-between shadow-[0_1px_2px_rgba(15,23,42,0.02)]">
+          <div className="bg-[#18181D] border border-[#26262C] rounded-xl p-3.5 sm:p-4 flex flex-col justify-between shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
-                <TrendingDown className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+              <span className="text-xs font-medium text-[#A29E94] flex items-center gap-1.5">
+                <TrendingDown className="w-3.5 h-3.5 text-[#A29E94] shrink-0" />
                 <span>총 지출</span>
               </span>
-              <span className="text-[11px] font-mono tabular-nums text-slate-400">
+              <span className="text-[11px] font-mono tabular-nums text-[#6E6A62]">
                 {expenseRate}% 집행
               </span>
             </div>
             <div className="mt-2">
-              <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-rose-600 truncate">
+              <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-[#A29E94] truncate">
                 -₩{formatCurrency(totals.totalExpense)}
               </p>
             </div>
           </div>
 
           {/* Net Balance Card */}
-          <div className="bg-white border border-slate-200/80 rounded-xl p-3.5 sm:p-4 flex flex-col justify-between shadow-[0_1px_2px_rgba(15,23,42,0.02)]">
+          <div className="bg-[#18181D] border border-[#26262C] rounded-xl p-3.5 sm:p-4 flex flex-col justify-between shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
-                <Wallet className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span className="text-xs font-medium text-[#A29E94] flex items-center gap-1.5">
+                <Wallet className="w-3.5 h-3.5 text-[#F5F3ED] shrink-0" />
                 <span>현재 잔액</span>
               </span>
-              <span className="text-[11px] font-medium text-slate-500">
+              <span className="text-[11px] font-medium text-[#A29E94]">
                 · {healthStatus.label}
               </span>
             </div>
             <div className="mt-2">
-              <p className={`text-lg sm:text-xl font-semibold font-mono tabular-nums truncate ${totals.netBalance >= 0 ? 'text-slate-900' : 'text-rose-600'}`}>
+              <p className="text-lg sm:text-xl font-semibold font-mono tabular-nums truncate text-[#F5F3ED]">
                 ₩{formatCurrency(totals.netBalance)}
               </p>
             </div>
@@ -173,35 +173,33 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
         </div>
 
         {/* 2. Slim Progress Bar with Chart Toggle */}
-        <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center gap-3">
+        <div className="mt-3.5 pt-3 border-t border-[#26262C] flex items-center gap-3">
           <div className="flex-1">
-            <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <div className="flex items-center justify-between text-xs text-[#A29E94] mb-1.5">
               <span>
-                예산 집행률 <strong className="text-slate-900 font-semibold font-mono tabular-nums">{expenseRate}%</strong>
+                예산 집행률 <strong className="text-[#F5F3ED] font-semibold font-mono tabular-nums">{expenseRate}%</strong>
               </span>
-              <span className="font-mono tabular-nums text-[11px] text-slate-400">
+              <span className="font-mono tabular-nums text-[11px] text-[#6E6A62]">
                 가용 잔액 ₩{formatCurrency(totals.netBalance)}
               </span>
             </div>
-            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden flex">
+            <div className="h-1.5 w-full bg-[#18181D] border border-[#26262C] rounded-full overflow-hidden flex">
               <div
                 style={{ width: `${clampedExpenseRate}%` }}
-                className={`h-full transition-all duration-300 ${
-                  clampedExpenseRate > 90 ? 'bg-rose-500' : clampedExpenseRate > 70 ? 'bg-amber-500' : 'bg-slate-900'
-                }`}
+                className="h-full bg-[#F5F3ED] transition-all duration-300"
                 title={`지출 집행률: ${expenseRate}%`}
               />
             </div>
           </div>
 
-          {/* Toggle Analytics Chart: Icon-Only Button */}
+          {/* Toggle Analytics Chart: Icon-Only Button per RULE[AGENTS_md] */}
           <button
             type="button"
             onClick={() => setShowCharts((prev) => !prev)}
             className={`w-8 h-8 rounded-lg border transition cursor-pointer flex items-center justify-center shrink-0 ${
               showCharts
-                ? 'bg-slate-100 text-slate-900 border-slate-300 shadow-2xs'
-                : 'bg-white text-slate-400 hover:text-slate-900 border-slate-200/80 hover:bg-slate-50'
+                ? 'bg-[#F5F3ED] text-[#0A0A0B] border-[#F5F3ED] shadow-2xs'
+                : 'bg-[#18181D] text-[#A29E94] hover:text-[#F5F3ED] border-[#26262C] hover:bg-[#222227]'
             }`}
             title={showCharts ? '통계 차트 접기' : '통계 차트 보기'}
             aria-label={showCharts ? '통계 차트 접기' : '통계 차트 보기'}
@@ -213,18 +211,18 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
 
       {/* 3. Collapsible Analytics Section */}
       {showCharts && (
-        <div className="p-3 sm:p-4 bg-slate-50/70 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs animate-in fade-in duration-150">
+        <div className="p-3 sm:p-4 bg-[#0E0E11] border-t border-[#26262C] grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs animate-in fade-in duration-150">
           {/* Category Breakdown Chart */}
-          <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-2">
-              <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                <PieChartIcon className="w-3.5 h-3.5 text-teal-600" />
+          <div className="bg-[#18181D] border border-[#26262C] rounded-xl p-3 shadow-2xs">
+            <div className="flex items-center justify-between pb-2 border-b border-[#26262C] mb-2">
+              <span className="font-bold text-[#F5F3ED] flex items-center gap-1.5">
+                <PieChartIcon className="w-3.5 h-3.5 text-[#F5F3ED]" />
                 지출 항목별(카테고리) 비중
               </span>
               <button
                 type="button"
                 onClick={() => setPieMode((prev) => (prev === 'category' ? 'ratio' : 'category'))}
-                className="p-1 rounded text-slate-500 hover:text-teal-700 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center"
+                className="p-1 rounded text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#222227] transition cursor-pointer flex items-center justify-center"
                 title={pieMode === 'category' ? '수입/지출 비율 보기' : '카테고리별 보기'}
                 aria-label={pieMode === 'category' ? '수입/지출 비율 보기' : '카테고리별 보기'}
               >
@@ -249,15 +247,17 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
                     ))}
                   </Pie>
                   <Tooltip
+                    contentStyle={{ backgroundColor: '#18181D', borderColor: '#26262C', color: '#F5F3ED' }}
+                    itemStyle={{ color: '#F5F3ED' }}
                     formatter={(val: any) => [`₩${formatCurrency(Number(val))}`, '금액']}
                   />
                 </PieChart>
               </ResponsiveContainer>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 text-[10px] mt-1 pt-2 border-t border-slate-100">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-[10px] mt-1 pt-2 border-t border-[#26262C]">
               {(pieMode === 'category' ? categoryPieData : ratioPieData).slice(0, 5).map((entry) => (
-                <span key={entry.name} className="flex items-center gap-1 text-slate-600">
+                <span key={entry.name} className="flex items-center gap-1 text-[#A29E94]">
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
                   <span>{entry.name}</span>
                 </span>
@@ -266,30 +266,33 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
           </div>
 
           {/* Timeline Trend Chart */}
-          <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs">
-            <div className="pb-2 border-b border-slate-100 mb-2 flex items-center justify-between">
-              <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                <BarChart3 className="w-3.5 h-3.5 text-teal-600" />
+          <div className="bg-[#18181D] border border-[#26262C] rounded-xl p-3 shadow-2xs">
+            <div className="pb-2 border-b border-[#26262C] mb-2 flex items-center justify-between">
+              <span className="font-bold text-[#F5F3ED] flex items-center gap-1.5">
+                <BarChart3 className="w-3.5 h-3.5 text-[#F5F3ED]" />
                 기간별 입출금 및 잔액 추이
               </span>
-              <span className="text-[10px] text-slate-400">일자별 흐름</span>
+              <span className="text-[10px] text-[#6E6A62]">일자별 흐름</span>
             </div>
 
             <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={timelineChartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                  <XAxis dataKey="shortDate" tick={{ fontSize: 10, fill: '#64748b' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#26262C" />
+                  <XAxis dataKey="shortDate" tick={{ fontSize: 10, fill: '#6E6A62' }} stroke="#26262C" />
                   <YAxis
-                    tick={{ fontSize: 10, fill: '#64748b' }}
+                    tick={{ fontSize: 10, fill: '#6E6A62' }}
+                    stroke="#26262C"
                     tickFormatter={(v) => (v >= 1000000 ? `${(v / 1000000).toFixed(0)}M` : `${v}`)}
                   />
                   <Tooltip
+                    contentStyle={{ backgroundColor: '#18181D', borderColor: '#26262C', color: '#F5F3ED' }}
+                    itemStyle={{ color: '#F5F3ED' }}
                     formatter={(val: any) => [`₩${formatCurrency(Number(val))}`, '']}
                   />
-                  <Bar dataKey="income" name="수입" fill="#0d9488" radius={[2, 2, 0, 0]} />
-                  <Bar dataKey="expense" name="지출" fill="#e11d48" radius={[2, 2, 0, 0]} />
-                  <Line type="monotone" dataKey="balance" name="잔액" stroke="#0f172a" strokeWidth={2} dot={{ r: 2 }} />
+                  <Bar dataKey="income" name="수입" fill="#F5F3ED" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="expense" name="지출" fill="#6E6A62" radius={[2, 2, 0, 0]} />
+                  <Line type="monotone" dataKey="balance" name="잔액" stroke="#A29E94" strokeWidth={2} dot={{ r: 2 }} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>

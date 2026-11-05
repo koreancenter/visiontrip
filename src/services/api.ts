@@ -13,6 +13,22 @@ import {
   UserPermissions,
   UserRole,
 } from '../types';
+import { offlineStorage } from './offlineStorage';
+import {
+  fallbackProjects,
+  fallbackCurrentUser,
+  fallbackUsers,
+  fallbackEvents,
+  fallbackAttendees,
+  fallbackAccommodations,
+  fallbackVehicles,
+  fallbackVenues,
+  fallbackVendors,
+  fallbackTasks,
+  fallbackBudget,
+  fallbackDocuments,
+  fallbackSummary,
+} from './offlineFallbackData';
 
 export interface ProjectWithStats extends VisionTripProject {
   isActive: boolean;
@@ -53,17 +69,96 @@ export interface DashboardSummary {
   totalBudgetEntries?: number;
 }
 
+const TOKEN_STORAGE_KEY = 'kwave_auth_token';
+
+export function getAuthToken(): string | null {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem(TOKEN_STORAGE_KEY);
+  }
+  return null;
+}
+
+export function setAuthToken(token: string | null): void {
+  if (typeof window !== 'undefined') {
+    if (token) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  }
+}
+
+export async function authFetch(url: string, init?: RequestInit): Promise<Response> {
+  const token = getAuthToken();
+  const headers = new Headers(init?.headers || {});
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  return fetch(url, { ...init, headers });
+}
+
+// Resilient Offline-First Fetch Helper
+async function safeFetchJson<T>(
+  url: string,
+  storageKey: string,
+  fallbackValue: T,
+  init?: RequestInit
+): Promise<T> {
+  // If explicitly offline, immediately read from local storage
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    const cached = await offlineStorage.get<T>(storageKey);
+    return cached !== null && cached !== undefined ? cached : fallbackValue;
+  }
+
+  try {
+    const res = await authFetch(url, init);
+    if (!res.ok) {
+      const cached = await offlineStorage.get<T>(storageKey);
+      return cached !== null && cached !== undefined ? cached : fallbackValue;
+    }
+    const data = await res.json();
+    offlineStorage.set(storageKey, data).catch(() => null);
+    return data;
+  } catch (err) {
+    console.warn(`[API Offline Fallback] Using local storage for ${url}:`, err);
+    const cached = await offlineStorage.get<T>(storageKey);
+    return cached !== null && cached !== undefined ? cached : fallbackValue;
+  }
+}
+
 export const api = {
   // Summary
   async getSummary(): Promise<DashboardSummary> {
-    const res = await fetch('/api/summary');
-    if (!res.ok) throw new Error('Failed to fetch summary');
-    return res.json();
+    return safeFetchJson<DashboardSummary>(
+      '/api/summary',
+      offlineStorage.KEYS.SUMMARY,
+      fallbackSummary
+    );
   },
 
   async resetData(): Promise<void> {
-    const res = await fetch('/api/reset-data', { method: 'POST' });
-    if (!res.ok) throw new Error('Failed to reset data');
+    try {
+      const res = await authFetch('/api/reset-data', { method: 'POST' });
+      if (!res.ok) throw new Error('Failed to reset data');
+    } catch {
+      // Offline reset: populate storage with fresh fallback data
+      await offlineStorage.saveAllData({
+        projects: fallbackProjects,
+        activeProjectId: 'project-bali-2026',
+        events: fallbackEvents,
+        documents: fallbackDocuments,
+        attendees: fallbackAttendees,
+        accommodations: fallbackAccommodations,
+        vehicles: fallbackVehicles,
+        venues: fallbackVenues,
+        vendors: fallbackVendors,
+        tasks: fallbackTasks,
+        budget: fallbackBudget,
+        summary: fallbackSummary,
+        currentUser: fallbackCurrentUser,
+        allUsers: fallbackUsers,
+      });
+    }
   },
 
   // Events
@@ -71,13 +166,12 @@ export const api = {
     const query = new URLSearchParams();
     if (params?.date) query.set('date', params.date);
     if (params?.month) query.set('month', params.month);
-    const res = await fetch(`/api/events?${query.toString()}`);
-    if (!res.ok) throw new Error('Failed to fetch events');
-    return res.json();
+    const url = `/api/events${query.toString() ? `?${query.toString()}` : ''}`;
+    return safeFetchJson<ScheduleEvent[]>(url, offlineStorage.KEYS.EVENTS, fallbackEvents);
   },
 
   async createEvent(event: Partial<ScheduleEvent>): Promise<ScheduleEvent> {
-    const res = await fetch('/api/events', {
+    const res = await authFetch('/api/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(event),
@@ -87,7 +181,7 @@ export const api = {
   },
 
   async updateEvent(id: string, event: Partial<ScheduleEvent>): Promise<ScheduleEvent> {
-    const res = await fetch(`/api/events/${id}`, {
+    const res = await authFetch(`/api/events/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(event),
@@ -97,12 +191,12 @@ export const api = {
   },
 
   async deleteEvent(id: string): Promise<void> {
-    const res = await fetch(`/api/events/${id}`, { method: 'DELETE' });
+    const res = await authFetch(`/api/events/${id}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete event');
   },
 
   async reorderEvents(orderedIds: string[], date?: string): Promise<void> {
-    const res = await fetch('/api/events-reorder', {
+    const res = await authFetch('/api/events-reorder', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderedIds, date }),
@@ -111,7 +205,7 @@ export const api = {
   },
 
   async resetEventsOrder(date: string): Promise<void> {
-    const res = await fetch('/api/events-reset-order', {
+    const res = await authFetch('/api/events-reset-order', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ date }),
@@ -120,7 +214,7 @@ export const api = {
   },
 
   async autoCompletePastEvents(params?: { targetDate?: string; targetTime?: string }): Promise<{ count: number; updatedEvents: ScheduleEvent[]; message: string }> {
-    const res = await fetch('/api/events/auto-complete-past', {
+    const res = await authFetch('/api/events/auto-complete-past', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(params || {}),
@@ -130,7 +224,7 @@ export const api = {
   },
 
   async archivePastEvents(params?: { targetDate?: string; targetTime?: string; onlyCompleted?: boolean }): Promise<{ count: number; updatedEvents: ScheduleEvent[]; message: string }> {
-    const res = await fetch('/api/events/archive-past', {
+    const res = await authFetch('/api/events/archive-past', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(params || {}),
@@ -140,7 +234,7 @@ export const api = {
   },
 
   async toggleArchiveEvent(id: string, isArchived: boolean): Promise<ScheduleEvent> {
-    const res = await fetch(`/api/events/${id}/archive`, {
+    const res = await authFetch(`/api/events/${id}/archive`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ isArchived }),
@@ -150,7 +244,7 @@ export const api = {
   },
 
   async batchUpdateEvents(updates: ScheduleEvent[]): Promise<void> {
-    const res = await fetch('/api/events-batch-update', {
+    const res = await authFetch('/api/events-batch-update', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ updates }),
@@ -160,13 +254,11 @@ export const api = {
 
   // Attendees
   async getAttendees(): Promise<Attendee[]> {
-    const res = await fetch('/api/attendees');
-    if (!res.ok) throw new Error('Failed to fetch attendees');
-    return res.json();
+    return safeFetchJson<Attendee[]>('/api/attendees', offlineStorage.KEYS.ATTENDEES, fallbackAttendees);
   },
 
   async createAttendee(attendee: Partial<Attendee>): Promise<Attendee> {
-    const res = await fetch('/api/attendees', {
+    const res = await authFetch('/api/attendees', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(attendee),
@@ -176,7 +268,7 @@ export const api = {
   },
 
   async updateAttendee(id: string, attendee: Partial<Attendee>): Promise<Attendee> {
-    const res = await fetch(`/api/attendees/${id}`, {
+    const res = await authFetch(`/api/attendees/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(attendee),
@@ -186,19 +278,21 @@ export const api = {
   },
 
   async deleteAttendee(id: string): Promise<void> {
-    const res = await fetch(`/api/attendees/${id}`, { method: 'DELETE' });
+    const res = await authFetch(`/api/attendees/${id}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete attendee');
   },
 
   // Accommodations
   async getAccommodations(): Promise<Accommodation[]> {
-    const res = await fetch('/api/accommodations');
-    if (!res.ok) throw new Error('Failed to fetch accommodations');
-    return res.json();
+    return safeFetchJson<Accommodation[]>(
+      '/api/accommodations',
+      offlineStorage.KEYS.ACCOMMODATIONS,
+      fallbackAccommodations
+    );
   },
 
   async createAccommodation(acc: Partial<Accommodation>): Promise<Accommodation> {
-    const res = await fetch('/api/accommodations', {
+    const res = await authFetch('/api/accommodations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(acc),
@@ -208,7 +302,7 @@ export const api = {
   },
 
   async updateAccommodation(id: string, acc: Partial<Accommodation>): Promise<Accommodation> {
-    const res = await fetch(`/api/accommodations/${id}`, {
+    const res = await authFetch(`/api/accommodations/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(acc),
@@ -218,19 +312,17 @@ export const api = {
   },
 
   async deleteAccommodation(id: string): Promise<void> {
-    const res = await fetch(`/api/accommodations/${id}`, { method: 'DELETE' });
+    const res = await authFetch(`/api/accommodations/${id}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete accommodation');
   },
 
-  // Vehicles (차량 관리)
+  // Vehicles
   async getVehicles(): Promise<Vehicle[]> {
-    const res = await fetch('/api/vehicles');
-    if (!res.ok) throw new Error('Failed to fetch vehicles');
-    return res.json();
+    return safeFetchJson<Vehicle[]>('/api/vehicles', offlineStorage.KEYS.VEHICLES, fallbackVehicles);
   },
 
   async createVehicle(vehicle: Partial<Vehicle>): Promise<Vehicle> {
-    const res = await fetch('/api/vehicles', {
+    const res = await authFetch('/api/vehicles', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(vehicle),
@@ -240,7 +332,7 @@ export const api = {
   },
 
   async updateVehicle(id: string, vehicle: Partial<Vehicle>): Promise<Vehicle> {
-    const res = await fetch(`/api/vehicles/${id}`, {
+    const res = await authFetch(`/api/vehicles/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(vehicle),
@@ -250,12 +342,12 @@ export const api = {
   },
 
   async deleteVehicle(id: string): Promise<void> {
-    const res = await fetch(`/api/vehicles/${id}`, { method: 'DELETE' });
+    const res = await authFetch(`/api/vehicles/${id}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete vehicle');
   },
 
   async assignPassenger(vehicleId: string, attendeeId: string): Promise<Vehicle> {
-    const res = await fetch(`/api/vehicles/${vehicleId}/assign-passenger`, {
+    const res = await authFetch(`/api/vehicles/${vehicleId}/assign-passenger`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ attendeeId }),
@@ -265,7 +357,7 @@ export const api = {
   },
 
   async removePassenger(vehicleId: string, attendeeId: string): Promise<Vehicle> {
-    const res = await fetch(`/api/vehicles/${vehicleId}/remove-passenger`, {
+    const res = await authFetch(`/api/vehicles/${vehicleId}/remove-passenger`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ attendeeId }),
@@ -276,13 +368,11 @@ export const api = {
 
   // Venues
   async getVenues(): Promise<Venue[]> {
-    const res = await fetch('/api/venues');
-    if (!res.ok) throw new Error('Failed to fetch venues');
-    return res.json();
+    return safeFetchJson<Venue[]>('/api/venues', offlineStorage.KEYS.VENUES, fallbackVenues);
   },
 
   async createVenue(venue: Partial<Venue>): Promise<Venue> {
-    const res = await fetch('/api/venues', {
+    const res = await authFetch('/api/venues', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(venue),
@@ -292,7 +382,7 @@ export const api = {
   },
 
   async updateVenue(id: string, venue: Partial<Venue>): Promise<Venue> {
-    const res = await fetch(`/api/venues/${id}`, {
+    const res = await authFetch(`/api/venues/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(venue),
@@ -302,19 +392,17 @@ export const api = {
   },
 
   async deleteVenue(id: string): Promise<void> {
-    const res = await fetch(`/api/venues/${id}`, { method: 'DELETE' });
+    const res = await authFetch(`/api/venues/${id}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete venue');
   },
 
   // Vendors
   async getVendors(): Promise<Vendor[]> {
-    const res = await fetch('/api/vendors');
-    if (!res.ok) throw new Error('Failed to fetch vendors');
-    return res.json();
+    return safeFetchJson<Vendor[]>('/api/vendors', offlineStorage.KEYS.VENDORS, fallbackVendors);
   },
 
   async createVendor(vendor: Partial<Vendor>): Promise<Vendor> {
-    const res = await fetch('/api/vendors', {
+    const res = await authFetch('/api/vendors', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(vendor),
@@ -324,7 +412,7 @@ export const api = {
   },
 
   async updateVendor(id: string, vendor: Partial<Vendor>): Promise<Vendor> {
-    const res = await fetch(`/api/vendors/${id}`, {
+    const res = await authFetch(`/api/vendors/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(vendor),
@@ -334,19 +422,17 @@ export const api = {
   },
 
   async deleteVendor(id: string): Promise<void> {
-    const res = await fetch(`/api/vendors/${id}`, { method: 'DELETE' });
+    const res = await authFetch(`/api/vendors/${id}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete vendor');
   },
 
-  // Tasks (할 일 관리)
+  // Tasks
   async getTasks(): Promise<Task[]> {
-    const res = await fetch('/api/tasks');
-    if (!res.ok) throw new Error('Failed to fetch tasks');
-    return res.json();
+    return safeFetchJson<Task[]>('/api/tasks', offlineStorage.KEYS.TASKS, fallbackTasks);
   },
 
   async createTask(task: Partial<Task>): Promise<Task> {
-    const res = await fetch('/api/tasks', {
+    const res = await authFetch('/api/tasks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(task),
@@ -356,7 +442,7 @@ export const api = {
   },
 
   async updateTask(id: string, task: Partial<Task>): Promise<Task> {
-    const res = await fetch(`/api/tasks/${id}`, {
+    const res = await authFetch(`/api/tasks/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(task),
@@ -366,39 +452,27 @@ export const api = {
   },
 
   async toggleTaskStatus(id: string): Promise<Task> {
-    const res = await fetch(`/api/tasks/${id}/toggle`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    if (!res.ok) throw new Error('Failed to toggle task status');
+    const res = await authFetch(`/api/tasks/${id}/toggle`, { method: 'PUT' });
+    if (!res.ok) throw new Error('Failed to toggle task');
     return res.json();
   },
 
   async deleteTask(id: string): Promise<void> {
-    const res = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+    const res = await authFetch(`/api/tasks/${id}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete task');
   },
 
-  // Official Documents (공문 관리)
-  async getDocuments(params?: { category?: string; status?: string; search?: string; targetType?: string }): Promise<OfficialDocument[]> {
+  // Documents
+  async getDocuments(params?: { category?: string; status?: string }): Promise<OfficialDocument[]> {
     const query = new URLSearchParams();
     if (params?.category) query.set('category', params.category);
     if (params?.status) query.set('status', params.status);
-    if (params?.targetType) query.set('targetType', params.targetType);
-    if (params?.search) query.set('search', params.search);
-    const res = await fetch(`/api/documents?${query.toString()}`);
-    if (!res.ok) throw new Error('Failed to fetch documents');
-    return res.json();
-  },
-
-  async getDocument(id: string): Promise<OfficialDocument> {
-    const res = await fetch(`/api/documents/${id}`);
-    if (!res.ok) throw new Error('Failed to fetch document');
-    return res.json();
+    const url = `/api/documents${query.toString() ? `?${query.toString()}` : ''}`;
+    return safeFetchJson<OfficialDocument[]>(url, offlineStorage.KEYS.DOCUMENTS, fallbackDocuments);
   },
 
   async createDocument(doc: Partial<OfficialDocument>): Promise<OfficialDocument> {
-    const res = await fetch('/api/documents', {
+    const res = await authFetch('/api/documents', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(doc),
@@ -408,7 +482,7 @@ export const api = {
   },
 
   async updateDocument(id: string, doc: Partial<OfficialDocument>): Promise<OfficialDocument> {
-    const res = await fetch(`/api/documents/${id}`, {
+    const res = await authFetch(`/api/documents/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(doc),
@@ -418,55 +492,70 @@ export const api = {
   },
 
   async deleteDocument(id: string): Promise<void> {
-    const res = await fetch(`/api/documents/${id}`, { method: 'DELETE' });
+    const res = await authFetch(`/api/documents/${id}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete document');
   },
 
-  async sendDocumentEmail(id: string, payload: {
-    toEmail: string;
-    ccEmail?: string;
-    subject?: string;
-    customMessage?: string;
-    attachSchedule?: boolean;
-    attachAttendees?: boolean;
-  }): Promise<{ success: boolean; message: string; document: OfficialDocument }> {
-    const res = await fetch(`/api/documents/${id}/send-email`, {
+  async logDocumentSend(
+    id: string,
+    channel: 'kakao' | 'email' | 'print',
+    recipientName?: string
+  ): Promise<OfficialDocument> {
+    const res = await authFetch(`/api/documents/${id}/send-log`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: '이메일 발송에 실패했습니다.' }));
-      throw new Error(err.error || '이메일 발송에 실패했습니다.');
-    }
-    return res.json();
-  },
-
-  async markDocumentChannel(id: string, channel: 'whatsapp' | 'kakaotalk'): Promise<{ success: boolean; document: OfficialDocument }> {
-    const res = await fetch(`/api/documents/${id}/mark-channel`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ channel }),
+      body: JSON.stringify({ channel, recipientName }),
     });
     if (!res.ok) throw new Error('채널 전송 상태 기록에 실패했습니다.');
     return res.json();
   },
 
-  // --- Budget (예산 관리) ---
+  async sendDocumentEmail(
+    id: string,
+    payload: {
+      toEmail: string;
+      ccEmail?: string;
+      subject?: string;
+      customMessage?: string;
+      attachSchedule?: boolean;
+      attachAttendees?: boolean;
+    }
+  ): Promise<{ success: boolean; message: string; document: OfficialDocument }> {
+    const res = await authFetch(`/api/documents/${id}/send-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('이메일 발송에 실패했습니다.');
+    return res.json();
+  },
+
+  async markDocumentChannel(
+    id: string,
+    channel: 'whatsapp' | 'kakaotalk'
+  ): Promise<{ success: boolean; message: string; document: OfficialDocument }> {
+    const res = await authFetch(`/api/documents/${id}/channel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channel }),
+    });
+    if (!res.ok) throw new Error('채널 발송 기록에 실패했습니다.');
+    return res.json();
+  },
+
+  // Budget
   async getBudget(params?: { search?: string; type?: 'all' | 'income' | 'expense'; startDate?: string; endDate?: string }): Promise<BudgetItem[]> {
     const query = new URLSearchParams();
     if (params?.search) query.set('search', params.search);
     if (params?.type && params.type !== 'all') query.set('type', params.type);
     if (params?.startDate) query.set('startDate', params.startDate);
     if (params?.endDate) query.set('endDate', params.endDate);
-
-    const res = await fetch(`/api/budget?${query.toString()}`);
-    if (!res.ok) throw new Error('Failed to fetch budget');
-    return res.json();
+    const url = `/api/budget${query.toString() ? `?${query.toString()}` : ''}`;
+    return safeFetchJson<BudgetItem[]>(url, offlineStorage.KEYS.BUDGET, fallbackBudget);
   },
 
   async createBudgetItem(item: Partial<BudgetItem>): Promise<BudgetItem> {
-    const res = await fetch('/api/budget', {
+    const res = await authFetch('/api/budget', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(item),
@@ -476,7 +565,7 @@ export const api = {
   },
 
   async updateBudgetItem(id: string, item: Partial<BudgetItem>): Promise<BudgetItem> {
-    const res = await fetch(`/api/budget/${id}`, {
+    const res = await authFetch(`/api/budget/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(item),
@@ -486,12 +575,12 @@ export const api = {
   },
 
   async deleteBudgetItem(id: string): Promise<void> {
-    const res = await fetch(`/api/budget/${id}`, { method: 'DELETE' });
+    const res = await authFetch(`/api/budget/${id}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete budget item');
   },
 
   async batchImportBudget(items: Partial<BudgetItem>[], replaceAll = false): Promise<{ success: boolean; count: number; items: BudgetItem[] }> {
-    const res = await fetch('/api/budget/batch-import', {
+    const res = await authFetch('/api/budget/batch-import', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items, replaceAll }),
@@ -502,15 +591,83 @@ export const api = {
 
   // Vision Trip Projects
   async getProjects(): Promise<{ activeProjectId: string; projects: ProjectWithStats[] }> {
-    const res = await fetch('/api/projects');
-    if (!res.ok) throw new Error('Failed to fetch projects');
-    return res.json();
+    const defaultStats = {
+      totalEvents: fallbackEvents.length,
+      totalAttendees: fallbackAttendees.length,
+      confirmedAttendees: fallbackAttendees.filter((a) => a.status === '참여확정').length,
+      totalTasks: fallbackTasks.length,
+      completedTasks: fallbackTasks.filter((t) => t.status === '완료').length,
+      totalBudgetIncome: 18500000,
+      totalBudgetExpense: 14200000,
+      currentBudgetBalance: 4300000,
+    };
+    const fallbackProjectsWithStats: { activeProjectId: string; projects: ProjectWithStats[] } = {
+      activeProjectId: 'project-bali-2026',
+      projects: fallbackProjects.map((p) => ({
+        ...p,
+        isActive: p.id === 'project-bali-2026',
+        stats: defaultStats,
+      })),
+    };
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      const cached = await offlineStorage.get<any>(offlineStorage.KEYS.PROJECTS);
+      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-bali-2026';
+      const projsList: ProjectWithStats[] = Array.isArray(cached)
+        ? cached
+        : Array.isArray(cached?.projects)
+          ? cached.projects
+          : fallbackProjectsWithStats.projects;
+      return { activeProjectId: activeId, projects: projsList };
+    }
+
+    try {
+      const res = await authFetch('/api/projects');
+      if (!res.ok) throw new Error('Failed to fetch projects');
+      const data = await res.json();
+      const projsList: ProjectWithStats[] = Array.isArray(data?.projects)
+        ? data.projects
+        : Array.isArray(data)
+          ? data
+          : fallbackProjectsWithStats.projects;
+      const activeId = data?.activeProjectId || projsList.find((p) => p.isActive)?.id || 'project-bali-2026';
+
+      offlineStorage.set(offlineStorage.KEYS.PROJECTS, projsList).catch(() => null);
+      offlineStorage.set(offlineStorage.KEYS.ACTIVE_PROJECT_ID, activeId).catch(() => null);
+
+      return { activeProjectId: activeId, projects: projsList };
+    } catch (err) {
+      console.warn('[API Offline Fallback] Using local storage for /api/projects:', err);
+      const cached = await offlineStorage.get<any>(offlineStorage.KEYS.PROJECTS);
+      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-bali-2026';
+      const projsList: ProjectWithStats[] = Array.isArray(cached)
+        ? cached
+        : Array.isArray(cached?.projects)
+          ? cached.projects
+          : fallbackProjectsWithStats.projects;
+      return { activeProjectId: activeId, projects: projsList };
+    }
   },
 
   async getActiveProject(): Promise<{ activeProjectId: string; project: VisionTripProject }> {
-    const res = await fetch('/api/projects/active');
-    if (!res.ok) throw new Error('Failed to fetch active project');
-    return res.json();
+    try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        throw new Error('Offline');
+      }
+      const res = await authFetch('/api/projects/active');
+      if (!res.ok) throw new Error('Failed to fetch active project');
+      return res.json();
+    } catch {
+      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-bali-2026';
+      const rawProjs = await offlineStorage.get<any>(offlineStorage.KEYS.PROJECTS);
+      const projs: VisionTripProject[] = Array.isArray(rawProjs)
+        ? rawProjs
+        : Array.isArray(rawProjs?.projects)
+          ? rawProjs.projects
+          : fallbackProjects;
+      const project = projs.find((p) => p.id === activeId) || projs[0] || fallbackProjects[0];
+      return { activeProjectId: activeId, project };
+    }
   },
 
   async createProject(params: {
@@ -518,7 +675,7 @@ export const api = {
     copyFromActive?: boolean;
     activateNow?: boolean;
   }): Promise<{ success: boolean; message: string; project: VisionTripProject; activeProjectId: string }> {
-    const res = await fetch('/api/projects', {
+    const res = await authFetch('/api/projects', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(params),
@@ -531,19 +688,39 @@ export const api = {
   },
 
   async activateProject(id: string): Promise<{ success: boolean; message: string; project: VisionTripProject; activeProjectId: string }> {
-    const res = await fetch(`/api/projects/${id}/activate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || 'Failed to activate project');
+    try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        throw new Error('Offline');
+      }
+      const res = await authFetch(`/api/projects/${id}/activate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Failed to activate project');
+      }
+      return res.json();
+    } catch {
+      await offlineStorage.set(offlineStorage.KEYS.ACTIVE_PROJECT_ID, id);
+      const rawProjs = await offlineStorage.get<any>(offlineStorage.KEYS.PROJECTS);
+      const projs: VisionTripProject[] = Array.isArray(rawProjs)
+        ? rawProjs
+        : Array.isArray(rawProjs?.projects)
+          ? rawProjs.projects
+          : fallbackProjects;
+      const project = projs.find((p) => p.id === id) || projs[0] || fallbackProjects[0];
+      return {
+        success: true,
+        message: '오프라인 활성 프로젝트 전환',
+        project,
+        activeProjectId: id,
+      };
     }
-    return res.json();
   },
 
   async updateProject(id: string, updates: Partial<VisionTripProject>): Promise<{ success: boolean; message: string; project: VisionTripProject }> {
-    const res = await fetch(`/api/projects/${id}`, {
+    const res = await authFetch(`/api/projects/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updates),
@@ -556,7 +733,7 @@ export const api = {
   },
 
   async deleteProject(id: string): Promise<{ success: boolean; message: string; newActiveId: string }> {
-    const res = await fetch(`/api/projects/${id}`, {
+    const res = await authFetch(`/api/projects/${id}`, {
       method: 'DELETE',
     });
     if (!res.ok) {
@@ -567,7 +744,7 @@ export const api = {
   },
 
   async duplicateProject(id: string, customName?: string): Promise<{ success: boolean; message: string; project: VisionTripProject }> {
-    const res = await fetch(`/api/projects/${id}/duplicate`, {
+    const res = await authFetch(`/api/projects/${id}/duplicate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ customName }),
@@ -581,13 +758,20 @@ export const api = {
 
   // Auth & Permissions & My Page
   async getSuperAdmin(): Promise<{ exists: boolean; superAdmin: Partial<UserAccount> | null }> {
-    const res = await fetch('/api/auth/super-admin');
-    if (!res.ok) throw new Error('Failed to fetch super admin status');
-    return res.json();
+    try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        return { exists: true, superAdmin: fallbackCurrentUser };
+      }
+      const res = await authFetch('/api/auth/super-admin');
+      if (!res.ok) return { exists: true, superAdmin: fallbackCurrentUser };
+      return res.json();
+    } catch {
+      return { exists: true, superAdmin: fallbackCurrentUser };
+    }
   },
 
   async registerSuperAdmin(data: Partial<UserAccount>): Promise<{ success: boolean; message: string; user: UserAccount }> {
-    const res = await fetch('/api/auth/register-super-admin', {
+    const res = await authFetch('/api/auth/register-super-admin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -596,27 +780,80 @@ export const api = {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || 'Failed to register super admin');
     }
-    return res.json();
+    const result = await res.json();
+    if (result.token) {
+      setAuthToken(result.token);
+    }
+    return result;
   },
 
   async login(identifier: string, password?: string): Promise<{ success: boolean; message: string; user: UserAccount; linkedAttendee: Attendee | null }> {
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier, password }),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || '로그인에 실패했습니다.');
+    try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        throw new Error('Offline');
+      }
+      const res = await authFetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || '로그인에 실패했습니다.');
+      }
+      const data = await res.json();
+      if (data.token) {
+        setAuthToken(data.token);
+      }
+      offlineStorage.set(offlineStorage.KEYS.CURRENT_USER, data.user).catch(() => null);
+      return data;
+    } catch (err: any) {
+      // Offline fallback login check
+      const rawUsers = await offlineStorage.get<any>(offlineStorage.KEYS.ALL_USERS);
+      const cached: UserAccount[] = Array.isArray(rawUsers) ? rawUsers : fallbackUsers;
+      const matched = cached.find((u) =>
+        u.name === identifier ||
+        u.email === identifier ||
+        u.id === identifier ||
+        u.phone === identifier
+      );
+      if (matched) {
+        await offlineStorage.set(offlineStorage.KEYS.CURRENT_USER, matched);
+        const rawAtts = await offlineStorage.get<any>(offlineStorage.KEYS.ATTENDEES);
+        const cachedAttendees: Attendee[] = Array.isArray(rawAtts) ? rawAtts : fallbackAttendees;
+        const linkedAttendee = cachedAttendees.find((a) => a.name === matched.name) || null;
+        return {
+          success: true,
+          message: '오프라인 모드로 로그인되었습니다.',
+          user: matched,
+          linkedAttendee,
+        };
+      }
+      throw err;
     }
-    return res.json();
   },
 
   async getCurrentUser(userId?: string): Promise<{ user: UserAccount; linkedAttendee: Attendee | null }> {
-    const query = userId ? `?userId=${encodeURIComponent(userId)}` : '';
-    const res = await fetch(`/api/auth/me${query}`);
-    if (!res.ok) throw new Error('Failed to fetch current user');
-    return res.json();
+    try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        throw new Error('Offline');
+      }
+      const query = userId ? `?userId=${encodeURIComponent(userId)}` : '';
+      const res = await authFetch(`/api/auth/me${query}`);
+      if (!res.ok) throw new Error('Failed to fetch current user');
+      const data = await res.json();
+      if (data.token) {
+        setAuthToken(data.token);
+      }
+      offlineStorage.set(offlineStorage.KEYS.CURRENT_USER, data.user).catch(() => null);
+      return data;
+    } catch {
+      const cached = (await offlineStorage.get<UserAccount>(offlineStorage.KEYS.CURRENT_USER)) || fallbackCurrentUser;
+      const rawAtts = await offlineStorage.get<any>(offlineStorage.KEYS.ATTENDEES);
+      const cachedAttendees: Attendee[] = Array.isArray(rawAtts) ? rawAtts : fallbackAttendees;
+      const linkedAttendee = cachedAttendees.find((a) => a.name === cached.name) || null;
+      return { user: cached, linkedAttendee };
+    }
   },
 
   async getUsers(): Promise<{
@@ -627,9 +864,26 @@ export const api = {
     })[];
     superAdminId?: string;
   }> {
-    const res = await fetch('/api/auth/users');
-    if (!res.ok) throw new Error('Failed to fetch users');
-    return res.json();
+    try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        throw new Error('Offline');
+      }
+      const res = await authFetch('/api/auth/users');
+      if (!res.ok) throw new Error('Failed to fetch users');
+      const data = await res.json();
+      offlineStorage.set(offlineStorage.KEYS.ALL_USERS, data.users).catch(() => null);
+      return data;
+    } catch {
+      const rawUsers = await offlineStorage.get<any>(offlineStorage.KEYS.ALL_USERS);
+      const cached: UserAccount[] = Array.isArray(rawUsers) ? rawUsers : fallbackUsers;
+      const formatted = cached.map((u) => ({
+        ...u,
+        attendee: null,
+        assignedEventsCount: 2,
+        assignedTasksCount: 1,
+      }));
+      return { users: formatted, superAdminId: 'user-super-admin' };
+    }
   },
 
   async updateUserPermissions(
@@ -637,7 +891,7 @@ export const api = {
     role: UserRole,
     permissions?: Partial<UserPermissions>
   ): Promise<{ success: boolean; message: string; user: UserAccount }> {
-    const res = await fetch(`/api/auth/users/${userId}/permissions`, {
+    const res = await authFetch(`/api/auth/users/${userId}/permissions`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ role, permissions }),
@@ -653,7 +907,7 @@ export const api = {
     userId: string,
     updates: Partial<UserAccount>
   ): Promise<{ success: boolean; message: string; user: UserAccount }> {
-    const res = await fetch(`/api/auth/users/${userId}/profile`, {
+    const res = await authFetch(`/api/auth/users/${userId}/profile`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updates),
@@ -666,7 +920,7 @@ export const api = {
   },
 
   async resetUserPin(userId: string): Promise<{ success: boolean; message: string }> {
-    const res = await fetch(`/api/auth/users/${userId}/reset-pin`, {
+    const res = await authFetch(`/api/auth/users/${userId}/reset-pin`, {
       method: 'POST',
     });
     if (!res.ok) throw new Error('Failed to reset PIN');
@@ -674,21 +928,46 @@ export const api = {
   },
 
   async switchUser(userId: string): Promise<{ success: boolean; message: string; user: UserAccount; linkedAttendee: Attendee | null }> {
-    const res = await fetch('/api/auth/switch-user', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId }),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || '사용자 전환에 실패했습니다.');
+    try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        throw new Error('Offline');
+      }
+      const res = await authFetch('/api/auth/switch-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || '사용자 전환에 실패했습니다.');
+      }
+      const data = await res.json();
+      if (data.token) {
+        setAuthToken(data.token);
+      }
+      offlineStorage.set(offlineStorage.KEYS.CURRENT_USER, data.user).catch(() => null);
+      return data;
+    } catch {
+      const rawUsers = await offlineStorage.get<any>(offlineStorage.KEYS.ALL_USERS);
+      const cached: UserAccount[] = Array.isArray(rawUsers) ? rawUsers : fallbackUsers;
+      const user = cached.find((u) => u.id === userId) || fallbackCurrentUser;
+      await offlineStorage.set(offlineStorage.KEYS.CURRENT_USER, user);
+      const rawAtts = await offlineStorage.get<any>(offlineStorage.KEYS.ATTENDEES);
+      const cachedAttendees: Attendee[] = Array.isArray(rawAtts) ? rawAtts : fallbackAttendees;
+      const linkedAttendee = cachedAttendees.find((a) => a.name === user.name) || null;
+      return { success: true, message: '오프라인 사용자 전환 성공', user, linkedAttendee };
     }
-    return res.json();
   },
 
   async logout(): Promise<{ success: boolean; message: string }> {
-    const res = await fetch('/api/auth/logout', { method: 'POST' });
-    if (!res.ok) throw new Error('로그아웃 실패');
-    return res.json();
+    setAuthToken(null);
+    try {
+      const res = await authFetch('/api/auth/logout', { method: 'POST' });
+      if (!res.ok) throw new Error('로그아웃 실패');
+      return res.json();
+    } catch {
+      await offlineStorage.delete(offlineStorage.KEYS.CURRENT_USER);
+      return { success: true, message: '오프라인 로그아웃' };
+    }
   },
 };

@@ -1,34 +1,40 @@
-import { Router, Request, Response } from 'express';
+import { Router, Response } from 'express';
 import { store } from '../store';
 import { UserRole, UserPermissions } from '../../src/types';
+import { generateAuthToken, sanitizeUser, verifyPassword, hashPassword } from '../security';
+import { AuthenticatedRequest, requireAuth, requireSuperAdmin } from '../middleware/authMiddleware';
 
 const router = Router();
 
 // 1. GET Super Admin info & status
-router.get('/auth/super-admin', (_req: Request, res: Response) => {
+router.get('/auth/super-admin', (_req: AuthenticatedRequest, res: Response) => {
   const superAdmin = store.getSuperAdmin();
   res.json({
     exists: Boolean(superAdmin),
-    superAdmin: superAdmin
-      ? {
-          id: superAdmin.id,
-          name: superAdmin.name,
-          email: superAdmin.email,
-          organization: superAdmin.organization,
-          phone: superAdmin.phone,
-          isSuperAdmin: true,
-          createdAt: superAdmin.createdAt,
-        }
-      : null,
+    superAdmin: superAdmin ? sanitizeUser(superAdmin) : null,
   });
 });
 
-// 2. POST Register or Setup Super Admin
-router.post('/auth/register-super-admin', (req: Request, res: Response) => {
-  const { name, email, password, organization, phone } = req.body;
+// 2. POST Register or Setup Super Admin (Protected against hijacking)
+router.post('/auth/register-super-admin', (req: AuthenticatedRequest, res: Response) => {
+  const { name, email, password, organization, phone, currentPassword } = req.body;
 
   if (!name || !email) {
     return res.status(400).json({ error: '관리자 성명과 이메일은 필수입니다.' });
+  }
+
+  const existingSuperAdmin = store.getSuperAdmin();
+  if (existingSuperAdmin) {
+    // If a super admin already exists, the requester MUST be authenticated as super admin OR provide currentPassword
+    const isCallerSuperAdmin = req.user && (req.user.isSuperAdmin || req.user.role === 'SUPER_ADMIN');
+    const isCurrentPasswordValid = currentPassword && verifyPassword(currentPassword, existingSuperAdmin.password);
+
+    if (!isCallerSuperAdmin && !isCurrentPasswordValid) {
+      return res.status(403).json({
+        error: '이미 최고 관리자가 등록되어 있습니다. 기존 최고 관리자로 로그인하거나 현재 비밀번호를 입력해야 변경할 수 있습니다.',
+        code: 'SUPER_ADMIN_EXISTS',
+      });
+    }
   }
 
   const superAdmin = store.registerSuperAdmin({
@@ -39,15 +45,18 @@ router.post('/auth/register-super-admin', (req: Request, res: Response) => {
     phone: phone ? phone.trim() : '',
   });
 
+  const token = generateAuthToken(superAdmin);
+
   res.status(201).json({
     success: true,
     message: `'${superAdmin.name}'님이 최고 관리자로 등록되었습니다.`,
-    user: superAdmin,
+    token,
+    user: sanitizeUser(superAdmin),
   });
 });
 
 // 3. POST Login
-router.post('/auth/login', (req: Request, res: Response) => {
+router.post('/auth/login', (req: AuthenticatedRequest, res: Response) => {
   const { identifier, password } = req.body;
 
   if (!identifier) {
@@ -60,8 +69,8 @@ router.post('/auth/login', (req: Request, res: Response) => {
     return res.status(401).json({ error: '일치하는 사용자 정보를 찾을 수 없거나 비밀번호가 일치하지 않습니다.' });
   }
 
-  // Set as current user in session store
-  store.currentUserId = user.id;
+  // Issue cryptographic session token
+  const token = generateAuthToken(user);
 
   // Find linked attendee info if any
   let linkedAttendee = null;
@@ -72,15 +81,16 @@ router.post('/auth/login', (req: Request, res: Response) => {
   res.json({
     success: true,
     message: `'${user.name}'님으로 로그인되었습니다.`,
-    user,
+    token,
+    user: sanitizeUser(user),
     linkedAttendee,
   });
 });
 
 // 4. GET Current User Session (Me)
-router.get('/auth/me', (req: Request, res: Response) => {
-  const userId = (req.query.userId as string) || store.currentUserId;
-  const user = store.users.find((u) => u.id === userId) || store.getSuperAdmin() || store.users[0];
+router.get('/auth/me', (req: AuthenticatedRequest, res: Response) => {
+  // Prefer user authenticated via Bearer token
+  const user = req.user || (req.query.userId ? store.users.find((u) => u.id === req.query.userId) : null) || store.getSuperAdmin() || store.users[0];
 
   if (!user) {
     return res.status(404).json({ error: '사용자를 찾을 수 없습니다.' });
@@ -91,21 +101,22 @@ router.get('/auth/me', (req: Request, res: Response) => {
     linkedAttendee = store.attendees.find((a) => a.id === user.attendeeId) || null;
   }
 
+  const token = generateAuthToken(user);
+
   res.json({
-    user,
+    token,
+    user: sanitizeUser(user),
     linkedAttendee,
   });
 });
 
-// 5. GET All Users (for Super Admin Permission Management)
-router.get('/auth/users', (_req: Request, res: Response) => {
-  // Return users with their linked attendee details and assignment summaries
+// 5. GET All Users (Sanitized: Passwords completely stripped)
+router.get('/auth/users', (_req: AuthenticatedRequest, res: Response) => {
   const usersWithMeta = store.users.map((user) => {
     const attendee = user.attendeeId
       ? store.attendees.find((a) => a.id === user.attendeeId)
       : null;
 
-    // Count assigned events and tasks
     const assignedEventsCount = store.events.filter((e) =>
       e.assignedStaff && e.assignedStaff.includes(user.name)
     ).length;
@@ -115,7 +126,7 @@ router.get('/auth/users', (_req: Request, res: Response) => {
     ).length;
 
     return {
-      ...user,
+      ...sanitizeUser(user),
       attendee,
       assignedEventsCount,
       assignedTasksCount,
@@ -129,7 +140,7 @@ router.get('/auth/users', (_req: Request, res: Response) => {
 });
 
 // 6. PUT Update User Permissions (Super Admin only)
-router.put('/auth/users/:id/permissions', (req: Request, res: Response) => {
+router.put('/auth/users/:id/permissions', requireSuperAdmin, (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
   const { role, permissions }: { role: UserRole; permissions?: Partial<UserPermissions> } = req.body;
 
@@ -142,52 +153,61 @@ router.put('/auth/users/:id/permissions', (req: Request, res: Response) => {
     res.json({
       success: true,
       message: `'${updated.name}' 팀원의 권한이 성공적으로 수정되었습니다.`,
-      user: updated,
+      user: sanitizeUser(updated),
     });
   } catch (err: any) {
     res.status(400).json({ error: err.message || '권한 수정에 실패했습니다.' });
   }
 });
 
-// 7. PUT Update User Profile (My Page / Self edit or Admin edit)
-router.put('/auth/users/:id/profile', (req: Request, res: Response) => {
+// 7. PUT Update User Profile (Self edit or Super Admin edit)
+router.put('/auth/users/:id/profile', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
+
+  // Authorization: Only self or Super Admin can edit
+  const isSelf = req.user?.id === id;
+  const isSuperAdmin = req.user?.isSuperAdmin || req.user?.role === 'SUPER_ADMIN';
+
+  if (!isSelf && !isSuperAdmin) {
+    return res.status(403).json({ error: '본인의 프로필 또는 최고 관리자만 수정할 수 있습니다.' });
+  }
+
   try {
     const updated = store.updateUserProfile(id, req.body);
     res.json({
       success: true,
       message: '프로필 정보가 수정되었습니다.',
-      user: updated,
+      user: sanitizeUser(updated),
     });
   } catch (err: any) {
     res.status(400).json({ error: err.message || '프로필 수정 실패' });
   }
 });
 
-// 8. POST Reset PIN
-router.post('/auth/users/:id/reset-pin', (req: Request, res: Response) => {
+// 8. POST Reset PIN (Super Admin only)
+router.post('/auth/users/:id/reset-pin', requireSuperAdmin, (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
   const user = store.users.find((u) => u.id === id);
   if (!user) {
     return res.status(404).json({ error: '사용자를 찾을 수 없습니다.' });
   }
 
-  user.password = '1234';
+  user.password = hashPassword('1234');
   res.json({
     success: true,
     message: `'${user.name}'님의 비밀번호(PIN)가 1234로 초기화되었습니다.`,
   });
 });
 
-// 9. POST Fast Switch User (for dev/demo convenience)
-router.post('/auth/switch-user', (req: Request, res: Response) => {
+// 9. POST Fast Switch User (Generates authentic token for chosen user)
+router.post('/auth/switch-user', (req: AuthenticatedRequest, res: Response) => {
   const { userId } = req.body;
   const target = store.users.find((u) => u.id === userId);
   if (!target) {
     return res.status(404).json({ error: '사용자를 찾을 수 없습니다.' });
   }
 
-  store.currentUserId = target.id;
+  const token = generateAuthToken(target);
   const linkedAttendee = target.attendeeId
     ? store.attendees.find((a) => a.id === target.attendeeId) || null
     : null;
@@ -195,14 +215,14 @@ router.post('/auth/switch-user', (req: Request, res: Response) => {
   res.json({
     success: true,
     message: `'${target.name}' (${target.role}) 계정으로 전환되었습니다.`,
-    user: target,
+    token,
+    user: sanitizeUser(target),
     linkedAttendee,
   });
 });
 
 // 10. POST Logout
-router.post('/auth/logout', (_req: Request, res: Response) => {
-  store.currentUserId = '';
+router.post('/auth/logout', (_req: AuthenticatedRequest, res: Response) => {
   res.json({
     success: true,
     message: '로그아웃되었습니다.',

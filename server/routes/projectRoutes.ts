@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { VisionTripProject } from '../../src/types';
+import { requirePermission, requireAuth } from '../middleware/authMiddleware';
 
 const router = Router();
 
@@ -50,8 +51,8 @@ router.get('/projects/active', (_req: Request, res: Response) => {
   });
 });
 
-// POST create new project
-router.post('/projects', (req: Request, res: Response) => {
+// POST create new project (requires canManageProjects)
+router.post('/projects', requirePermission('canManageProjects'), (req: Request, res: Response) => {
   const { projectData, copyFromActive, activateNow } = req.body;
   if (!projectData?.name) {
     return res.status(400).json({ error: '프로젝트 명칭은 필수 입력값입니다.' });
@@ -70,8 +71,8 @@ router.post('/projects', (req: Request, res: Response) => {
   });
 });
 
-// POST activate project
-router.post('/projects/:id/activate', (req: Request, res: Response) => {
+// POST activate project (requires auth)
+router.post('/projects/:id/activate', requireAuth, (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     const activated = store.setActiveProject(id);
@@ -86,8 +87,8 @@ router.post('/projects/:id/activate', (req: Request, res: Response) => {
   }
 });
 
-// PUT update project
-router.put('/projects/:id', (req: Request, res: Response) => {
+// PUT update project (requires canManageProjects)
+router.put('/projects/:id', requirePermission('canManageProjects'), (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     const updated = store.updateProject(id, req.body);
@@ -101,8 +102,8 @@ router.put('/projects/:id', (req: Request, res: Response) => {
   }
 });
 
-// DELETE project
-router.delete('/projects/:id', (req: Request, res: Response) => {
+// DELETE project (requires canManageProjects)
+router.delete('/projects/:id', requirePermission('canManageProjects'), (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     const result = store.deleteProject(id);
@@ -116,8 +117,8 @@ router.delete('/projects/:id', (req: Request, res: Response) => {
   }
 });
 
-// POST duplicate project
-router.post('/projects/:id/duplicate', (req: Request, res: Response) => {
+// POST duplicate project (requires canManageProjects)
+router.post('/projects/:id/duplicate', requirePermission('canManageProjects'), (req: Request, res: Response) => {
   const { id } = req.params;
   const { customName } = req.body;
   try {

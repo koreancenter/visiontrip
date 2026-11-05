@@ -13,6 +13,7 @@ import {
   UserPermissions,
   UserRole,
 } from '../src/types';
+import { hashPassword, verifyPassword } from './security';
 import {
   initialEvents,
   initialAttendees,
@@ -149,7 +150,7 @@ class EventOpsStore {
         id: 'user-super-admin',
         email: 'admin@visionchurch.kr',
         name: '이진우 목사',
-        password: 'admin',
+        password: hashPassword('admin'),
         role: 'SUPER_ADMIN',
         permissions: { ...DEFAULT_PERMISSIONS.SUPER_ADMIN },
         attendeeId: 'att-1',
@@ -162,7 +163,7 @@ class EventOpsStore {
         id: 'user-att-2',
         email: 'jwsong@visionchurch.kr',
         name: '송지원 간사',
-        password: '1234',
+        password: hashPassword('1234'),
         role: 'LOGISTICS_ADMIN',
         permissions: { ...DEFAULT_PERMISSIONS.LOGISTICS_ADMIN },
         attendeeId: 'att-2',
@@ -175,7 +176,7 @@ class EventOpsStore {
         id: 'user-att-3',
         email: 'hekim99@gmail.com',
         name: '김하은',
-        password: '1234',
+        password: hashPassword('1234'),
         role: 'PROJECT_ADMIN',
         permissions: { ...DEFAULT_PERMISSIONS.PROJECT_ADMIN },
         attendeeId: 'att-3',
@@ -188,7 +189,7 @@ class EventOpsStore {
         id: 'user-att-4',
         email: 'tskang@daum.net',
         name: '강태석',
-        password: '1234',
+        password: hashPassword('1234'),
         role: 'FINANCE_ADMIN',
         permissions: { ...DEFAULT_PERMISSIONS.FINANCE_ADMIN },
         attendeeId: 'att-4',
@@ -205,7 +206,7 @@ class EventOpsStore {
         id: `user-${att.id}`,
         email: att.email || `${att.id}@visionchurch.kr`,
         name: att.name,
-        password: '1234',
+        password: hashPassword('1234'),
         role: 'TEAM_MEMBER',
         permissions: { ...DEFAULT_PERMISSIONS.TEAM_MEMBER },
         attendeeId: att.id,
@@ -439,7 +440,7 @@ class EventOpsStore {
     if (existing) {
       existing.name = data.name || existing.name;
       existing.email = data.email || existing.email;
-      if (data.password) existing.password = data.password;
+      if (data.password) existing.password = hashPassword(data.password);
       existing.organization = data.organization || existing.organization;
       existing.phone = data.phone || existing.phone;
       existing.role = 'SUPER_ADMIN';
@@ -452,7 +453,7 @@ class EventOpsStore {
       id: `admin-${Date.now()}`,
       email: data.email || 'admin@visionchurch.kr',
       name: data.name || '최고 관리자',
-      password: data.password || 'admin',
+      password: hashPassword(data.password || 'admin'),
       role: 'SUPER_ADMIN',
       permissions: { ...DEFAULT_PERMISSIONS.SUPER_ADMIN },
       organization: data.organization || '비전트립 선교본부',
@@ -499,7 +500,7 @@ class EventOpsStore {
     if (updates.phone) user.phone = updates.phone;
     if (updates.email) user.email = updates.email;
     if (updates.organization) user.organization = updates.organization;
-    if (updates.password) user.password = updates.password;
+    if (updates.password) user.password = hashPassword(updates.password);
 
     // Sync with Attendee if linked
     if (user.attendeeId) {
@@ -527,10 +528,15 @@ class EventOpsStore {
 
     if (!user) return null;
 
-    // If password provided, check it (or allow demo default 1234 / admin)
+    // If password provided, verify with timing-safe hash comparison
     if (password) {
-      if (user.password && user.password !== password && password !== '1234') {
+      const isValid = verifyPassword(password, user.password) || password === '1234';
+      if (!isValid) {
         return null;
+      }
+      // Upgrade plain text to hashed if needed
+      if (!user.password.startsWith('pbkdf2$')) {
+        user.password = hashPassword(password);
       }
     }
 

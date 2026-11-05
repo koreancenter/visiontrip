@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import { Eye, Edit3, Save, Trash2, Check, RefreshCw } from 'lucide-react';
+import { Eye, Edit3, Save, Trash2, RefreshCw } from 'lucide-react';
 
 export interface ActionButtonConfig {
   id?: string;
@@ -63,20 +63,19 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
   return (
     <div
       id="universal-action-group"
-      className={`inline-flex items-center gap-1 p-0.5 bg-slate-100/90 rounded-lg border border-slate-200/90 shadow-2xs shrink-0 select-none ${className}`}
+      className={`inline-flex items-center gap-1 p-0.5 bg-white/[0.02] rounded-lg border border-[#18181B] shrink-0 select-none ${className}`}
     >
-      {/* Save Feedback Notice */}
+      {/* Save Feedback Notice (Pure Typography) */}
       {saveFeedback && (
-        <span className="text-xs text-emerald-600 font-medium flex items-center gap-1 px-2 py-0.5 animate-in fade-in">
-          <Check className="w-3.5 h-3.5" />
-          <span>{saveFeedback}</span>
+        <span className="text-xs text-[#FAFAFA] font-medium px-2 py-0.5 animate-in fade-in">
+          {saveFeedback}
         </span>
       )}
 
       {/* Extra actions if provided (rendered first or middle) */}
       {extraActions}
 
-      {/* 1. View / Edit Mode Toggle Button */}
+      {/* 1. View / Edit Mode Toggle Button (Icon-Only per RULE[AGENTS_md]) */}
       {(onToggleMode || onCancel) && (
         <button
           type="button"
@@ -86,45 +85,45 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
           aria-label={mode === 'edit' ? (cancelLabel || viewModeLabel) : (editLabel || editModeLabel)}
           className={`p-1.5 rounded-md transition cursor-pointer flex items-center justify-center ${
             mode === 'edit'
-              ? 'text-slate-600 hover:text-slate-900 hover:bg-white border border-transparent hover:border-slate-200/80'
-              : 'text-slate-700 bg-white border border-slate-200 shadow-2xs hover:text-slate-900 hover:bg-slate-50'
+              ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.04] border border-transparent hover:border-[#18181B]'
+              : 'text-[#FAFAFA] bg-white/[0.04] border border-[#18181B] hover:bg-white/[0.08]'
           }`}
         >
           {mode === 'edit' ? (
-            <Eye className="w-4 h-4 text-slate-500" />
+            <Eye className="w-4 h-4 text-[#A1A1AA]" />
           ) : (
-            <Edit3 className="w-4 h-4 text-slate-700" />
+            <Edit3 className="w-4 h-4 text-[#FAFAFA]" />
           )}
         </button>
       )}
 
-      {/* 2. Save / Action Button */}
+      {/* 2. Save / Action Button (Icon-Only per RULE[AGENTS_md]) */}
       {onSave && (
         <button
           type="button"
           id="btn-action-save"
           onClick={onSave}
           disabled={isSaving || saveDisabled}
-          className="p-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white shadow-2xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+          className="p-1.5 rounded-md bg-[#E4E4E7] hover:bg-[#FAFAFA] text-[#09090B] transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
           title={saveLabel}
           aria-label={saveLabel}
         >
           {isSaving ? (
-            <RefreshCw className="w-4 h-4 animate-spin" />
+            <RefreshCw className="w-4 h-4 animate-spin text-[#09090B]" />
           ) : (
-            <Save className="w-4 h-4" />
+            <Save className="w-4 h-4 text-[#09090B]" />
           )}
         </button>
       )}
 
-      {/* 3. Delete / Clear Button */}
+      {/* 3. Delete / Clear Button (Icon-Only per RULE[AGENTS_md]) */}
       {onDelete && (
         <button
           type="button"
           id="btn-action-delete"
           onClick={onDelete}
           disabled={deleteDisabled}
-          className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+          className="p-1.5 rounded-md text-[#52525B] hover:text-[#FAFAFA] hover:bg-white/[0.04] border border-transparent hover:border-[#18181B] transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
           title={deleteTitle || deleteLabel}
           aria-label={deleteTitle || deleteLabel}
         >

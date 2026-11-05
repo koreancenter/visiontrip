@@ -6,9 +6,6 @@ import {
   Plus,
   X,
   Search,
-  Calendar,
-  MapPin,
-  Users,
 } from 'lucide-react';
 import { ProjectWithStats } from '../services/api';
 
@@ -58,13 +55,13 @@ export function ProjectSelectorModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Compass className="w-4 h-4 text-teal-400" />
-            <h3 className="font-bold text-sm">비전트립 프로젝트 전환 & 선택</h3>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-[#09090B] rounded-2xl border border-[#18181B] w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[85vh]">
+        {/* Header - Pure Typography Title without Left Icon */}
+        <div className="px-5 py-4 bg-white/[0.02] border-b border-[#18181B] flex items-center justify-between shrink-0">
+          <div>
+            <h3 className="font-semibold text-sm text-[#FAFAFA] tracking-tight">비전트립 프로젝트 전환</h3>
+            <p className="text-[11px] text-[#A1A1AA] mt-0.5 font-normal">작업할 사역 프로젝트를 선택하거나 신규 등록합니다</p>
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -73,7 +70,7 @@ export function ProjectSelectorModal({
                 onClose();
                 onOpenCreateProject();
               }}
-              className="p-1 rounded-md text-teal-300 hover:text-white hover:bg-slate-800 transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center"
               title="새 비전트립 프로젝트 등록"
               aria-label="새 비전트립 프로젝트 등록"
             >
@@ -85,7 +82,7 @@ export function ProjectSelectorModal({
                 onClose();
                 onNavigateToProjectsTab();
               }}
-              className="p-1 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center"
               title="프로젝트 전체 관리 화면으로 이동"
               aria-label="프로젝트 전체 관리 화면으로 이동"
             >
@@ -94,7 +91,7 @@ export function ProjectSelectorModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-lg text-[#52525B] hover:text-[#FAFAFA] hover:bg-white/[0.04] transition cursor-pointer flex items-center justify-center"
               title="닫기"
               aria-label="닫기"
             >
@@ -104,23 +101,23 @@ export function ProjectSelectorModal({
         </div>
 
         {/* Search */}
-        <div className="p-3 border-b border-slate-200 bg-slate-50">
+        <div className="p-3 border-b border-[#18181B] bg-white/[0.01] shrink-0">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#52525B]" />
             <input
               type="text"
               placeholder="프로젝트명, 사역지 검색..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-md text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              className="w-full pl-9 pr-3 py-1.5 bg-white/[0.02] border border-[#18181B] rounded-lg text-xs text-[#FAFAFA] placeholder:text-[#52525B] focus:outline-hidden focus:border-[#E4E4E7]"
             />
           </div>
         </div>
 
         {/* Projects List */}
-        <div className="p-3 space-y-2 max-h-[60vh] overflow-y-auto">
+        <div className="p-3 space-y-2 overflow-y-auto flex-1 custom-scrollbar">
           {filtered.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-500">
+            <div className="py-12 text-center text-xs text-[#52525B]">
               일치하는 비전트립 프로젝트가 없습니다.
             </div>
           ) : (
@@ -129,62 +126,66 @@ export function ProjectSelectorModal({
               return (
                 <div
                   key={project.id}
-                  className={`p-3 rounded-lg border transition-all flex items-center justify-between gap-3 ${
+                  onClick={() => handleSelect(project.id)}
+                  className={`p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 ${
                     isActive
-                      ? 'bg-teal-50/70 border-teal-400 shadow-2xs'
-                      : 'bg-white hover:bg-slate-50 border-slate-200'
+                      ? 'bg-white/[0.04] border-[#E4E4E7]'
+                      : 'bg-white/[0.02] hover:bg-white/[0.04] border-[#18181B]'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 mb-1">
+                    <div className="flex items-center gap-1.5 mb-1 flex-wrap">
                       {isActive && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 border border-teal-300">
-                          <span className="w-1 h-1 rounded-full bg-teal-600 animate-pulse" />
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FAFAFA]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#E4E4E7]" />
                           작업중
                         </span>
                       )}
-                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                      {isActive && <span className="text-[#27272A]">·</span>}
+                      <span className="text-[11px] font-medium text-[#A1A1AA]">
                         {project.country}
                       </span>
-                      <span className="text-[10px] text-slate-500">
+                      <span className="text-[#27272A]">·</span>
+                      <span className="text-[11px] text-[#52525B]">
                         {project.status}
                       </span>
                     </div>
 
-                    <h4 className="text-xs font-bold text-slate-900 truncate">
+                    <h4 className="text-xs font-semibold text-[#FAFAFA] truncate tracking-tight">
                       {project.name}
                     </h4>
 
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-slate-500 mt-1">
-                      <span className="flex items-center gap-1 text-teal-700">
-                        <MapPin className="w-3 h-3 text-teal-600 shrink-0" />
-                        <span className="truncate">{project.destination}</span>
+                    {/* Pure Typography Metas without Icons */}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#A1A1AA] mt-1">
+                      <span className="text-[#FAFAFA] font-medium truncate">
+                        {project.destination}
                       </span>
-                      <span>·</span>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
-                        <span>{project.startDate}</span>
+                      <span className="text-[#27272A]">·</span>
+                      <span className="font-mono tabular-nums">
+                        {project.startDate}
                       </span>
-                      <span>·</span>
-                      <span className="flex items-center gap-1">
-                        <Users className="w-3 h-3 text-slate-400 shrink-0" />
-                        <span>{project.stats?.confirmedAttendees || 0}/{project.targetAttendeesCount}명</span>
+                      <span className="text-[#27272A]">·</span>
+                      <span className="font-mono tabular-nums">
+                        {project.stats?.confirmedAttendees || 0}/{project.targetAttendeesCount}명
                       </span>
                     </div>
                   </div>
 
-                  {/* Action Button: Icon-Only */}
-                  <div>
+                  {/* Action Indicator: Icon-Only per RULE[AGENTS_md] */}
+                  <div className="shrink-0">
                     {isActive ? (
-                      <span className="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center">
-                        <CheckCircle2 className="w-4 h-4 text-teal-600" />
+                      <span className="w-7 h-7 rounded-lg bg-white/[0.05] text-[#FAFAFA] flex items-center justify-center border border-[#18181B]">
+                        <CheckCircle2 className="w-4 h-4" />
                       </span>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => handleSelect(project.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelect(project.id);
+                        }}
                         disabled={isActivatingId === project.id}
-                        className="p-2 rounded-lg text-slate-600 hover:text-teal-700 bg-slate-100 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 transition cursor-pointer flex items-center justify-center disabled:opacity-50"
+                        className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center disabled:opacity-50"
                         title="이 프로젝트로 사역 전환"
                         aria-label="이 프로젝트로 사역 전환"
                       >
@@ -199,8 +200,8 @@ export function ProjectSelectorModal({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-          <span>총 {projects.length}개 비전트립 프로젝트</span>
+        <div className="px-5 py-3 bg-white/[0.02] border-t border-[#18181B] flex items-center justify-between text-xs text-[#A1A1AA] shrink-0">
+          <span>총 <strong className="font-mono tabular-nums text-[#FAFAFA]">{projects.length}</strong>개 프로젝트</span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -208,7 +209,7 @@ export function ProjectSelectorModal({
                 onClose();
                 onOpenCreateProject();
               }}
-              className="p-1.5 rounded-md text-teal-700 hover:text-teal-800 bg-white hover:bg-teal-50 border border-teal-200 transition cursor-pointer shadow-2xs flex items-center justify-center"
+              className="p-1.5 rounded-md text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center"
               title="새 비전트립 프로젝트 등록"
               aria-label="새 비전트립 프로젝트 등록"
             >
@@ -217,7 +218,7 @@ export function ProjectSelectorModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-md text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-100 border border-slate-200 transition cursor-pointer shadow-2xs flex items-center justify-center"
+              className="p-1.5 rounded-md text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center"
               title="닫기"
               aria-label="닫기"
             >

@@ -1,71 +1,170 @@
 @import "tailwindcss";
 
-/* Ensure consistent viewport width across all tabs to prevent horizontal layout shift */
+/* ==========================================================================
+   Luxury Minimalism Design System Foundation
+   - Root Canvas: Deep Mineral Black (#09090B)
+   - 3-Level Typography Hierarchy:
+     * Primary Text:   #FAFAFA (Headings, primary content)
+     * Secondary Text: #A1A1AA (Labels, captions, supporting text)
+     * Muted Text:     #52525B (Timestamps, metadata, subtle separators)
+   - Accent Tone:      #E4E4E7 (Single subtle off-white / monochrome)
+   - Hairline Divider: #18181B (Clean 1px muted border, no thick outlines)
+   - Subtle Surface:   rgba(255, 255, 255, 0.02) (Zero nested box-shadows)
+   ========================================================================== */
+
+:root {
+  --lux-canvas: #09090B;
+  --lux-surface: rgba(255, 255, 255, 0.02);
+  --lux-surface-hover: rgba(255, 255, 255, 0.04);
+  --lux-surface-elevated: #121215;
+  --lux-border: #18181B;
+  --lux-hairline: rgba(255, 255, 255, 0.06);
+
+  --lux-text-primary: #FAFAFA;
+  --lux-text-secondary: #A1A1AA;
+  --lux-text-muted: #52525B;
+  --lux-accent: #E4E4E7;
+
+  /* Backward compatibility tokens mapped directly to Luxury Minimalist palette */
+  --sumi-canvas: #09090B;
+  --sumi-panel: rgba(255, 255, 255, 0.02);
+  --sumi-card: rgba(255, 255, 255, 0.02);
+  --sumi-elevated: #121215;
+  --sumi-hover: rgba(255, 255, 255, 0.04);
+  --sumi-border: #18181B;
+  --sumi-hairline: #18181B;
+
+  --hanji-white: #FAFAFA;
+  --hanji-ash: #A1A1AA;
+  --hanji-muted: #52525B;
+  --hanji-dim: #3F3F46;
+
+  color-scheme: dark;
+}
+
+/* Prevent horizontal layout shifts while preserving subtle dark scrollbars */
 html {
   scrollbar-gutter: stable;
   overflow-y: scroll;
+  background-color: #09090B;
+  color: #FAFAFA;
 }
 
 body {
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #09090B;
+  color: #FAFAFA;
+  letter-spacing: -0.015em;
+  selection-background-color: #E4E4E7;
+  selection-color: #09090B;
 }
 
-/* ==========================================================================
-   Luxury Tabular Numerals & Anti-Slop Foundation
-   ========================================================================== */
+::selection {
+  background-color: #E4E4E7;
+  color: #09090B;
+}
+
+/* Tabular Numerals for Finance, Dates, and Precision Counters */
 .tabular-nums, table, [data-tabular], .font-mono {
   font-variant-numeric: tabular-nums;
 }
 
-/* 60-30-10 Quiet Luxury Surface Tokens */
+/* Surface Tokens: Elimination of nested box shadows and thick outlines */
 .surface-canvas {
-  background-color: #f8fafc;
+  background-color: #09090B;
 }
 
 .surface-panel {
-  background-color: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.02);
+  background-color: rgba(255, 255, 255, 0.02);
+  border: 1px solid #18181B;
+  box-shadow: none;
+}
+
+.surface-elevated {
+  background-color: #121215;
+  border: 1px solid #18181B;
+  box-shadow: none;
 }
 
 .hairline-divider {
-  border-color: rgba(226, 232, 240, 0.7);
+  border-color: #18181B;
+}
+
+/* Strict 3-Level Typography Helpers */
+.text-sumi-deep, .text-lux-primary {
+  color: #FAFAFA;
+}
+
+.text-sumi-medium, .text-lux-secondary {
+  color: #A1A1AA;
+}
+
+.text-sumi-muted, .text-lux-muted {
+  color: #52525B;
+}
+
+.border-hanji-line {
+  border-color: #18181B;
+}
+
+.bg-hanji-paper {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.bg-hanji-canvas {
+  background-color: #09090B;
+}
+
+.bg-hanji-tint {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+/* Global Form Controls: Ultra-Minimalist Monochrome Palette */
+input, select, textarea {
+  background-color: rgba(255, 255, 255, 0.02);
+  color: #FAFAFA;
+  border: 1px solid #18181B;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #52525B;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #E4E4E7 !important;
+  outline: none;
+  box-shadow: none;
 }
 
 /* ==========================================================================
-   Luxury Custom Scrollbar (Slate & Indigo Tone & Manner)
+   Ultra Minimalist Custom Scrollbar (Deep Mineral Black & Hairline)
    ========================================================================== */
 
-/* WebKit (Chrome, Edge, Safari, Opera) */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
   background: transparent;
-  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1; /* slate-300 */
+  background-color: #18181B;
   border-radius: 9999px;
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   background-clip: content-box;
-  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.15s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #818cf8; /* indigo-400 */
-  border: 1.5px solid transparent;
+  background-color: #27272A;
 }
 
 ::-webkit-scrollbar-thumb:active {
-  background-color: #4f46e5; /* indigo-600 */
-  border: 1px solid transparent;
+  background-color: #3F3F46;
 }
 
 ::-webkit-scrollbar-button {
@@ -81,11 +180,11 @@ body {
 /* Firefox / Modern CSS Standard */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: #18181B transparent;
 }
 
 *:hover {
-  scrollbar-color: #94a3b8 transparent;
+  scrollbar-color: #27272A transparent;
 }
 
 /* Custom Scrollbar Utility Classes */
@@ -95,26 +194,26 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 5px;
+  height: 5px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(241, 245, 249, 0.4); /* subtle slate-100 */
+  background: rgba(9, 9, 11, 0.5);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1;
+  background-color: #18181B;
   border-radius: 9999px;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   background-clip: content-box;
 }
 
 .custom-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: #a5b4fc; /* soft indigo-300 */
+  background-color: #27272A;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: #6366f1; /* indigo-500 */
+  background-color: #3F3F46;
 }

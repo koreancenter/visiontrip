@@ -1,12 +1,21 @@
 import { useState } from 'react';
-import { ShieldCheck, X, Save } from 'lucide-react';
+import {
+  X,
+  Save,
+} from 'lucide-react';
 import { UserAccount } from '../types';
 
 interface SuperAdminRegisterModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onRegister: (data: Partial<UserAccount>) => Promise<void>;
-  currentSuperAdmin?: Partial<UserAccount> | null;
+  onRegister: (data: {
+    name: string;
+    email: string;
+    pin: string;
+    organization: string;
+    phone?: string;
+  }) => Promise<void>;
+  currentSuperAdmin?: UserAccount;
 }
 
 export function SuperAdminRegisterModal({
@@ -17,8 +26,10 @@ export function SuperAdminRegisterModal({
 }: SuperAdminRegisterModalProps) {
   const [name, setName] = useState(currentSuperAdmin?.name || '');
   const [email, setEmail] = useState(currentSuperAdmin?.email || '');
-  const [password, setPassword] = useState('');
-  const [organization, setOrganization] = useState(currentSuperAdmin?.organization || '비전교회 청년선교위원회');
+  const [pin, setPin] = useState('');
+  const [organization, setOrganization] = useState(
+    currentSuperAdmin?.organization || '비전교회 청년선교위원회'
+  );
   const [phone, setPhone] = useState(currentSuperAdmin?.phone || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -27,12 +38,12 @@ export function SuperAdminRegisterModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setError('관리자 성명을 입력해 주세요.');
+    if (!name.trim() || !email.trim()) {
+      setError('성명과 이메일은 필수 입력 사항입니다.');
       return;
     }
-    if (!email.trim()) {
-      setError('관리자 이메일을 입력해 주세요.');
+    if (!currentSuperAdmin && (!pin || pin.length < 4)) {
+      setError('비밀번호/PIN은 4자리 이상 입력해 주세요.');
       return;
     }
 
@@ -42,38 +53,33 @@ export function SuperAdminRegisterModal({
       await onRegister({
         name: name.trim(),
         email: email.trim(),
-        password: password.trim() || 'admin',
+        pin: pin.trim() || '1234',
         organization: organization.trim(),
-        phone: phone.trim(),
+        phone: phone.trim() || undefined,
       });
       onClose();
     } catch (err: any) {
-      setError(err.message || '최고 관리자 등록 중 오류가 발생했습니다.');
+      setError(err.message || '최고 관리자 등록에 실패했습니다.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-teal-600 flex items-center justify-center text-white">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="font-bold text-sm">
-                {currentSuperAdmin ? '최고 관리자 정보 변경' : '비전트립 최고 관리자 등록'}
-              </h3>
-              <p className="text-[11px] text-teal-400">시스템 총괄 및 팀원 권한 제어 권한 부여</p>
-            </div>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-[#121215] rounded-2xl shadow-2xl border border-[#26262C] w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col">
+        {/* Header - Pure Typography Title without Left Icon */}
+        <div className="px-5 py-4 bg-[#0E0E11] border-b border-[#26262C] flex items-center justify-between shrink-0">
+          <div>
+            <h3 className="font-semibold text-sm text-[#F5F3ED] tracking-tight">
+              {currentSuperAdmin ? '최고 관리자 정보 변경' : '비전트립 최고 관리자 등록'}
+            </h3>
+            <p className="text-[11px] text-[#A29E94] mt-0.5 font-normal">시스템 총괄 및 팀원 권한 제어 권한 부여</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer flex items-center justify-center"
+            className="p-1.5 rounded-lg text-[#6E6A62] hover:text-[#F5F3ED] hover:bg-[#1A1A1F] transition cursor-pointer flex items-center justify-center"
             title="닫기"
             aria-label="닫기"
           >
@@ -84,71 +90,71 @@ export function SuperAdminRegisterModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 space-y-3.5 text-xs">
           {error && (
-            <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+            <div className="p-2.5 rounded-lg bg-[#18181D] border border-[#3E3E48] text-[#F5F3ED] text-xs">
               {error}
             </div>
           )}
 
-          <div className="p-2.5 bg-teal-50/70 rounded-lg border border-teal-200/80 text-teal-800 leading-relaxed text-[11px]">
+          <div className="p-2.5 bg-[#18181D] rounded-lg border border-[#26262C] text-[#A29E94] leading-relaxed text-[11px]">
             최고 관리자는 프로젝트 신규 생성·삭제, 팀원별 세부 접근 권한(재정, 숙소, 차량, 일정 등) 부여 및 시스템 설정을 총괄합니다.
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
-              관리자 성명 <span className="text-rose-500">*</span>
+            <label className="block font-semibold text-[#F5F3ED] mb-1">
+              관리자 성명 <span className="text-[#A29E94]">*</span>
             </label>
             <input
               type="text"
-              required
-              placeholder="예: 이진우 목사"
+              placeholder="예: 김선임 팀장"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              className="w-full px-3 py-1.5 bg-[#18181D] border border-[#26262C] rounded-lg text-[#F5F3ED] placeholder:text-[#6E6A62] focus:outline-none focus:border-[#F5F3ED]"
+              required
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
-              관리자 이메일 (로그인 ID) <span className="text-rose-500">*</span>
+            <label className="block font-semibold text-[#F5F3ED] mb-1">
+              이메일 주소 <span className="text-[#A29E94]">*</span>
             </label>
             <input
               type="email"
-              required
-              placeholder="admin@visionchurch.kr"
+              placeholder="admin@kwavemission.org"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              className="w-full px-3 py-1.5 bg-[#18181D] border border-[#26262C] rounded-lg text-[#F5F3ED] placeholder:text-[#6E6A62] focus:outline-none focus:border-[#F5F3ED]"
+              required
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
-              로그인 비밀번호 / PIN
+            <label className="block font-semibold text-[#F5F3ED] mb-1">
+              {currentSuperAdmin ? '새 비밀번호/PIN (변경 시에만 입력)' : '비밀번호 또는 PIN (4자리 이상) *'}
             </label>
             <input
               type="password"
-              placeholder="비워둘 시 기본값(admin 또는 1234) 적용"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              placeholder={currentSuperAdmin ? '기존 번호 유지 시 비워두세요' : '1234'}
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+              className="w-full px-3 py-1.5 bg-[#18181D] border border-[#26262C] rounded-lg text-[#F5F3ED] placeholder:text-[#6E6A62] focus:outline-none focus:border-[#F5F3ED]"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
-              소속 교회 / 선교 부서
+            <label className="block font-semibold text-[#F5F3ED] mb-1">
+              소속 교회 / 단체
             </label>
             <input
               type="text"
               placeholder="비전교회 청년선교위원회"
               value={organization}
               onChange={(e) => setOrganization(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              className="w-full px-3 py-1.5 bg-[#18181D] border border-[#26262C] rounded-lg text-[#F5F3ED] placeholder:text-[#6E6A62] focus:outline-none focus:border-[#F5F3ED]"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label className="block font-semibold text-[#F5F3ED] mb-1">
               비상 연락망
             </label>
             <input
@@ -156,17 +162,17 @@ export function SuperAdminRegisterModal({
               placeholder="010-3812-4921"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              className="w-full px-3 py-1.5 bg-[#18181D] border border-[#26262C] rounded-lg text-[#F5F3ED] placeholder:text-[#6E6A62] focus:outline-none focus:border-[#F5F3ED] font-mono tabular-nums"
             />
           </div>
 
-          {/* Action Buttons: Icon-Only */}
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+          {/* Action Buttons: Icon-Only per RULE[AGENTS_md] */}
+          <div className="pt-3 border-t border-[#26262C] flex items-center justify-end gap-1.5">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="p-2 rounded-lg text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 transition cursor-pointer flex items-center justify-center disabled:opacity-50"
+              className="p-2 rounded-lg text-[#A29E94] hover:text-[#F5F3ED] bg-[#18181D] hover:bg-[#222227] border border-[#26262C] transition cursor-pointer flex items-center justify-center disabled:opacity-50"
               title="취소"
               aria-label="취소"
             >
@@ -175,7 +181,7 @@ export function SuperAdminRegisterModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="p-2 rounded-lg text-white bg-teal-600 hover:bg-teal-700 transition cursor-pointer flex items-center justify-center shadow-sm disabled:opacity-50"
+              className="p-2 rounded-lg text-[#0A0A0B] bg-[#F5F3ED] hover:bg-[#E2DFD8] transition cursor-pointer flex items-center justify-center shadow-xs disabled:opacity-50"
               title="최고 관리자 등록 저장"
               aria-label="최고 관리자 등록 저장"
             >

@@ -1,4 +1,19 @@
 import { get, set, del } from 'idb-keyval';
+import {
+  fallbackProjects,
+  fallbackCurrentUser,
+  fallbackUsers,
+  fallbackEvents,
+  fallbackAttendees,
+  fallbackAccommodations,
+  fallbackVehicles,
+  fallbackVenues,
+  fallbackVendors,
+  fallbackTasks,
+  fallbackBudget,
+  fallbackDocuments,
+  fallbackSummary,
+} from './offlineFallbackData';
 
 export interface QueuedMutation {
   id: string;
@@ -180,21 +195,60 @@ export const offlineStorage = {
       safeGet<number>(STORAGE_KEYS.LAST_SYNC),
     ]);
 
+    let normalizedProjects: any[] = [];
+    let normalizedActiveId = activeProjectId || 'project-bali-2026';
+
+    if (Array.isArray(projects)) {
+      normalizedProjects = projects;
+    } else if (projects && Array.isArray((projects as any).projects)) {
+      normalizedProjects = (projects as any).projects;
+      if ((projects as any).activeProjectId) {
+        normalizedActiveId = (projects as any).activeProjectId;
+      }
+    }
+
+    if (!normalizedProjects || normalizedProjects.length === 0) {
+      // First-time or offline-boot seed guarantee
+      const initialSeed = {
+        projects: fallbackProjects,
+        activeProjectId: 'project-bali-2026',
+        events: fallbackEvents,
+        documents: fallbackDocuments,
+        attendees: fallbackAttendees,
+        accommodations: fallbackAccommodations,
+        vehicles: fallbackVehicles,
+        venues: fallbackVenues,
+        vendors: fallbackVendors,
+        tasks: fallbackTasks,
+        budget: fallbackBudget,
+        summary: fallbackSummary,
+        currentUser: fallbackCurrentUser,
+        allUsers: fallbackUsers,
+      };
+      // Pre-warm local storage asynchronously
+      this.saveAllData(initialSeed).catch(() => null);
+
+      return {
+        ...initialSeed,
+        lastSync: Date.now(),
+      };
+    }
+
     return {
-      projects,
-      activeProjectId,
-      events,
-      documents,
-      attendees,
-      accommodations,
-      vehicles,
-      venues,
-      vendors,
-      tasks,
-      budget,
-      summary,
-      currentUser,
-      allUsers,
+      projects: normalizedProjects,
+      activeProjectId: normalizedActiveId,
+      events: Array.isArray(events) ? events : fallbackEvents,
+      documents: Array.isArray(documents) ? documents : fallbackDocuments,
+      attendees: Array.isArray(attendees) ? attendees : fallbackAttendees,
+      accommodations: Array.isArray(accommodations) ? accommodations : fallbackAccommodations,
+      vehicles: Array.isArray(vehicles) ? vehicles : fallbackVehicles,
+      venues: Array.isArray(venues) ? venues : fallbackVenues,
+      vendors: Array.isArray(vendors) ? vendors : fallbackVendors,
+      tasks: Array.isArray(tasks) ? tasks : fallbackTasks,
+      budget: Array.isArray(budget) ? budget : fallbackBudget,
+      summary: summary || fallbackSummary,
+      currentUser: currentUser || fallbackCurrentUser,
+      allUsers: Array.isArray(allUsers) && allUsers.length > 0 ? allUsers : fallbackUsers,
       lastSync,
     };
   },

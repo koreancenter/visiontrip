@@ -1,111 +1,14 @@
-import React, { useRef, useEffect, useState, useCallback, ReactNode } from 'react';
+import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import {
-  Check,
-  Pencil,
-  Minus,
-  Calendar,
-  Clock,
-  MapPin,
-  Tag,
-  User,
-  X,
-  Eye,
-  Heading,
-  Bold,
-  Italic,
-  Strikethrough,
-  CheckSquare,
-  List,
-  ListOrdered,
-  Quote,
-  Code,
-  Link2,
-  Sparkles,
-} from 'lucide-react';
+import { Calendar, Clock, X } from 'lucide-react';
 import { ScheduleEvent, Attendee, Accommodation, Venue, Vendor, Task } from '../types';
 import { useDocumentParser, eventToDocumentText } from '../hooks/useDocumentParser';
 import { UniversalActionGroup } from './UniversalActionGroup';
 import { SlashMentionDropdown } from './SlashMentionDropdown';
 import { useSlashMention } from '../hooks/useSlashMention';
 import { getCaretCoordinates } from '../utils/caretCoordinates';
-
-/**
- * Parses inline markdown tokens: bold (**text**), italic (*text*), strike (~~text~~),
- * inline code (`code`), and markdown links ([text](url)).
- */
-function renderInlineMarkdown(text: string): ReactNode {
-  // Regex splitting by tokens:
-  // 1: `code`
-  // 2: **bold**
-  // 3: ~~strike~~
-  // 4: *italic*
-  // 5: [link text](url)
-  const tokenRegex = /(`[^`]+`|\*\*[^*]+\*\*|~~[^~]+~~|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g;
-  const parts = text.split(tokenRegex);
-
-  return parts.map((part, i) => {
-    if (!part) return null;
-
-    // Inline code `...`
-    if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
-      return (
-        <code
-          key={i}
-          className="px-1.5 py-0.5 rounded bg-slate-100 text-indigo-700 font-mono text-xs border border-slate-200/80 mx-0.5"
-        >
-          {part.slice(1, -1)}
-        </code>
-      );
-    }
-
-    // Bold **...**
-    if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
-      return (
-        <strong key={i} className="font-bold text-slate-900">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-
-    // Strike ~~...~~
-    if (part.startsWith('~~') && part.endsWith('~~') && part.length >= 4) {
-      return (
-        <span key={i} className="line-through text-slate-400">
-          {part.slice(2, -2)}
-        </span>
-      );
-    }
-
-    // Italic *...*
-    if (part.startsWith('*') && part.endsWith('*') && part.length >= 2) {
-      return (
-        <em key={i} className="italic text-slate-700">
-          {part.slice(1, -1)}
-        </em>
-      );
-    }
-
-    // Link [text](url)
-    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-    if (linkMatch) {
-      const [, linkText, linkUrl] = linkMatch;
-      return (
-        <a
-          key={i}
-          href={linkUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-indigo-600 hover:text-indigo-800 underline underline-offset-2 font-medium transition inline-flex items-center gap-0.5"
-        >
-          {linkText}
-        </a>
-      );
-    }
-
-    return part;
-  });
-}
+import { MarkdownContentRenderer } from './markdown/MarkdownContentRenderer';
+import { MarkdownToolbar, applyMarkdownFormat, MARKDOWN_TOOLS } from './markdown/MarkdownToolbar';
 
 interface EventDocumentEditorProps {
   selectedEvent: ScheduleEvent | null;
@@ -356,125 +259,6 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
     }
   };
 
-  const applyFormat = useCallback((type: 'h3' | 'bold' | 'italic' | 'strike' | 'check' | 'bullet' | 'number' | 'quote' | 'code' | 'link') => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const selected = content.substring(start, end);
-    let replacement = '';
-    let selectStart = start;
-    let selectEnd = start;
-
-    // Line-level formatting: h3, check, bullet, number, quote
-    const isLineLevel = ['h3', 'check', 'bullet', 'number', 'quote'].includes(type);
-
-    if (isLineLevel) {
-      // Find beginning and end of the affected line(s)
-      const lineStart = content.lastIndexOf('\n', start - 1) + 1;
-      const nextNewline = content.indexOf('\n', end);
-      const lineEnd = nextNewline === -1 ? content.length : nextNewline;
-      const targetLinesStr = content.substring(lineStart, lineEnd);
-      const targetLines = targetLinesStr.split('\n');
-
-      const formattedLines = targetLines.map((line) => {
-        // Strip existing markdown line prefix if any
-        const clean = line.replace(/^(###\s+|-\s*\[[ x]\]\s+|-\s+|\d+\.\s+|>\s+)/, '');
-        switch (type) {
-          case 'h3':
-            return line.startsWith('### ') ? clean : `### ${clean || '소제목'}`;
-          case 'check':
-            return (line.startsWith('- [ ] ') || line.startsWith('- [x] ')) ? clean : `- [ ] ${clean || '새 할 일'}`;
-          case 'bullet':
-            return line.startsWith('- ') && !line.startsWith('- [') ? clean : `- ${clean || '목록 항목'}`;
-          case 'number':
-            return /^\d+\.\s/.test(line) ? clean : `1. ${clean || '순서 항목'}`;
-          case 'quote':
-            return line.startsWith('> ') ? clean : `> ${clean || '인용구'}`;
-          default:
-            return line;
-        }
-      });
-
-      replacement = formattedLines.join('\n');
-      const updated = content.substring(0, lineStart) + replacement + content.substring(lineEnd);
-      setContent(updated);
-
-      selectStart = lineStart;
-      selectEnd = lineStart + replacement.length;
-    } else {
-      // Inline formatting: bold, italic, strike, code, link
-      switch (type) {
-        case 'bold':
-          if (selected.startsWith('**') && selected.endsWith('**') && selected.length >= 4) {
-            replacement = selected.slice(2, -2);
-            selectStart = start;
-            selectEnd = start + replacement.length;
-          } else {
-            replacement = selected ? `**${selected}**` : '**굵은텍스트**';
-            selectStart = start + 2;
-            selectEnd = start + 2 + (selected ? selected.length : 5);
-          }
-          break;
-        case 'italic':
-          if (selected.startsWith('*') && selected.endsWith('*') && selected.length >= 2 && !selected.startsWith('**')) {
-            replacement = selected.slice(1, -1);
-            selectStart = start;
-            selectEnd = start + replacement.length;
-          } else {
-            replacement = selected ? `*${selected}*` : '*기울임*';
-            selectStart = start + 1;
-            selectEnd = start + 1 + (selected ? selected.length : 3);
-          }
-          break;
-        case 'strike':
-          if (selected.startsWith('~~') && selected.endsWith('~~') && selected.length >= 4) {
-            replacement = selected.slice(2, -2);
-            selectStart = start;
-            selectEnd = start + replacement.length;
-          } else {
-            replacement = selected ? `~~${selected}~~` : '~~취소선~~';
-            selectStart = start + 2;
-            selectEnd = start + 2 + (selected ? selected.length : 3);
-          }
-          break;
-        case 'code':
-          if (selected.startsWith('`') && selected.endsWith('`') && selected.length >= 2) {
-            replacement = selected.slice(1, -1);
-            selectStart = start;
-            selectEnd = start + replacement.length;
-          } else {
-            replacement = selected ? `\`${selected}\`` : '`코드`';
-            selectStart = start + 1;
-            selectEnd = start + 1 + (selected ? selected.length : 2);
-          }
-          break;
-        case 'link':
-          if (selected) {
-            replacement = `[${selected}](https://)`;
-            selectStart = start + selected.length + 3;
-            selectEnd = start + replacement.length - 1;
-          } else {
-            replacement = '[링크 텍스트](https://)';
-            selectStart = start + 1;
-            selectEnd = start + 6;
-          }
-          break;
-      }
-
-      const updated = content.substring(0, start) + replacement + content.substring(end);
-      setContent(updated);
-    }
-
-    setTimeout(() => {
-      if (textareaRef.current) {
-        textareaRef.current.focus();
-        textareaRef.current.setSelectionRange(selectStart, selectEnd);
-      }
-    }, 15);
-  }, [content, setContent]);
-
   const [bubblePos, setBubblePos] = useState<{ x: number; y: number; arrowLeft: number; isBelow: boolean } | null>(null);
 
   const handleSelectText = () => {
@@ -537,24 +321,11 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
     return () => document.removeEventListener('mousedown', handleDocumentMouseDown);
   }, []);
 
-  const MARKDOWN_TOOLS = [
-    { type: 'h3' as const, label: '소제목 (###)', icon: Heading },
-    { type: 'bold' as const, label: '굵게 (**텍스트**)', icon: Bold },
-    { type: 'italic' as const, label: '기울임 (*텍스트*)', icon: Italic },
-    { type: 'strike' as const, label: '취소선 (~~텍스트~~)', icon: Strikethrough },
-    { type: 'check' as const, label: '체크리스트 (- [ ])', icon: CheckSquare },
-    { type: 'bullet' as const, label: '글머리 기호 (-)', icon: List },
-    { type: 'number' as const, label: '번호 매기기 (1.)', icon: ListOrdered },
-    { type: 'quote' as const, label: '인용구 (>)', icon: Quote },
-    { type: 'code' as const, label: '인라인 코드 (`)', icon: Code },
-    { type: 'link' as const, label: '링크 삽입 ([텍스트](url))', icon: Link2 },
-  ];
-
   return (
     <div
       ref={containerRef}
       id="event-document-editor-container"
-      className={`flex flex-col h-full bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden transition-all duration-300 ease-out ${isSlashOpen ? 'min-h-[660px]' : ''}`}
+      className={`flex flex-col h-full bg-[#121215] text-[#F5F3ED] rounded-xl border border-[#26262C] shadow-xs overflow-hidden transition-all duration-300 ease-out ${isSlashOpen ? 'min-h-[660px]' : ''}`}
     >
       <div className="flex-1 p-4 sm:p-5 overflow-hidden flex flex-col space-y-3 min-h-0">
         {isEditing ? (
@@ -569,7 +340,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="제목 없는 행사 (예: 기조 강연 및 오프닝 세션)"
-                className="w-full text-xl sm:text-2xl font-bold text-slate-900 placeholder:text-slate-300 border-none bg-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500/40 rounded px-1 py-0.5 leading-tight tracking-tight transition"
+                className="w-full text-xl sm:text-2xl font-bold text-[#F5F3ED] placeholder:text-[#6E6A62] border-none bg-transparent focus:outline-none focus:ring-1 focus:ring-[#F5F3ED]/40 rounded px-1 py-0.5 leading-tight tracking-tight transition"
               />
               <UniversalActionGroup
                 mode="edit"
@@ -592,7 +363,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                       type="button"
                       id="btn-cancel-edit-event"
                       onClick={handleCancelEdit}
-                      className="p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition cursor-pointer flex items-center justify-center"
+                      className="p-1.5 rounded-md text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#18181D] transition cursor-pointer flex items-center justify-center border border-[#26262C]"
                       title="수정 취소"
                       aria-label="수정 취소"
                     >
@@ -604,96 +375,69 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
             </div>
 
             {/* Date & Time Picker */}
-            <div className="shrink-0 flex items-center gap-3 flex-wrap text-xs bg-slate-50/90 px-3 py-2 rounded-lg border border-slate-200/80">
+            <div className="shrink-0 flex items-center gap-3 flex-wrap text-xs bg-[#18181D] px-3 py-2 rounded-lg border border-[#26262C]">
               <div className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="font-semibold text-slate-700 shrink-0">날짜:</span>
+                <Calendar className="w-3.5 h-3.5 text-[#A29E94] shrink-0" />
+                <span className="font-semibold text-[#A29E94] shrink-0">날짜:</span>
                 <input
                   type="date"
                   id="event-detail-date-picker"
                   value={parsedData.date || selectedDate}
                   onChange={(e) => handleDateChange(e.target.value)}
-                  className="px-2 py-0.5 bg-white border border-slate-200 rounded text-slate-800 text-xs font-medium focus:ring-1 focus:ring-slate-400 cursor-pointer"
+                  className="px-2 py-0.5 bg-[#0A0A0B] border border-[#26262C] rounded text-[#F5F3ED] text-xs font-medium focus:ring-1 focus:ring-[#F5F3ED]/40 cursor-pointer"
                 />
               </div>
 
               <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="font-semibold text-slate-700 shrink-0">시간:</span>
+                <Clock className="w-3.5 h-3.5 text-[#A29E94] shrink-0" />
+                <span className="font-semibold text-[#A29E94] shrink-0">시간:</span>
                 <input
                   type="time"
                   id="event-detail-start-time-picker"
                   value={parsedData.startTime || '10:00'}
                   onChange={(e) => handleTimeChange(e.target.value, parsedData.endTime)}
-                  className="px-2 py-0.5 bg-white border border-slate-200 rounded text-slate-800 text-xs font-medium focus:ring-1 focus:ring-slate-400 cursor-pointer"
+                  className="px-2 py-0.5 bg-[#0A0A0B] border border-[#26262C] rounded text-[#F5F3ED] text-xs font-medium focus:ring-1 focus:ring-[#F5F3ED]/40 cursor-pointer"
                 />
-                <span className="text-slate-400">~</span>
+                <span className="text-[#6E6A62]">~</span>
                 <input
                   type="time"
                   id="event-detail-end-time-picker"
                   value={parsedData.endTime || '11:00'}
                   onChange={(e) => handleTimeChange(parsedData.startTime, e.target.value)}
-                  className="px-2 py-0.5 bg-white border border-slate-200 rounded text-slate-800 text-xs font-medium focus:ring-1 focus:ring-slate-400 cursor-pointer"
+                  className="px-2 py-0.5 bg-[#0A0A0B] border border-[#26262C] rounded text-[#F5F3ED] text-xs font-medium focus:ring-1 focus:ring-[#F5F3ED]/40 cursor-pointer"
                 />
               </div>
             </div>
 
-            <div className="shrink-0 h-px bg-slate-100" />
+            <div className="shrink-0 h-px bg-[#26262C]" />
 
-            {/* 10 Core Markdown Icon Toolbar + Slash Mention Trigger */}
-            <div className="shrink-0 flex items-center justify-between gap-1 py-1 px-1.5 bg-slate-50/80 rounded-md border border-slate-200/70 text-slate-600">
-              <div className="flex items-center gap-0.5 flex-wrap">
-                {MARKDOWN_TOOLS.map((tool) => {
-                  const Icon = tool.icon;
-                  return (
-                    <button
-                      key={tool.type}
-                      type="button"
-                      id={`md-btn-${tool.type}`}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => applyFormat(tool.type)}
-                      title={tool.label}
-                      aria-label={tool.label}
-                      className="w-6 h-6 flex items-center justify-center rounded text-slate-600 hover:text-indigo-600 hover:bg-white hover:shadow-2xs active:scale-95 transition cursor-pointer"
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                    </button>
-                  );
-                })}
-                <div className="w-px h-3.5 bg-slate-200 mx-0.5" />
-                {/* Slash Mention Quick Trigger Button */}
-                <button
-                  type="button"
-                  id="md-btn-slash-mention"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    const textarea = textareaRef.current;
-                    if (!textarea) return;
-                    const val = textarea.value;
-                    const cursor = textarea.selectionStart;
-                    // Add newline if needed, then '/'
-                    const prefix = cursor > 0 && val[cursor - 1] !== '\n' ? '\n/' : '/';
-                    const updated = val.substring(0, cursor) + prefix + val.substring(cursor);
-                    setContent(updated);
-                    const newPos = cursor + prefix.length;
-                    setTimeout(() => {
-                      if (textareaRef.current) {
-                        textareaRef.current.focus();
-                        textareaRef.current.setSelectionRange(newPos, newPos);
-                        handleSlashCheckTrigger();
-                      }
-                    }, 20);
-                  }}
-                  title="슬래시(/) 멘션 입력 (팀원, 숙소, 선교지, 동역자, 과제)"
-                  aria-label="슬래시(/) 멘션 입력"
-                  className="w-6 h-6 flex items-center justify-center rounded text-indigo-600 bg-indigo-50/90 hover:bg-indigo-100 hover:text-indigo-800 active:scale-95 transition cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
+            {/* Unified Markdown Icon Toolbar + Slash Mention Trigger */}
+            <MarkdownToolbar
+              textareaRef={textareaRef}
+              content={content}
+              setContent={setContent}
+              idPrefix="md"
+              onSlashTrigger={() => {
+                const textarea = textareaRef.current;
+                if (!textarea) return;
+                const val = textarea.value;
+                const cursor = textarea.selectionStart;
+                // Add newline if needed, then '/'
+                const prefix = cursor > 0 && val[cursor - 1] !== '\n' ? '\n/' : '/';
+                const updated = val.substring(0, cursor) + prefix + val.substring(cursor);
+                setContent(updated);
+                const newPos = cursor + prefix.length;
+                setTimeout(() => {
+                  if (textareaRef.current) {
+                    textareaRef.current.focus();
+                    textareaRef.current.setSelectionRange(newPos, newPos);
+                    handleSlashCheckTrigger();
+                  }
+                }, 20);
+              }}
+            />
 
-            {/* Textarea with Relative Container for Exact Inline Floating Bubble Positioning - Fills remaining space */}
+            {/* Textarea with Relative Container for Exact Inline Floating Bubble Positioning */}
             <div className={`relative w-full flex-1 min-h-0 flex flex-col transition-all duration-300 ease-out ${isSlashOpen ? 'min-h-[480px]' : 'min-h-[280px]'}`}>
               <AnimatePresence>
                 {bubblePos && (
@@ -704,7 +448,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                     exit={{ opacity: 0, y: bubblePos.isBelow ? -6 : 6, scale: 0.96 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
                     style={{ top: `${bubblePos.y}px`, left: `${bubblePos.x}px` }}
-                    className="markdown-bubble-menu absolute z-30 flex items-center gap-0.5 bg-slate-900/95 backdrop-blur-md text-white p-1 rounded-md shadow-xl border border-slate-700/80"
+                    className="markdown-bubble-menu absolute z-30 flex items-center gap-0.5 bg-[#18181D]/95 backdrop-blur-md text-[#F5F3ED] p-1 rounded-md shadow-xl border border-[#26262C]"
                   >
                     {MARKDOWN_TOOLS.map((tool) => {
                       const Icon = tool.icon;
@@ -714,12 +458,12 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                           type="button"
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={() => {
-                            applyFormat(tool.type);
+                            applyMarkdownFormat(tool.type, content, setContent, textareaRef);
                             setBubblePos(null);
                           }}
                           title={tool.label}
                           aria-label={tool.label}
-                          className="w-5 h-5 flex items-center justify-center rounded text-slate-300 hover:text-white hover:bg-slate-700 active:scale-95 transition cursor-pointer"
+                          className="w-5 h-5 flex items-center justify-center rounded text-[#A29E94] hover:text-[#F5F3ED] hover:bg-[#202026] active:scale-95 transition cursor-pointer"
                         >
                           <Icon className="w-3 h-3" />
                         </button>
@@ -729,13 +473,13 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                       style={{ left: `${bubblePos.arrowLeft}px` }}
                       className={`absolute ${
                         bubblePos.isBelow ? '-top-1 border-l border-t' : '-bottom-1 border-r border-b'
-                      } w-2 h-2 bg-slate-900 rotate-45 border-slate-700/80 pointer-events-none`}
+                      } w-2 h-2 bg-[#18181D] rotate-45 border-[#26262C] pointer-events-none`}
                     />
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              {/* Textarea - Single scroll container taking 100% of remaining height */}
+              {/* Textarea */}
               <textarea
                 ref={textareaRef}
                 value={content}
@@ -761,7 +505,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                 }}
                 onScroll={handleSelectText}
                 placeholder={`자유롭게 사역 내용을 적어보세요.\n💡 문장 첫머리에 '/' 입력 시 팀원, 숙소, 선교지, 동역자, 과제 멘션 가능\n예시:\n일시: 2026-09-08 09:00 ~ 12:30\n장소: @매림 산족어린이센터\n/팀원\n담당: 박소연 팀장\n\n### 사역 순서\n- [ ] 현지어 찬양 및 율동\n- [ ] 복음 스킷드라마 및 말씀 나눔`}
-                className={`flex-1 w-full bg-slate-50/40 hover:bg-slate-50/60 focus:bg-white border border-slate-200/80 rounded-lg p-3 text-sm text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-1.5 focus:ring-indigo-500/40 leading-relaxed font-sans resize-none transition-all duration-300 ease-out custom-scrollbar overflow-y-auto ${isSlashOpen ? 'min-h-[480px]' : 'min-h-[280px]'}`}
+                className={`flex-1 w-full bg-[#0A0A0B] hover:bg-[#0E0E11] focus:bg-[#0A0A0B] border border-[#26262C] rounded-lg p-3 text-sm text-[#F5F3ED] placeholder:text-[#6E6A62] focus:outline-none focus:ring-1 focus:ring-[#F5F3ED]/40 leading-relaxed font-sans resize-none transition-all duration-300 ease-out custom-scrollbar overflow-y-auto ${isSlashOpen ? 'min-h-[480px]' : 'min-h-[280px]'}`}
               />
 
               {/* Floating Slash Mention Dropdown Menu */}
@@ -787,7 +531,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
               <div className="flex-1 min-w-0">
                 <h2
                   id="event-detail-title-preview"
-                  className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-tight select-text truncate"
+                  className="text-xl sm:text-2xl font-bold text-[#F5F3ED] tracking-tight leading-tight select-text truncate"
                   title={title || selectedEvent?.title || '제목 없는 행사'}
                 >
                   {title || selectedEvent?.title || '제목 없는 행사'}
@@ -818,115 +562,42 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
             </div>
 
             {/* Event Metadata Preview Bar - Zero-Pill Editorial Typography */}
-            <div className="shrink-0 flex items-center gap-2 flex-wrap text-xs text-slate-500 font-medium py-1">
-              <span className="font-mono tabular-nums text-slate-700">{parsedData.date || selectedDate}</span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="font-mono tabular-nums text-slate-700">
+            <div className="shrink-0 flex items-center gap-2 flex-wrap text-xs text-[#A29E94] font-medium py-1">
+              <span className="font-mono tabular-nums text-[#F5F3ED]">{parsedData.date || selectedDate}</span>
+              <span aria-hidden="true" className="text-[#6E6A62]">·</span>
+              <span className="font-mono tabular-nums text-[#F5F3ED]">
                 {parsedData.startTime || '10:00'} ~ {parsedData.endTime || '11:00'}
               </span>
               {parsedData.location && (
                 <>
-                  <span aria-hidden="true" className="text-slate-300">·</span>
-                  <span className="text-slate-800">@{parsedData.location}</span>
+                  <span aria-hidden="true" className="text-[#6E6A62]">·</span>
+                  <span className="text-[#F5F3ED]">@{parsedData.location}</span>
                 </>
               )}
               {parsedData.category && (
                 <>
-                  <span aria-hidden="true" className="text-slate-300">·</span>
-                  <span className="text-slate-600">#{parsedData.category}</span>
+                  <span aria-hidden="true" className="text-[#6E6A62]">·</span>
+                  <span className="text-[#A29E94]">#{parsedData.category}</span>
                 </>
               )}
               {parsedData.assignedStaff && (
                 <>
-                  <span aria-hidden="true" className="text-slate-300">·</span>
-                  <span className="text-slate-500">담당: {parsedData.assignedStaff}</span>
+                  <span aria-hidden="true" className="text-[#6E6A62]">·</span>
+                  <span className="text-[#A29E94]">담당: {parsedData.assignedStaff}</span>
                 </>
               )}
             </div>
 
-            <div className="shrink-0 h-px bg-slate-100" />
+            <div className="shrink-0 h-px bg-[#26262C]" />
 
-            {/* Document Content / Markdown Preview - Single Scroll container taking 100% of remaining height */}
-            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar prose prose-sm max-w-none text-slate-800 space-y-2 font-sans leading-relaxed pr-1">
-              {(!content || content.trim() === '') ? (
-                <div className="py-12 text-center text-slate-400 text-xs sm:text-sm">
-                  작성된 상세 메모나 진행 내용이 없습니다.
-                  <br />
-                  상단의 <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 font-medium my-1"><Pencil className="w-3 h-3 text-slate-500" /> 수정</span> 버튼을 눌러 내용을 작성해 보세요.
-                </div>
-              ) : (
-                content.split('\n').map((line, idx) => {
-                  if (line.startsWith('### ')) {
-                    return (
-                      <h3 key={idx} className="text-sm font-bold text-slate-900 mt-3 mb-1.5 pb-1 border-b border-slate-200/60">
-                        {renderInlineMarkdown(line.replace('### ', ''))}
-                      </h3>
-                    );
-                  }
-                  if (line.startsWith('## ')) {
-                    return (
-                      <h2 key={idx} className="text-base font-bold text-slate-900 mt-3.5 mb-1.5">
-                        {renderInlineMarkdown(line.replace('## ', ''))}
-                      </h2>
-                    );
-                  }
-                  if (line.startsWith('- [ ] ') || line.startsWith('- [x] ')) {
-                    const isChecked = line.startsWith('- [x] ');
-                    return (
-                      <div
-                        key={idx}
-                        onClick={() => handleToggleCheckItem(idx)}
-                        className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 py-1 px-1.5 -mx-1.5 rounded hover:bg-slate-50 cursor-pointer transition select-none group"
-                        title="클릭하여 완료 상태 변경"
-                      >
-                        <button
-                          type="button"
-                          aria-label={isChecked ? '완료 취소' : '완료 체크'}
-                          className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition ${
-                            isChecked
-                              ? 'bg-slate-900 border-slate-900 text-white'
-                              : 'border-slate-300 bg-white group-hover:border-slate-500'
-                          }`}
-                        >
-                          {isChecked && <Check className="w-3 h-3 stroke-[2.5]" />}
-                        </button>
-                        <span className={`transition ${isChecked ? 'line-through text-slate-400' : 'text-slate-800'}`}>
-                          {renderInlineMarkdown(line.replace(/- \[[ x]\] /, ''))}
-                        </span>
-                      </div>
-                    );
-                  }
-                  if (line.startsWith('- ')) {
-                    return (
-                      <li key={idx} className="text-xs sm:text-sm text-slate-700 list-disc ml-4 py-0.5">
-                        {renderInlineMarkdown(line.replace('- ', ''))}
-                      </li>
-                    );
-                  }
-                  if (line.startsWith('> ')) {
-                    return (
-                      <blockquote key={idx} className="border-l-2 border-indigo-400 pl-3 py-1.5 text-slate-600 italic text-xs sm:text-sm my-1.5 bg-slate-50/70 rounded-r border-t-0 border-r-0 border-b-0">
-                        {renderInlineMarkdown(line.replace('> ', ''))}
-                      </blockquote>
-                    );
-                  }
-                  if (/^\d+\.\s/.test(line)) {
-                    return (
-                      <li key={idx} className="text-xs sm:text-sm text-slate-700 list-decimal ml-4 py-0.5">
-                        {renderInlineMarkdown(line.replace(/^\d+\.\s/, ''))}
-                      </li>
-                    );
-                  }
-                  if (line.trim() === '') {
-                    return <div key={idx} className="h-2" />;
-                  }
-                  return (
-                    <p key={idx} className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                      {renderInlineMarkdown(line)}
-                    </p>
-                  );
-                })
-              )}
+            {/* Document Content / Markdown Preview */}
+            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1">
+              <MarkdownContentRenderer
+                content={content}
+                onToggleCheckItem={handleToggleCheckItem}
+                showEditHint={true}
+                emptyMessage="작성된 상세 메모나 진행 내용이 없습니다."
+              />
             </div>
           </>
         )}
