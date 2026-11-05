@@ -27,25 +27,25 @@ export function ViewHeader({
   return (
     <div
       id={id}
-      className="bg-white/[0.02] rounded-xl border border-[#18181B] px-4 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 min-h-[44px]"
+      className="bg-[#16181D] rounded-xl border border-[#23262F] px-4 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 min-h-[44px]"
     >
       {/* Left: Pure Typography Title, Badge, and Subtitle without leading icon */}
       <div className="flex items-center gap-2 min-w-0">
-        <h2 className="text-sm font-semibold text-[#FAFAFA] tracking-tight whitespace-nowrap">
+        <h2 className="text-sm font-semibold text-[#ECEEF2] tracking-tight whitespace-nowrap">
           {title}
         </h2>
         {badge && (
           <>
-            <span aria-hidden="true" className="text-[#27272A]">·</span>
-            <span className="text-xs font-medium text-[#A1A1AA] font-mono tabular-nums whitespace-nowrap">
+            <span aria-hidden="true" className="text-[#2D313C]">·</span>
+            <span className="text-xs font-medium text-[#9BA1AE] font-mono tabular-nums whitespace-nowrap">
               {badge}
             </span>
           </>
         )}
         {subtitle && (
           <>
-            <span aria-hidden="true" className="text-[#27272A] hidden xl:inline">·</span>
-            <span className="hidden xl:inline text-xs text-[#52525B] font-normal truncate">
+            <span aria-hidden="true" className="text-[#2D313C] hidden xl:inline">·</span>
+            <span className="hidden xl:inline text-xs text-[#616773] font-normal truncate">
               {subtitle}
             </span>
           </>
@@ -55,7 +55,7 @@ export function ViewHeader({
       {/* Right: Quick KPI chips & Icon-Only Action buttons */}
       <div className="flex items-center gap-2.5 shrink-0 ml-auto sm:ml-0">
         {stats && (
-          <div className="flex items-center gap-1.5 text-xs text-[#A1A1AA] font-mono tabular-nums">
+          <div className="flex items-center gap-1.5 text-xs text-[#9BA1AE] font-mono tabular-nums">
             {stats}
           </div>
         )}

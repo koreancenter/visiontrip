@@ -1,43 +1,49 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Luxury Minimalism Design System Foundation
-   - Root Canvas: Deep Mineral Black (#09090B)
-   - 3-Level Typography Hierarchy:
-     * Primary Text:   #FAFAFA (Headings, primary content)
-     * Secondary Text: #A1A1AA (Labels, captions, supporting text)
-     * Muted Text:     #52525B (Timestamps, metadata, subtle separators)
-   - Accent Tone:      #E4E4E7 (Single subtle off-white / monochrome)
-   - Hairline Divider: #18181B (Clean 1px muted border, no thick outlines)
-   - Subtle Surface:   rgba(255, 255, 255, 0.02) (Zero nested box-shadows)
+   Low-Strain Soft Minimalist Design System Foundation (Phase 1)
+   - Eliminates pitch-black OLED glare and harsh pure-white halation.
+   - Root Canvas: Deep Obsidian Charcoal (#111215)
+   - Surfaces:
+     * Surface Panel:    #16181D (Subtle +3% delta, smooth & velvety)
+     * Surface Elevated: #1C1E24 (Modals, popovers, active controls)
+     * Surface Sub:      #131417 (Nested containers, inputs)
+   - 3-Level Low-Strain Typography Hierarchy:
+     * Primary Text:   #ECEEF2 (Soft off-white, 92% luminance, eliminates Korean font halation)
+     * Secondary Text: #9BA1AE (Readable neutral slate for labels and context)
+     * Muted Text:     #616773 (Quiet timestamps, dividers, counts)
+   - Hairline Dividers: #23262F (Gentle 1px border without harsh cages)
+   - Refined Accent:   #2C303B (Subtle tone-on-tone elevation, zero blinding white spots)
    ========================================================================== */
 
 :root {
-  --lux-canvas: #09090B;
-  --lux-surface: rgba(255, 255, 255, 0.02);
-  --lux-surface-hover: rgba(255, 255, 255, 0.04);
-  --lux-surface-elevated: #121215;
-  --lux-border: #18181B;
-  --lux-hairline: rgba(255, 255, 255, 0.06);
+  --lux-canvas: #111215;
+  --lux-surface: #16181D;
+  --lux-surface-hover: #1F222A;
+  --lux-surface-elevated: #1C1E24;
+  --lux-surface-sub: #131417;
+  --lux-border: #23262F;
+  --lux-hairline: rgba(255, 255, 255, 0.07);
 
-  --lux-text-primary: #FAFAFA;
-  --lux-text-secondary: #A1A1AA;
-  --lux-text-muted: #52525B;
-  --lux-accent: #E4E4E7;
+  --lux-text-primary: #ECEEF2;
+  --lux-text-secondary: #9BA1AE;
+  --lux-text-muted: #616773;
+  --lux-accent: #2C303B;
+  --lux-accent-hover: #373C49;
 
-  /* Backward compatibility tokens mapped directly to Luxury Minimalist palette */
-  --sumi-canvas: #09090B;
-  --sumi-panel: rgba(255, 255, 255, 0.02);
-  --sumi-card: rgba(255, 255, 255, 0.02);
-  --sumi-elevated: #121215;
-  --sumi-hover: rgba(255, 255, 255, 0.04);
-  --sumi-border: #18181B;
-  --sumi-hairline: #18181B;
+  /* Backward compatibility tokens mapped directly to Low-Strain Soft palette */
+  --sumi-canvas: #111215;
+  --sumi-panel: #16181D;
+  --sumi-card: #16181D;
+  --sumi-elevated: #1C1E24;
+  --sumi-hover: #1F222A;
+  --sumi-border: #23262F;
+  --sumi-hairline: #23262F;
 
-  --hanji-white: #FAFAFA;
-  --hanji-ash: #A1A1AA;
-  --hanji-muted: #52525B;
-  --hanji-dim: #3F3F46;
+  --hanji-white: #ECEEF2;
+  --hanji-ash: #9BA1AE;
+  --hanji-muted: #616773;
+  --hanji-dim: #3B3F48;
 
   color-scheme: dark;
 }
@@ -46,24 +52,24 @@
 html {
   scrollbar-gutter: stable;
   overflow-y: scroll;
-  background-color: #09090B;
-  color: #FAFAFA;
+  background-color: #111215;
+  color: #ECEEF2;
 }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #09090B;
-  color: #FAFAFA;
-  letter-spacing: -0.015em;
-  selection-background-color: #E4E4E7;
-  selection-color: #09090B;
+  background-color: #111215;
+  color: #ECEEF2;
+  letter-spacing: -0.012em;
+  selection-background-color: #2D323E;
+  selection-color: #ECEEF2;
 }
 
 ::selection {
-  background-color: #E4E4E7;
-  color: #09090B;
+  background-color: #2D323E;
+  color: #ECEEF2;
 }
 
 /* Tabular Numerals for Finance, Dates, and Precision Counters */
@@ -73,73 +79,73 @@ body {
 
 /* Surface Tokens: Elimination of nested box shadows and thick outlines */
 .surface-canvas {
-  background-color: #09090B;
+  background-color: #111215;
 }
 
 .surface-panel {
-  background-color: rgba(255, 255, 255, 0.02);
-  border: 1px solid #18181B;
+  background-color: #16181D;
+  border: 1px solid #23262F;
   box-shadow: none;
 }
 
 .surface-elevated {
-  background-color: #121215;
-  border: 1px solid #18181B;
+  background-color: #1C1E24;
+  border: 1px solid #23262F;
   box-shadow: none;
 }
 
 .hairline-divider {
-  border-color: #18181B;
+  border-color: #23262F;
 }
 
 /* Strict 3-Level Typography Helpers */
 .text-sumi-deep, .text-lux-primary {
-  color: #FAFAFA;
+  color: #ECEEF2;
 }
 
 .text-sumi-medium, .text-lux-secondary {
-  color: #A1A1AA;
+  color: #9BA1AE;
 }
 
 .text-sumi-muted, .text-lux-muted {
-  color: #52525B;
+  color: #616773;
 }
 
 .border-hanji-line {
-  border-color: #18181B;
+  border-color: #23262F;
 }
 
 .bg-hanji-paper {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: #16181D;
 }
 
 .bg-hanji-canvas {
-  background-color: #09090B;
+  background-color: #111215;
 }
 
 .bg-hanji-tint {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: #1A1C22;
 }
 
-/* Global Form Controls: Ultra-Minimalist Monochrome Palette */
+/* Global Form Controls: Low-Strain Soft Charcoal Controls */
 input, select, textarea {
-  background-color: rgba(255, 255, 255, 0.02);
-  color: #FAFAFA;
-  border: 1px solid #18181B;
+  background-color: #131417;
+  color: #ECEEF2;
+  border: 1px solid #23262F;
 }
 
 input::placeholder, textarea::placeholder {
-  color: #52525B;
+  color: #616773;
 }
 
 input:focus, select:focus, textarea:focus {
-  border-color: #E4E4E7 !important;
+  border-color: #4A5060 !important;
   outline: none;
-  box-shadow: none;
+  box-shadow: 0 0 0 1px #4A5060;
 }
 
 /* ==========================================================================
-   Ultra Minimalist Custom Scrollbar (Deep Mineral Black & Hairline)
+   Ultra Minimalist Custom Scrollbar (Deep Mineral Charcoal & Hairline)
    ========================================================================== */
 
 ::-webkit-scrollbar {
@@ -152,7 +158,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #18181B;
+  background-color: #23262F;
   border-radius: 9999px;
   border: 1px solid transparent;
   background-clip: content-box;
@@ -160,11 +166,11 @@ input:focus, select:focus, textarea:focus {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #27272A;
+  background-color: #313642;
 }
 
 ::-webkit-scrollbar-thumb:active {
-  background-color: #3F3F46;
+  background-color: #424959;
 }
 
 ::-webkit-scrollbar-button {
@@ -180,11 +186,11 @@ input:focus, select:focus, textarea:focus {
 /* Firefox / Modern CSS Standard */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #18181B transparent;
+  scrollbar-color: #23262F transparent;
 }
 
 *:hover {
-  scrollbar-color: #27272A transparent;
+  scrollbar-color: #313642 transparent;
 }
 
 /* Custom Scrollbar Utility Classes */
@@ -199,21 +205,21 @@ input:focus, select:focus, textarea:focus {
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(9, 9, 11, 0.5);
+  background: rgba(17, 18, 21, 0.5);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #18181B;
+  background-color: #23262F;
   border-radius: 9999px;
   border: 1px solid transparent;
   background-clip: content-box;
 }
 
 .custom-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: #27272A;
+  background-color: #313642;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: #3F3F46;
+  background-color: #424959;
 }

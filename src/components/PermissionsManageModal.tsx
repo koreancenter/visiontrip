@@ -174,18 +174,18 @@ export function PermissionsManageModal({
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-[#121215] rounded-2xl shadow-2xl border border-[#26262C] w-full max-w-3xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-[#16181D] rounded-2xl shadow-2xl border border-[#23262F] w-full max-w-3xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
         {/* Header - Pure Typography Title without Left Icon */}
-        <div className="px-5 py-4 bg-[#0E0E11] border-b border-[#26262C] flex items-center justify-between shrink-0">
+        <div className="px-5 py-4 bg-[#131417] border-b border-[#23262F] flex items-center justify-between shrink-0">
           <div>
-            <h3 className="font-semibold text-sm text-[#F5F3ED] tracking-tight">팀원 권한 및 접근 제어 관리</h3>
-            <p className="text-[11px] text-[#A29E94] mt-0.5 font-normal">팀원별 역할 지정 및 탭별 세부 제어 권한(RBAC) 설정</p>
+            <h3 className="font-semibold text-sm text-[#ECEEF2] tracking-tight">팀원 권한 및 접근 제어 관리</h3>
+            <p className="text-[11px] text-[#9BA1AE] mt-0.5 font-normal">팀원별 역할 지정 및 탭별 세부 제어 권한(RBAC) 설정</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#6E6A62] hover:text-[#F5F3ED] hover:bg-[#1A1A1F] transition cursor-pointer flex items-center justify-center"
+            className="p-1.5 rounded-lg text-[#616773] hover:text-[#ECEEF2] hover:bg-white/[0.05] transition cursor-pointer flex items-center justify-center"
             title="닫기"
             aria-label="닫기"
           >
@@ -195,7 +195,7 @@ export function PermissionsManageModal({
 
         {/* Status Message */}
         {message && (
-          <div className="px-5 py-2 bg-[#18181D] border-b border-[#26262C] text-[#F5F3ED] text-xs font-medium shrink-0">
+          <div className="px-5 py-2 bg-[#1C1E24] border-b border-[#23262F] text-[#ECEEF2] text-xs font-medium shrink-0">
             {message}
           </div>
         )}
@@ -203,15 +203,15 @@ export function PermissionsManageModal({
         {/* Body Split View */}
         <div className="grid grid-cols-1 md:grid-cols-3 flex-1 overflow-hidden">
           {/* Left Column: User List */}
-          <div className="border-r border-[#26262C] bg-[#0E0E11] p-3 flex flex-col overflow-hidden">
+          <div className="border-r border-[#23262F] bg-[#131417] p-3 flex flex-col overflow-hidden">
             <div className="relative mb-2 shrink-0">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6E6A62]" />
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#616773]" />
               <input
                 type="text"
                 placeholder="팀원 검색..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-2.5 py-1.5 bg-[#18181D] border border-[#26262C] rounded-lg text-xs text-[#F5F3ED] placeholder:text-[#6E6A62] focus:outline-none focus:border-[#F5F3ED]"
+                className="w-full pl-8 pr-2.5 py-1.5 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] placeholder:text-[#616773] focus:outline-hidden focus:border-[#4A5060]"
               />
             </div>
 
@@ -225,13 +225,13 @@ export function PermissionsManageModal({
                     onClick={() => handleSelectUser(u)}
                     className={`w-full text-left p-2.5 rounded-xl border transition cursor-pointer flex flex-col ${
                       isSelected
-                        ? 'bg-[#18181D] border-l-2 border-[#F5F3ED] border-[#26262C] shadow-2xs font-semibold'
-                        : 'bg-transparent hover:bg-[#18181D]/60 border-transparent text-[#A29E94]'
+                        ? 'bg-[#1C1E24] border-l-2 border-[#4A5062] border-[#23262F] shadow-2xs font-semibold'
+                        : 'bg-transparent hover:bg-white/[0.04] border-transparent text-[#9BA1AE]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-[#F5F3ED] font-medium truncate">{u.name}</span>
-                      <span className="text-[10px] text-[#A29E94] font-mono">
+                      <span className="text-xs text-[#ECEEF2] font-medium truncate">{u.name}</span>
+                      <span className="text-[10px] text-[#9BA1AE] font-mono">
                         {u.role === 'SUPER_ADMIN'
                           ? '최고'
                           : u.role === 'PROJECT_ADMIN'
@@ -243,7 +243,7 @@ export function PermissionsManageModal({
                           : '팀원'}
                       </span>
                     </div>
-                    <span className="text-[11px] text-[#6E6A62] truncate mt-0.5">{u.organization}</span>
+                    <span className="text-[11px] text-[#616773] truncate mt-0.5">{u.organization}</span>
                   </button>
                 );
               })}
@@ -251,21 +251,21 @@ export function PermissionsManageModal({
           </div>
 
           {/* Right Column: Permission Editor */}
-          <div className="col-span-2 p-5 overflow-y-auto text-xs space-y-4 bg-[#121215] custom-scrollbar">
+          <div className="col-span-2 p-5 overflow-y-auto text-xs space-y-4 bg-[#16181D] custom-scrollbar">
             {selectedUser ? (
               <>
-                <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#26262C]">
+                <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#23262F]">
                   <div>
-                    <h4 className="text-sm font-semibold text-[#F5F3ED] flex items-center gap-2">
+                    <h4 className="text-sm font-semibold text-[#ECEEF2] flex items-center gap-2">
                       {selectedUser.name}
                       {selectedUser.isSuperAdmin && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#F5F3ED]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#F5F3ED]" />
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#ECEEF2]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#525866]" />
                           최고 관리자
                         </span>
                       )}
                     </h4>
-                    <p className="text-xs text-[#A29E94] mt-0.5">
+                    <p className="text-xs text-[#9BA1AE] mt-0.5">
                       {selectedUser.organization} · {selectedUser.email}
                     </p>
                   </div>
@@ -273,7 +273,7 @@ export function PermissionsManageModal({
                   <button
                     type="button"
                     onClick={() => handleResetPinClick(selectedUser.id)}
-                    className="p-1.5 rounded-lg text-[#A29E94] hover:text-[#F5F3ED] bg-[#18181D] hover:bg-[#222227] border border-[#26262C] transition cursor-pointer flex items-center justify-center"
+                    className="p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
                     title="비밀번호(PIN) 1234로 초기화"
                     aria-label="비밀번호(PIN) 1234로 초기화"
                   >
@@ -283,13 +283,13 @@ export function PermissionsManageModal({
 
                 {/* Role Preset Selector */}
                 <div>
-                  <label className="block font-semibold text-[#F5F3ED] mb-1.5">
+                  <label className="block font-semibold text-[#ECEEF2] mb-1.5">
                     사역 역할 지정 (프리셋)
                   </label>
                   <select
                     value={role}
                     onChange={(e) => handleApplyRolePreset(e.target.value as UserRole)}
-                    className="w-full px-3 py-2 bg-[#18181D] border border-[#26262C] rounded-lg text-xs text-[#F5F3ED] font-medium focus:outline-none focus:border-[#F5F3ED] cursor-pointer"
+                    className="w-full px-3 py-2 bg-[#131417] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] font-medium focus:outline-hidden focus:border-[#4A5060] cursor-pointer"
                   >
                     <option value="SUPER_ADMIN">최고 관리자 (모든 권한 허용)</option>
                     <option value="PROJECT_ADMIN">사역팀장 / 인솔단장 (일정·팀원·물품·공문 총괄)</option>
@@ -302,8 +302,8 @@ export function PermissionsManageModal({
                 {/* Granular Permissions Checklist */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-semibold text-[#F5F3ED]">세부 기능별 접근 권한</span>
-                    <span className="text-[11px] text-[#A29E94]">체크된 항목에 대해 편집/등록 가능</span>
+                    <span className="font-semibold text-[#ECEEF2]">세부 기능별 접근 권한</span>
+                    <span className="text-[11px] text-[#9BA1AE]">체크된 항목에 대해 편집/등록 가능</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -325,8 +325,8 @@ export function PermissionsManageModal({
                           key={perm.key}
                           className={`p-2.5 rounded-xl border flex items-center justify-between transition cursor-pointer select-none ${
                             isChecked
-                              ? 'bg-[#18181D] border-[#F5F3ED] text-[#F5F3ED] font-semibold'
-                              : 'bg-[#121215] hover:bg-[#18181D] border-[#26262C] text-[#A29E94]'
+                              ? 'bg-[#1C1E24] border-[#4A5062] text-[#ECEEF2] font-semibold'
+                              : 'bg-[#131417] hover:bg-[#1C1E24] border-[#23262F] text-[#9BA1AE]'
                           }`}
                         >
                           <span className="text-xs">{perm.label}</span>
@@ -334,7 +334,7 @@ export function PermissionsManageModal({
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => handleTogglePermission(perm.key as keyof UserPermissions)}
-                            className="rounded border-[#26262C] bg-[#121215] text-[#F5F3ED] focus:ring-0"
+                            className="rounded border-[#23262F] bg-[#131417] text-[#4A5060] focus:ring-0"
                           />
                         </label>
                       );
@@ -343,15 +343,15 @@ export function PermissionsManageModal({
                 </div>
 
                 {/* Save Button: Icon-Only per RULE[AGENTS_md] */}
-                <div className="pt-4 border-t border-[#26262C] flex items-center justify-between">
-                  <span className="text-[11px] text-[#6E6A62]">
+                <div className="pt-4 border-t border-[#23262F] flex items-center justify-between">
+                  <span className="text-[11px] text-[#616773]">
                     저장 시 팀원이 즉시 변경된 권한으로 동작합니다.
                   </span>
                   <button
                     type="button"
                     onClick={handleSave}
                     disabled={isSubmitting}
-                    className="p-2 rounded-lg text-[#0A0A0B] bg-[#F5F3ED] hover:bg-[#E2DFD8] transition cursor-pointer flex items-center justify-center shadow-xs disabled:opacity-40"
+                    className="p-2 rounded-lg text-[#ECEEF2] bg-[#252831] hover:bg-[#303441] border border-[#3A404F] transition cursor-pointer flex items-center justify-center shadow-xs disabled:opacity-40"
                     title="권한 변경사항 저장"
                     aria-label="권한 변경사항 저장"
                   >
@@ -360,7 +360,7 @@ export function PermissionsManageModal({
                 </div>
               </>
             ) : (
-              <div className="py-12 text-center text-xs text-[#6E6A62]">
+              <div className="py-12 text-center text-xs text-[#616773]">
                 선택된 팀원이 없습니다.
               </div>
             )}

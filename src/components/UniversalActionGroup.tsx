@@ -63,11 +63,11 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
   return (
     <div
       id="universal-action-group"
-      className={`inline-flex items-center gap-1 p-0.5 bg-white/[0.02] rounded-lg border border-[#18181B] shrink-0 select-none ${className}`}
+      className={`inline-flex items-center gap-1 p-0.5 bg-[#16181D] rounded-lg border border-[#23262F] shrink-0 select-none ${className}`}
     >
       {/* Save Feedback Notice (Pure Typography) */}
       {saveFeedback && (
-        <span className="text-xs text-[#FAFAFA] font-medium px-2 py-0.5 animate-in fade-in">
+        <span className="text-xs text-[#ECEEF2] font-medium px-2 py-0.5 animate-in fade-in">
           {saveFeedback}
         </span>
       )}
@@ -85,14 +85,14 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
           aria-label={mode === 'edit' ? (cancelLabel || viewModeLabel) : (editLabel || editModeLabel)}
           className={`p-1.5 rounded-md transition cursor-pointer flex items-center justify-center ${
             mode === 'edit'
-              ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.04] border border-transparent hover:border-[#18181B]'
-              : 'text-[#FAFAFA] bg-white/[0.04] border border-[#18181B] hover:bg-white/[0.08]'
+              ? 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-transparent hover:border-[#23262F]'
+              : 'text-[#ECEEF2] bg-[#23262F] border border-[#2D313D] hover:bg-[#2B2F3A]'
           }`}
         >
           {mode === 'edit' ? (
-            <Eye className="w-4 h-4 text-[#A1A1AA]" />
+            <Eye className="w-4 h-4 text-[#9BA1AE]" />
           ) : (
-            <Edit3 className="w-4 h-4 text-[#FAFAFA]" />
+            <Edit3 className="w-4 h-4 text-[#ECEEF2]" />
           )}
         </button>
       )}
@@ -104,14 +104,14 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
           id="btn-action-save"
           onClick={onSave}
           disabled={isSaving || saveDisabled}
-          className="p-1.5 rounded-md bg-[#E4E4E7] hover:bg-[#FAFAFA] text-[#09090B] transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+          className="p-1.5 rounded-md bg-[#252831] hover:bg-[#303441] text-[#ECEEF2] border border-[#3A404F] transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
           title={saveLabel}
           aria-label={saveLabel}
         >
           {isSaving ? (
-            <RefreshCw className="w-4 h-4 animate-spin text-[#09090B]" />
+            <RefreshCw className="w-4 h-4 animate-spin text-[#ECEEF2]" />
           ) : (
-            <Save className="w-4 h-4 text-[#09090B]" />
+            <Save className="w-4 h-4 text-[#ECEEF2]" />
           )}
         </button>
       )}
@@ -123,7 +123,7 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
           id="btn-action-delete"
           onClick={onDelete}
           disabled={deleteDisabled}
-          className="p-1.5 rounded-md text-[#52525B] hover:text-[#FAFAFA] hover:bg-white/[0.04] border border-transparent hover:border-[#18181B] transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+          className="p-1.5 rounded-md text-[#616773] hover:text-[#EF4444] hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
           title={deleteTitle || deleteLabel}
           aria-label={deleteTitle || deleteLabel}
         >

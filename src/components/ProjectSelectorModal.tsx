@@ -55,13 +55,13 @@ export function ProjectSelectorModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-[#09090B] rounded-2xl border border-[#18181B] w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[85vh]">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-[#16181D] rounded-2xl border border-[#23262F] w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[85vh] shadow-2xl">
         {/* Header - Pure Typography Title without Left Icon */}
-        <div className="px-5 py-4 bg-white/[0.02] border-b border-[#18181B] flex items-center justify-between shrink-0">
+        <div className="px-5 py-4 bg-[#131417] border-b border-[#23262F] flex items-center justify-between shrink-0">
           <div>
-            <h3 className="font-semibold text-sm text-[#FAFAFA] tracking-tight">비전트립 프로젝트 전환</h3>
-            <p className="text-[11px] text-[#A1A1AA] mt-0.5 font-normal">작업할 사역 프로젝트를 선택하거나 신규 등록합니다</p>
+            <h3 className="font-semibold text-sm text-[#ECEEF2] tracking-tight">비전트립 프로젝트 전환</h3>
+            <p className="text-[11px] text-[#9BA1AE] mt-0.5 font-normal">작업할 사역 프로젝트를 선택하거나 신규 등록합니다</p>
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -70,7 +70,7 @@ export function ProjectSelectorModal({
                 onClose();
                 onOpenCreateProject();
               }}
-              className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
               title="새 비전트립 프로젝트 등록"
               aria-label="새 비전트립 프로젝트 등록"
             >
@@ -82,7 +82,7 @@ export function ProjectSelectorModal({
                 onClose();
                 onNavigateToProjectsTab();
               }}
-              className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
               title="프로젝트 전체 관리 화면으로 이동"
               aria-label="프로젝트 전체 관리 화면으로 이동"
             >
@@ -91,7 +91,7 @@ export function ProjectSelectorModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#52525B] hover:text-[#FAFAFA] hover:bg-white/[0.04] transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-lg text-[#616773] hover:text-[#ECEEF2] hover:bg-white/[0.05] transition cursor-pointer flex items-center justify-center"
               title="닫기"
               aria-label="닫기"
             >
@@ -101,15 +101,15 @@ export function ProjectSelectorModal({
         </div>
 
         {/* Search */}
-        <div className="p-3 border-b border-[#18181B] bg-white/[0.01] shrink-0">
+        <div className="p-3 border-b border-[#23262F] bg-[#131417] shrink-0">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#52525B]" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#616773]" />
             <input
               type="text"
               placeholder="프로젝트명, 사역지 검색..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-white/[0.02] border border-[#18181B] rounded-lg text-xs text-[#FAFAFA] placeholder:text-[#52525B] focus:outline-hidden focus:border-[#E4E4E7]"
+              className="w-full pl-9 pr-3 py-1.5 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] placeholder:text-[#616773] focus:outline-hidden focus:border-[#4A5060]"
             />
           </div>
         </div>
@@ -117,7 +117,7 @@ export function ProjectSelectorModal({
         {/* Projects List */}
         <div className="p-3 space-y-2 overflow-y-auto flex-1 custom-scrollbar">
           {filtered.length === 0 ? (
-            <div className="py-12 text-center text-xs text-[#52525B]">
+            <div className="py-12 text-center text-xs text-[#616773]">
               일치하는 비전트립 프로젝트가 없습니다.
             </div>
           ) : (
@@ -129,42 +129,42 @@ export function ProjectSelectorModal({
                   onClick={() => handleSelect(project.id)}
                   className={`p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 ${
                     isActive
-                      ? 'bg-white/[0.04] border-[#E4E4E7]'
-                      : 'bg-white/[0.02] hover:bg-white/[0.04] border-[#18181B]'
+                      ? 'bg-[#1C1E24] border-[#4A5062] ring-1 ring-[#4A5062]/30 shadow-xs'
+                      : 'bg-[#131417] hover:bg-[#1C1E24] border-[#23262F]'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 mb-1 flex-wrap">
                       {isActive && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FAFAFA]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#E4E4E7]" />
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#ECEEF2]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#525866]" />
                           작업중
                         </span>
                       )}
-                      {isActive && <span className="text-[#27272A]">·</span>}
-                      <span className="text-[11px] font-medium text-[#A1A1AA]">
+                      {isActive && <span className="text-[#2D313C]">·</span>}
+                      <span className="text-[11px] font-medium text-[#9BA1AE]">
                         {project.country}
                       </span>
-                      <span className="text-[#27272A]">·</span>
-                      <span className="text-[11px] text-[#52525B]">
+                      <span className="text-[#2D313C]">·</span>
+                      <span className="text-[11px] text-[#616773]">
                         {project.status}
                       </span>
                     </div>
 
-                    <h4 className="text-xs font-semibold text-[#FAFAFA] truncate tracking-tight">
+                    <h4 className="text-xs font-semibold text-[#ECEEF2] truncate tracking-tight">
                       {project.name}
                     </h4>
 
                     {/* Pure Typography Metas without Icons */}
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#A1A1AA] mt-1">
-                      <span className="text-[#FAFAFA] font-medium truncate">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#9BA1AE] mt-1">
+                      <span className="text-[#ECEEF2] font-medium truncate">
                         {project.destination}
                       </span>
-                      <span className="text-[#27272A]">·</span>
+                      <span className="text-[#2D313C]">·</span>
                       <span className="font-mono tabular-nums">
                         {project.startDate}
                       </span>
-                      <span className="text-[#27272A]">·</span>
+                      <span className="text-[#2D313C]">·</span>
                       <span className="font-mono tabular-nums">
                         {project.stats?.confirmedAttendees || 0}/{project.targetAttendeesCount}명
                       </span>
@@ -174,8 +174,8 @@ export function ProjectSelectorModal({
                   {/* Action Indicator: Icon-Only per RULE[AGENTS_md] */}
                   <div className="shrink-0">
                     {isActive ? (
-                      <span className="w-7 h-7 rounded-lg bg-white/[0.05] text-[#FAFAFA] flex items-center justify-center border border-[#18181B]">
-                        <CheckCircle2 className="w-4 h-4" />
+                      <span className="w-7 h-7 rounded-lg bg-[#252831] text-[#ECEEF2] flex items-center justify-center border border-[#3A404F]">
+                        <CheckCircle2 className="w-4 h-4 text-[#8B93A7]" />
                       </span>
                     ) : (
                       <button
@@ -185,7 +185,7 @@ export function ProjectSelectorModal({
                           handleSelect(project.id);
                         }}
                         disabled={isActivatingId === project.id}
-                        className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center disabled:opacity-50"
+                        className="p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center disabled:opacity-50"
                         title="이 프로젝트로 사역 전환"
                         aria-label="이 프로젝트로 사역 전환"
                       >
@@ -200,8 +200,8 @@ export function ProjectSelectorModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 bg-white/[0.02] border-t border-[#18181B] flex items-center justify-between text-xs text-[#A1A1AA] shrink-0">
-          <span>총 <strong className="font-mono tabular-nums text-[#FAFAFA]">{projects.length}</strong>개 프로젝트</span>
+        <div className="px-5 py-3 bg-[#131417] border-t border-[#23262F] flex items-center justify-between text-xs text-[#9BA1AE] shrink-0">
+          <span>총 <strong className="font-mono tabular-nums text-[#ECEEF2]">{projects.length}</strong>개 프로젝트</span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -209,7 +209,7 @@ export function ProjectSelectorModal({
                 onClose();
                 onOpenCreateProject();
               }}
-              className="p-1.5 rounded-md text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
               title="새 비전트립 프로젝트 등록"
               aria-label="새 비전트립 프로젝트 등록"
             >
@@ -218,7 +218,7 @@ export function ProjectSelectorModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-md text-[#A1A1AA] hover:text-[#FAFAFA] bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
               title="닫기"
               aria-label="닫기"
             >

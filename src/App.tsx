@@ -136,7 +136,7 @@ export default function App() {
 
   // Desktop Luxury Minimalist Main Layout
   return (
-    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA] flex flex-col font-sans antialiased selection:bg-[#E4E4E7] selection:text-[#09090B]">
+    <div className="min-h-screen bg-[#111215] text-[#ECEEF2] flex flex-col font-sans antialiased selection:bg-[#2D323E] selection:text-[#ECEEF2]">
       {/* Top Application Header */}
       <Header
         currentTab={currentTab}
@@ -164,9 +164,9 @@ export default function App() {
       {/* Main Content View by Tab with 16px~24px whitespace gaps */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
         {data.loading ? (
-          <div className="flex flex-col items-center justify-center py-20 text-[#A1A1AA] space-y-3">
-            <div className="w-6 h-6 border-2 border-[#E4E4E7] border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-xs font-medium tracking-tight text-[#A1A1AA]">비전트립 사역 데이터를 불러오는 중입니다...</p>
+          <div className="flex flex-col items-center justify-center py-20 text-[#9BA1AE] space-y-3">
+            <div className="w-6 h-6 border-2 border-[#4A5060] border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-xs font-medium tracking-tight text-[#9BA1AE]">비전트립 사역 데이터를 불러오는 중입니다...</p>
           </div>
         ) : (
           <>
