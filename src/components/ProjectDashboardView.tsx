@@ -333,21 +333,21 @@ export function ProjectDashboardView({
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-200">
       {/* 1. PROJECT HERO / EXECUTIVE BANNER */}
-      <section className="rounded-2xl bg-[#16181D] border border-[#23262F] p-5 sm:p-6 shadow-xl relative overflow-hidden">
+      <section className="rounded-2xl bg-[#16181D] border border-[#23262F] p-4 sm:p-6 shadow-xl relative overflow-hidden">
         {/* Subtle background ambient tint */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-indigo-500/5 via-blue-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 space-y-4">
-          {/* Top Row: Project Title & Icon-Only Action Buttons */}
-          <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="relative z-10 space-y-3.5 sm:space-y-4">
+          {/* Top Row: Project Title & Icon-Only Action Buttons (Mobile: Title full-width + Buttons row below) */}
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
             <div className="min-w-0 flex-1">
-              <h1 className="text-xl sm:text-2xl font-bold text-[#ECEEF2] tracking-tight">
+              <h1 className="text-lg sm:text-2xl font-bold text-[#ECEEF2] tracking-tight break-keep leading-snug">
                 {project.name}
               </h1>
             </div>
 
             {/* Action Buttons: Icon-Only per RULE[AGENTS_md] */}
-            <div className="flex items-center gap-1.5 shrink-0" aria-label="프로젝트 액션 버튼 그룹">
+            <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto" aria-label="프로젝트 액션 버튼 그룹">
               <button
                 type="button"
                 onClick={handleOpenEditModal}
@@ -398,32 +398,32 @@ export function ProjectDashboardView({
           </div>
 
           {/* Key Meta Specs - Flat Integrated Strip (No nested box-in-box) */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-y-3 gap-x-6 pt-3 pb-1 border-t border-[#23262F]/80 text-xs">
-            <div>
-              <span className="text-[#616773] text-[11px] font-medium block mb-0.5">사역지 / 거점</span>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-y-2.5 sm:gap-y-3 gap-x-3 sm:gap-x-6 pt-3 pb-1 border-t border-[#23262F]/80 text-xs">
+            <div className="min-w-0">
+              <span className="text-[#616773] text-[10px] sm:text-[11px] font-medium block mb-0.5">사역지 / 거점</span>
               <p className="font-medium text-[#ECEEF2] text-xs truncate" title={project.destination}>
                 {project.destination}
               </p>
             </div>
-            <div>
-              <span className="text-[#616773] text-[11px] font-medium block mb-0.5">파견 기간</span>
-              <p className="font-medium text-[#ECEEF2] text-xs font-mono tabular-nums">
+            <div className="min-w-0">
+              <span className="text-[#616773] text-[10px] sm:text-[11px] font-medium block mb-0.5">파견 기간</span>
+              <p className="font-medium text-[#ECEEF2] text-[11px] sm:text-xs font-mono tabular-nums whitespace-nowrap">
                 {project.startDate} ~ {project.endDate}
               </p>
             </div>
-            <div>
-              <span className="text-[#616773] text-[11px] font-medium block mb-0.5">인솔 단장 / 책임자</span>
+            <div className="min-w-0">
+              <span className="text-[#616773] text-[10px] sm:text-[11px] font-medium block mb-0.5">인솔 단장 / 책임자</span>
               <p className="font-medium text-[#ECEEF2] text-xs truncate">
                 {project.leaderName}
                 {project.leaderContact && (
-                  <span className="text-[#848B98] font-mono text-[11px] ml-1">
+                  <span className="text-[#848B98] font-mono text-[10px] sm:text-[11px] ml-1">
                     ({project.leaderContact})
                   </span>
                 )}
               </p>
             </div>
-            <div>
-              <span className="text-[#616773] text-[11px] font-medium block mb-0.5">파견 부서 및 대상</span>
+            <div className="min-w-0">
+              <span className="text-[#616773] text-[10px] sm:text-[11px] font-medium block mb-0.5">파견 부서 및 대상</span>
               <p className="font-medium text-[#ECEEF2] text-xs truncate">
                 {project.targetGroup || '청년선교부'}
               </p>
@@ -432,11 +432,11 @@ export function ProjectDashboardView({
 
           {/* Scripture Verse & Mission Vision Quote - Elegant inline without nested box */}
           {project.theme && (
-            <div className="flex items-start gap-2.5 pt-1 text-xs border-t border-[#23262F]/40">
+            <div className="flex items-start gap-2 pt-1 text-xs border-t border-[#23262F]/40 flex-wrap sm:flex-nowrap">
               <span className="text-indigo-400 font-semibold text-[11px] shrink-0 mt-0.5">
                 주제 표어:
               </span>
-              <p className="font-serif italic text-[#ECEEF2] text-xs">
+              <p className="font-serif italic text-[#ECEEF2] text-xs break-keep">
                 "{project.theme}"
               </p>
             </div>
@@ -444,7 +444,7 @@ export function ProjectDashboardView({
 
           {/* Description */}
           {project.description && (
-            <p className="text-xs text-[#848B98] leading-relaxed pt-0.5">
+            <p className="text-xs text-[#848B98] leading-relaxed pt-0.5 break-keep">
               {project.description}
             </p>
           )}

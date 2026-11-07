@@ -51,11 +51,6 @@ interface HeaderProps {
   pendingSyncCount?: number;
   onManualSync?: () => void;
   onSwitchToMobileMode?: () => void;
-  projectStatusFilter?: string;
-  onProjectStatusFilterChange?: (status: string) => void;
-  projectCountryFilter?: string;
-  onProjectCountryFilterChange?: (country: string) => void;
-  countries?: string[];
   onRefreshData?: () => Promise<void> | void;
   isRefreshingData?: boolean;
   onTriggerCreateProject?: () => void;
@@ -107,11 +102,6 @@ export function Header({
   pendingSyncCount = 0,
   onManualSync,
   onSwitchToMobileMode,
-  projectStatusFilter = 'all',
-  onProjectStatusFilterChange,
-  projectCountryFilter = 'all',
-  onProjectCountryFilterChange,
-  countries = [],
   onRefreshData,
   isRefreshingData = false,
   onTriggerCreateProject,
@@ -365,53 +355,17 @@ export function Header({
             {/* Hairline Divider */}
             <div className="h-4 w-px bg-[#23262F] shrink-0" aria-hidden="true" />
 
-            {/* Fast Action Group: 전체 선택, 전체 국가, 새로고침, 새로 만들기 */}
-            <div className="flex items-center gap-1.5 shrink-0" aria-label="사역 및 프로젝트 빠른 필터/액션">
-              {/* 전체 선택 (진행 상태 필터) */}
-              <select
-                id="header-status-select"
-                value={projectStatusFilter}
-                onChange={(e) => onProjectStatusFilterChange?.(e.target.value)}
-                className="h-7 px-2 py-0 bg-[#16181D] hover:bg-[#1C1E24] border border-[#23262F] hover:border-[#2D313D] rounded-md text-xs text-[#ECEEF2] focus:outline-hidden focus:ring-1 focus:ring-[#4A5060] cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2] transition"
-                title="진행 상태 필터 (전체 선택)"
-                aria-label="진행 상태 필터 (전체 선택)"
-              >
-                <option value="all">전체 선택</option>
-                <option value="계획단계">계획단계</option>
-                <option value="준비중">준비중</option>
-                <option value="진행중">진행중</option>
-                <option value="완료">완료</option>
-              </select>
-
-              {/* 전체 국가 (국가 필터) */}
-              <select
-                id="header-country-select"
-                value={projectCountryFilter}
-                onChange={(e) => onProjectCountryFilterChange?.(e.target.value)}
-                className="h-7 px-2 py-0 bg-[#16181D] hover:bg-[#1C1E24] border border-[#23262F] hover:border-[#2D313D] rounded-md text-xs text-[#ECEEF2] focus:outline-hidden focus:ring-1 focus:ring-[#4A5060] cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2] transition"
-                title="국가 필터 (전체 국가)"
-                aria-label="국가 필터 (전체 국가)"
-              >
-                <option value="all">전체 국가</option>
-                {(countries || []).map((country) => (
-                  <option key={country} value={country}>
-                    {country}
-                  </option>
-                ))}
-              </select>
-
-              {/* 새로 만들기 (Icon-Only per RULE[AGENTS_md]) */}
-              <button
-                type="button"
-                id="header-create-action-btn"
-                onClick={() => onTriggerCreateProject?.()}
-                className="w-7 h-7 rounded-md text-[#ECEEF2] bg-[#22252E] hover:bg-[#2B2F3A] border border-[#333744] hover:border-[#4A5060] transition cursor-pointer flex items-center justify-center shrink-0"
-                title="새로 만들기"
-                aria-label="새로 만들기"
-              >
-                <Plus className="w-3.5 h-3.5" />
-              </button>
-            </div>
+            {/* Quick Action: 새로 만들기 (Icon-Only per RULE[AGENTS_md]) */}
+            <button
+              type="button"
+              id="header-create-action-btn"
+              onClick={() => onTriggerCreateProject?.()}
+              className="w-7 h-7 rounded-md text-[#ECEEF2] bg-[#22252E] hover:bg-[#2B2F3A] border border-[#333744] hover:border-[#4A5060] transition cursor-pointer flex items-center justify-center shrink-0"
+              title="새로 만들기"
+              aria-label="새로 만들기"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
           </div>
 
           {/* ZONE 3: Right Controls (Sync & Single Unified Menu Button) */}
@@ -727,54 +681,21 @@ export function Header({
                 </div>
               )}
 
-              {/* Mobile Fast Action & Filter Bar: 전체 선택, 전체 국가, 새로고침, 새로 만들기 */}
-              <div className="p-3 border-b border-[#23262F] bg-[#16181D]/60 space-y-2">
-                <div className="text-[10px] font-semibold text-[#616773] uppercase tracking-wider">
-                  빠른 사역 관리
-                </div>
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <select
-                    value={projectStatusFilter}
-                    onChange={(e) => onProjectStatusFilterChange?.(e.target.value)}
-                    className="flex-1 min-w-[100px] h-7 px-2 py-0 bg-[#121316] border border-[#23262F] rounded-md text-xs text-[#ECEEF2] focus:outline-hidden"
-                    title="진행 상태 필터 (전체 선택)"
-                    aria-label="진행 상태 필터 (전체 선택)"
-                  >
-                    <option value="all">전체 선택</option>
-                    <option value="계획단계">계획단계</option>
-                    <option value="준비중">준비중</option>
-                    <option value="진행중">진행중</option>
-                    <option value="완료">완료</option>
-                  </select>
-
-                  <select
-                    value={projectCountryFilter}
-                    onChange={(e) => onProjectCountryFilterChange?.(e.target.value)}
-                    className="flex-1 min-w-[100px] h-7 px-2 py-0 bg-[#121316] border border-[#23262F] rounded-md text-xs text-[#ECEEF2] focus:outline-hidden"
-                    title="국가 필터 (전체 국가)"
-                    aria-label="국가 필터 (전체 국가)"
-                  >
-                    <option value="all">전체 국가</option>
-                    {(countries || []).map((country) => (
-                      <option key={country} value={country}>
-                        {country}
-                      </option>
-                    ))}
-                  </select>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      onTriggerCreateProject?.();
-                    }}
-                    className="w-7 h-7 rounded-md text-[#ECEEF2] bg-[#22252E] hover:bg-[#2B2F3A] border border-[#333744] transition cursor-pointer flex items-center justify-center shrink-0"
-                    title="새로 만들기"
-                    aria-label="새로 만들기"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+              {/* Mobile Fast Action: 새 프로젝트 등록 */}
+              <div className="p-3 border-b border-[#23262F] bg-[#16181D]/60 flex items-center justify-between">
+                <span className="text-xs text-[#9BA1AE] font-medium">새 비전트립 프로젝트</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileDrawerOpen(false);
+                    onTriggerCreateProject?.();
+                  }}
+                  className="w-7 h-7 rounded-md text-[#ECEEF2] bg-[#22252E] hover:bg-[#2B2F3A] border border-[#333744] transition cursor-pointer flex items-center justify-center shrink-0"
+                  title="새로 만들기"
+                  aria-label="새로 만들기"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
               </div>
 
               {/* Nav Section 1: 주요 사역 탭 */}

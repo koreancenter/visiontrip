@@ -26,9 +26,7 @@ import { PermissionsManageModal } from './components/PermissionsManageModal';
 export default function App() {
   const [currentTab, setCurrentTab] = useState<MainTabType>('dashboard');
 
-  // Top-nav fast filter & project action states
-  const [projectStatusFilter, setProjectStatusFilter] = useState<string>('all');
-  const [projectCountryFilter, setProjectCountryFilter] = useState<string>('all');
+  // Top-nav project action state
   const [triggerCreateProject, setTriggerCreateProject] = useState(false);
 
   // Global unsaved changes state across tab switching
@@ -63,10 +61,6 @@ export default function App() {
     }
   };
 
-  const projectCountries = useMemo(() => {
-    const list = (data.projects || []).map((p) => p?.country).filter(Boolean) as string[];
-    return Array.from(new Set(list));
-  }, [data.projects]);
 
   const handleTriggerCreateProject = useCallback(() => {
     if (currentTab !== 'dashboard') {
@@ -153,6 +147,22 @@ export default function App() {
   // Desktop Luxury Minimalist Main Layout
   return (
     <div className="min-h-screen bg-[#111215] text-[#ECEEF2] flex flex-col font-sans antialiased selection:bg-[#2D323E] selection:text-[#ECEEF2]">
+      {/* If viewed on a mobile device / screen with desktop mode active, provide quick 1-tap return banner */}
+      {auth.isMobileScreen && auth.viewModeOverride === 'desktop' && (
+        <div className="bg-[#181A20] border-b border-[#2B2F3A] px-3.5 py-1.5 flex items-center justify-between text-xs shrink-0 z-50">
+          <span className="text-[#9BA1AE] text-[11px] truncate pr-2">
+            📱 모바일 화면에서 전체 관리자 모드를 표시 중입니다.
+          </span>
+          <button
+            type="button"
+            onClick={() => auth.setViewModeOverride('mobile')}
+            className="px-2.5 py-1 rounded bg-[#22252E] hover:bg-[#2B2F3A] text-[#ECEEF2] border border-[#333744] text-[11px] font-medium transition cursor-pointer shrink-0"
+          >
+            모바일 뷰 복귀
+          </button>
+        </div>
+      )}
+
       {/* Top Application Header */}
       <Header
         currentTab={currentTab}
@@ -174,18 +184,13 @@ export default function App() {
         pendingSyncCount={data.offlineSync.pendingCount}
         onManualSync={data.offlineSync.syncNow}
         onSwitchToMobileMode={() => auth.setViewModeOverride('mobile')}
-        projectStatusFilter={projectStatusFilter}
-        onProjectStatusFilterChange={setProjectStatusFilter}
-        projectCountryFilter={projectCountryFilter}
-        onProjectCountryFilterChange={setProjectCountryFilter}
-        countries={projectCountries}
         onRefreshData={data.loadData}
         isRefreshingData={data.loading}
         onTriggerCreateProject={handleTriggerCreateProject}
       />
 
-      {/* Main Content View by Tab with 16px~24px whitespace gaps */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+      {/* Main Content View by Tab with responsive padding */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6">
         {data.loading ? (
           <div className="flex flex-col items-center justify-center py-20 text-[#9BA1AE] space-y-3">
             <div className="w-6 h-6 border-2 border-[#4A5060] border-t-transparent rounded-full animate-spin"></div>
