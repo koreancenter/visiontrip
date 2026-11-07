@@ -223,3 +223,69 @@ input:focus, select:focus, textarea:focus {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: #424959;
 }
+
+/* ==========================================================================
+   Executive Mission Briefing Print & PDF Stylesheet
+   ========================================================================== */
+@media print {
+  /* Hide navigation, buttons, popovers, and interactive elements */
+  header,
+  nav,
+  button,
+  .no-print,
+  #header-system-menu-btn,
+  #manual-offline-sync-btn {
+    display: none !important;
+  }
+
+  /* Paper background and clean high-contrast text */
+  html, body, #root, main {
+    background: #ffffff !important;
+    color: #111827 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* Clean containers for printing */
+  section, div {
+    background-color: transparent !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Soft readable borders */
+  .border, [class*="border-"] {
+    border-color: #d1d5db !important;
+  }
+
+  /* High contrast readable text */
+  .text-\[\#ECEEF2\], .text-white, h1, h2, h3, h4, p, span, strong {
+    color: #111827 !important;
+  }
+
+  .text-\[\#9BA1AE\], .text-\[\#616773\], .text-gray-400 {
+    color: #4b5563 !important;
+  }
+
+  /* Progress bars and badges printable visibility */
+  .bg-blue-500, .bg-indigo-500, .bg-emerald-500, .bg-amber-500 {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  /* Avoid awkward page cuts */
+  section, .rounded-xl, .rounded-2xl {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 12px !important;
+  }
+
+  @page {
+    margin: 12mm 10mm;
+    size: A4 portrait;
+  }
+}

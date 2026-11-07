@@ -204,4 +204,4 @@ export interface UserAccount {
   createdAt: string;
 }
 
-export type MainTabType = 'projects' | 'schedule' | 'documents' | 'attendees' | 'accommodations' | 'vehicles' | 'venues' | 'vendors' | 'tasks' | 'budget' | 'mypage' | 'permissions';
+export type MainTabType = 'dashboard' | 'schedule' | 'documents' | 'attendees' | 'accommodations' | 'vehicles' | 'venues' | 'vendors' | 'tasks' | 'budget' | 'mypage' | 'permissions';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  FolderKanban,
+  LayoutDashboard,
   CheckCircle2,
   Compass,
   Plus,
@@ -15,17 +15,20 @@ interface ProjectSelectorModalProps {
   projects: ProjectWithStats[];
   activeProjectId: string;
   onActivateProject: (id: string) => Promise<void>;
-  onOpenCreateProject: () => void;
-  onNavigateToProjectsTab: () => void;
+  onOpenCreateProject?: () => void;
+  onNavigateToDashboard?: () => void;
+  // Kept for backward compatibility
+  onNavigateToProjectsTab?: () => void;
 }
 
 export function ProjectSelectorModal({
   isOpen,
   onClose,
-  projects,
+  projects = [],
   activeProjectId,
   onActivateProject,
   onOpenCreateProject,
+  onNavigateToDashboard,
   onNavigateToProjectsTab,
 }: ProjectSelectorModalProps) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -35,19 +38,22 @@ export function ProjectSelectorModal({
 
   const filtered = projects.filter((p) =>
     !searchTerm.trim() ||
-    p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.destination.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.country.toLowerCase().includes(searchTerm.toLowerCase())
+    (p.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (p.destination || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (p.country || '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleSelect = async (id: string) => {
-    if (id === activeProjectId) {
-      onClose();
-      return;
-    }
     try {
-      setIsActivatingId(id);
-      await onActivateProject(id);
+      if (id !== activeProjectId) {
+        setIsActivatingId(id);
+        await onActivateProject(id);
+      }
+      if (onNavigateToDashboard) {
+        onNavigateToDashboard();
+      } else if (onNavigateToProjectsTab) {
+        onNavigateToProjectsTab();
+      }
       onClose();
     } finally {
       setIsActivatingId(null);
@@ -60,42 +66,44 @@ export function ProjectSelectorModal({
         {/* Header - Pure Typography Title without Left Icon */}
         <div className="px-5 py-4 bg-[#131417] border-b border-[#23262F] flex items-center justify-between shrink-0">
           <div>
-            <h3 className="font-semibold text-sm text-[#ECEEF2] tracking-tight">비전트립 프로젝트 전환</h3>
-            <p className="text-[11px] text-[#9BA1AE] mt-0.5 font-normal">작업할 사역 프로젝트를 선택하거나 신규 등록합니다</p>
+            <h3 className="font-semibold text-sm text-[#ECEEF2] tracking-tight">비전트립 사역 프로젝트 선택</h3>
           </div>
           <div className="flex items-center gap-1.5">
+            {onOpenCreateProject && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenCreateProject();
+                }}
+                className="w-7 h-7 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+                title="새 비전트립 프로젝트 등록"
+                aria-label="새 비전트립 프로젝트 등록"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
                 onClose();
-                onOpenCreateProject();
+                if (onNavigateToDashboard) onNavigateToDashboard();
+                else if (onNavigateToProjectsTab) onNavigateToProjectsTab();
               }}
-              className="p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
-              title="새 비전트립 프로젝트 등록"
-              aria-label="새 비전트립 프로젝트 등록"
+              className="w-7 h-7 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+              title="사역 대시보드로 이동"
+              aria-label="사역 대시보드로 이동"
             >
-              <Plus className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onNavigateToProjectsTab();
-              }}
-              className="p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
-              title="프로젝트 전체 관리 화면으로 이동"
-              aria-label="프로젝트 전체 관리 화면으로 이동"
-            >
-              <FolderKanban className="w-4 h-4" />
+              <LayoutDashboard className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#616773] hover:text-[#ECEEF2] hover:bg-white/[0.05] transition cursor-pointer flex items-center justify-center"
+              className="w-7 h-7 rounded-lg text-[#616773] hover:text-[#ECEEF2] hover:bg-white/[0.05] transition cursor-pointer flex items-center justify-center"
               title="닫기"
               aria-label="닫기"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -137,8 +145,8 @@ export function ProjectSelectorModal({
                     <div className="flex items-center gap-1.5 mb-1 flex-wrap">
                       {isActive && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#ECEEF2]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#525866]" />
-                          작업중
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          현재 활성
                         </span>
                       )}
                       {isActive && <span className="text-[#2D313C]">·</span>}
@@ -162,11 +170,11 @@ export function ProjectSelectorModal({
                       </span>
                       <span className="text-[#2D313C]">·</span>
                       <span className="font-mono tabular-nums">
-                        {project.startDate}
+                        {project.startDate} ~ {project.endDate}
                       </span>
                       <span className="text-[#2D313C]">·</span>
                       <span className="font-mono tabular-nums">
-                        {project.stats?.confirmedAttendees || 0}/{project.targetAttendeesCount}명
+                        {project.stats?.confirmedAttendees || 0}/{project.targetAttendeesCount || 15}명
                       </span>
                     </div>
                   </div>
@@ -175,7 +183,7 @@ export function ProjectSelectorModal({
                   <div className="shrink-0">
                     {isActive ? (
                       <span className="w-7 h-7 rounded-lg bg-[#252831] text-[#ECEEF2] flex items-center justify-center border border-[#3A404F]">
-                        <CheckCircle2 className="w-4 h-4 text-[#8B93A7]" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                       </span>
                     ) : (
                       <button
@@ -185,11 +193,11 @@ export function ProjectSelectorModal({
                           handleSelect(project.id);
                         }}
                         disabled={isActivatingId === project.id}
-                        className="p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center disabled:opacity-50"
-                        title="이 프로젝트로 사역 전환"
-                        aria-label="이 프로젝트로 사역 전환"
+                        className="w-7 h-7 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center disabled:opacity-50"
+                        title="이 프로젝트 대시보드 열기"
+                        aria-label="이 프로젝트 대시보드 열기"
                       >
-                        <Compass className={`w-4 h-4 ${isActivatingId === project.id ? 'animate-spin' : ''}`} />
+                        <Compass className={`w-3.5 h-3.5 ${isActivatingId === project.id ? 'animate-spin' : ''}`} />
                       </button>
                     )}
                   </div>
@@ -203,22 +211,24 @@ export function ProjectSelectorModal({
         <div className="px-5 py-3 bg-[#131417] border-t border-[#23262F] flex items-center justify-between text-xs text-[#9BA1AE] shrink-0">
           <span>총 <strong className="font-mono tabular-nums text-[#ECEEF2]">{projects.length}</strong>개 프로젝트</span>
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenCreateProject();
-              }}
-              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
-              title="새 비전트립 프로젝트 등록"
-              aria-label="새 비전트립 프로젝트 등록"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
+            {onOpenCreateProject && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenCreateProject();
+                }}
+                className="w-7 h-7 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+                title="새 비전트립 프로젝트 등록"
+                aria-label="새 비전트립 프로젝트 등록"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+              className="w-7 h-7 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
               title="닫기"
               aria-label="닫기"
             >

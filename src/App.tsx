@@ -1,11 +1,10 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useMemo } from 'react';
 import { MainTabType, UserAccount } from './types';
 import { useAuthSession } from './hooks/useAuthSession';
 import { useVisionTripData } from './hooks/useVisionTripData';
 
 import { Header } from './components/Header';
-import { SummaryBar } from './components/SummaryBar';
-import { ProjectsView } from './components/ProjectsView';
+import { ProjectDashboardView } from './components/ProjectDashboardView';
 import { MyPageView } from './components/MyPageView';
 import { ScheduleView } from './components/ScheduleView';
 import { DocumentsView } from './components/DocumentsView';
@@ -25,7 +24,12 @@ import { SuperAdminRegisterModal } from './components/SuperAdminRegisterModal';
 import { PermissionsManageModal } from './components/PermissionsManageModal';
 
 export default function App() {
-  const [currentTab, setCurrentTab] = useState<MainTabType>('schedule');
+  const [currentTab, setCurrentTab] = useState<MainTabType>('dashboard');
+
+  // Top-nav fast filter & project action states
+  const [projectStatusFilter, setProjectStatusFilter] = useState<string>('all');
+  const [projectCountryFilter, setProjectCountryFilter] = useState<string>('all');
+  const [triggerCreateProject, setTriggerCreateProject] = useState(false);
 
   // Global unsaved changes state across tab switching
   const [isDirty, setIsDirty] = useState(false);
@@ -58,6 +62,18 @@ export default function App() {
       data.fetchTabData(targetTab);
     }
   };
+
+  const projectCountries = useMemo(() => {
+    const list = (data.projects || []).map((p) => p?.country).filter(Boolean) as string[];
+    return Array.from(new Set(list));
+  }, [data.projects]);
+
+  const handleTriggerCreateProject = useCallback(() => {
+    if (currentTab !== 'dashboard') {
+      setCurrentTab('dashboard');
+    }
+    setTriggerCreateProject(true);
+  }, [currentTab]);
 
   // Dedicated Full-Screen Login Gate (when not logged in and not in guest preview mode)
   if (!auth.currentUser && !auth.isGuestMode) {
@@ -145,6 +161,8 @@ export default function App() {
         onResetData={data.handleResetData}
         isResetting={data.isResetting}
         activeProject={(data.projects || []).find((p) => p?.id === data.activeProjectId)}
+        projects={data.projects || []}
+        onActivateProject={data.handleActivateProject}
         onOpenProjectSelector={() => auth.setIsProjectSelectorOpen(true)}
         currentUser={auth.currentUser}
         onOpenLogin={() => auth.setIsLoginModalOpen(true)}
@@ -156,10 +174,15 @@ export default function App() {
         pendingSyncCount={data.offlineSync.pendingCount}
         onManualSync={data.offlineSync.syncNow}
         onSwitchToMobileMode={() => auth.setViewModeOverride('mobile')}
+        projectStatusFilter={projectStatusFilter}
+        onProjectStatusFilterChange={setProjectStatusFilter}
+        projectCountryFilter={projectCountryFilter}
+        onProjectCountryFilterChange={setProjectCountryFilter}
+        countries={projectCountries}
+        onRefreshData={data.loadData}
+        isRefreshingData={data.loading}
+        onTriggerCreateProject={handleTriggerCreateProject}
       />
-
-      {/* Metrics Summary Strip */}
-      <SummaryBar summary={data.summary} loading={data.loading} />
 
       {/* Main Content View by Tab with 16px~24px whitespace gaps */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
@@ -170,19 +193,30 @@ export default function App() {
           </div>
         ) : (
           <>
-            {currentTab === 'projects' && (
-              <ProjectsView
+            {currentTab === 'dashboard' && (
+              <ProjectDashboardView
+                project={(data.projects || []).find((p) => p?.id === data.activeProjectId) || null}
                 projects={data.projects || []}
-                activeProjectId={data.activeProjectId}
-                onActivateProject={data.handleActivateProject}
-                onCreateProject={data.handleCreateProject}
+                events={data.events || []}
+                attendees={data.attendees || []}
+                budget={data.budget || []}
+                tasks={data.tasks || []}
+                accommodations={data.accommodations || []}
+                vehicles={data.vehicles || []}
+                venues={data.venues || []}
+                vendors={data.vendors || []}
+                documents={data.documents || []}
+                summary={data.summary}
+                onNavigateTab={handleTabChange}
                 onUpdateProject={data.handleUpdateProject}
                 onDeleteProject={data.handleDeleteProject}
                 onDuplicateProject={data.handleDuplicateProject}
+                onCreateProject={data.handleCreateProject}
+                onToggleTask={data.handleToggleTask}
                 onRefresh={data.loadData}
-                onNavigateToSchedule={() => setCurrentTab('schedule')}
-                onOpenPermissionsManage={() => auth.setIsPermissionsModalOpen(true)}
-                onOpenSuperAdminRegister={() => auth.setIsSuperAdminModalOpen(true)}
+                isRefreshing={data.loading}
+                triggerCreateModal={triggerCreateProject}
+                onResetTriggerCreate={() => setTriggerCreateProject(false)}
               />
             )}
 
@@ -336,8 +370,8 @@ export default function App() {
       <UnsavedChangesModal
         isOpen={Boolean(pendingTab)}
         targetName={
-          pendingTab === 'projects'
-            ? '비전트립 프로젝트 관리'
+          pendingTab === 'dashboard'
+            ? '사역 대시보드'
             : pendingTab === 'mypage'
             ? '마이페이지'
             : pendingTab === 'schedule'
@@ -387,11 +421,12 @@ export default function App() {
         onActivateProject={data.handleActivateProject}
         onOpenCreateProject={() => {
           auth.setIsProjectSelectorOpen(false);
-          setCurrentTab('projects');
+          setCurrentTab('dashboard');
+          setTriggerCreateProject(true);
         }}
-        onNavigateToProjectsTab={() => {
+        onNavigateToDashboard={() => {
           auth.setIsProjectSelectorOpen(false);
-          setCurrentTab('projects');
+          setCurrentTab('dashboard');
         }}
       />
 
