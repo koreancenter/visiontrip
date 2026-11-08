@@ -574,42 +574,15 @@ export function VehiclesView({
                         : 'bg-[#16181D] hover:bg-[#1C1E24]/60 border-[#23262F]'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
                         <h3 className="text-xs font-semibold text-[#ECEEF2] truncate tracking-tight">
                           {veh.name}
                         </h3>
-                        <p className="text-[11px] text-[#9BA1AE] mt-0.5 truncate">
-                          {veh.model} · {veh.licensePlate || '번호 미등록'}
-                        </p>
                       </div>
-                      <span className="text-[11px] font-mono tabular-nums text-[#9BA1AE] font-medium shrink-0">
+                      <span className="text-xs font-mono tabular-nums text-[#9BA1AE] font-medium shrink-0">
                         {assignedCount}/{capacity}인
                       </span>
-                    </div>
-
-                    {/* Passenger Progress Bar - Pure Monochrome */}
-                    <div className="w-full bg-[#23262F] h-1.5 rounded-full overflow-hidden mt-2.5">
-                      <div
-                        className="h-full rounded-full transition-all duration-300 bg-[#ECEEF2]"
-                        style={{ width: `${ratio}%` }}
-                      />
-                    </div>
-
-                    {/* Driver & Route Chips */}
-                    <div className="flex items-center justify-between text-[10px] text-[#9BA1AE] mt-2 pt-2 border-t border-[#23262F] gap-2">
-                      <div className="flex items-center gap-1 truncate">
-                        <Users className="w-3 h-3 text-[#616773] shrink-0" />
-                        <span className="truncate">{veh.driverName || '기사 미지정'}</span>
-                      </div>
-                      {(veh.departureLocation || veh.destination) && (
-                        <div className="flex items-center gap-1 text-[#616773] truncate text-[10px]">
-                          <MapPin className="w-3 h-3 text-[#616773] shrink-0" />
-                          <span className="truncate max-w-[120px]">
-                            {veh.destination || veh.departureLocation}
-                          </span>
-                        </div>
-                      )}
                     </div>
                   </div>
                 );

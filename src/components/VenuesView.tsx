@@ -437,29 +437,15 @@ export function VenuesView({
                         : 'hover:bg-[#1C1E24]/60 border-l-2 border-transparent'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-semibold text-sm text-[#ECEEF2]">{v.name}</span>
-                          <span className="text-xs text-[#9BA1AE] font-medium">
-                            · {v.facilityType}
-                          </span>
-                        </div>
-                        <div className="text-xs text-[#9BA1AE] mt-0.5 line-clamp-1">{v.address}</div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="font-semibold text-sm text-[#ECEEF2] truncate">{v.name}</span>
+                        <span className="text-xs text-[#9BA1AE] font-medium shrink-0">
+                          · {v.facilityType}
+                        </span>
                       </div>
 
                       <div className="shrink-0">{getStatusBadge(v.status)}</div>
-                    </div>
-
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-[#9BA1AE]">
-                      <div className="flex items-center gap-1">
-                        <User className="w-3 h-3 text-[#616773]" />
-                        <span>{v.managerName || '사역자 미지정'}</span>
-                      </div>
-                      <div className="flex items-center gap-1 text-[#ECEEF2] font-medium">
-                        <Users className="w-3 h-3 text-[#616773]" />
-                        <span className="font-mono tabular-nums">{v.capacity}명 수용</span>
-                      </div>
                     </div>
                   </div>
                 );
@@ -516,9 +502,14 @@ export function VenuesView({
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#ECEEF2] tracking-tight truncate">
-                    {isNewMode ? '신규 선교지/사역지 등록' : selectedVenue?.name}
-                  </h2>
+                  <div className="flex items-center gap-2.5 truncate">
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#ECEEF2] tracking-tight truncate">
+                      {isNewMode ? '신규 선교지/사역지 등록' : selectedVenue?.name}
+                    </h2>
+                    {!isNewMode && selectedVenue && (
+                      <div className="shrink-0">{getStatusBadge(selectedVenue.status)}</div>
+                    )}
+                  </div>
                 </div>
 
                 <UniversalActionGroup

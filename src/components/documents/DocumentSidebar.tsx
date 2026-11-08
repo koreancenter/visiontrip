@@ -125,14 +125,14 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                     : 'hover:bg-[#151518]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#111215] text-[#9BA1AE] border border-[#23262F] shrink-0">
-                      {doc.docNumber}
-                    </span>
-                    <span className="text-[10px] font-semibold text-[#9BA1AE] bg-[#1C1E24] px-1.5 py-0.5 rounded border border-[#23262F] shrink-0">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 truncate min-w-0">
+                    <span className="text-[10px] font-semibold text-[#9BA1AE] bg-[#111215] px-1.5 py-0.5 rounded border border-[#23262F] shrink-0">
                       {doc.category}
                     </span>
+                    <h4 className="text-xs font-semibold text-[#ECEEF2] truncate">
+                      {doc.title}
+                    </h4>
                   </div>
 
                   <span
@@ -144,22 +144,8 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                         : 'bg-[#141417] text-[#616773] border border-[#23262F]'
                     }`}
                   >
-                    {doc.status === '발송완료' ? (
-                      <CheckCircle className="w-2.5 h-2.5" />
-                    ) : (
-                      <Clock className="w-2.5 h-2.5" />
-                    )}
                     <span>{doc.status}</span>
                   </span>
-                </div>
-
-                <h4 className="text-xs font-bold text-[#ECEEF2] line-clamp-1 mb-1">
-                  {doc.title}
-                </h4>
-
-                <div className="flex items-center justify-between text-[11px] text-[#616773]">
-                  <span className="truncate max-w-[200px]">수신: {doc.recipientName}</span>
-                  <span className="font-mono shrink-0">{doc.dispatchDate}</span>
                 </div>
               </div>
             );

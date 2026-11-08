@@ -541,7 +541,7 @@ export function TasksView({
                   <div
                     key={t.id}
                     onClick={() => handleCardClick(t)}
-                    className={`p-3 transition cursor-pointer select-none relative flex items-start gap-2.5 ${
+                    className={`p-3 transition cursor-pointer select-none relative flex items-center gap-2.5 ${
                       isSelected
                         ? 'bg-[#1C1E24] border-l-3 border-[#ECEEF2]'
                         : 'hover:bg-[#1C1E24]/60 border-l-3 border-transparent'
@@ -551,7 +551,7 @@ export function TasksView({
                     <button
                       type="button"
                       onClick={(e) => handleQuickToggle(t.id, e)}
-                      className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center transition cursor-pointer shrink-0 ${
+                      className={`w-4 h-4 rounded border flex items-center justify-center transition cursor-pointer shrink-0 ${
                         isCompleted
                           ? 'bg-[#ECEEF2] border-[#ECEEF2] text-[#111215]'
                           : 'border-[#353A47] hover:border-[#616773] bg-[#111215]'
@@ -563,9 +563,9 @@ export function TasksView({
 
                     <div className="flex-1 min-w-0">
                       {/* Title & Priority Indicator */}
-                      <div className="flex items-start justify-between gap-1.5">
+                      <div className="flex items-center justify-between gap-1.5">
                         <span
-                          className={`font-semibold text-xs line-clamp-1 ${
+                          className={`font-semibold text-xs truncate ${
                             isCompleted ? 'line-through text-[#616773]' : 'text-[#ECEEF2]'
                           }`}
                         >
@@ -580,29 +580,6 @@ export function TasksView({
                             </span>
                           );
                         })()}
-                      </div>
-
-                      {/* Metadata Row: Category, Due Date, Assignee */}
-                      <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#9BA1AE] flex-wrap">
-                        <span className="text-[#ECEEF2] font-medium">
-                          {t.category}
-                        </span>
-                        <span className="text-[#353A47]" aria-hidden="true">·</span>
-                        <div className="flex items-center gap-1 font-mono text-[#9BA1AE]">
-                          <Calendar className="w-3 h-3 text-[#9BA1AE]" />
-                          <span>
-                            {t.dueDate} {t.dueTime || ''}
-                          </span>
-                        </div>
-                        {t.assignee && (
-                          <>
-                            <span className="text-[#353A47]" aria-hidden="true">·</span>
-                            <div className="flex items-center gap-0.5 text-[#9BA1AE] font-medium">
-                              <User className="w-3 h-3 text-[#9BA1AE]" />
-                              <span>{t.assignee}</span>
-                            </div>
-                          </>
-                        )}
                       </div>
                     </div>
                   </div>
