@@ -26,6 +26,7 @@ import {
   Check,
   Circle,
   Plus,
+  Compass,
 } from 'lucide-react';
 import { MainTabType, VisionTripProject, UserAccount } from '../types';
 import { ProjectWithStats } from '../services/api';
@@ -54,6 +55,7 @@ interface HeaderProps {
   onRefreshData?: () => Promise<void> | void;
   isRefreshingData?: boolean;
   onTriggerCreateProject?: () => void;
+  onOpenIntro?: () => void;
 }
 
 // Helper to shorten project titles by half using an ellipsis
@@ -105,6 +107,7 @@ export function Header({
   onRefreshData,
   isRefreshingData = false,
   onTriggerCreateProject,
+  onOpenIntro,
 }: HeaderProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
@@ -185,15 +188,20 @@ export function Header({
               type="button"
               onClick={() => onTabChange('dashboard')}
               className="flex items-center gap-2 text-left group cursor-pointer focus:outline-hidden"
-              title="비전트립 사역 대시보드로 이동"
-              aria-label="비전트립 사역 대시보드로 이동"
+              title="비전트립 ViTA 대시보드로 이동"
+              aria-label="비전트립 ViTA 대시보드로 이동"
             >
-              <div className="w-7 h-7 rounded-md bg-[#1C1E24] text-[#ECEEF2] border border-[#2B2F3A] flex items-center justify-center font-serif text-xs font-semibold tracking-tighter group-hover:border-[#3D4352] transition">
-                선
+              <div className="w-7 h-7 rounded-md bg-[#1C1E24] text-[#ECEEF2] border border-[#2B2F3A] flex items-center justify-center font-bold text-xs tracking-tight group-hover:border-[#3D4352] transition">
+                V
               </div>
-              <span className="font-semibold text-xs tracking-tight text-[#ECEEF2] hidden sm:inline">
-                비전트립 사역
-              </span>
+              <div className="flex flex-col">
+                <span className="font-bold text-xs tracking-tight text-[#ECEEF2] hidden sm:inline">
+                  비전트립 ViTA
+                </span>
+                <span className="text-[9px] text-[#616773] tracking-tighter hidden sm:inline -mt-0.5">
+                  Vision Trip Assistant
+                </span>
+              </div>
             </button>
 
             {/* Inline Project Switcher Pill & Instant Dropdown */}
@@ -486,6 +494,20 @@ export function Header({
                     <div className="px-2.5 py-0.5 text-[9px] font-semibold text-[#616773] uppercase tracking-wider">
                       사역 도구
                     </div>
+                    {onOpenIntro && (
+                      <button
+                        type="button"
+                        id="menu-open-intro-btn"
+                        onClick={() => {
+                          onOpenIntro();
+                          setIsSystemMenuOpen(false);
+                        }}
+                        className="w-full px-2.5 py-1.5 text-left text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] rounded flex items-center gap-2.5 transition cursor-pointer"
+                      >
+                        <Compass className="w-3.5 h-3.5 text-indigo-400" />
+                        <span>비전트립 ViTA 소개 및 안내</span>
+                      </button>
+                    )}
                     {onSwitchToMobileMode && (
                       <button
                         type="button"
@@ -633,15 +655,15 @@ export function Header({
             <div>
               <div className="flex items-center justify-between p-4 border-b border-[#23262F]">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-md bg-[#1C1E24] text-[#ECEEF2] border border-[#2B2F3A] flex items-center justify-center font-serif text-xs font-semibold">
-                    선
+                  <div className="w-7 h-7 rounded-md bg-[#1C1E24] text-[#ECEEF2] border border-[#2B2F3A] flex items-center justify-center font-bold text-xs">
+                    V
                   </div>
                   <div className="min-w-0">
                     <p className="font-semibold text-xs text-[#ECEEF2] truncate">
-                      {currentUser?.name || '비전트립 사역'}
+                      {currentUser?.name || '비전트립 ViTA'}
                     </p>
                     <p className="text-[10px] text-[#616773] truncate">
-                      {currentUser?.role || (currentUser?.isSuperAdmin ? '최고 관리자' : '게스트')}
+                      {currentUser?.role || (currentUser?.isSuperAdmin ? '최고 관리자' : '게스트 모드')}
                     </p>
                   </div>
                 </div>
@@ -826,6 +848,20 @@ export function Header({
                     >
                       <UserPlus className="w-3.5 h-3.5 text-[#616773]" />
                       <span>최고 관리자 등록</span>
+                    </button>
+                  )}
+
+                  {onOpenIntro && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileDrawerOpen(false);
+                        onOpenIntro();
+                      }}
+                      className="w-full px-3 py-1.5 rounded-lg text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] flex items-center gap-2.5 transition cursor-pointer"
+                    >
+                      <Compass className="w-3.5 h-3.5 text-indigo-400" />
+                      <span>비전트립 ViTA 소개 및 안내</span>
                     </button>
                   )}
 

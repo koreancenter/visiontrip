@@ -20,6 +20,7 @@ import {
   LogIn,
   LogOut,
   Send,
+  Compass,
 } from 'lucide-react';
 import {
   ScheduleEvent,
@@ -54,6 +55,7 @@ interface MobileConciergeViewProps {
   isSyncing: boolean;
   pendingSyncCount: number;
   onManualSync: () => void;
+  onOpenIntro?: () => void;
 }
 
 type MobileTab = 'today' | 'logistics' | 'tasks' | 'emergency';
@@ -78,6 +80,7 @@ export function MobileConciergeView({
   isSyncing,
   pendingSyncCount,
   onManualSync,
+  onOpenIntro,
 }: MobileConciergeViewProps) {
   const [activeTab, setActiveTab] = useState<MobileTab>('today');
   const [copiedText, setCopiedText] = useState<string | null>(null);
@@ -211,16 +214,29 @@ export function MobileConciergeView({
         <div className="flex items-center justify-between gap-3">
           {/* Brand & Project Info */}
           <div className="flex flex-col min-w-0">
-            <span className="text-[10px] font-semibold tracking-wider uppercase text-[#52525B]">
-              Vision Trip Concierge
+            <span className="text-[10px] font-semibold tracking-wider uppercase text-[#71717A]">
+              비전트립 ViTA
             </span>
-            <h1 className="text-sm font-semibold tracking-tight text-[#FAFAFA] truncate max-w-[200px] xs:max-w-[240px]">
+            <h1 className="text-sm font-semibold tracking-tight text-[#FAFAFA] truncate max-w-[180px] xs:max-w-[220px]">
               {activeProject?.name || '비전트립 사역 관리'}
             </h1>
           </div>
 
           {/* Right Action Icons (Icon-Only buttons per RULE[AGENTS_md]) */}
           <div className="flex items-center gap-1.5 shrink-0">
+            {/* Intro & Guide Icon-Only Button */}
+            {onOpenIntro && (
+              <button
+                type="button"
+                onClick={onOpenIntro}
+                className="w-8 h-8 rounded-lg bg-white/[0.02] hover:bg-white/[0.04] border border-[#18181B] text-indigo-400 hover:text-indigo-300 transition flex items-center justify-center cursor-pointer"
+                title="비전트립 ViTA 소개 및 이용 안내"
+                aria-label="비전트립 ViTA 소개 및 이용 안내"
+              >
+                <Compass className="w-3.5 h-3.5" />
+              </button>
+            )}
+
             {/* Network / Offline Status Badge */}
             <div
               className="flex items-center justify-center w-8 h-8 rounded-lg border border-[#18181B] bg-white/[0.02] transition"

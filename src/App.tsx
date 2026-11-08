@@ -22,6 +22,7 @@ import { ProjectSelectorModal } from './components/ProjectSelectorModal';
 import { LoginModal } from './components/LoginModal';
 import { SuperAdminRegisterModal } from './components/SuperAdminRegisterModal';
 import { PermissionsManageModal } from './components/PermissionsManageModal';
+import { IntroScreen } from './components/IntroScreen';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<MainTabType>('dashboard');
@@ -69,6 +70,33 @@ export default function App() {
     setTriggerCreateProject(true);
   }, [currentTab]);
 
+  const [showIntro, setShowIntro] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem('vita_intro_dismissed') !== 'true';
+  });
+
+  // Dedicated Intro Screen View
+  if (showIntro) {
+    return (
+      <IntroScreen
+        onStartAsGuest={() => {
+          auth.setIsGuestMode(true);
+          setShowIntro(false);
+        }}
+        onStartWithPin={(_pin) => {
+          auth.setIsGuestMode(true);
+          setShowIntro(false);
+        }}
+        onOpenLogin={() => {
+          setShowIntro(false);
+          auth.setIsLoginModalOpen(true);
+        }}
+        onClose={() => setShowIntro(false)}
+        isClosable={Boolean(auth.currentUser || auth.isGuestMode)}
+      />
+    );
+  }
+
   // Dedicated Full-Screen Login Gate (when not logged in and not in guest preview mode)
   if (!auth.currentUser && !auth.isGuestMode) {
     return (
@@ -80,6 +108,7 @@ export default function App() {
           onContinueAsGuest={() => auth.setIsGuestMode(true)}
           users={auth.allUsers || []}
           isOnline={data.offlineSync.isOnline}
+          onOpenIntro={() => setShowIntro(true)}
         />
 
         {/* Super Admin Registration Modal */}
@@ -117,6 +146,7 @@ export default function App() {
           isSyncing={data.offlineSync.isSyncing}
           pendingSyncCount={data.offlineSync.pendingCount}
           onManualSync={data.offlineSync.syncNow}
+          onOpenIntro={() => setShowIntro(true)}
         />
 
         {/* Team Member & Admin Login Modal */}
@@ -187,6 +217,7 @@ export default function App() {
         onRefreshData={data.loadData}
         isRefreshingData={data.loading}
         onTriggerCreateProject={handleTriggerCreateProject}
+        onOpenIntro={() => setShowIntro(true)}
       />
 
       {/* Main Content View by Tab with responsive padding */}

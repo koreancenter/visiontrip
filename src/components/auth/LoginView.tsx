@@ -19,6 +19,7 @@ interface LoginViewProps {
   onContinueAsGuest: () => void;
   users: UserAccount[];
   isOnline: boolean;
+  onOpenIntro?: () => void;
 }
 
 export function LoginView({
@@ -28,6 +29,7 @@ export function LoginView({
   onContinueAsGuest,
   users,
   isOnline,
+  onOpenIntro,
 }: LoginViewProps) {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -81,15 +83,20 @@ export function LoginView({
 
   return (
     <div className="min-h-screen bg-[#111215] text-[#ECEEF2] flex flex-col justify-between p-4 sm:p-6 md:p-10 font-sans antialiased relative overflow-hidden selection:bg-[#2D323E] selection:text-[#ECEEF2]">
-      {/* Top Bar: Offline status & Guest Mode Action */}
+      {/* Top Bar: Offline status & Actions */}
       <header className="relative z-10 flex items-center justify-between w-full max-w-4xl mx-auto">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-[#16181D] border border-[#23262F] flex items-center justify-center text-[#ECEEF2]">
-            <Compass className="w-4 h-4" />
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-[#181A22] border border-[#2D3240] flex items-center justify-center font-bold text-xs tracking-tight text-[#ECEEF2] shadow-inner">
+            V
           </div>
-          <span className="text-xs font-semibold tracking-wider text-[#ECEEF2] uppercase">
-            Vision Trip Center
-          </span>
+          <div>
+            <span className="text-xs font-bold tracking-tight text-[#ECEEF2] block leading-tight">
+              비전트립 ViTA
+            </span>
+            <span className="text-[10px] text-[#616773] tracking-wider uppercase font-mono block">
+              Vision Trip Assistant
+            </span>
+          </div>
         </div>
 
         {/* Top Right Controls (Icon-Only Buttons per RULE[AGENTS_md]) */}
@@ -98,6 +105,19 @@ export function LoginView({
             <span className="text-[11px] text-[#9BA1AE] font-medium px-2 py-0.5 rounded-md bg-[#16181D] border border-[#23262F]">
               오프라인 모드
             </span>
+          )}
+
+          {/* Intro & Usage Guide Modal Button (Icon-Only) */}
+          {onOpenIntro && (
+            <button
+              type="button"
+              onClick={onOpenIntro}
+              className="w-9 h-9 rounded-lg bg-[#16181D] hover:bg-[#1F222A] border border-[#23262F] text-indigo-400 hover:text-indigo-300 transition flex items-center justify-center cursor-pointer shadow-xs"
+              title="비전트립 ViTA 소개 및 이용 안내"
+              aria-label="비전트립 ViTA 소개 및 이용 안내"
+            >
+              <Compass className="w-4 h-4" />
+            </button>
           )}
 
           {/* Guest Mode Exploration Button (Icon-Only) */}
@@ -127,17 +147,17 @@ export function LoginView({
       {/* Main Login Container */}
       <main className="relative z-10 w-full max-w-md mx-auto my-auto py-8">
         <div className="text-center mb-8 space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#16181D] border border-[#23262F] text-[#ECEEF2] mb-2">
-            <Compass className="w-6 h-6" />
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#181A22] border border-[#2D3240] text-[#ECEEF2] mb-2 shadow-inner">
+            <span className="font-bold text-lg">V</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#ECEEF2]">
-            비전트립 사역 관리 센터
+            비전트립 ViTA
           </h1>
-          <p className="text-xs text-[#9BA1AE] font-serif leading-relaxed max-w-xs mx-auto">
-            "오직 성령이 너희에게 임하시면 너희가 권능을 받고... 땅 끝까지 이르러 내 증인이 되리라"
+          <p className="text-xs text-[#9BA1AE] font-sans leading-relaxed max-w-xs mx-auto">
+            Vision Trip Assistant · 해외 사역 올인원 관리 솔루션
           </p>
           <span className="text-[11px] text-[#616773] font-mono tracking-wider block">
-            사도행전 1장 8절
+            Local-First & Travel-Tech Architecture
           </span>
         </div>
 
