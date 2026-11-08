@@ -359,21 +359,6 @@ export function Header({
                 )}
               </div>
             </nav>
-
-            {/* Hairline Divider */}
-            <div className="h-4 w-px bg-[#23262F] shrink-0" aria-hidden="true" />
-
-            {/* Quick Action: 새로 만들기 (Icon-Only per RULE[AGENTS_md]) */}
-            <button
-              type="button"
-              id="header-create-action-btn"
-              onClick={() => onTriggerCreateProject?.()}
-              className="w-7 h-7 rounded-md text-[#ECEEF2] bg-[#22252E] hover:bg-[#2B2F3A] border border-[#333744] hover:border-[#4A5060] transition cursor-pointer flex items-center justify-center shrink-0"
-              title="새로 만들기"
-              aria-label="새로 만들기"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
           </div>
 
           {/* ZONE 3: Right Controls (Sync & Single Unified Menu Button) */}
@@ -487,6 +472,27 @@ export function Header({
                         </button>
                       </div>
                     )
+                  )}
+
+                  {/* Group: 새로 만들기 (새 비전트립 프로젝트) */}
+                  {onTriggerCreateProject && (
+                    <div className="px-1 py-1 border-b border-[#23262F]">
+                      <button
+                        type="button"
+                        id="menu-create-project-btn"
+                        onClick={() => {
+                          setIsSystemMenuOpen(false);
+                          onTriggerCreateProject();
+                        }}
+                        className="w-full px-2.5 py-1.5 text-left text-xs font-semibold text-[#ECEEF2] hover:bg-white/[0.04] rounded flex items-center justify-between transition cursor-pointer group"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <Plus className="w-3.5 h-3.5 text-[#ECEEF2]" />
+                          <span>새로 만들기</span>
+                        </div>
+                        <span className="text-[10px] text-[#9BA1AE] font-mono group-hover:text-[#ECEEF2]">새 프로젝트</span>
+                      </button>
+                    </div>
                   )}
 
                   {/* Group: 사역 유틸리티 */}
