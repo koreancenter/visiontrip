@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { Vehicle } from '../../src/types';
+import { requirePermission } from '../middleware/authMiddleware';
 
 const router = Router();
 
@@ -10,7 +11,7 @@ router.get('/vehicles', (_req: Request, res: Response) => {
 });
 
 // POST create vehicle
-router.post('/vehicles', (req: Request, res: Response) => {
+router.post('/vehicles', requirePermission('canManageVehicles'), (req: Request, res: Response) => {
   const body = req.body;
   const newVehicle: Vehicle = {
     id: 'veh-' + Date.now(),
@@ -37,7 +38,7 @@ router.post('/vehicles', (req: Request, res: Response) => {
 });
 
 // PUT update vehicle
-router.put('/vehicles/:id', (req: Request, res: Response) => {
+router.put('/vehicles/:id', requirePermission('canManageVehicles'), (req: Request, res: Response) => {
   const { id } = req.params;
   const idx = store.vehicles.findIndex((v) => v.id === id);
   if (idx === -1) {
@@ -60,14 +61,14 @@ router.put('/vehicles/:id', (req: Request, res: Response) => {
 });
 
 // DELETE vehicle
-router.delete('/vehicles/:id', (req: Request, res: Response) => {
+router.delete('/vehicles/:id', requirePermission('canManageVehicles'), (req: Request, res: Response) => {
   const { id } = req.params;
   store.vehicles = store.vehicles.filter((v) => v.id !== id);
   res.json({ success: true, id });
 });
 
 // POST assign passenger to vehicle
-router.post('/vehicles/:id/assign-passenger', (req: Request, res: Response) => {
+router.post('/vehicles/:id/assign-passenger', requirePermission('canManageVehicles'), (req: Request, res: Response) => {
   const { id } = req.params;
   const { attendeeId } = req.body;
   const vehicle = store.vehicles.find((v) => v.id === id);
@@ -84,7 +85,7 @@ router.post('/vehicles/:id/assign-passenger', (req: Request, res: Response) => {
 });
 
 // POST remove passenger from vehicle
-router.post('/vehicles/:id/remove-passenger', (req: Request, res: Response) => {
+router.post('/vehicles/:id/remove-passenger', requirePermission('canManageVehicles'), (req: Request, res: Response) => {
   const { id } = req.params;
   const { attendeeId } = req.body;
   const vehicle = store.vehicles.find((v) => v.id === id);

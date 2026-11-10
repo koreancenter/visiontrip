@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { Venue, Vendor } from '../../src/types';
+import { requirePermission } from '../middleware/authMiddleware';
 
 const router = Router();
 
@@ -9,7 +10,7 @@ router.get('/venues', (_req: Request, res: Response) => {
   res.json(store.venues);
 });
 
-router.post('/venues', (req: Request, res: Response) => {
+router.post('/venues', requirePermission('canManageVenues'), (req: Request, res: Response) => {
   const body = req.body;
   const newVenue: Venue = {
     id: 'ven-' + Date.now(),
@@ -28,7 +29,7 @@ router.post('/venues', (req: Request, res: Response) => {
   res.status(201).json(newVenue);
 });
 
-router.put('/venues/:id', (req: Request, res: Response) => {
+router.put('/venues/:id', requirePermission('canManageVenues'), (req: Request, res: Response) => {
   const { id } = req.params;
   const idx = store.venues.findIndex((v) => v.id === id);
   if (idx === -1) {
@@ -38,7 +39,7 @@ router.put('/venues/:id', (req: Request, res: Response) => {
   res.json(store.venues[idx]);
 });
 
-router.delete('/venues/:id', (req: Request, res: Response) => {
+router.delete('/venues/:id', requirePermission('canManageVenues'), (req: Request, res: Response) => {
   const { id } = req.params;
   store.venues = store.venues.filter((v) => v.id !== id);
   res.json({ success: true, id });
@@ -49,7 +50,7 @@ router.get('/vendors', (_req: Request, res: Response) => {
   res.json(store.vendors);
 });
 
-router.post('/vendors', (req: Request, res: Response) => {
+router.post('/vendors', requirePermission('canManageVendors'), (req: Request, res: Response) => {
   const body = req.body;
   const newVendor: Vendor = {
     id: 'vnd-' + Date.now(),
@@ -67,7 +68,7 @@ router.post('/vendors', (req: Request, res: Response) => {
   res.status(201).json(newVendor);
 });
 
-router.put('/vendors/:id', (req: Request, res: Response) => {
+router.put('/vendors/:id', requirePermission('canManageVendors'), (req: Request, res: Response) => {
   const { id } = req.params;
   const idx = store.vendors.findIndex((v) => v.id === id);
   if (idx === -1) {
@@ -77,7 +78,7 @@ router.put('/vendors/:id', (req: Request, res: Response) => {
   res.json(store.vendors[idx]);
 });
 
-router.delete('/vendors/:id', (req: Request, res: Response) => {
+router.delete('/vendors/:id', requirePermission('canManageVendors'), (req: Request, res: Response) => {
   const { id } = req.params;
   store.vendors = store.vendors.filter((v) => v.id !== id);
   res.json({ success: true, id });
