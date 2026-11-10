@@ -21,7 +21,9 @@ import {
   LogOut,
   Send,
   Compass,
+  Download,
 } from 'lucide-react';
+import { usePWAInstall } from '../../hooks/usePWAInstall';
 import {
   ScheduleEvent,
   Task,
@@ -88,6 +90,8 @@ export function MobileConciergeView({
   const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskCategory, setNewTaskCategory] = useState<Task['category']>('물품/패킹');
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const [showIOSInstallGuide, setShowIOSInstallGuide] = useState(false);
 
   // Find linked attendee for current logged-in user
   const linkedAttendee = useMemo(() => {
@@ -224,6 +228,22 @@ export function MobileConciergeView({
 
           {/* Right Action Icons (Icon-Only buttons per RULE[AGENTS_md]) */}
           <div className="flex items-center gap-1.5 shrink-0">
+            {/* 1-Tap PWA Install Icon-Only Button */}
+            {!isInstalled && (isInstallable || isIOS) && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (isIOS) setShowIOSInstallGuide((prev) => !prev);
+                  else install();
+                }}
+                className="w-8 h-8 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 hover:text-indigo-300 transition flex items-center justify-center cursor-pointer"
+                title={isIOS ? 'iOS 홈 화면에 앱 추가 방법 안내' : '홈 화면에 앱 설치하기 (오프라인 지원 PWA)'}
+                aria-label={isIOS ? 'iOS 홈 화면에 앱 추가 방법 안내' : '홈 화면에 앱 설치하기 (오프라인 지원 PWA)'}
+              >
+                <Download className="w-3.5 h-3.5" />
+              </button>
+            )}
+
             {/* Intro & Guide Icon-Only Button */}
             {onOpenIntro && (
               <button
@@ -329,6 +349,24 @@ export function MobileConciergeView({
           </div>
         </div>
       </header>
+
+      {/* iOS PWA Install Guide Banner */}
+      {showIOSInstallGuide && (
+        <div className="bg-indigo-950/90 border-b border-indigo-500/30 px-4 py-2.5 text-xs text-indigo-200 flex items-center justify-between gap-2.5 animate-in fade-in duration-150">
+          <span className="leading-snug">
+            💡 Safari 하단 공유 버튼(⎋) → <strong>[홈 화면에 추가]</strong>를 눌러 오프라인 현장 앱으로 설치하세요.
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowIOSInstallGuide(false)}
+            className="w-6 h-6 rounded-md hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer"
+            title="안내 닫기"
+            aria-label="안내 닫기"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Copy Toast Notification */}
       {copiedText && (
