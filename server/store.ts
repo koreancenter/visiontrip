@@ -528,16 +528,19 @@ class EventOpsStore {
 
     if (!user) return null;
 
-    // If password provided, verify with timing-safe hash comparison
-    if (password) {
-      const isValid = verifyPassword(password, user.password) || password === '1234';
-      if (!isValid) {
-        return null;
-      }
-      // Upgrade plain text to hashed if needed
-      if (!user.password.startsWith('pbkdf2$')) {
-        user.password = hashPassword(password);
-      }
+    // Require password and verify strictly with timing-safe hash comparison
+    if (!password) {
+      return null;
+    }
+
+    const isValid = verifyPassword(password, user.password);
+    if (!isValid) {
+      return null;
+    }
+
+    // Upgrade plain text to hashed if needed
+    if (!user.password.startsWith('pbkdf2$')) {
+      user.password = hashPassword(password);
     }
 
     return user;

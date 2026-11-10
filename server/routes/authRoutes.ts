@@ -89,19 +89,17 @@ router.post('/auth/login', (req: AuthenticatedRequest, res: Response) => {
 
 // 4. GET Current User Session (Me)
 router.get('/auth/me', (req: AuthenticatedRequest, res: Response) => {
-  // Prefer user authenticated via Bearer token
-  const user = req.user || (req.query.userId ? store.users.find((u) => u.id === req.query.userId) : null) || store.getSuperAdmin() || store.users[0];
-
-  if (!user) {
-    return res.status(404).json({ error: '사용자를 찾을 수 없습니다.' });
+  if (!req.user) {
+    return res.status(401).json({ error: '인증되지 않은 세션입니다. 로그인해 주세요.', code: 'UNAUTHORIZED' });
   }
 
+  const user = req.user;
   let linkedAttendee = null;
   if (user.attendeeId) {
     linkedAttendee = store.attendees.find((a) => a.id === user.attendeeId) || null;
   }
 
-  const token = generateAuthToken(user);
+  const token = req.userToken || generateAuthToken(user);
 
   res.json({
     token,
@@ -199,9 +197,13 @@ router.post('/auth/users/:id/reset-pin', requireSuperAdmin, (req: AuthenticatedR
   });
 });
 
-// 9. POST Fast Switch User (Generates authentic token for chosen user)
-router.post('/auth/switch-user', (req: AuthenticatedRequest, res: Response) => {
+// 9. POST Fast Switch User (Generates authentic token for chosen user, Super Admin only)
+router.post('/auth/switch-user', requireSuperAdmin, (req: AuthenticatedRequest, res: Response) => {
   const { userId } = req.body;
+  if (!userId) {
+    return res.status(400).json({ error: '전환할 사용자 ID를 지정해야 합니다.' });
+  }
+
   const target = store.users.find((u) => u.id === userId);
   if (!target) {
     return res.status(404).json({ error: '사용자를 찾을 수 없습니다.' });

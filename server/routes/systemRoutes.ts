@@ -73,8 +73,10 @@ router.get('/summary', (_req: Request, res: Response) => {
   });
 });
 
-// Reset database to initial seed
-router.post('/reset-data', (_req: Request, res: Response) => {
+import { requireSuperAdmin } from '../middleware/authMiddleware';
+
+// Reset database to initial seed (Super Admin only)
+router.post('/reset-data', requireSuperAdmin, (_req: Request, res: Response) => {
   store.resetAll();
   res.json({ success: true, message: '기본 행사 데이터로 초기화되었습니다.' });
 });

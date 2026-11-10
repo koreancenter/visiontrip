@@ -54,14 +54,40 @@ export function LoginModal({
     }
   };
 
-  const handleQuickSwitch = async (userId: string) => {
+  const handleQuickSwitch = async (targetUser: UserAccount) => {
+    const isCallerSuperAdmin = users.find((u) => u.id === currentUserId)?.role === 'SUPER_ADMIN';
+
+    if (isCallerSuperAdmin) {
+      try {
+        setIsSubmitting(true);
+        setError('');
+        await onFastSwitch(targetUser.id);
+        onClose();
+      } catch (err: any) {
+        setError(err.message || '사용자 전환 실패');
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
+    // For non-super-admins, try legitimate login with default PIN for members or populate form
+    if (targetUser.role === 'SUPER_ADMIN' || targetUser.isSuperAdmin) {
+      setIdentifier(targetUser.email || targetUser.name);
+      setPassword('');
+      setError('최고 관리자 계정은 비밀번호를 직접 입력해야 합니다.');
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       setError('');
-      await onFastSwitch(userId);
+      await onLogin(targetUser.email || targetUser.name, '1234');
       onClose();
-    } catch (err: any) {
-      setError(err.message || '사용자 전환 실패');
+    } catch {
+      setIdentifier(targetUser.email || targetUser.name);
+      setPassword('');
+      setError('비밀번호/PIN을 입력해 주세요.');
     } finally {
       setIsSubmitting(false);
     }
@@ -206,7 +232,7 @@ export function LoginModal({
 
                     <button
                       type="button"
-                      onClick={() => handleQuickSwitch(user.id)}
+                      onClick={() => handleQuickSwitch(user)}
                       disabled={isCurrent || isSubmitting}
                       className={`p-1.5 rounded-lg transition cursor-pointer flex items-center justify-center shrink-0 ${
                         isCurrent

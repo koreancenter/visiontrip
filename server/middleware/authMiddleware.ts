@@ -33,17 +33,7 @@ export function authContext(req: AuthenticatedRequest, _res: Response, next: Nex
     }
   }
 
-  // Graceful fallback: check x-user-id header or query userId for dev/demo switch
-  const fallbackUserId = (req.headers['x-user-id'] as string) || (req.query.userId as string);
-  if (fallbackUserId) {
-    const matched = store.users.find((u) => u.id === fallbackUserId);
-    if (matched) {
-      req.user = matched;
-      return next();
-    }
-  }
-
-  // If no auth token provided, fallback to current super admin as guest/default during transition
+  // Do not allow unauthenticated fallback via spoofed headers or query params
   req.user = null;
   next();
 }

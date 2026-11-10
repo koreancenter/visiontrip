@@ -56,13 +56,25 @@ export function LoginView({
     }
   };
 
-  const handleSelectUser = async (userId: string) => {
+  const handleSelectUser = async (user: UserAccount) => {
+    if (user.role === 'SUPER_ADMIN' || user.isSuperAdmin) {
+      // Super admin must explicitly supply the master password (default: admin)
+      setIdentifier(user.email || user.name);
+      setPassword('');
+      setActiveTab('input');
+      setError('최고 관리자 계정은 비밀번호(초기 기본값: admin)를 입력해야 합니다.');
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       setError('');
-      await onFastSwitch(userId);
+      // Authenticate team member legitimately with their registered PIN (default: 1234)
+      await onLogin(user.email || user.name, '1234');
     } catch (err: any) {
-      setError(err.message || '계정 전환에 실패했습니다.');
+      setIdentifier(user.email || user.name);
+      setActiveTab('input');
+      setError(err.message || '로그인에 실패했습니다. 비밀번호/PIN을 입력해 주세요.');
     } finally {
       setIsSubmitting(false);
     }
@@ -321,11 +333,11 @@ export function LoginView({
                         {/* Fast Select Action (Icon-Only Button per RULE[AGENTS_md]) */}
                         <button
                           type="button"
-                          onClick={() => handleSelectUser(u.id)}
+                          onClick={() => handleSelectUser(u)}
                           disabled={isSubmitting}
                           className="w-8 h-8 rounded-lg bg-[#1C1E24] group-hover:bg-[#252831] text-[#9BA1AE] group-hover:text-[#ECEEF2] border border-[#23262F] group-hover:border-[#3A404F] transition flex items-center justify-center cursor-pointer shrink-0 disabled:opacity-50"
-                          title={`${u.name} 계정으로 원터치 로그인`}
-                          aria-label={`${u.name} 계정으로 원터치 로그인`}
+                          title={`${u.name} 계정으로 선택 로그인`}
+                          aria-label={`${u.name} 계정으로 선택 로그인`}
                         >
                           <UserCheck className="w-4 h-4" />
                         </button>

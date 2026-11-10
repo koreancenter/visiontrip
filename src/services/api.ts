@@ -833,26 +833,36 @@ export const api = {
     }
   },
 
-  async getCurrentUser(userId?: string): Promise<{ user: UserAccount; linkedAttendee: Attendee | null }> {
+  async getCurrentUser(): Promise<{ user: UserAccount; linkedAttendee: Attendee | null }> {
+    const token = getAuthToken();
+    if (!token && typeof navigator !== 'undefined' && navigator.onLine) {
+      throw new Error('인증 세션이 없습니다.');
+    }
+
     try {
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         throw new Error('Offline');
       }
-      const query = userId ? `?userId=${encodeURIComponent(userId)}` : '';
-      const res = await authFetch(`/api/auth/me${query}`);
-      if (!res.ok) throw new Error('Failed to fetch current user');
+      const res = await authFetch('/api/auth/me');
+      if (!res.ok) {
+        setAuthToken(null);
+        throw new Error('Failed to fetch current user');
+      }
       const data = await res.json();
       if (data.token) {
         setAuthToken(data.token);
       }
       offlineStorage.set(offlineStorage.KEYS.CURRENT_USER, data.user).catch(() => null);
       return data;
-    } catch {
-      const cached = (await offlineStorage.get<UserAccount>(offlineStorage.KEYS.CURRENT_USER)) || fallbackCurrentUser;
-      const rawAtts = await offlineStorage.get<any>(offlineStorage.KEYS.ATTENDEES);
-      const cachedAttendees: Attendee[] = Array.isArray(rawAtts) ? rawAtts : fallbackAttendees;
-      const linkedAttendee = cachedAttendees.find((a) => a.name === cached.name) || null;
-      return { user: cached, linkedAttendee };
+    } catch (err) {
+      const cached = await offlineStorage.get<UserAccount>(offlineStorage.KEYS.CURRENT_USER);
+      if (cached) {
+        const rawAtts = await offlineStorage.get<any>(offlineStorage.KEYS.ATTENDEES);
+        const cachedAttendees: Attendee[] = Array.isArray(rawAtts) ? rawAtts : fallbackAttendees;
+        const linkedAttendee = cachedAttendees.find((a) => a.name === cached.name) || null;
+        return { user: cached, linkedAttendee };
+      }
+      throw err;
     }
   },
 
