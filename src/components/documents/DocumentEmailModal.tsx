@@ -64,8 +64,8 @@ export const DocumentEmailModal: React.FC<DocumentEmailModalProps> = ({
               <Mail className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-[#111111]">공문 다이렉트 이메일 발송</h3>
-              <p className="text-xs text-[#555555] font-medium">
+              <h3 className="text-[20px] font-extrabold text-[#111111]">공문 다이렉트 이메일 발송</h3>
+              <p className="text-[13px] text-[#555555] font-medium mt-0.5">
                 문서번호: <span className="font-mono font-bold text-[#111111]">{document.docNumber}</span>
               </p>
             </div>
@@ -84,23 +84,23 @@ export const DocumentEmailModal: React.FC<DocumentEmailModalProps> = ({
         {successMessage ? (
           <div className="py-10 text-center space-y-3">
             <CheckCircle2 className="w-12 h-12 text-[#38A169] mx-auto" />
-            <h4 className="text-base font-extrabold text-[#111111]">발송 완료</h4>
-            <p className="text-[13px] font-medium text-[#555555]">{successMessage}</p>
+            <h4 className="text-[20px] font-extrabold text-[#111111]">발송 완료</h4>
+            <p className="text-[15px] font-medium text-[#555555]">{successMessage}</p>
           </div>
         ) : (
-          <div className="mt-4 space-y-4 text-[13px]">
+          <div className="mt-5 space-y-5 text-[15px]">
             {/* To Email with quick selector */}
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <label className="font-bold text-[#111111]">받는 사람 이메일 (To) *</label>
-                <div className="flex items-center gap-1.5 text-xs text-[#555555]">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label className="font-bold text-[14px] text-[#111111]">받는 사람 이메일 (To) *</label>
+                <div className="flex items-center gap-1.5 text-[13px] text-[#555555]">
                   <Users className="w-3.5 h-3.5 text-[#555555]" />
                   <span className="font-medium">참석자 빠른 채우기:</span>
                   <select
                     onChange={(e) => {
                       if (e.target.value) handleQuickFillEmail(e.target.value);
                     }}
-                    className="bg-[#FFFFFF] text-[#111111] border border-[#CBD5E1] focus:border-[#111111] rounded-sm px-2 py-1 text-xs font-medium cursor-pointer"
+                    className="bg-[#FFFFFF] text-[#111111] border border-[#CBD5E1] focus:border-[#111111] rounded-sm px-2.5 py-1 text-[13px] font-medium cursor-pointer"
                     defaultValue=""
                   >
                     <option value="" disabled>
@@ -119,48 +119,48 @@ export const DocumentEmailModal: React.FC<DocumentEmailModalProps> = ({
                 value={emailForm.toEmail}
                 onChange={(e) => setEmailForm({ ...emailForm, toEmail: e.target.value })}
                 placeholder="예: head-oia@ugm.ac.id, pastor@jktchurch.org"
-                className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md focus:outline-hidden focus:border-[#111111] text-[#111111] placeholder-[#718096] text-[13px] font-mono"
+                className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md focus:outline-hidden focus:border-[#111111] text-[#111111] placeholder-[#718096] text-[15px] font-mono"
               />
             </div>
 
             {/* CC Email */}
             <div>
-              <label className="font-bold text-[#111111] block mb-1.5">참조 이메일 (CC - 선택사항)</label>
+              <label className="font-bold text-[14px] text-[#111111] block mb-1.5">참조 이메일 (CC - 선택사항)</label>
               <input
                 type="text"
                 value={emailForm.ccEmail}
                 onChange={(e) => setEmailForm({ ...emailForm, ccEmail: e.target.value })}
                 placeholder="참조할 담당자 이메일 (쉼표 구분)"
-                className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md focus:outline-hidden focus:border-[#111111] text-[#111111] placeholder-[#718096] text-[13px] font-mono"
+                className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md focus:outline-hidden focus:border-[#111111] text-[#111111] placeholder-[#718096] text-[15px] font-mono"
               />
             </div>
 
             {/* Subject */}
             <div>
-              <label className="font-bold text-[#111111] block mb-1.5">이메일 제목</label>
+              <label className="font-bold text-[14px] text-[#111111] block mb-1.5">이메일 제목</label>
               <input
                 type="text"
                 value={emailForm.subject}
                 onChange={(e) => setEmailForm({ ...emailForm, subject: e.target.value })}
-                className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md focus:outline-hidden focus:border-[#111111] text-[#111111] placeholder-[#718096] text-[13px] font-bold"
+                className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md focus:outline-hidden focus:border-[#111111] text-[#111111] placeholder-[#718096] text-[15px] font-bold"
               />
             </div>
 
             {/* Custom Message / Body */}
             <div>
-              <label className="font-bold text-[#111111] block mb-1.5">이메일 본문 전달 메시지</label>
+              <label className="font-bold text-[14px] text-[#111111] block mb-1.5">이메일 본문 전달 메시지</label>
               <textarea
                 rows={4}
                 value={emailForm.customMessage}
                 onChange={(e) => setEmailForm({ ...emailForm, customMessage: e.target.value })}
-                className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md focus:outline-hidden focus:border-[#111111] text-[#111111] placeholder-[#718096] text-[13px] leading-relaxed resize-none"
+                className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md focus:outline-hidden focus:border-[#111111] text-[#111111] placeholder-[#718096] text-[15px] leading-relaxed resize-none"
               />
             </div>
 
             {/* Attachment options */}
-            <div className="p-3.5 bg-[#F8F9FA] rounded-md border border-[#E2E8F0] space-y-2">
-              <span className="font-extrabold text-[#111111] block text-xs">시스템 자동 연계 첨부 파일:</span>
-              <label className="flex items-center gap-2 cursor-pointer text-[#111111] font-medium">
+            <div className="p-5 bg-[#F8F9FA] rounded-md border border-[#E2E8F0] space-y-2.5">
+              <span className="font-extrabold text-[#111111] block text-[13px]">시스템 자동 연계 첨부 파일:</span>
+              <label className="flex items-center gap-2.5 cursor-pointer text-[#111111] font-medium text-[15px]">
                 <input
                   type="checkbox"
                   checked={emailForm.attachSchedule}
@@ -169,7 +169,7 @@ export const DocumentEmailModal: React.FC<DocumentEmailModalProps> = ({
                 />
                 <span>전체 세부 여정 타임테이블 1부 (총 {events.length}개 일정 자동 변환)</span>
               </label>
-              <label className="flex items-center gap-2 cursor-pointer text-[#111111] font-medium">
+              <label className="flex items-center gap-2.5 cursor-pointer text-[#111111] font-medium text-[15px]">
                 <input
                   type="checkbox"
                   checked={emailForm.attachAttendees}

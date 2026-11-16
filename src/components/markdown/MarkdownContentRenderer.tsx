@@ -22,7 +22,7 @@ export function renderInlineMarkdown(text: string): ReactNode {
       return (
         <code
           key={i}
-          className="px-1.5 py-0.5 bg-[#F8F9FA] text-[#111111] font-mono text-xs border border-[#E2E8F0] mx-0.5"
+          className="px-1.5 py-0.5 bg-[#F8F9FA] text-[#111111] font-mono text-[13px] border border-[#E2E8F0] mx-0.5"
         >
           {part.slice(1, -1)}
         </code>
@@ -94,10 +94,10 @@ export const MarkdownContentRenderer: React.FC<MarkdownContentRendererProps> = (
 
   if (!content || content.trim() === '') {
     return (
-      <div className={`py-12 text-center text-[#555555] text-sm ${className}`}>
+      <div className={`py-12 text-center text-[#555555] text-[15px] leading-relaxed ${className}`}>
         <p>{effectiveEmptyMessage}</p>
         {showEditHint && (
-          <p className="mt-2 text-xs text-[#555555]">
+          <p className="mt-2.5 text-[13px] text-[#555555]">
             상단의{' '}
             <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#F8F9FA] border border-[#111111] text-[#111111] font-bold">
               <Pencil className="w-3 h-3" /> 수정
@@ -117,14 +117,14 @@ export const MarkdownContentRenderer: React.FC<MarkdownContentRendererProps> = (
       {lines.map((line, idx) => {
         if (line.startsWith('### ')) {
           return (
-            <h3 key={idx} className="text-[15px] font-extrabold text-[#111111] mt-4 mb-1.5 pb-1 border-b border-[#E2E8F0]">
+            <h3 key={idx} className="text-[18px] font-extrabold text-[#111111] mt-5 mb-2 pb-1.5 border-b border-[#E2E8F0]">
               {renderInlineMarkdown(line.replace('### ', ''))}
             </h3>
           );
         }
         if (line.startsWith('## ')) {
           return (
-            <h2 key={idx} className="text-base font-extrabold text-[#111111] mt-4 mb-1.5 pb-1 border-b-2 border-[#111111]">
+            <h2 key={idx} className="text-[20px] font-extrabold text-[#111111] mt-5 mb-2 pb-1.5 border-b-2 border-[#111111]">
               {renderInlineMarkdown(line.replace('## ', ''))}
             </h2>
           );
@@ -135,7 +135,7 @@ export const MarkdownContentRenderer: React.FC<MarkdownContentRendererProps> = (
             <div
               key={idx}
               onClick={() => onToggleCheckItem?.(idx)}
-              className="flex items-center gap-2.5 text-sm text-[#111111] py-1.5 px-2 -mx-2 hover:bg-[#F8F9FA] cursor-pointer transition select-none group"
+              className="flex items-center gap-2.5 text-[15px] text-[#111111] py-2 px-2 -mx-2 hover:bg-[#F8F9FA] cursor-pointer transition select-none group"
               title="클릭하여 완료 상태 변경"
             >
               <button
@@ -149,7 +149,7 @@ export const MarkdownContentRenderer: React.FC<MarkdownContentRendererProps> = (
               >
                 {isChecked && <Check className="w-3 h-3 stroke-[2.5]" />}
               </button>
-              <span className={`transition ${isChecked ? 'line-through text-[#555555]' : 'text-[#111111]'}`}>
+              <span className={`transition leading-relaxed ${isChecked ? 'line-through text-[#555555]' : 'text-[#111111]'}`}>
                 {renderInlineMarkdown(line.replace(/- \[[ x]\] /, ''))}
               </span>
             </div>
@@ -157,21 +157,21 @@ export const MarkdownContentRenderer: React.FC<MarkdownContentRendererProps> = (
         }
         if (line.startsWith('- ')) {
           return (
-            <li key={idx} className="text-sm text-[#111111] list-disc ml-5 py-0.5">
+            <li key={idx} className="text-[15px] text-[#111111] list-disc ml-5 py-0.5 leading-relaxed">
               {renderInlineMarkdown(line.replace('- ', ''))}
             </li>
           );
         }
         if (line.startsWith('> ')) {
           return (
-            <blockquote key={idx} className="border-t border-b border-[#E2E8F0] px-3.5 py-2.5 text-[#555555] italic text-sm my-2 bg-[#F8F9FA]">
+            <blockquote key={idx} className="border-t border-b border-[#E2E8F0] px-4 py-3 text-[#555555] italic text-[15px] leading-relaxed my-2.5 bg-[#F8F9FA]">
               {renderInlineMarkdown(line.replace('> ', ''))}
             </blockquote>
           );
         }
         if (/^\d+\.\s/.test(line)) {
           return (
-            <li key={idx} className="text-sm text-[#111111] list-decimal ml-5 py-0.5">
+            <li key={idx} className="text-[15px] text-[#111111] list-decimal ml-5 py-0.5 leading-relaxed">
               {renderInlineMarkdown(line.replace(/^\d+\.\s/, ''))}
             </li>
           );
@@ -180,7 +180,7 @@ export const MarkdownContentRenderer: React.FC<MarkdownContentRendererProps> = (
           return <div key={idx} className="h-2" />;
         }
         return (
-          <p key={idx} className="text-sm text-[#111111] leading-relaxed">
+          <p key={idx} className="text-[15px] text-[#111111] leading-relaxed">
             {renderInlineMarkdown(line)}
           </p>
         );

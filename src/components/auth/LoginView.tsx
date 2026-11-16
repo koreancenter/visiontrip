@@ -100,10 +100,10 @@ export function LoginView({
             V
           </div>
           <div>
-            <span className="text-sm font-extrabold tracking-tight text-[#111111] block leading-tight">
+            <span className="text-[15px] font-extrabold tracking-tight text-[#111111] block leading-tight">
               {terms.brandName}
             </span>
-            <span className="text-[11px] text-[#555555] tracking-wider uppercase font-mono block">
+            <span className="text-[13px] text-[#555555] tracking-wider uppercase font-mono block">
               {terms.brandSub}
             </span>
           </div>
@@ -112,7 +112,7 @@ export function LoginView({
         {/* Top Right Controls (Icon-Only Buttons per RULE[AGENTS_md]) */}
         <div className="flex items-center gap-2">
           {!isOnline && (
-            <span className="text-xs text-[#111111] font-bold px-2.5 py-1 bg-[#F8F9FA] border border-[#111111]">
+            <span className="text-[13px] text-[#111111] font-bold px-3 py-1 bg-[#F8F9FA] border border-[#111111]">
               오프라인 모드
             </span>
           )}
@@ -153,23 +153,23 @@ export function LoginView({
 
       {/* Main Login Container */}
       <main className="w-full max-w-md mx-auto my-auto py-8">
-        <div className="text-center mb-8 space-y-2">
+        <div className="text-center mb-8 space-y-3 py-4">
           <div className="inline-flex items-center justify-center w-12 h-12 bg-[#111111] text-[#FFFFFF] mb-2">
             <span className="font-extrabold text-xl">V</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#111111]">
+          <h1 className="text-[32px] sm:text-[36px] font-extrabold tracking-tight text-[#111111] leading-tight">
             {terms.brandName}
           </h1>
-          <p className="text-sm text-[#555555] font-sans leading-relaxed max-w-xs mx-auto">
+          <p className="text-[15px] text-[#555555] font-sans leading-relaxed max-w-sm mx-auto">
             {mask('Vision Trip Assistant · 해외 사역 올인원 관리 솔루션')}
           </p>
-          <span className="text-xs text-[#555555] font-mono tracking-wider block">
+          <span className="text-[13px] text-[#555555] font-mono tracking-wider block">
             Local-First & Travel-Tech Architecture
           </span>
         </div>
 
         {/* Card Enclosure */}
-        <div className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border border-[#E2E8F0] p-6 space-y-5">
+        <div className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border border-[#E2E8F0] p-6 space-y-6">
           {/* Segmented Mode Selector */}
           <div className="grid grid-cols-2 border border-[#111111] bg-[#F8F9FA]">
             <button
@@ -226,7 +226,7 @@ export function LoginView({
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder="예: 이진우 또는 admin@vision.org"
-                    className="w-full pl-10 pr-3 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-sm transition"
+                    className="w-full pl-10 pr-3 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-[15px] transition"
                   />
                 </div>
               </div>
@@ -234,7 +234,7 @@ export function LoginView({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[13px] text-[#111111]">
                   <span className="font-bold">비밀번호 또는 4자리 PIN</span>
-                  <span className="text-xs text-[#555555]">기본 미설정 시 공란 가능</span>
+                  <span className="text-[13px] text-[#555555]">기본 미설정 시 공란 가능</span>
                 </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-[#555555] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -243,7 +243,7 @@ export function LoginView({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="비밀번호 또는 PIN 번호"
-                    className="w-full pl-10 pr-3 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-sm transition"
+                    className="w-full pl-10 pr-3 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-[15px] transition"
                   />
                 </div>
               </div>
@@ -268,7 +268,7 @@ export function LoginView({
           )}
 
           {activeTab === 'fast_select' && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="relative">
                 <Search className="w-4 h-4 text-[#555555] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -276,13 +276,13 @@ export function LoginView({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="팀원 성명 또는 직분 검색..."
-                  className="w-full pl-9 pr-3 py-2 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-sm transition"
+                  className="w-full pl-9 pr-3 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-[15px] transition"
                 />
               </div>
 
-              <div className="max-h-64 overflow-y-auto divide-y divide-[#E2E8F0] border-t border-b border-[#E2E8F0] custom-scrollbar">
+              <div className="max-h-72 overflow-y-auto divide-y divide-[#E2E8F0] border-t border-b border-[#E2E8F0] custom-scrollbar">
                 {filteredUsers.length === 0 ? (
-                  <div className="py-10 text-center text-sm text-[#555555]">
+                  <div className="py-10 text-center text-[15px] text-[#555555]">
                     일치하는 등록 팀원이 없습니다.
                   </div>
                 ) : (
@@ -291,18 +291,18 @@ export function LoginView({
                     return (
                       <div
                         key={u.id}
-                        className="p-3 bg-[#FFFFFF] hover:bg-[#F8F9FA] transition flex items-center justify-between group"
+                        className="px-3 py-3 min-h-[54px] bg-[#FFFFFF] hover:bg-[#F8F9FA] transition flex items-center justify-between group"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-full bg-[#111111] text-[#FFFFFF] font-bold text-xs flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-[#111111] text-[#FFFFFF] font-bold text-[13px] flex items-center justify-center shrink-0">
                             {u.name.slice(0, 1)}
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="text-sm font-bold text-[#111111] truncate">
+                              <span className="text-[15px] font-bold text-[#111111] truncate">
                                 {u.name}
                               </span>
-                              <span className="text-xs text-[#555555] font-medium">
+                              <span className="text-[13px] text-[#555555] font-medium">
                                 {isSuper
                                   ? '최고관리자'
                                   : u.role === 'PROJECT_ADMIN'
@@ -314,7 +314,7 @@ export function LoginView({
                                   : '팀원'}
                               </span>
                             </div>
-                            <span className="text-xs text-[#555555] truncate block">
+                            <span className="text-[13px] text-[#555555] truncate block">
                               {mask(u.organization || u.email)}
                             </span>
                           </div>
@@ -353,7 +353,7 @@ export function LoginView({
         </div>
       </main>
 
-      <footer className="text-center text-xs text-[#555555] max-w-md mx-auto pt-4">
+      <footer className="text-center text-[13px] text-[#555555] max-w-md mx-auto pt-6">
         <span>{mask('비전트립 사역 관리 센터')}</span>
         <span aria-hidden="true" className="mx-2">·</span>
         <span>Native Offline PWA</span>

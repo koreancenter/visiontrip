@@ -617,7 +617,7 @@ export function ScheduleView({
   const activeWeek = calendarWeeks[selectedWeekIndex] || calendarWeeks[0];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       {/* Crisp Editorial Unified Header */}
       <ViewHeader
         id="schedule-view-header"
@@ -765,7 +765,7 @@ export function ScheduleView({
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="px-4 py-2 bg-[#FFE600] border-b border-[#111111] text-[#111111] text-xs font-bold flex items-center gap-2"
+                className="px-5 py-3 bg-[#FFE600] border-b border-[#111111] text-[#111111] text-[14px] font-bold flex items-center gap-2"
               >
                 <Check className="w-4 h-4 text-[#111111] shrink-0" />
                 <span>{reorderNotice}</span>
@@ -805,12 +805,12 @@ export function ScheduleView({
       {/* Delete Confirmation Modal */}
       {eventToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-[#FFFFFF] max-w-sm w-full p-5 space-y-4 border-2 border-[#111111] text-[#111111]">
-            <div className="flex items-center gap-2 text-[#111111]">
+          <div className="bg-[#FFFFFF] max-w-sm w-full p-6 space-y-4 border-2 border-[#111111] text-[#111111]">
+            <div className="flex items-center gap-2.5 text-[#111111]">
               <AlertTriangle className="w-5 h-5 text-[#E53E3E]" />
-              <h4 className="text-base font-extrabold text-[#111111]">일정 삭제 확인</h4>
+              <h4 className="text-[20px] font-extrabold text-[#111111]">일정 삭제 확인</h4>
             </div>
-            <p className="text-sm text-[#555555]">
+            <p className="text-[15px] text-[#555555] leading-relaxed">
               정말로 <strong className="text-[#111111]">'{eventToDelete.title}'</strong> 일정을 삭제하시겠습니까?
             </p>
             <div className="flex justify-end gap-2 pt-2">

@@ -66,9 +66,9 @@ export function ProjectSelectorModal({
     <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
       <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
         {/* Header */}
-        <div className="px-5 py-4 bg-[#F8F9FA] border-b-2 border-[#111111] flex items-center justify-between shrink-0">
+        <div className="p-6 bg-[#F8F9FA] border-b-2 border-[#111111] flex items-center justify-between shrink-0">
           <div>
-            <h3 className="font-extrabold text-base text-[#111111] tracking-tight">
+            <h3 className="font-extrabold text-[20px] text-[#111111] tracking-tight leading-snug">
               {mask('비전트립 사역 프로젝트 선택')}
             </h3>
           </div>
@@ -113,7 +113,7 @@ export function ProjectSelectorModal({
         </div>
 
         {/* Search */}
-        <div className="p-3.5 border-b border-[#E2E8F0] bg-[#FFFFFF] shrink-0">
+        <div className="p-4 border-b border-[#E2E8F0] bg-[#FFFFFF] shrink-0">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#555555]" />
             <input
@@ -121,15 +121,15 @@ export function ProjectSelectorModal({
               placeholder={mask('프로젝트명, 사역지 검색...')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-[#FFFFFF] border border-[#E2E8F0] text-[13px] text-[#111111]"
+              className="w-full pl-9 pr-3 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[15px] text-[#111111]"
             />
           </div>
         </div>
 
         {/* Projects List */}
-        <div className="p-3.5 space-y-2.5 overflow-y-auto flex-1 custom-scrollbar">
+        <div className="p-4 space-y-3 overflow-y-auto flex-1 custom-scrollbar">
           {filtered.length === 0 ? (
-            <div className="py-12 text-center text-sm text-[#555555]">
+            <div className="py-12 text-center text-[15px] text-[#555555]">
               {mask('일치하는 비전트립 프로젝트가 없습니다.')}
             </div>
           ) : (
@@ -139,7 +139,7 @@ export function ProjectSelectorModal({
                 <div
                   key={project.id}
                   onClick={() => handleSelect(project.id)}
-                  className={`p-3.5 border transition cursor-pointer flex items-center justify-between gap-3 ${
+                  className={`p-4 min-h-[56px] border transition cursor-pointer flex items-center justify-between gap-3 ${
                     isActive
                       ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
                       : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] border-[#E2E8F0] text-[#111111]'
@@ -148,24 +148,24 @@ export function ProjectSelectorModal({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
                       {isActive && (
-                        <span className="px-1.5 py-0.5 bg-[#5BC2E7] text-[#111111] text-[11px] font-bold">
+                        <span className="px-2 py-0.5 bg-[#5BC2E7] text-[#111111] text-[13px] font-bold">
                           현재 활성
                         </span>
                       )}
-                      <span className={`text-xs font-bold ${isActive ? 'text-[#FFE600]' : 'text-[#111111]'}`}>
+                      <span className={`text-[13px] font-bold ${isActive ? 'text-[#FFE600]' : 'text-[#111111]'}`}>
                         {project.country}
                       </span>
                       <span className={isActive ? 'text-[#555555]' : 'text-[#CBD5E1]'}>·</span>
-                      <span className={`text-xs ${isActive ? 'text-[#E2E8F0]' : 'text-[#555555]'}`}>
+                      <span className={`text-[13px] ${isActive ? 'text-[#E2E8F0]' : 'text-[#555555]'}`}>
                         {project.status}
                       </span>
                     </div>
 
-                    <h4 className={`text-sm font-extrabold truncate tracking-tight ${isActive ? 'text-[#FFFFFF]' : 'text-[#111111]'}`}>
+                    <h4 className={`text-[16px] font-extrabold truncate tracking-tight ${isActive ? 'text-[#FFFFFF]' : 'text-[#111111]'}`}>
                       <CamouflageText original={project.name} />
                     </h4>
 
-                    <div className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs mt-1.5 ${isActive ? 'text-[#E2E8F0]' : 'text-[#555555]'}`}>
+                    <div className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] mt-1.5 ${isActive ? 'text-[#E2E8F0]' : 'text-[#555555]'}`}>
                       <span className={`font-semibold truncate ${isActive ? 'text-[#FFFFFF]' : 'text-[#111111]'}`}>
                         {mask(project.destination)}
                       </span>
@@ -209,7 +209,7 @@ export function ProjectSelectorModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 bg-[#F8F9FA] border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#555555] shrink-0">
+        <div className="px-6 py-3.5 bg-[#F8F9FA] border-t border-[#E2E8F0] flex items-center justify-between text-[13px] text-[#555555] shrink-0">
           <span>총 <strong className="font-mono tabular-nums text-[#111111]">{projects.length}</strong>개 프로젝트</span>
           <div className="flex items-center gap-1.5">
             {onOpenCreateProject && (

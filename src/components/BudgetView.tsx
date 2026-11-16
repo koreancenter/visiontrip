@@ -112,7 +112,7 @@ export function BudgetView({
   };
 
   return (
-    <div className="space-y-5 pb-12">
+    <div className="space-y-8 pb-12">
       {/* Minimalist Unified Header */}
       <ViewHeader
         id="budget-view-header"
@@ -120,7 +120,7 @@ export function BudgetView({
         title={mask('선교 재정 관리')}
         badge={`총 ${budget.length}건`}
         stats={
-          <div className="flex flex-wrap items-center gap-2.5 text-[13px] text-[#555555]">
+          <div className="flex flex-wrap items-center gap-3 text-[14px] text-[#555555]">
             <span>
               수입{' '}
               <strong className="text-[#38A169] font-extrabold font-mono tabular-nums">

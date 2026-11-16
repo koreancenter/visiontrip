@@ -106,9 +106,7 @@ export const EditorialCategoryBadge: React.FC<EditorialCategoryBadgeProps> = ({
     <span
       title={title || spec.label}
       style={{ backgroundColor: displayBg }}
-      className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-white font-bold tracking-tighter shrink-0 select-none leading-none ${
-        displayCode.length > 1 ? 'text-[9px]' : 'text-[10px]'
-      } ${className}`}
+      className={`inline-flex items-center justify-center min-w-[26px] h-[26px] px-1 rounded-full text-white font-bold tracking-tighter shrink-0 select-none leading-none text-[13px] ${className}`}
       aria-label={title || spec.label}
     >
       {displayCode}

@@ -47,7 +47,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
 
     return (
       <span
-        className={`inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 ${
+        className={`inline-flex items-center gap-1.5 text-[13px] font-semibold shrink-0 ${
           inverted ? 'text-[#FFFFFF]' : 'text-[#555555]'
         }`}
       >
@@ -64,7 +64,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
       }`}
     >
       {/* List Toolbar: Search & Filters */}
-      <div className="p-3.5 border-b border-[#E2E8F0] bg-[#F8F9FA] space-y-2.5">
+      <div className="p-4 border-b border-[#E2E8F0] bg-[#F8F9FA] space-y-3">
         {/* Search Input & Quick New Button */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
@@ -74,13 +74,13 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
               placeholder="문서번호, 공문 제목, 수신처 검색..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-[13px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder-[#718096] focus:outline-hidden focus:border-[#111111]"
+              className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder-[#718096] focus:outline-hidden focus:border-[#111111]"
             />
           </div>
           <button
             type="button"
             onClick={onOpenCreate}
-            className="w-9 h-9 rounded-md text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
+            className="w-10 h-10 rounded-md text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
             title="새 공문 작성"
             aria-label="새 공문 작성"
           >
@@ -90,7 +90,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
 
         {/* Filters Row */}
         <div className="grid grid-cols-2 gap-2 text-[13px]">
-          <div className="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1.5 rounded-md border border-[#CBD5E1]">
+          <div className="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-2 rounded-md border border-[#CBD5E1]">
             <Filter className="w-3.5 h-3.5 text-[#555555] shrink-0" />
             <select
               value={categoryFilter}
@@ -107,7 +107,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1.5 rounded-md border border-[#CBD5E1]">
+          <div className="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-2 rounded-md border border-[#CBD5E1]">
             <Filter className="w-3.5 h-3.5 text-[#555555] shrink-0" />
             <select
               value={statusFilter}
@@ -129,7 +129,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
         {documents.length === 0 ? (
           <div className="p-10 text-center text-[#555555] space-y-3 flex flex-col items-center">
             <FileText className="w-9 h-9 mx-auto text-[#CBD5E1]" />
-            <p className="text-[13px] font-semibold text-[#555555]">검색 조건에 일치하는 공문이 없습니다.</p>
+            <p className="text-[15px] font-semibold text-[#555555]">검색 조건에 일치하는 공문이 없습니다.</p>
             <button
               type="button"
               onClick={onOpenCreate}
@@ -148,19 +148,19 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                 key={doc.id}
                 type="button"
                 onClick={() => onSelectDoc(doc)}
-                className={`w-full px-4 py-3.5 text-left transition cursor-pointer select-none ${
+                className={`w-full min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center ${
                   isSelected
                     ? 'bg-[#111111] text-[#FFFFFF]'
                     : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2.5">
+                <div className="flex items-center justify-between gap-2.5 w-full">
                   <div className="flex items-center gap-2 truncate min-w-0">
                     <EditorialCategoryBadge category={doc.category} />
                     <CamouflageText
                       as="h4"
                       original={doc.title}
-                      className={`text-[14px] font-bold truncate ${
+                      className={`text-[15px] font-bold truncate ${
                         isSelected ? 'text-[#FFFFFF]' : 'text-[#111111]'
                       }`}
                     />

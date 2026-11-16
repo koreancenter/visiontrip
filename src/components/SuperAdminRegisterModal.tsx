@@ -67,12 +67,12 @@ export function SuperAdminRegisterModal({
   return (
     <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
       <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-md overflow-hidden flex flex-col">
-        <div className="px-5 py-4 bg-[#F8F9FA] border-b-2 border-[#111111] flex items-center justify-between shrink-0">
+        <div className="p-6 bg-[#F8F9FA] border-b-2 border-[#111111] flex items-center justify-between shrink-0">
           <div>
-            <h3 className="font-extrabold text-base text-[#111111] tracking-tight">
+            <h3 className="font-extrabold text-[20px] text-[#111111] tracking-tight leading-snug">
               {currentSuperAdmin ? '최고 관리자 정보 변경' : mask('비전트립 최고 관리자 등록')}
             </h3>
-            <p className="text-xs text-[#555555] mt-0.5 font-medium">시스템 총괄 및 팀원 권한 제어 권한 부여</p>
+            <p className="text-[13px] text-[#555555] mt-1 font-medium">시스템 총괄 및 팀원 권한 제어 권한 부여</p>
           </div>
           <button
             type="button"
@@ -85,14 +85,14 @@ export function SuperAdminRegisterModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 text-sm">
+        <form onSubmit={handleSubmit} className="p-6 space-y-5 text-[15px] leading-relaxed">
           {error && (
-            <div className="p-3 bg-[#FEF2F2] border border-[#E53E3E] text-[#E53E3E] text-[13px] font-medium">
+            <div className="p-3.5 bg-[#FEF2F2] border border-[#E53E3E] text-[#E53E3E] text-[14px] font-medium">
               {error}
             </div>
           )}
 
-          <div className="p-3 bg-[#F8F9FA] border border-[#E2E8F0] text-[#555555] leading-relaxed text-[13px]">
+          <div className="p-4 bg-[#F8F9FA] border border-[#E2E8F0] text-[#555555] leading-relaxed text-[14px]">
             최고 관리자는 프로젝트 신규 생성·삭제, 팀원별 세부 접근 권한(재정, 숙소, 차량, 일정 등) 부여 및 시스템 설정을 총괄합니다.
           </div>
 
@@ -105,7 +105,7 @@ export function SuperAdminRegisterModal({
               placeholder="예: 김선임 팀장"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-[15px]"
               required
             />
           </div>
@@ -119,7 +119,7 @@ export function SuperAdminRegisterModal({
               placeholder="admin@kwavemission.org"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-[15px]"
               required
             />
           </div>
@@ -133,7 +133,7 @@ export function SuperAdminRegisterModal({
               placeholder={currentSuperAdmin ? '기존 번호 유지 시 비워두세요' : '1234'}
               value={pin}
               onChange={(e) => setPin(e.target.value)}
-              className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-[15px]"
             />
           </div>
 
@@ -146,7 +146,7 @@ export function SuperAdminRegisterModal({
               placeholder={mask('비전교회 청년선교위원회')}
               value={organization}
               onChange={(e) => setOrganization(e.target.value)}
-              className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-[15px]"
             />
           </div>
 
@@ -159,12 +159,12 @@ export function SuperAdminRegisterModal({
               placeholder="010-3812-4921"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-sm font-mono tabular-nums"
+              className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-[15px] font-mono tabular-nums"
             />
           </div>
 
           {/* Action Buttons: Icon-Only per RULE[AGENTS_md] */}
-          <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-end gap-2">
+          <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}

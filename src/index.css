@@ -64,8 +64,8 @@ body {
   background-color: #FFFFFF;
   color: #111111;
   letter-spacing: -0.015em;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 ::selection {
@@ -137,6 +137,7 @@ input, select, textarea {
   background-color: #FFFFFF;
   color: #111111;
   border: 1px solid #E2E8F0;
+  font-size: 15px;
 }
 
 input::placeholder, textarea::placeholder {
@@ -153,18 +154,18 @@ input:focus, select:focus, textarea:focus {
 /* TipTap / ProseMirror Light Editorial Styling */
 .ProseMirror {
   color: #111111;
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: 16px;
+  line-height: 1.65;
 }
 .ProseMirror h1, .ProseMirror h2, .ProseMirror h3 {
   color: #111111;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.ProseMirror h1 { font-size: 1.35rem; margin-top: 1rem; margin-bottom: 0.5rem; }
-.ProseMirror h2 { font-size: 1.15rem; margin-top: 0.9rem; margin-bottom: 0.4rem; border-bottom: 1px solid #E2E8F0; padding-bottom: 0.25rem; }
-.ProseMirror h3 { font-size: 1rem; margin-top: 0.75rem; margin-bottom: 0.35rem; }
-.ProseMirror p { margin-bottom: 0.5rem; color: #111111; }
+.ProseMirror h1 { font-size: 2rem; margin-top: 1.25rem; margin-bottom: 0.65rem; }
+.ProseMirror h2 { font-size: 1.5rem; margin-top: 1.1rem; margin-bottom: 0.5rem; border-bottom: 2px solid #111111; padding-bottom: 0.35rem; }
+.ProseMirror h3 { font-size: 1.25rem; margin-top: 0.9rem; margin-bottom: 0.4rem; }
+.ProseMirror p { margin-bottom: 0.65rem; color: #111111; }
 .ProseMirror ul, .ProseMirror ol { padding-left: 1.25rem; margin-bottom: 0.5rem; color: #111111; }
 .ProseMirror blockquote {
   background: #F8F9FA;

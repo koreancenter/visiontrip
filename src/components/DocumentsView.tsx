@@ -355,7 +355,7 @@ export function DocumentsView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       {/* Top Standard View Header */}
       <ViewHeader
         title={mask('선교 문서 및 대외 공문')}
@@ -364,7 +364,7 @@ export function DocumentsView({
       />
 
       {/* Master-Detail Split Screen Layout */}
-      <div className="flex flex-col lg:flex-row items-start gap-5">
+      <div className="flex flex-col lg:flex-row items-start gap-6">
         {/* LEFT PANEL: Master List Sidebar */}
         <DocumentSidebar
           documents={filteredDocs}

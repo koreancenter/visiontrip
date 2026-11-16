@@ -93,10 +93,10 @@ export function BudgetImportModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
       <div className="bg-[#FFFFFF] rounded-lg max-w-2xl w-full border-2 border-[#111111] overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header - Pure Typography Title without Left Icon */}
-        <div className="bg-[#F8F9FA] border-b border-[#E2E8F0] px-5 py-4 flex items-center justify-between shrink-0">
+        <div className="bg-[#F8F9FA] border-b border-[#E2E8F0] px-6 py-5 flex items-center justify-between shrink-0">
           <div>
-            <h3 className="text-base font-extrabold text-[#111111] tracking-tight">엑셀 / CSV 데이터 일괄 가져오기</h3>
-            <p className="text-xs text-[#555555] mt-0.5 font-medium">스프레드시트 원장 데이터를 대량 반영합니다</p>
+            <h3 className="text-[20px] font-extrabold text-[#111111] tracking-tight">엑셀 / CSV 데이터 일괄 가져오기</h3>
+            <p className="text-[13px] text-[#555555] mt-1 font-medium">스프레드시트 원장 데이터를 대량 반영합니다</p>
           </div>
           <button
             type="button"
@@ -110,24 +110,24 @@ export function BudgetImportModal({
         </div>
 
         {/* Content */}
-        <div className="p-5 overflow-y-auto space-y-4 text-[13px] flex-1 custom-scrollbar">
-          <div className="p-3.5 bg-[#F8F9FA] rounded-md border border-[#E2E8F0] border-t-2 border-t-[#111111] text-[#333333] space-y-1.5 leading-relaxed text-xs">
-            <p className="font-bold text-[#111111]">
+        <div className="p-6 overflow-y-auto space-y-5 text-[15px] flex-1 custom-scrollbar">
+          <div className="p-5 bg-[#F8F9FA] rounded-md border border-[#E2E8F0] border-t-2 border-t-[#111111] text-[#333333] space-y-2 leading-relaxed text-[13px]">
+            <p className="font-bold text-[14px] text-[#111111]">
               데이터 입력 가이드 (엑셀 복사/붙여넣기 또는 CSV 파일)
             </p>
             <p>
               열 순서:{' '}
-              <code className="bg-[#FFFFFF] px-1.5 py-0.5 rounded-sm border border-[#CBD5E1] font-mono text-[#111111] font-semibold">
+              <code className="bg-[#FFFFFF] px-2 py-0.5 rounded-sm border border-[#CBD5E1] font-mono text-[#111111] font-semibold">
                 일자, 적요(항목), 수입액, 지출액, 비고
               </code>
             </p>
-            <p className="text-xs text-[#555555]">
+            <p className="text-[13px] text-[#555555]">
               엑셀에서 해당 범위(5개 열)를 그대로 복사(Ctrl+C)하여 아래 텍스트 상자에 붙여넣기(Ctrl+V) 하셔도 자동 인식됩니다.
             </p>
           </div>
 
           <div>
-            <label className="block font-bold text-[#111111] mb-1.5">
+            <label className="block font-bold text-[14px] text-[#111111] mb-2">
               붙여넣을 데이터 (Tab 또는 쉼표 구분)
             </label>
             <textarea
@@ -135,19 +135,19 @@ export function BudgetImportModal({
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
               placeholder="2026-06-15&#9;청년부 후원금&#9;500000&#9;0&#9;지정헌금&#10;2026-06-16&#9;현지 차량 렌트비&#9;0&#9;350000&#9;계약금"
-              className="w-full p-3 font-mono text-[13px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder:text-[#718096] focus:outline-none focus:border-[#111111] leading-relaxed resize-none"
+              className="w-full p-4 font-mono text-[14px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder:text-[#718096] focus:outline-none focus:border-[#111111] leading-relaxed resize-none"
             />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
+            <label className="flex items-center gap-2.5 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={importReplace}
                 onChange={(e) => setImportReplace(e.target.checked)}
                 className="rounded-sm border-[#CBD5E1] bg-[#FFFFFF] text-[#111111] focus:ring-0"
               />
-              <span className="text-[13px] font-medium text-[#111111]">
+              <span className="text-[15px] font-medium text-[#111111]">
                 기존 장부 데이터를 모두 지우고 새로 덮어쓰기 (초기화)
               </span>
             </label>
@@ -172,8 +172,8 @@ export function BudgetImportModal({
         </div>
 
         {/* Footer with Icon-Only Actions per RULE[AGENTS_md] */}
-        <div className="px-5 py-3.5 bg-[#F8F9FA] border-t border-[#E2E8F0] flex items-center justify-between shrink-0">
-          <span className="text-xs font-medium text-[#555555]">
+        <div className="px-6 py-4 bg-[#F8F9FA] border-t border-[#E2E8F0] flex items-center justify-between shrink-0">
+          <span className="text-[13px] font-medium text-[#555555]">
             가져오기를 실행하면 즉시 장부에 반영됩니다.
           </span>
           <div className="flex items-center gap-2">

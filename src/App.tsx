@@ -181,14 +181,14 @@ export default function App() {
     <div className="min-h-screen bg-[#FFFFFF] text-[#111111] flex flex-col font-sans antialiased selection:bg-[#5BC2E7] selection:text-[#111111]">
       {/* If viewed on a mobile device / screen with desktop mode active, provide quick 1-tap return banner */}
       {auth.isMobileScreen && auth.viewModeOverride === 'desktop' && (
-        <div className="bg-[#F8F9FA] border-b-2 border-[#111111] px-4 py-2 flex items-center justify-between text-[13px] shrink-0 z-50">
+        <div className="bg-[#F8F9FA] border-b-2 border-[#111111] px-4 py-2.5 flex items-center justify-between text-[14px] shrink-0 z-50">
           <span className="text-[#111111] font-medium truncate pr-2">
             모바일 화면에서 전체 관리자 모드를 표시 중입니다.
           </span>
           <button
             type="button"
             onClick={() => auth.setViewModeOverride('mobile')}
-            className="px-3 py-1 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] text-xs font-bold transition cursor-pointer shrink-0"
+            className="px-3 py-1.5 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] text-[13px] font-bold transition cursor-pointer shrink-0"
           >
             모바일 뷰 복귀
           </button>
@@ -223,11 +223,11 @@ export default function App() {
       />
 
       {/* Main Content View by Tab with generous editorial spacing */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6 lg:p-8">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {data.loading ? (
-          <div className="flex flex-col items-center justify-center py-24 text-[#555555] space-y-3">
-            <div className="w-7 h-7 border-2 border-[#111111] border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-sm font-medium tracking-tight text-[#111111]">
+          <div className="flex flex-col items-center justify-center py-24 text-[#555555] space-y-4">
+            <div className="w-8 h-8 border-2 border-[#111111] border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-[15px] font-medium tracking-tight text-[#111111] leading-relaxed">
               {mask('비전트립 사역 데이터를 불러오는 중입니다...')}
             </p>
           </div>

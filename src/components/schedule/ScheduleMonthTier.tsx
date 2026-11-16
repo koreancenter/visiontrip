@@ -62,14 +62,14 @@ export function ScheduleMonthTier({
           className="hidden lg:flex flex-col items-center justify-between py-4 px-1.5 w-11 shrink-0 self-stretch min-h-[600px] bg-[#F8F9FA] hover:bg-[#FFE600]/40 border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] hover:border-[#111111] transition-all cursor-pointer group select-none relative mr-2"
         >
           <div className="flex flex-col items-center gap-2">
-            <div className="w-8 h-8 bg-[#FFFFFF] border border-[#111111] text-[#111111] flex items-center justify-center text-xs font-bold transition group-hover:bg-[#FFE600]">
+            <div className="w-8 h-8 bg-[#FFFFFF] border border-[#111111] text-[#111111] flex items-center justify-center text-[13px] font-bold transition group-hover:bg-[#FFE600]">
               <CalendarIcon className="w-4 h-4" />
             </div>
             <PanelLeftOpen className="w-4 h-4 text-[#555555] group-hover:text-[#111111] transition" />
           </div>
 
-          <div className="[writing-mode:vertical-rl] flex items-center gap-2 text-xs font-extrabold text-[#111111] tracking-wider my-auto py-3">
-            <span className="font-mono text-xs text-[#111111] tabular-nums">
+          <div className="[writing-mode:vertical-rl] flex items-center gap-2 text-[13px] font-extrabold text-[#111111] tracking-wider my-auto py-3">
+            <span className="font-mono text-[13px] text-[#111111] tabular-nums">
               {currentYear}.{String(currentMonth + 1).padStart(2, '0')}
             </span>
           </div>
@@ -83,7 +83,7 @@ export function ScheduleMonthTier({
           onClick={() => onToggleMonthCollapse(false)}
           title="월간 캘린더 펼치기"
           aria-label="월간 캘린더 펼치기"
-          className="lg:hidden w-full flex items-center justify-between p-3.5 bg-[#F8F9FA] hover:bg-[#FFE600]/30 border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] text-sm font-bold text-[#111111] transition cursor-pointer"
+          className="lg:hidden w-full flex items-center justify-between p-4 bg-[#F8F9FA] hover:bg-[#FFE600]/30 border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] text-[15px] font-bold text-[#111111] transition cursor-pointer"
         >
           <div className="flex items-center gap-2">
             <CalendarIcon className="w-4 h-4 text-[#111111]" />
@@ -103,21 +103,21 @@ export function ScheduleMonthTier({
       }}
       className="w-full lg:min-w-[230px] bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] overflow-hidden transition-[width] duration-75 relative select-none"
     >
-      <div className="p-3.5">
+      <div className="p-6">
         {/* Month Navigation & Controls (Icon-only buttons per RULE[AGENTS_md]) */}
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E2E8F0]">
+        <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#E2E8F0]">
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={onPrevMonth}
-              className="w-7 h-7 text-[#111111] hover:bg-[#FFE600] border border-transparent hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
+              className="w-8 h-8 text-[#111111] hover:bg-[#FFE600] border border-transparent hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
               title="이전 달"
               aria-label="이전 달"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <span className="text-sm font-extrabold text-[#111111] px-1.5 font-mono tabular-nums tracking-tight">
+            <span className="text-[20px] font-extrabold text-[#111111] px-2 font-mono tabular-nums tracking-tight">
               {currentYear}.{String(currentMonth + 1).padStart(2, '0')}
             </span>
 
@@ -154,7 +154,7 @@ export function ScheduleMonthTier({
         </div>
 
         {/* 7-Day Header */}
-        <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-[#555555] mb-1.5">
+        <div className="grid grid-cols-7 gap-1 text-center text-[13px] font-bold text-[#555555] mb-2">
           <span>월</span>
           <span>화</span>
           <span>수</span>
@@ -216,7 +216,7 @@ export function ScheduleMonthTier({
                       aria-label={`${day.dateStr}${day.isToday ? ' (오늘)' : ''}${
                         hasEvents ? ` (${dayEvents.length}건 일정)` : ''
                       }`}
-                      className={`relative w-8 h-8 mx-auto flex flex-col items-center justify-center text-xs font-mono tabular-nums transition cursor-pointer ${
+                      className={`relative w-9 h-9 mx-auto flex flex-col items-center justify-center text-[13px] font-mono tabular-nums transition cursor-pointer ${
                         dragOverDate === day.dateStr
                           ? 'bg-[#FFE600] text-[#111111] font-extrabold border-2 border-[#111111] scale-105 z-10'
                           : isDaySelected

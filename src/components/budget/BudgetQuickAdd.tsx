@@ -60,13 +60,13 @@ export function BudgetQuickAdd({ onAddBudgetItem }: BudgetQuickAddProps) {
   };
 
   return (
-    <div className="p-4 sm:p-5 bg-[#F8F9FA] border-b border-[#E2E8F0] text-[13px]">
+    <div className="p-6 bg-[#F8F9FA] border-b border-[#E2E8F0] text-[15px]">
       {/* Header bar */}
-      <div className="flex items-center justify-between mb-3">
-        <span className="font-extrabold text-[#111111] flex items-center gap-1.5">
+      <div className="flex items-center justify-between mb-4">
+        <span className="font-extrabold text-[15px] text-[#111111] flex items-center gap-1.5">
           <Plus className="w-4 h-4 text-[#111111]" />
           <span>간편 전표 입력</span>
-          <span className="text-xs font-semibold text-[#555555]">
+          <span className="text-[13px] font-semibold text-[#555555]">
             ({transactionType === 'income' ? '수입' : '지출'})
           </span>
         </span>
@@ -109,7 +109,7 @@ export function BudgetQuickAdd({ onAddBudgetItem }: BudgetQuickAddProps) {
       </div>
 
       {/* Form Fields: Desktop 1-Row, Mobile Touch-Optimized 2-Row Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-12 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-12 gap-3">
         {/* Date */}
         <div className="col-span-1 sm:col-span-2">
           <input
@@ -117,7 +117,7 @@ export function BudgetQuickAdd({ onAddBudgetItem }: BudgetQuickAddProps) {
             type="date"
             value={quickDate}
             onChange={(e) => setQuickDate(e.target.value)}
-            className="w-full px-2.5 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] text-[13px] font-mono tabular-nums focus:outline-none focus:border-[#111111]"
+            className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] text-[15px] font-mono tabular-nums focus:outline-none focus:border-[#111111]"
             title="거래 날짜"
             aria-label="거래 날짜"
           />
@@ -128,7 +128,7 @@ export function BudgetQuickAdd({ onAddBudgetItem }: BudgetQuickAddProps) {
           <select
             value={quickCategory}
             onChange={(e) => setQuickCategory(e.target.value)}
-            className="w-full px-2.5 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] text-[13px] font-medium focus:outline-none focus:border-[#111111] cursor-pointer"
+            className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] text-[15px] font-medium focus:outline-none focus:border-[#111111] cursor-pointer"
             title="카테고리"
             aria-label="카테고리"
           >
@@ -147,7 +147,7 @@ export function BudgetQuickAdd({ onAddBudgetItem }: BudgetQuickAddProps) {
             onChange={(e) => setQuickDesc(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={transactionType === 'income' ? mask("수입 내역 (예: 선교후원)") : "지출 내역 (예: 다과비 지출)"}
-            className="w-full px-2.5 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] text-[13px] placeholder:text-[#718096] focus:outline-none focus:border-[#111111]"
+            className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] text-[15px] placeholder:text-[#718096] focus:outline-none focus:border-[#111111]"
             title="거래 내역"
             aria-label="거래 내역"
           />
@@ -162,7 +162,7 @@ export function BudgetQuickAdd({ onAddBudgetItem }: BudgetQuickAddProps) {
             onChange={(e) => setQuickAmount(e.target.value.replace(/[^0-9]/g, ''))}
             onKeyDown={handleKeyDown}
             placeholder={transactionType === 'income' ? "수입액 (원)" : "지출액 (원)"}
-            className="w-full px-2.5 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md font-mono tabular-nums text-right text-[13px] font-bold text-[#111111] placeholder:text-[#718096] focus:outline-none focus:border-[#111111]"
+            className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md font-mono tabular-nums text-right text-[15px] font-bold text-[#111111] placeholder:text-[#718096] focus:outline-none focus:border-[#111111]"
             title="금액 (원)"
             aria-label="금액 (원)"
           />
@@ -177,7 +177,7 @@ export function BudgetQuickAdd({ onAddBudgetItem }: BudgetQuickAddProps) {
             onChange={(e) => setQuickRemarks(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="비고/영수증"
-            className="w-full px-2.5 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] text-[13px] placeholder:text-[#718096] focus:outline-none focus:border-[#111111]"
+            className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] text-[15px] placeholder:text-[#718096] focus:outline-none focus:border-[#111111]"
             title="비고"
             aria-label="비고"
           />
@@ -190,7 +190,7 @@ export function BudgetQuickAdd({ onAddBudgetItem }: BudgetQuickAddProps) {
             type="button"
             onClick={handleQuickAdd}
             disabled={isSubmitting}
-            className="w-full h-full min-h-[38px] py-2 px-2 rounded-md bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] font-bold text-xs flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+            className="w-full h-full min-h-[44px] py-2.5 px-2 rounded-md bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] font-bold text-[13px] flex items-center justify-center transition cursor-pointer disabled:opacity-40"
             title="전표 등록"
             aria-label="전표 등록"
           >

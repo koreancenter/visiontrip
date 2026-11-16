@@ -156,7 +156,7 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
     editorProps: {
       attributes: {
         class:
-          'focus:outline-hidden prose max-w-none text-[#111111] text-[15px] leading-relaxed p-4 min-h-full font-sans',
+          'focus:outline-hidden prose max-w-none text-[#111111] text-[15px] sm:text-[16px] leading-relaxed p-6 min-h-full font-sans',
       },
     },
     onUpdate: ({ editor: ed }) => {
@@ -570,7 +570,7 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-[#555555] font-mono px-1 tabular-nums">
+          <div className="flex items-center gap-2 text-[13px] text-[#555555] font-mono px-1.5 tabular-nums">
             <span>{stats.characters}자</span>
             <span>·</span>
             <span>{stats.words}단어</span>
@@ -673,7 +673,7 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
         style={{ minHeight: isSlashOpen ? '480px' : minHeight }}
       >
         {!editable && (!content || content.trim() === '') ? (
-          <div className="py-12 text-center text-[#555555] text-sm">
+          <div className="py-12 px-6 text-center text-[#555555] text-[15px] leading-relaxed">
             {emptyMessage}
           </div>
         ) : (

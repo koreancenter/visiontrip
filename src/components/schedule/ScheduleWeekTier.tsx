@@ -83,11 +83,11 @@ export function ScheduleWeekTier({
       className="w-full lg:min-w-[260px] bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] overflow-hidden transition-[width] duration-75 flex flex-col text-[#111111]"
     >
       {/* Tier 2 Header with Week Summary & Accordion Global Controls */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[#E2E8F0] bg-[#F8F9FA] shrink-0 select-none">
-        <div className="flex items-center gap-2 font-medium">
-          <span className="font-extrabold text-[#111111] text-sm">주간 일정</span>
+      <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-[#F8F9FA] shrink-0 select-none">
+        <div className="flex items-center gap-2.5 font-medium">
+          <span className="font-extrabold text-[#111111] text-[20px]">주간 일정</span>
           {activeWeek && (
-            <span className="text-xs text-[#555555] font-mono tabular-nums font-semibold">
+            <span className="text-[13px] text-[#555555] font-mono tabular-nums font-semibold">
               {activeWeek.days[0]?.dateStr.slice(5).replace('-', '/')} ~ {activeWeek.days[6]?.dateStr.slice(5).replace('-', '/')}
             </span>
           )}
@@ -115,7 +115,7 @@ export function ScheduleWeekTier({
       </div>
 
       {/* List of 7 Days in Selected Week */}
-      <div className="p-3.5 space-y-2.5 max-h-[680px] overflow-y-auto custom-scrollbar flex-1 bg-[#FFFFFF]">
+      <div className="p-6 space-y-3 max-h-[680px] overflow-y-auto custom-scrollbar flex-1 bg-[#FFFFFF]">
         {activeWeek?.days.map((day) => {
           const dayEvts = eventsByDate.get(day.dateStr) || [];
           const isSelected = selectedDay === day.dateStr;
@@ -150,7 +150,7 @@ export function ScheduleWeekTier({
                 }
               }}
               onDrop={(e) => onDropOnDate(day.dateStr, e)}
-              className={`p-3.5 border transition cursor-pointer ${
+              className={`p-4 border transition cursor-pointer ${
                 dragOverDate === day.dateStr
                   ? 'bg-[#FFE600]/25 border-2 border-[#111111]'
                   : isSelected
@@ -161,7 +161,7 @@ export function ScheduleWeekTier({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`w-7 h-7 flex items-center justify-center text-xs font-mono tabular-nums shrink-0 transition ${
+                    className={`w-8 h-8 flex items-center justify-center text-[13px] font-mono tabular-nums shrink-0 transition ${
                       isSelected
                         ? 'bg-[#111111] text-[#FFFFFF] font-extrabold'
                         : day.isToday
@@ -173,7 +173,7 @@ export function ScheduleWeekTier({
                   </span>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span
-                      className={`text-[13px] truncate ${
+                      className={`text-[15px] truncate ${
                         isSelected
                           ? 'font-extrabold text-[#111111]'
                           : 'font-bold text-[#111111]'
@@ -182,7 +182,7 @@ export function ScheduleWeekTier({
                       {day.dateStr.slice(5).replace('-', '월 ')}일 ({dayName})
                     </span>
                     {day.isToday && (
-                      <span className="text-xs font-extrabold text-[#111111] shrink-0">
+                      <span className="text-[13px] font-extrabold text-[#111111] shrink-0">
                         · 오늘
                       </span>
                     )}
@@ -192,7 +192,7 @@ export function ScheduleWeekTier({
                 <div className="flex items-center gap-1 shrink-0">
                   {isCollapsed && dayEvts.length > 0 && (
                     <span
-                      className="text-xs font-mono tabular-nums px-1.5 py-0.5 bg-[#F8F9FA] text-[#111111] border border-[#E2E8F0] font-bold"
+                      className="text-[13px] font-mono tabular-nums px-2 py-0.5 bg-[#F8F9FA] text-[#111111] border border-[#E2E8F0] font-bold"
                       title={`${dayEvts.length}건의 일정`}
                     >
                       {dayEvts.length}건
@@ -233,14 +233,14 @@ export function ScheduleWeekTier({
               </div>
 
               {dragOverDate === day.dateStr && draggingEventId && (
-                <div className="mt-2.5 py-2 px-3 text-center text-xs font-bold text-[#111111] bg-[#FFE600]/40 border border-dashed border-[#111111]">
+                <div className="mt-2.5 py-2.5 px-3 text-center text-[13px] font-bold text-[#111111] bg-[#FFE600]/40 border border-dashed border-[#111111]">
                   여기에 놓아 {day.dateStr}로 날짜 변경
                 </div>
               )}
 
               {/* Day Events Accordion Body */}
               {!isCollapsed && dayEvts.length > 0 && (
-                <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] space-y-2 transition-all">
+                <div className="mt-3 pt-3 border-t border-[#E2E8F0] space-y-2.5 transition-all">
                   {dayEvts.map((e) => {
                     const isThisActive = activeEventId === e.id && selectedDay === day.dateStr;
                     const isBeingDragged = draggingEventId === e.id;
@@ -257,7 +257,7 @@ export function ScheduleWeekTier({
                           setActiveEventId(e.id);
                           setPreviewTrigger((prev) => prev + 1);
                         }}
-                        className={`group flex items-start justify-between gap-2 px-3 py-2.5 border transition cursor-grab active:cursor-grabbing select-none ${
+                        className={`group flex items-start justify-between gap-2 px-3.5 py-3 min-h-[54px] border transition cursor-grab active:cursor-grabbing select-none ${
                           isBeingDragged
                             ? 'opacity-40 border-dashed border-[#111111] bg-[#FFE600]/20'
                             : isThisActive
@@ -266,16 +266,16 @@ export function ScheduleWeekTier({
                         }`}
                         title="드래그하여 다른 날짜로 이동하거나 클릭하여 일정 상세 편집"
                       >
-                        <div className="flex items-start gap-2 min-w-0 flex-1">
-                          <GripVertical className={`w-3.5 h-3.5 shrink-0 mt-1 ${isThisActive ? 'text-[#111111]' : 'text-[#94A3B8] group-hover:text-[#111111]'}`} />
+                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                          <GripVertical className={`w-4 h-4 shrink-0 mt-1 ${isThisActive ? 'text-[#111111]' : 'text-[#94A3B8] group-hover:text-[#111111]'}`} />
                           <EditorialCategoryBadge category={e.category} className="mt-0.5" />
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 text-xs font-mono tabular-nums font-bold">
+                            <div className="flex items-center gap-2 text-[13px] font-mono tabular-nums font-bold">
                               <span className={isThisActive ? 'text-[#111111]' : 'text-[#555555]'}>
                                 {e.startTime}
                               </span>
                             </div>
-                            <p className="text-[13px] font-bold text-[#111111] leading-snug line-clamp-2 break-keep mt-0.5" title={mask(e.title)}>
+                            <p className="text-[15px] font-bold text-[#111111] leading-snug line-clamp-2 break-keep mt-0.5" title={mask(e.title)}>
                               {mask(e.title)}
                             </p>
                           </div>

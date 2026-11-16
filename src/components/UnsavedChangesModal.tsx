@@ -35,17 +35,17 @@ export function UnsavedChangesModal({
           aria-modal="true"
           aria-labelledby="unsaved-modal-title"
         >
-          <div className="space-y-2 border-b border-[#E2E8F0] pb-3">
-            <h3 id="unsaved-modal-title" className="text-base font-extrabold text-[#111111] tracking-tight">
+          <div className="space-y-2.5 border-b border-[#E2E8F0] pb-4">
+            <h3 id="unsaved-modal-title" className="text-[20px] font-extrabold text-[#111111] tracking-tight leading-snug">
               {title}
             </h3>
-            <p className="text-sm text-[#555555] leading-relaxed">
+            <p className="text-[15px] text-[#555555] leading-relaxed">
               {message}
             </p>
           </div>
 
           {targetName && (
-            <div className="bg-[#F8F9FA] px-3.5 py-2.5 border border-[#E2E8F0] text-[13px] flex items-center justify-between gap-2">
+            <div className="bg-[#F8F9FA] px-4 py-3 border border-[#E2E8F0] text-[14px] flex items-center justify-between gap-2">
               <span className="text-[#555555] font-medium">이동 대상:</span>
               <span className="font-bold text-[#111111] truncate">{targetName}</span>
             </div>
@@ -53,7 +53,7 @@ export function UnsavedChangesModal({
 
           {/* Icon-Only Action Group per RULE[AGENTS_md] */}
           <div className="pt-2 flex items-center justify-between">
-            <span className="text-xs text-[#555555]">
+            <span className="text-[13px] text-[#555555]">
               선택한 동작으로 계속 진행합니다.
             </span>
             <div className="flex items-center gap-2">

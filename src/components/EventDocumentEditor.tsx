@@ -200,7 +200,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
       id="event-document-editor-container"
       className="flex flex-col h-full bg-[#FFFFFF] text-[#111111] overflow-hidden"
     >
-      <div className="flex-1 p-5 sm:p-6 overflow-hidden flex flex-col space-y-4 min-h-0">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col space-y-5 min-h-0">
         {isEditing ? (
           /* ================= EDIT MODE ================= */
           <>
@@ -247,36 +247,36 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
             </div>
 
             {/* Quick DateTime Adjuster Bar */}
-            <div className="shrink-0 flex items-center gap-3 flex-wrap bg-[#F8F9FA] px-3.5 py-2.5 border border-[#E2E8F0] text-xs">
-              <div className="flex items-center gap-1.5 text-[#555555]">
+            <div className="shrink-0 flex items-center gap-3 flex-wrap bg-[#F8F9FA] px-4 py-3 border border-[#E2E8F0] text-[14px]">
+              <div className="flex items-center gap-2 text-[#555555]">
                 <Calendar className="w-4 h-4 text-[#111111]" />
                 <input
                   type="date"
                   value={parsedData.date || selectedDate}
                   onChange={(e) => handleDateChange(e.target.value)}
-                  className="bg-[#FFFFFF] text-[#111111] text-xs font-bold border border-[#CBD5E1] focus:border-[#111111] px-2 py-1 focus:outline-hidden font-mono tabular-nums"
+                  className="bg-[#FFFFFF] text-[#111111] text-[13px] font-bold border border-[#CBD5E1] focus:border-[#111111] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 text-[#555555]">
+              <div className="flex items-center gap-2 text-[#555555]">
                 <Clock className="w-4 h-4 text-[#111111]" />
                 <input
                   type="time"
                   value={parsedData.startTime || '10:00'}
                   onChange={(e) => handleTimeChange(e.target.value, parsedData.endTime || '')}
-                  className="bg-[#FFFFFF] text-[#111111] text-xs font-bold border border-[#CBD5E1] focus:border-[#111111] px-2 py-1 focus:outline-hidden font-mono tabular-nums"
+                  className="bg-[#FFFFFF] text-[#111111] text-[13px] font-bold border border-[#CBD5E1] focus:border-[#111111] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
                 />
                 <span className="text-[#555555] font-bold">~</span>
                 <input
                   type="time"
                   value={parsedData.endTime || '11:00'}
                   onChange={(e) => handleTimeChange(parsedData.startTime || '', e.target.value)}
-                  className="bg-[#FFFFFF] text-[#111111] text-xs font-bold border border-[#CBD5E1] focus:border-[#111111] px-2 py-1 focus:outline-hidden font-mono tabular-nums"
+                  className="bg-[#FFFFFF] text-[#111111] text-[13px] font-bold border border-[#CBD5E1] focus:border-[#111111] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
                 />
               </div>
 
               {parsedData.location && (
-                <span className="text-[#111111] font-semibold text-xs truncate">
+                <span className="text-[#111111] font-semibold text-[13px] truncate">
                   @{parsedData.location}
                 </span>
               )}
@@ -338,7 +338,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
             </div>
 
             {/* Event Metadata Preview Bar - Zero-Pill Editorial Typography */}
-            <div className="shrink-0 flex items-center gap-2.5 flex-wrap text-xs text-[#555555] font-semibold py-1">
+            <div className="shrink-0 flex items-center gap-2.5 flex-wrap text-[14px] text-[#555555] font-semibold py-1">
               {parsedData.category && <EditorialCategoryBadge category={parsedData.category} />}
               <span className="font-mono tabular-nums text-[#111111] font-bold">{parsedData.date || selectedDate}</span>
               <span aria-hidden="true" className="text-[#CBD5E1]">·</span>

@@ -375,35 +375,35 @@ export function VehiclesView({
     switch (status) {
       case '운행중':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#38A169]">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#38A169]">
             <span className="w-2 h-2 rounded-full bg-[#38A169]" />
             운행중
           </span>
         );
       case '배차완료':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3182CE]">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#3182CE]">
             <span className="w-2 h-2 rounded-full bg-[#3182CE]" />
             배차완료
           </span>
         );
       case '대기중':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#DD6B20]">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#DD6B20]">
             <span className="w-2 h-2 rounded-full bg-[#DD6B20]" />
             대기중
           </span>
         );
       case '정비중':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E53E3E]">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#E53E3E]">
             <span className="w-2 h-2 rounded-full bg-[#E53E3E]" />
             정비중
           </span>
         );
       case '운행종료':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#555555]">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#555555]">
             <span className="w-2 h-2 rounded-full bg-[#555555]" />
             운행종료
           </span>
@@ -424,7 +424,7 @@ export function VehiclesView({
   const totalCost = vehicles.reduce((sum, v) => sum + (v.cost || 0), 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       {/* 1. View Header with Key KPIs and Icon-Only Actions */}
       <ViewHeader
         icon={Car}
@@ -432,7 +432,7 @@ export function VehiclesView({
         badge={`${totalVehiclesCount}대 운행`}
         subtitle={mask('사역지 이동 밴, 선교 버스, 공항 픽업 및 사역 물품 수송 배차 총괄')}
         stats={
-          <div className="flex items-center gap-3 text-xs text-[#555555]">
+          <div className="flex items-center gap-3 text-[14px] text-[#555555]">
             <span>
               배정 인원:{' '}
               <strong className="text-[#111111] font-extrabold font-mono tabular-nums">
@@ -481,14 +481,14 @@ export function VehiclesView({
       />
 
       {/* 2. Master-Detail 2-Column Responsive Layout */}
-      <div className="flex flex-col lg:flex-row items-start gap-5">
+      <div className="flex flex-col lg:flex-row items-start gap-6">
         {/* Left Column: Master List */}
         <div
           className={`w-full lg:w-[400px] lg:shrink-0 bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          <div className="p-3.5 border-b border-[#E2E8F0] bg-[#F8F9FA] space-y-2.5">
+          <div className="p-4 border-b border-[#E2E8F0] bg-[#F8F9FA] space-y-3">
             {/* Search bar */}
             <div className="relative">
               <Search className="w-4 h-4 text-[#555555] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -498,7 +498,7 @@ export function VehiclesView({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="차량명, 차종, 번호, 기사명 검색..."
-                className="w-full pl-9 pr-8 py-2 text-sm bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111] transition"
+                className="w-full pl-9 pr-8 py-2.5 text-[15px] bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111] transition"
               />
               {searchTerm && (
                 <button
@@ -514,12 +514,12 @@ export function VehiclesView({
             </div>
 
             {/* Type & Status Filter Dropdowns */}
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="flex items-center bg-[#FFFFFF] px-2.5 py-1.5 border border-[#CBD5E1]">
+            <div className="grid grid-cols-2 gap-2 text-[13px]">
+              <div className="flex items-center bg-[#FFFFFF] px-2.5 py-2 border border-[#CBD5E1]">
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="w-full bg-transparent border-0 text-xs font-semibold text-[#111111] focus:outline-hidden cursor-pointer"
+                  className="w-full bg-transparent border-0 text-[13px] font-semibold text-[#111111] focus:outline-hidden cursor-pointer"
                 >
                   <option value="전체">모든 차종</option>
                   {VEHICLE_TYPES.map((t) => (
@@ -527,11 +527,11 @@ export function VehiclesView({
                   ))}
                 </select>
               </div>
-              <div className="flex items-center bg-[#FFFFFF] px-2.5 py-1.5 border border-[#CBD5E1]">
+              <div className="flex items-center bg-[#FFFFFF] px-2.5 py-2 border border-[#CBD5E1]">
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full bg-transparent border-0 text-xs font-semibold text-[#111111] focus:outline-hidden cursor-pointer"
+                  className="w-full bg-transparent border-0 text-[13px] font-semibold text-[#111111] focus:outline-hidden cursor-pointer"
                 >
                   <option value="전체">모든 운행상태</option>
                   {VEHICLE_STATUSES.map((st) => (
@@ -542,12 +542,12 @@ export function VehiclesView({
             </div>
 
             {/* Counter */}
-            <div className="flex items-center justify-between text-xs font-semibold text-[#555555] px-0.5">
+            <div className="flex items-center justify-between text-[13px] font-semibold text-[#555555] px-0.5">
               <span>
                 총 <strong className="text-[#111111] font-extrabold tabular-nums">{filteredVehicles.length}</strong>대
               </span>
               {isNewMode && (
-                <span className="bg-[#FFE600] text-[#111111] px-2 py-0.5 font-bold border border-[#111111]">
+                <span className="bg-[#FFE600] text-[#111111] px-2.5 py-0.5 text-[13px] font-bold border border-[#111111]">
                   신규 차량 작성 중
                 </span>
               )}
@@ -557,7 +557,7 @@ export function VehiclesView({
           {/* Vehicle Card List */}
           <div className="divide-y divide-[#E2E8F0] max-h-[calc(100vh-290px)] min-h-[440px] overflow-y-auto custom-scrollbar">
             {filteredVehicles.length === 0 ? (
-              <div className="py-12 text-center text-[#555555] text-sm space-y-2">
+              <div className="py-12 text-center text-[#555555] text-[15px] space-y-2">
                 <Car className="w-8 h-8 mx-auto text-[#111111]" />
                 <p>등록된 차량이 없거나 검색 결과가 없습니다.</p>
               </div>
@@ -575,19 +575,19 @@ export function VehiclesView({
                       loadVehicle(veh);
                       setMobileShowDetail(true);
                     }}
-                    className={`px-4 py-3.5 text-left transition cursor-pointer select-none ${
+                    className={`px-4 py-3.5 min-h-[54px] text-left transition cursor-pointer select-none flex items-center ${
                       isSelected
                         ? 'bg-[#111111] text-[#FFFFFF]'
                         : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2 w-full">
                       <div className="min-w-0">
-                        <h3 className={`text-sm font-extrabold truncate tracking-tight ${isSelected ? 'text-[#FFFFFF]' : 'text-[#111111]'}`}>
+                        <h3 className={`text-[15px] font-extrabold truncate tracking-tight ${isSelected ? 'text-[#FFFFFF]' : 'text-[#111111]'}`}>
                           <CamouflageText original={veh.name} />
                         </h3>
                       </div>
-                      <span className={`text-xs font-mono tabular-nums font-bold shrink-0 ${isSelected ? 'text-[#FFE600]' : 'text-[#555555]'}`}>
+                      <span className={`text-[13px] font-mono tabular-nums font-bold shrink-0 ${isSelected ? 'text-[#FFE600]' : 'text-[#555555]'}`}>
                         {assignedCount}/{capacity}인
                       </span>
                     </div>
@@ -600,7 +600,7 @@ export function VehiclesView({
 
         {/* Right Column: Detail / Edit Card */}
         <div
-          className={`flex-1 w-full bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] p-5 sm:p-6 flex flex-col gap-4 min-h-[580px] ${
+          className={`flex-1 w-full bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] p-6 flex flex-col gap-6 min-h-[580px] ${
             !mobileShowDetail && !selectedVehicle && !isNewMode ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -615,32 +615,32 @@ export function VehiclesView({
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <span className="text-sm font-extrabold text-[#111111]">
+            <span className="text-[15px] font-extrabold text-[#111111]">
               {isNewMode ? '새 차량 등록' : isEditing ? '차량 정보 수정' : '차량 상세 정보'}
             </span>
             <div className="w-8" />
           </div>
 
           {!selectedVehicle && !isNewMode ? (
-            <div className="py-24 text-center text-[#555555] text-sm space-y-3">
+            <div className="py-24 text-center text-[#555555] text-[15px] space-y-3">
               <Car className="w-12 h-12 mx-auto text-[#111111]" />
-              <p className="font-bold text-[#111111]">좌측 목록에서 차량을 선택하거나 신규 차량을 등록하세요.</p>
+              <p className="text-[18px] font-bold text-[#111111]">좌측 목록에서 차량을 선택하거나 신규 차량을 등록하세요.</p>
             </div>
           ) : (
-            <form onSubmit={handleSave} className="flex flex-col gap-4">
+            <form onSubmit={handleSave} className="flex flex-col gap-6">
               {/* Header with Title and UniversalActionGroup (Icon-Only buttons!) */}
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0] flex-wrap">
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0] flex-wrap">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 bg-[#F8F9FA] text-[#111111] flex items-center justify-center shrink-0 border border-[#111111]">
-                    <Car className="w-4 h-4" />
+                  <div className="w-10 h-10 bg-[#F8F9FA] text-[#111111] flex items-center justify-center shrink-0 border border-[#111111]">
+                    <Car className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="text-lg sm:text-xl font-extrabold text-[#111111] tracking-tight truncate">
+                    <h2 className="text-[20px] sm:text-[24px] font-extrabold text-[#111111] tracking-tight truncate">
                       {isNewMode
                         ? formName || '새 차량 등록'
                         : mask(selectedVehicle?.name) || '차량 상세'}
                     </h2>
-                    <p className="text-xs font-medium text-[#555555] truncate">
+                    <p className="text-[13px] font-medium text-[#555555] truncate mt-0.5">
                       {isNewMode
                         ? mask('새로운 선교 이동 차량의 제원 및 기사 정보를 등록합니다.')
                         : `${mask(formModel) || '차종'} · ${formLicensePlate || '번호 미등록'}`}
@@ -673,7 +673,7 @@ export function VehiclesView({
 
               {/* Error Alert */}
               {error && (
-                <div className="flex items-center gap-2 p-3 text-xs font-bold text-[#FFFFFF] bg-[#E53E3E] border border-[#111111]">
+                <div className="flex items-center gap-2 p-3.5 text-[14px] font-bold text-[#FFFFFF] bg-[#E53E3E] border border-[#111111]">
                   <AlertCircle className="w-4 h-4 shrink-0 text-[#FFFFFF]" />
                   <span>{error}</span>
                 </div>
@@ -681,10 +681,10 @@ export function VehiclesView({
 
               {/* ================= EDIT MODE ================= */}
               {isEditing || isNewMode ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[15px]">
                   {/* 차량명 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">차량 식별명 *</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">차량 식별명 *</label>
                     <input
                       type="text"
                       id="input-vehicle-name"
@@ -692,17 +692,17 @@ export function VehiclesView({
                       onChange={(e) => setFormName(e.target.value)}
                       placeholder={mask('예: 1호차 (15인승 선교밴)')}
                       required
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-[15px] focus:outline-hidden focus:border-[#111111]"
                     />
                   </div>
 
                   {/* 차종 유형 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">차종 구분</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">차종 구분</label>
                     <select
                       value={formType}
                       onChange={(e) => setFormType(e.target.value as Vehicle['type'])}
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-[15px] focus:outline-hidden focus:border-[#111111]"
                     >
                       {VEHICLE_TYPES.map((t) => (
                         <option key={t} value={t}>
@@ -713,49 +713,49 @@ export function VehiclesView({
                   </div>
 
                   {/* 모델명 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">차량 모델 / 사양</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">차량 모델 / 사양</label>
                     <input
                       type="text"
                       value={formModel}
                       onChange={(e) => setFormModel(e.target.value)}
                       placeholder="예: 기아 카니발 하이리무진 (7인승)"
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-[15px] focus:outline-hidden focus:border-[#111111]"
                     />
                   </div>
 
                   {/* 차량 번호 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">차량 등록 번호</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">차량 등록 번호</label>
                     <input
                       type="text"
                       value={formLicensePlate}
                       onChange={(e) => setFormLicensePlate(e.target.value)}
                       placeholder="예: 서울 34가 8899"
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-[15px] focus:outline-hidden focus:border-[#111111]"
                     />
                   </div>
 
                   {/* 승차 정원 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">승차 정원 (인원수) *</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">승차 정원 (인원수) *</label>
                     <input
                       type="number"
                       min={1}
                       max={100}
                       value={formCapacity}
                       onChange={(e) => setFormCapacity(Number(e.target.value))}
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
                     />
                   </div>
 
                   {/* 운행 상태 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">운행 상태</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">운행 상태</label>
                     <select
                       value={formStatus}
                       onChange={(e) => setFormStatus(e.target.value as Vehicle['status'])}
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-[15px] focus:outline-hidden focus:border-[#111111]"
                     >
                       {VEHICLE_STATUSES.map((st) => (
                         <option key={st} value={st}>
@@ -766,130 +766,130 @@ export function VehiclesView({
                   </div>
 
                   {/* 운전자 성명 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">운전자(기사) 성명</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">운전자(기사) 성명</label>
                     <input
                       type="text"
                       value={formDriverName}
                       onChange={(e) => setFormDriverName(e.target.value)}
                       placeholder="예: 강동원 기사"
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-[15px] focus:outline-hidden focus:border-[#111111]"
                     />
                   </div>
 
                   {/* 운전자 연락처 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">기사 연락처</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">기사 연락처</label>
                     <input
                       type="text"
                       value={formDriverContact}
                       onChange={(e) => setFormDriverContact(e.target.value)}
                       placeholder="예: 010-4499-1234"
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
                     />
                   </div>
 
                   {/* 렌트 / 운송업체 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">렌트 / 배차 운송업체</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">렌트 / 배차 운송업체</label>
                     <input
                       type="text"
                       value={formRentalCompany}
                       onChange={(e) => setFormRentalCompany(e.target.value)}
                       placeholder="예: (주)대한고속관광"
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-[15px] focus:outline-hidden focus:border-[#111111]"
                     />
                   </div>
 
                   {/* 임차료 / 운행비 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">임차료 / 운행비 (원)</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">임차료 / 운행비 (원)</label>
                     <input
                       type="number"
                       min={0}
                       step={10000}
                       value={formCost}
                       onChange={(e) => setFormCost(Number(e.target.value))}
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
                     />
                   </div>
 
                   {/* 운행 일자 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">운행 일자</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">운행 일자</label>
                     <input
                       type="date"
                       value={formOperationDate}
                       onChange={(e) => setFormOperationDate(e.target.value)}
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
                     />
                   </div>
 
                   {/* 출발 / 복귀 시간 */}
                   <div className="flex items-center gap-2">
-                    <div className="flex-1 flex flex-col gap-1">
-                      <label className="text-xs font-bold text-[#555555]">출발 시간</label>
+                    <div className="flex-1 flex flex-col gap-1.5">
+                      <label className="text-[13px] font-bold text-[#555555]">출발 시간</label>
                       <input
                         type="time"
                         value={formDepartureTime}
                         onChange={(e) => setFormDepartureTime(e.target.value)}
-                        className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
+                        className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
                       />
                     </div>
-                    <div className="flex-1 flex flex-col gap-1">
-                      <label className="text-xs font-bold text-[#555555]">복귀/종료 시간</label>
+                    <div className="flex-1 flex flex-col gap-1.5">
+                      <label className="text-[13px] font-bold text-[#555555]">복귀/종료 시간</label>
                       <input
                         type="time"
                         value={formReturnTime}
                         onChange={(e) => setFormReturnTime(e.target.value)}
-                        className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
+                        className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
                       />
                     </div>
                   </div>
 
                   {/* 출발지 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">출발지</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">출발지</label>
                     <input
                       type="text"
                       value={formDepartureLocation}
                       onChange={(e) => setFormDepartureLocation(e.target.value)}
                       placeholder="예: 인천공항 T1 입국장 1층 C게이트"
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-[15px] focus:outline-hidden focus:border-[#111111]"
                     />
                   </div>
 
                   {/* 도착지 / 주요 행선지 */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-[#555555]">도착지 / 주요 행선지</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-bold text-[#555555]">도착지 / 주요 행선지</label>
                     <input
                       type="text"
                       value={formDestination}
                       onChange={(e) => setFormDestination(e.target.value)}
                       placeholder="예: 코엑스 그랜드볼룸 / 파르나스 호텔"
-                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111]"
+                      className="px-3.5 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-[15px] focus:outline-hidden focus:border-[#111111]"
                     />
                   </div>
 
                   {/* 탑승객 다중 배정 섹션 */}
-                  <div className="md:col-span-2 flex flex-col gap-2 pt-3 border-t border-[#E2E8F0]">
+                  <div className="md:col-span-2 flex flex-col gap-3 pt-4 border-t border-[#E2E8F0]">
                     <div className="flex items-center justify-between">
-                      <label className="font-extrabold text-sm text-[#111111] flex items-center gap-1.5">
+                      <label className="font-extrabold text-[15px] text-[#111111] flex items-center gap-1.5">
                         <Users className="w-4 h-4 text-[#111111]" />
                         탑승객 배정 ({formAssignedAttendeeIds.length}/{formCapacity}인)
                       </label>
-                      <span className="text-xs text-[#555555]">
+                      <span className="text-[13px] text-[#555555]">
                         참석자를 클릭하여 탑승 명단에 추가/해제할 수 있습니다.
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-44 overflow-y-auto p-3 bg-[#F8F9FA] border border-[#E2E8F0] custom-scrollbar">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-48 overflow-y-auto p-4 bg-[#F8F9FA] border border-[#E2E8F0] custom-scrollbar">
                       {attendees.map((att) => {
                         const isAssigned = formAssignedAttendeeIds.includes(att.id);
                         return (
                           <label
                             key={att.id}
-                            className={`p-2 text-left text-xs border transition cursor-pointer flex items-center justify-between gap-1 select-none ${
+                            className={`px-3 py-2.5 text-left text-[13px] border transition cursor-pointer flex items-center justify-between gap-1 select-none ${
                               isAssigned
                                 ? 'bg-[#111111] border-[#111111] text-[#FFFFFF] font-bold'
                                 : 'bg-[#FFFFFF] border-[#CBD5E1] text-[#111111] hover:border-[#111111]'
@@ -910,8 +910,8 @@ export function VehiclesView({
                   </div>
 
                   {/* 운행 지침 & 특이사항 메모 */}
-                  <div className="md:col-span-2 flex flex-col gap-2 pt-3 border-t border-[#E2E8F0]">
-                    <label className="font-extrabold text-sm text-[#111111] flex items-center gap-1.5">
+                  <div className="md:col-span-2 flex flex-col gap-2.5 pt-4 border-t border-[#E2E8F0]">
+                    <label className="font-extrabold text-[15px] text-[#111111] flex items-center gap-1.5">
                       <Shield className="w-4 h-4 text-[#111111]" />
                       운행 지침 및 특이사항 메모
                     </label>
@@ -938,7 +938,7 @@ export function VehiclesView({
                         onKeyDown={handleSlashKeyDown}
                         rows={6}
                         placeholder="운행 루트, 비표 배부, 비상 연락망, 영접 수칙을 자유롭게 작성하세요. (문장 첫머리에 '/' 입력 시 참가자 멘션 가능)"
-                        className={`w-full p-3.5 text-sm bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111] font-mono resize-none transition-all duration-300 ${
+                        className={`w-full p-5 text-[15px] bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111] font-mono leading-relaxed resize-none transition-all duration-300 ${
                           isSlashOpen ? 'min-h-[460px]' : 'min-h-[200px]'
                         }`}
                       />
@@ -961,48 +961,48 @@ export function VehiclesView({
                 </div>
               ) : (
                 /* ================= VIEW MODE ================= */
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-6">
                   {/* Top Stats Overview 4-Grid Cards */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="bg-[#F8F9FA] p-3.5 border border-[#E2E8F0]">
-                      <span className="text-xs text-[#555555] block font-bold">차종 구분</span>
-                      <span className="text-sm font-extrabold text-[#111111] mt-1 block truncate">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div className="bg-[#F8F9FA] p-6 border border-[#E2E8F0]">
+                      <span className="text-[13px] text-[#555555] block font-bold">차종 구분</span>
+                      <span className="text-[15px] font-extrabold text-[#111111] mt-1.5 block truncate">
                         {mask(selectedVehicle?.type)}
                       </span>
                     </div>
 
-                    <div className="bg-[#F8F9FA] p-3.5 border border-[#E2E8F0]">
-                      <span className="text-xs text-[#555555] block font-bold">차량 번호</span>
-                      <span className="text-sm font-extrabold text-[#111111] mt-1 block truncate font-mono">
+                    <div className="bg-[#F8F9FA] p-6 border border-[#E2E8F0]">
+                      <span className="text-[13px] text-[#555555] block font-bold">차량 번호</span>
+                      <span className="text-[15px] font-extrabold text-[#111111] mt-1.5 block truncate font-mono">
                         {selectedVehicle?.licensePlate || '미등록'}
                       </span>
                     </div>
 
-                    <div className="bg-[#F8F9FA] p-3.5 border border-[#E2E8F0]">
-                      <span className="text-xs text-[#555555] block font-bold">승차 인원</span>
-                      <span className="text-sm font-extrabold text-[#111111] mt-1 block font-mono tabular-nums">
+                    <div className="bg-[#F8F9FA] p-6 border border-[#E2E8F0]">
+                      <span className="text-[13px] text-[#555555] block font-bold">승차 인원</span>
+                      <span className="text-[15px] font-extrabold text-[#111111] mt-1.5 block font-mono tabular-nums">
                         {assignedAttendees.length} / {selectedVehicle?.capacity}인
                       </span>
                     </div>
 
-                    <div className="bg-[#F8F9FA] p-3.5 border border-[#E2E8F0]">
-                      <span className="text-xs text-[#555555] block font-bold">운행 비용</span>
-                      <span className="text-sm font-extrabold text-[#111111] mt-1 block truncate font-mono tabular-nums">
+                    <div className="bg-[#F8F9FA] p-6 border border-[#E2E8F0]">
+                      <span className="text-[13px] text-[#555555] block font-bold">운행 비용</span>
+                      <span className="text-[15px] font-extrabold text-[#111111] mt-1.5 block truncate font-mono tabular-nums">
                         {selectedVehicle?.cost ? `₩${formatCurrency(selectedVehicle.cost)}` : '무료/자체운행'}
                       </span>
                     </div>
                   </div>
 
                   {/* Detailed Information 2-Column Split */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Operation Schedule & Route */}
-                    <div className="bg-[#F8F9FA] border border-[#E2E8F0] p-4 flex flex-col gap-2.5">
-                      <h4 className="text-sm font-extrabold text-[#111111] flex items-center gap-1.5 pb-2.5 border-b border-[#E2E8F0]">
+                    <div className="bg-[#F8F9FA] border border-[#E2E8F0] p-6 flex flex-col gap-3">
+                      <h4 className="text-[16px] font-extrabold text-[#111111] flex items-center gap-2 pb-3 border-b border-[#E2E8F0]">
                         <Compass className="w-4 h-4 text-[#111111]" />
                         운행 일정 및 경로
                       </h4>
 
-                      <div className="flex flex-col gap-2.5 text-sm">
+                      <div className="flex flex-col gap-3 text-[15px]">
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-[#555555] shrink-0" />
                           <span className="text-[#555555] font-medium">운행 일자:</span>
@@ -1019,21 +1019,21 @@ export function VehiclesView({
                           </span>
                         </div>
 
-                        <div className="flex items-start gap-2 pt-2 border-t border-[#E2E8F0]">
-                          <MapPin className="w-4 h-4 text-[#555555] shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2 pt-2.5 border-t border-[#E2E8F0]">
+                          <MapPin className="w-4 h-4 text-[#555555] shrink-0 mt-1" />
                           <div className="min-w-0">
-                            <span className="text-xs text-[#555555] font-bold block">출발지</span>
-                            <span className="font-bold text-[#111111] text-sm">
+                            <span className="text-[13px] text-[#555555] font-bold block">출발지</span>
+                            <span className="font-bold text-[#111111] text-[15px]">
                               {mask(selectedVehicle?.departureLocation) || '출발지 미지정'}
                             </span>
                           </div>
                         </div>
 
                         <div className="flex items-start gap-2">
-                          <MapPin className="w-4 h-4 text-[#555555] shrink-0 mt-0.5" />
+                          <MapPin className="w-4 h-4 text-[#555555] shrink-0 mt-1" />
                           <div className="min-w-0">
-                            <span className="text-xs text-[#555555] font-bold block">도착지 / 행선지</span>
-                            <span className="font-bold text-[#111111] text-sm">
+                            <span className="text-[13px] text-[#555555] font-bold block">도착지 / 행선지</span>
+                            <span className="font-bold text-[#111111] text-[15px]">
                               {mask(selectedVehicle?.destination) || '도착지 미지정'}
                             </span>
                           </div>
@@ -1042,13 +1042,13 @@ export function VehiclesView({
                     </div>
 
                     {/* Driver & Rental Agency */}
-                    <div className="bg-[#F8F9FA] border border-[#E2E8F0] p-4 flex flex-col gap-2.5">
-                      <h4 className="text-sm font-extrabold text-[#111111] flex items-center gap-1.5 pb-2.5 border-b border-[#E2E8F0]">
+                    <div className="bg-[#F8F9FA] border border-[#E2E8F0] p-6 flex flex-col gap-3">
+                      <h4 className="text-[16px] font-extrabold text-[#111111] flex items-center gap-2 pb-3 border-b border-[#E2E8F0]">
                         <Phone className="w-4 h-4 text-[#111111]" />
                         운전자 및 배차 업체 연락망
                       </h4>
 
-                      <div className="flex flex-col gap-2.5 text-sm">
+                      <div className="flex flex-col gap-3 text-[15px]">
                         <div className="flex items-center justify-between">
                           <span className="text-[#555555] font-medium">기사 성명:</span>
                           <strong className="text-[#111111] font-extrabold">
@@ -1071,7 +1071,7 @@ export function VehiclesView({
                           )}
                         </div>
 
-                        <div className="flex items-center justify-between pt-2 border-t border-[#E2E8F0]">
+                        <div className="flex items-center justify-between pt-2.5 border-t border-[#E2E8F0]">
                           <span className="text-[#555555] font-medium">배차 운송업체:</span>
                           <span className="text-[#111111] font-semibold">
                             {mask(selectedVehicle?.rentalCompany) || '자체 보유/임차'}
@@ -1087,13 +1087,13 @@ export function VehiclesView({
                   </div>
 
                   {/* Assigned Passenger Attendees Section */}
-                  <div className="bg-[#F8F9FA] border border-[#E2E8F0] p-4 flex flex-col gap-3">
+                  <div className="bg-[#F8F9FA] border border-[#E2E8F0] p-6 flex flex-col gap-4">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-extrabold text-[#111111] flex items-center gap-1.5">
+                      <h4 className="text-[16px] font-extrabold text-[#111111] flex items-center gap-2">
                         <UserCheck className="w-4 h-4 text-[#111111]" />
                         탑승 배정 명단 ({assignedAttendees.length}명)
                       </h4>
-                      <span className="text-xs text-[#555555] font-semibold">
+                      <span className="text-[13px] text-[#555555] font-semibold">
                         잔여 좌석:{' '}
                         <strong className="text-[#111111] font-mono tabular-nums">
                           {Math.max(0, (selectedVehicle?.capacity || 0) - assignedAttendees.length)}석
@@ -1102,31 +1102,31 @@ export function VehiclesView({
                     </div>
 
                     {assignedAttendees.length === 0 ? (
-                      <div className="py-6 text-center text-[#555555] text-sm bg-[#FFFFFF] border border-[#E2E8F0]">
+                      <div className="py-6 text-center text-[#555555] text-[15px] bg-[#FFFFFF] border border-[#E2E8F0]">
                         현재 이 차량에 배정된 탑승객이 없습니다.
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                         {assignedAttendees.map((att) => (
                           <div
                             key={att.id}
-                            className="p-3 border border-[#CBD5E1] bg-[#FFFFFF] flex items-center justify-between gap-2"
+                            className="p-3.5 min-h-[54px] border border-[#CBD5E1] bg-[#FFFFFF] flex items-center justify-between gap-2"
                           >
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="text-sm font-extrabold text-[#111111] truncate">
+                                <span className="text-[15px] font-extrabold text-[#111111] truncate">
                                   {att.name}
                                 </span>
                                 <CamouflageText
                                   original={att.role}
-                                  className="text-xs text-[#555555] font-medium shrink-0"
+                                  className="text-[13px] text-[#555555] font-medium shrink-0"
                                 />
                               </div>
-                              <p className="text-xs text-[#555555] truncate mt-0.5">
+                              <p className="text-[13px] text-[#555555] truncate mt-0.5">
                                 {mask(att.organization)} · {mask(att.position)}
                               </p>
                               {att.phone && (
-                                <p className="text-xs text-[#555555] mt-0.5 font-mono tabular-nums">{att.phone}</p>
+                                <p className="text-[13px] text-[#555555] mt-0.5 font-mono tabular-nums">{att.phone}</p>
                               )}
                             </div>
 
@@ -1147,12 +1147,12 @@ export function VehiclesView({
 
                   {/* Operation Notes / Markdown Section */}
                   {selectedVehicle?.notes && (
-                    <div className="bg-[#FFFFFF] border border-[#E2E8F0] p-4 flex flex-col gap-2.5">
-                      <h4 className="text-xs font-extrabold text-[#555555] flex items-center gap-1.5 pb-2 border-b border-[#E2E8F0] uppercase tracking-wider">
+                    <div className="bg-[#FFFFFF] border border-[#E2E8F0] p-6 flex flex-col gap-3">
+                      <h4 className="text-[13px] font-extrabold text-[#555555] flex items-center gap-1.5 pb-2.5 border-b border-[#E2E8F0] uppercase tracking-wider">
                         <Tag className="w-3.5 h-3.5 text-[#111111]" />
                         운행 지침 및 특이사항
                       </h4>
-                      <div className="text-sm text-[#111111]">
+                      <div className="text-[15px] text-[#111111]">
                         <MarkdownContentRenderer
                           content={selectedVehicle.notes}
                           onToggleCheckItem={handleToggleCheckItem}
