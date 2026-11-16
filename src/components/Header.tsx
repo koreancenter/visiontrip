@@ -11,7 +11,6 @@ import {
   RefreshCw,
   FileText,
   FileSpreadsheet,
-  FolderKanban,
   User,
   ShieldCheck,
   UserPlus,
@@ -24,13 +23,14 @@ import {
   X,
   Menu,
   Check,
-  Circle,
   Plus,
   Compass,
+  Shield,
 } from 'lucide-react';
 import { MainTabType, VisionTripProject, UserAccount } from '../types';
 import { ProjectWithStats } from '../services/api';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { useSecurityCamouflage, CamouflageText } from '../context/SecurityCamouflageContext';
 
 interface HeaderProps {
   currentTab: MainTabType;
@@ -58,7 +58,6 @@ interface HeaderProps {
   onOpenIntro?: () => void;
 }
 
-// Helper to shorten project titles by half using an ellipsis
 function getShortenedProjectTitle(name: string): string {
   if (!name) return '';
   const clean = name.replace(/\.\.\.$/, '').trim();
@@ -87,7 +86,6 @@ const LOGISTICS_TABS: { id: MainTabType; label: string; icon: typeof Bed }[] = [
 export function Header({
   currentTab,
   onTabChange,
-  serverStatus,
   onResetData,
   isResetting,
   activeProject,
@@ -104,12 +102,11 @@ export function Header({
   pendingSyncCount = 0,
   onManualSync,
   onSwitchToMobileMode,
-  onRefreshData,
-  isRefreshingData = false,
   onTriggerCreateProject,
   onOpenIntro,
 }: HeaderProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isCamouflage, toggleCamouflage, mask, terms } = useSecurityCamouflage();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const [isLogisticsOpen, setIsLogisticsOpen] = useState(false);
   const [isSystemMenuOpen, setIsSystemMenuOpen] = useState(false);
@@ -123,26 +120,16 @@ export function Header({
   const isLogisticsActive = LOGISTICS_TABS.some((t) => t.id === currentTab);
   const currentLogisticsTab = LOGISTICS_TABS.find((t) => t.id === currentTab);
 
-  // Close dropdowns on outside click or escape
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
-      if (
-        projectDropdownRef.current &&
-        !projectDropdownRef.current.contains(target)
-      ) {
+      if (projectDropdownRef.current && !projectDropdownRef.current.contains(target)) {
         setIsProjectDropdownOpen(false);
       }
-      if (
-        logisticsDropdownRef.current &&
-        !logisticsDropdownRef.current.contains(target)
-      ) {
+      if (logisticsDropdownRef.current && !logisticsDropdownRef.current.contains(target)) {
         setIsLogisticsOpen(false);
       }
-      if (
-        systemMenuRef.current &&
-        !systemMenuRef.current.contains(target)
-      ) {
+      if (systemMenuRef.current && !systemMenuRef.current.contains(target)) {
         setIsSystemMenuOpen(false);
       }
     }
@@ -164,7 +151,6 @@ export function Header({
     };
   }, []);
 
-  // Prevent background scroll when mobile drawer is open
   useEffect(() => {
     if (isMobileDrawerOpen) {
       document.body.style.overflow = 'hidden';
@@ -177,36 +163,38 @@ export function Header({
   }, [isMobileDrawerOpen]);
 
   return (
-    <header className="bg-[#111215]/95 backdrop-blur-md border-b border-[#23262F] sticky top-0 z-40 transition-colors">
-      <div className="max-w-7xl mx-auto px-3 sm:px-5">
-        {/* Unified 48px Header Row */}
-        <div className="flex items-center justify-between h-12 gap-2 sm:gap-4">
-          
+    <header className="bg-[#FFFFFF] border-b-2 border-[#111111] sticky top-0 z-40">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 gap-3 sm:gap-5">
           {/* ZONE 1: Brand & Active Project Selector */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0">
+          <div className="flex items-center gap-3 shrink-0 min-w-0">
             <button
               type="button"
               onClick={() => onTabChange('dashboard')}
-              className="flex items-center gap-2 text-left group cursor-pointer focus:outline-hidden"
-              title="비전트립 ViTA 대시보드로 이동"
-              aria-label="비전트립 ViTA 대시보드로 이동"
+              className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-hidden"
+              title={`${terms.brandName} 대시보드로 이동`}
+              aria-label={`${terms.brandName} 대시보드로 이동`}
             >
-              <div className="w-7 h-7 rounded-md bg-[#1C1E24] text-[#ECEEF2] border border-[#2B2F3A] flex items-center justify-center font-bold text-xs tracking-tight group-hover:border-[#3D4352] transition">
+              <div className="w-8 h-8 bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-extrabold text-sm tracking-tight group-hover:bg-[#FFE600] group-hover:text-[#111111] border border-[#111111] transition">
                 V
               </div>
-              <div className="flex flex-col">
-                <span className="font-bold text-xs tracking-tight text-[#ECEEF2] hidden sm:inline">
-                  비전트립 ViTA
-                </span>
-                <span className="text-[9px] text-[#616773] tracking-tighter hidden sm:inline -mt-0.5">
-                  Vision Trip Assistant
-                </span>
+              <div className="hidden sm:flex flex-col min-w-0">
+                <CamouflageText
+                  original="비전트립 ViTA"
+                  camouflaged="문화교류 ViTA"
+                  className="font-extrabold text-sm tracking-tight text-[#111111] leading-tight"
+                />
+                <CamouflageText
+                  original="Vision Trip Assistant"
+                  camouflaged="Global Camp Assistant"
+                  className="text-[11px] text-[#555555] font-medium tracking-tight leading-none mt-0.5"
+                />
               </div>
             </button>
 
-            {/* Inline Project Switcher Pill & Instant Dropdown */}
+            {/* Inline Project Switcher */}
             {activeProject ? (
-              <div className="relative" ref={projectDropdownRef}>
+              <div className="relative min-w-0" ref={projectDropdownRef}>
                 <button
                   type="button"
                   id="open-project-selector-header-btn"
@@ -217,26 +205,30 @@ export function Header({
                       onOpenProjectSelector();
                     }
                   }}
-                  className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#16181D] hover:bg-[#1C1E24] border border-[#23262F] hover:border-[#2D313D] transition text-left cursor-pointer max-w-[150px] sm:max-w-[240px] truncate"
-                  title={`활성 프로젝트: ${activeProject.name} (클릭하여 사역 전환 및 대시보드 보기)`}
-                  aria-label={`활성 프로젝트: ${activeProject.name} (클릭하여 사역 전환 및 대시보드 보기)`}
+                  className="flex items-center gap-2 px-3 py-1.5 bg-[#F8F9FA] hover:bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#111111] transition text-left cursor-pointer max-w-[160px] sm:max-w-[260px] truncate min-w-0"
+                  title={`활성 프로젝트: ${mask(activeProject.name)} (클릭하여 프로젝트 전환 및 대시보드 보기)`}
+                  aria-label={`활성 프로젝트: ${mask(activeProject.name)} (클릭하여 프로젝트 전환 및 대시보드 보기)`}
                   aria-expanded={isProjectDropdownOpen}
                 >
-                  <span className="font-medium text-xs text-[#ECEEF2] truncate">
-                    {activeProject.name}
+                  <span className="font-bold text-[13px] text-[#111111] truncate min-w-0">
+                    {mask(activeProject.name)}
                   </span>
                   {activeProject.country && (
-                    <span className="hidden lg:inline px-1 py-0.2 rounded text-[10px] font-medium bg-[#1F222A] text-[#9BA1AE] border border-[#2B2F3A] shrink-0">
-                      {activeProject.country}
+                    <span className="hidden lg:inline px-1.5 py-0.5 text-[11px] font-bold bg-[#5BC2E7] text-[#111111] shrink-0">
+                      {mask(activeProject.country)}
                     </span>
                   )}
-                  <ChevronDown className={`w-3 h-3 text-[#616773] shrink-0 transition-transform ${isProjectDropdownOpen ? 'rotate-180 text-[#ECEEF2]' : ''}`} />
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#111111] shrink-0 transition-transform ${
+                      isProjectDropdownOpen ? 'rotate-180' : ''
+                    }`}
+                  />
                 </button>
 
-                {/* Instant Project Selector Popover Dropdown (Refined Minimalist Luxury) */}
+                {/* Project Dropdown */}
                 {isProjectDropdownOpen && (
-                  <div className="absolute top-full left-0 mt-1.5 w-52 sm:w-56 rounded-xl bg-[#14161C]/98 backdrop-blur-xl border border-[#2F3442] ring-1 ring-white/[0.08] shadow-[0_12px_32px_rgba(0,0,0,0.7),0_2px_8px_rgba(0,0,0,0.5)] p-1 z-50 animate-in fade-in zoom-in-95 duration-100">
-                    <div className="max-h-60 overflow-y-auto space-y-0.5 custom-scrollbar">
+                  <div className="absolute top-full left-0 mt-1.5 w-60 sm:w-64 bg-[#FFFFFF] border-2 border-[#111111] p-1.5 z-50">
+                    <div className="max-h-64 overflow-y-auto space-y-1 custom-scrollbar">
                       {projects.map((proj) => {
                         const isActive = proj.id === activeProject.id;
                         return (
@@ -250,21 +242,16 @@ export function Header({
                               onTabChange('dashboard');
                               setIsProjectDropdownOpen(false);
                             }}
-                            className={`w-full text-left px-2.5 py-2 rounded-lg transition cursor-pointer flex items-center justify-between gap-2 ${
+                            className={`w-full text-left px-3 py-2 transition cursor-pointer flex items-center justify-between gap-2 ${
                               isActive
-                                ? 'bg-[#1E222C] text-[#ECEEF2] font-medium border border-[#3A4154]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                                : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.05] border border-transparent'
+                                ? 'bg-[#111111] text-[#FFFFFF] font-bold'
+                                : 'text-[#111111] hover:bg-[#F8F9FA]'
                             }`}
                           >
-                            <span
-                              className="text-xs truncate font-medium flex-1 tracking-tight"
-                              title={proj.name}
-                            >
-                              {getShortenedProjectTitle(proj.name)}
+                            <span className="text-[13px] truncate flex-1 tracking-tight" title={mask(proj.name)}>
+                              {getShortenedProjectTitle(mask(proj.name))}
                             </span>
-                            {isActive && (
-                              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                            )}
+                            {isActive && <Check className="w-4 h-4 text-[#FFE600] shrink-0" />}
                           </button>
                         );
                       })}
@@ -275,9 +262,9 @@ export function Header({
             ) : null}
           </div>
 
-          {/* ZONE 2 (Desktop): Main Semantic Navigation Tabs + Fast Action Group */}
-          <div className="hidden md:flex items-center gap-2">
-            <nav className="flex items-center space-x-1" aria-label="메인 사역 탭">
+          {/* ZONE 2 (Desktop): Main Semantic Navigation Tabs */}
+          <div className="hidden md:flex items-center gap-1.5">
+            <nav className="flex items-center gap-1" aria-label={mask('메인 사역 탭')}>
               {CORE_TABS.map((tab) => {
                 const isActive = currentTab === tab.id;
                 return (
@@ -285,13 +272,13 @@ export function Header({
                     key={tab.id}
                     id={`tab-button-${tab.id}`}
                     onClick={() => onTabChange(tab.id)}
-                    className={`py-1 px-2.5 text-xs rounded-md transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                    className={`py-1.5 px-3 text-[13px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 border ${
                       isActive
-                        ? 'text-[#ECEEF2] bg-[#22252E] border border-[#333744] font-medium'
-                        : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04]'
+                        ? 'bg-[#111111] text-[#FFFFFF] border-[#111111] font-bold'
+                        : 'bg-transparent text-[#111111] border-transparent hover:bg-[#F8F9FA] hover:border-[#E2E8F0] font-semibold'
                     }`}
                   >
-                    <span>{tab.label}</span>
+                    <span>{mask(tab.label)}</span>
                   </button>
                 );
               })}
@@ -301,33 +288,30 @@ export function Header({
                 <button
                   type="button"
                   onClick={() => setIsLogisticsOpen((prev) => !prev)}
-                  className={`py-1 px-2.5 text-xs rounded-md transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                  className={`py-1.5 px-3 text-[13px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 border ${
                     isLogisticsActive
-                      ? 'text-[#ECEEF2] bg-[#22252E] border border-[#333744] font-medium'
-                      : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04]'
+                      ? 'bg-[#5BC2E7] text-[#111111] border-[#111111] font-bold'
+                      : 'bg-transparent text-[#111111] border-transparent hover:bg-[#F8F9FA] hover:border-[#E2E8F0] font-semibold'
                   }`}
-                  title="현장 물류 및 지원 (숙소, 차량, 사역지, 협력선교사, 준비과제)"
+                  title={mask('현장 물류 및 지원 (숙소, 차량, 사역지, 협력선교사, 준비과제)')}
                   aria-expanded={isLogisticsOpen}
                   aria-haspopup="true"
                 >
-                  <span>현장 지원</span>
+                  <span>{mask('현장 지원')}</span>
                   {isLogisticsActive && currentLogisticsTab && (
-                    <span className="text-[10px] text-[#9BA1AE] font-normal">
-                      · {currentLogisticsTab.label}
-                    </span>
+                    <span className="text-xs font-bold">· {mask(currentLogisticsTab.label)}</span>
                   )}
                   <ChevronDown
-                    className={`w-3 h-3 text-[#616773] transition-transform duration-150 ${
-                      isLogisticsOpen ? 'rotate-180 text-[#ECEEF2]' : ''
+                    className={`w-3.5 h-3.5 text-[#111111] transition-transform duration-150 ${
+                      isLogisticsOpen ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
 
-                {/* Logistics Dropdown Panel */}
                 {isLogisticsOpen && (
-                  <div className="absolute top-full left-0 mt-1.5 w-44 rounded-lg bg-[#16181D] border border-[#2B2F3A] shadow-xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
-                    <div className="px-2.5 py-1 text-[10px] font-semibold text-[#616773] uppercase tracking-wider">
-                      현장 지원 및 물류
+                  <div className="absolute top-full left-0 mt-1.5 w-48 bg-[#FFFFFF] border-2 border-[#111111] py-1.5 z-50">
+                    <div className="px-3 py-1 text-[11px] font-bold text-[#555555] uppercase tracking-wider border-b border-[#E2E8F0] mb-1">
+                      {mask('현장 지원 및 물류')}
                     </div>
                     {LOGISTICS_TABS.map((tab) => {
                       const isActive = currentTab === tab.id;
@@ -341,17 +325,17 @@ export function Header({
                             onTabChange(tab.id);
                             setIsLogisticsOpen(false);
                           }}
-                          className={`w-full px-2.5 py-1.5 text-left text-xs flex items-center justify-between transition cursor-pointer ${
+                          className={`w-full px-3 py-2 text-left text-[13px] flex items-center justify-between transition cursor-pointer ${
                             isActive
-                              ? 'text-[#ECEEF2] bg-[#222631] font-medium'
-                              : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04]'
+                              ? 'bg-[#111111] text-[#FFFFFF] font-bold'
+                              : 'text-[#111111] hover:bg-[#F8F9FA] font-medium'
                           }`}
                         >
                           <div className="flex items-center gap-2">
-                            <Icon className="w-3.5 h-3.5 text-[#616773]" />
-                            <span>{tab.label}</span>
+                            <Icon className={`w-4 h-4 ${isActive ? 'text-[#FFE600]' : 'text-[#555555]'}`} />
+                            <span>{mask(tab.label)}</span>
                           </div>
-                          {isActive && <Check className="w-3 h-3 text-[#ECEEF2]" />}
+                          {isActive && <Check className="w-3.5 h-3.5 text-[#FFE600]" />}
                         </button>
                       );
                     })}
@@ -361,16 +345,41 @@ export function Header({
             </nav>
           </div>
 
-          {/* ZONE 3: Right Controls (Sync & Single Unified Menu Button) */}
+          {/* ZONE 3: Right Controls (Strictly Icon-Only Buttons per RULE[AGENTS_md]) */}
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Discreet Network & Sync Pill (Icon-Only per RULE[AGENTS_md]) */}
+            {/* Security Camouflage Mode Toggle */}
+            <button
+              type="button"
+              id="header-camouflage-toggle-btn"
+              onClick={toggleCamouflage}
+              className={`w-8 h-8 transition cursor-pointer flex items-center justify-center border ${
+                isCamouflage
+                  ? 'bg-[#FFE600] text-[#111111] border-[#111111]'
+                  : 'bg-[#FFFFFF] text-[#111111] border-[#E2E8F0] hover:border-[#111111] hover:bg-[#F8F9FA]'
+              }`}
+              title={
+                isCamouflage
+                  ? '보안 모드 활성화됨 (대외용어 마스킹 중) - 클릭하여 일반 모드로 전환 (단축키: Alt+C)'
+                  : '보안 모드 비활성화 - 클릭하여 민감 선교 용어 마스킹 활성화 (단축키: Alt+C)'
+              }
+              aria-label={
+                isCamouflage
+                  ? '보안 모드 활성화됨 (클릭하여 일반 모드로 전환)'
+                  : '보안 모드 활성화 (민감 용어 마스킹)'
+              }
+              aria-pressed={isCamouflage}
+            >
+              <Shield className="w-4 h-4" />
+            </button>
+
+            {/* Network & Sync (Icon-Only) */}
             {onManualSync && (
               <button
                 type="button"
                 id="manual-offline-sync-btn"
                 onClick={onManualSync}
                 disabled={isSyncing || (!isOnline && pendingSyncCount === 0)}
-                className="relative w-7 h-7 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#16181D] hover:bg-[#1F2229] border border-[#23262F] transition cursor-pointer disabled:opacity-40 flex items-center justify-center"
+                className="relative w-8 h-8 text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer disabled:opacity-40 flex items-center justify-center"
                 title={
                   isSyncing
                     ? '서버와 데이터 동기화 진행 중...'
@@ -388,33 +397,30 @@ export function Header({
                     : '온라인 실시간 연동 완료'
                 }
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin text-[#ECEEF2]' : ''}`} />
-                {/* Subtle Status Dot */}
+                <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin text-[#111111]' : ''}`} />
                 <span
-                  className={`absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full ${
-                    !isOnline ? 'bg-amber-500' : isSyncing ? 'bg-blue-400' : 'bg-emerald-500'
+                  className={`absolute bottom-1 right-1 w-2 h-2 rounded-full border border-white ${
+                    !isOnline ? 'bg-[#DD6B20]' : isSyncing ? 'bg-[#3182CE]' : 'bg-[#38A169]'
                   }`}
                 />
                 {pendingSyncCount > 0 && (
-                  <span
-                    className="absolute -top-1 -right-1 min-w-[12px] h-[12px] px-0.5 rounded-full bg-[#2B2F3A] text-[#ECEEF2] border border-[#3E4452] font-bold text-[8px] flex items-center justify-center"
-                  >
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#E53E3E] text-[#FFFFFF] font-bold text-[10px] flex items-center justify-center">
                     {pendingSyncCount > 9 ? '9+' : pendingSyncCount}
                   </span>
                 )}
               </button>
             )}
 
-            {/* DESKTOP: Single Unified System & Account Dropdown Trigger */}
+            {/* DESKTOP: Single Unified System & Account Dropdown Trigger (Icon-Only) */}
             <div className="hidden md:block relative" ref={systemMenuRef}>
               <button
                 type="button"
                 id="header-system-menu-btn"
                 onClick={() => setIsSystemMenuOpen((prev) => !prev)}
-                className={`w-7 h-7 rounded-md transition cursor-pointer flex items-center justify-center border ${
+                className={`w-8 h-8 transition cursor-pointer flex items-center justify-center border ${
                   isSystemMenuOpen
-                    ? 'bg-[#23262F] text-[#ECEEF2] border-[#3D4352]'
-                    : 'bg-[#16181D] text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#1F2229] border-[#23262F]'
+                    ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                    : 'bg-[#FFFFFF] text-[#111111] border-[#E2E8F0] hover:border-[#111111] hover:bg-[#F8F9FA]'
                 }`}
                 title="시스템 관리 및 계정 메뉴"
                 aria-label="시스템 관리 및 계정 메뉴"
@@ -422,36 +428,36 @@ export function Header({
                 aria-haspopup="true"
               >
                 {currentUser ? (
-                  <div className="w-5 h-5 rounded-full bg-[#23262F] text-[#ECEEF2] font-semibold text-[10px] flex items-center justify-center">
+                  <div
+                    className={`w-5 h-5 rounded-full font-bold text-[11px] flex items-center justify-center ${
+                      isSystemMenuOpen ? 'bg-[#FFE600] text-[#111111]' : 'bg-[#111111] text-[#FFFFFF]'
+                    }`}
+                  >
                     {currentUser.name.slice(0, 1)}
                   </div>
                 ) : (
-                  <User className="w-3.5 h-3.5" />
+                  <User className="w-4 h-4" />
                 )}
               </button>
 
-              {/* Desktop System & Account Dropdown Popover */}
               {isSystemMenuOpen && (
-                <div className="absolute top-full right-0 mt-1.5 w-64 rounded-xl bg-[#16181D] border border-[#2B2F3A] shadow-2xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
-                  {/* User Profile Card */}
+                <div className="absolute top-full right-0 mt-1.5 w-68 bg-[#FFFFFF] border-2 border-[#111111] py-2 z-50">
                   {currentUser ? (
-                    <div className="px-3 py-2 border-b border-[#23262F] mb-1">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-6 h-6 rounded-full bg-[#23262F] text-[#ECEEF2] font-semibold text-xs flex items-center justify-center shrink-0">
+                    <div className="px-3.5 py-2.5 border-b border-[#E2E8F0] mb-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-7 h-7 rounded-full bg-[#111111] text-[#FFFFFF] font-bold text-xs flex items-center justify-center shrink-0">
                             {currentUser.name.slice(0, 1)}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-semibold text-xs text-[#ECEEF2] truncate">
-                              {currentUser.name}
-                            </p>
-                            <p className="text-[10px] text-[#616773] truncate">
+                            <p className="font-bold text-[13px] text-[#111111] truncate">{currentUser.name}</p>
+                            <p className="text-xs text-[#555555] truncate">
                               {currentUser.role || (currentUser.isSuperAdmin ? '최고 관리자' : '팀원')}
                             </p>
                           </div>
                         </div>
                         {currentUser.isSuperAdmin && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-medium bg-[#1F222A] text-[#9BA1AE] border border-[#2B2F3A]">
+                          <span className="px-1.5 py-0.5 text-[10px] font-bold bg-[#FFE600] text-[#111111] border border-[#111111]">
                             ADMIN
                           </span>
                         )}
@@ -459,14 +465,14 @@ export function Header({
                     </div>
                   ) : (
                     onOpenLogin && (
-                      <div className="px-3 py-2 border-b border-[#23262F] mb-1">
+                      <div className="px-3.5 py-2.5 border-b border-[#E2E8F0] mb-1">
                         <button
                           type="button"
                           onClick={() => {
                             onOpenLogin();
                             setIsSystemMenuOpen(false);
                           }}
-                          className="w-full py-1.5 text-center text-xs font-medium text-[#ECEEF2] bg-[#22252E] hover:bg-[#2B2F3A] rounded border border-[#333744] transition cursor-pointer"
+                          className="w-full py-2 text-center text-[13px] font-bold text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer"
                         >
                           팀원 로그인
                         </button>
@@ -474,9 +480,8 @@ export function Header({
                     )
                   )}
 
-                  {/* Group: 새로 만들기 (새 비전트립 프로젝트) */}
                   {onTriggerCreateProject && (
-                    <div className="px-1 py-1 border-b border-[#23262F]">
+                    <div className="px-1.5 py-1 border-b border-[#E2E8F0]">
                       <button
                         type="button"
                         id="menu-create-project-btn"
@@ -484,20 +489,19 @@ export function Header({
                           setIsSystemMenuOpen(false);
                           onTriggerCreateProject();
                         }}
-                        className="w-full px-2.5 py-1.5 text-left text-xs font-semibold text-[#ECEEF2] hover:bg-white/[0.04] rounded flex items-center justify-between transition cursor-pointer group"
+                        className="w-full px-2.5 py-2 text-left text-[13px] font-bold text-[#111111] hover:bg-[#FFE600] flex items-center justify-between transition cursor-pointer"
                       >
                         <div className="flex items-center gap-2.5">
-                          <Plus className="w-3.5 h-3.5 text-[#ECEEF2]" />
+                          <Plus className="w-4 h-4 text-[#111111]" />
                           <span>새로 만들기</span>
                         </div>
-                        <span className="text-[10px] text-[#9BA1AE] font-mono group-hover:text-[#ECEEF2]">새 프로젝트</span>
+                        <span className="text-xs text-[#555555] font-mono">새 프로젝트</span>
                       </button>
                     </div>
                   )}
 
-                  {/* Group: 사역 유틸리티 */}
-                  <div className="px-1 py-1">
-                    <div className="px-2.5 py-0.5 text-[9px] font-semibold text-[#616773] uppercase tracking-wider">
+                  <div className="px-1.5 py-1.5">
+                    <div className="px-2.5 py-1 text-[11px] font-bold text-[#555555] uppercase tracking-wider">
                       사역 도구
                     </div>
                     {onOpenIntro && (
@@ -508,9 +512,9 @@ export function Header({
                           onOpenIntro();
                           setIsSystemMenuOpen(false);
                         }}
-                        className="w-full px-2.5 py-1.5 text-left text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] rounded flex items-center gap-2.5 transition cursor-pointer"
+                        className="w-full px-2.5 py-2 text-left text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                       >
-                        <Compass className="w-3.5 h-3.5 text-indigo-400" />
+                        <Compass className="w-4 h-4 text-[#3182CE]" />
                         <span>비전트립 ViTA 소개 및 안내</span>
                       </button>
                     )}
@@ -522,9 +526,9 @@ export function Header({
                           onSwitchToMobileMode();
                           setIsSystemMenuOpen(false);
                         }}
-                        className="w-full px-2.5 py-1.5 text-left text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] rounded flex items-center gap-2.5 transition cursor-pointer"
+                        className="w-full px-2.5 py-2 text-left text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                       >
-                        <Smartphone className="w-3.5 h-3.5 text-[#616773]" />
+                        <Smartphone className="w-4 h-4 text-[#555555]" />
                         <span>모바일 팀원 컨시어지 뷰</span>
                       </button>
                     )}
@@ -537,19 +541,44 @@ export function Header({
                           if (isIOS) setShowIOSGuide(true);
                           else install();
                         }}
-                        className="w-full px-2.5 py-1.5 text-left text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] rounded flex items-center gap-2.5 transition cursor-pointer"
+                        className="w-full px-2.5 py-2 text-left text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                       >
-                        <Download className="w-3.5 h-3.5 text-[#616773]" />
+                        <Download className="w-4 h-4 text-[#555555]" />
                         <span>홈 화면에 앱 설치 (PWA)</span>
                       </button>
                     )}
                   </div>
 
-                  {/* Group: 관리자 및 시스템 설정 */}
-                  <div className="px-1 py-1 border-t border-[#23262F]">
-                    <div className="px-2.5 py-0.5 text-[9px] font-semibold text-[#616773] uppercase tracking-wider">
+                  <div className="px-1.5 py-1.5 border-t border-[#E2E8F0]">
+                    <div className="px-2.5 py-1 text-[11px] font-bold text-[#555555] uppercase tracking-wider">
                       시스템 관리
                     </div>
+                    <button
+                      type="button"
+                      id="menu-camouflage-toggle-btn"
+                      onClick={() => {
+                        toggleCamouflage();
+                        setIsSystemMenuOpen(false);
+                      }}
+                      className="w-full px-2.5 py-2 text-left text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center justify-between transition cursor-pointer font-medium"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Shield className={`w-4 h-4 ${isCamouflage ? 'text-[#DD6B20]' : 'text-[#555555]'}`} />
+                        <span>보안 모드 (용어 마스킹)</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`text-[11px] px-1.5 py-0.5 font-bold border ${
+                            isCamouflage
+                              ? 'bg-[#FFE600] text-[#111111] border-[#111111]'
+                              : 'bg-[#F8F9FA] text-[#555555] border-[#E2E8F0]'
+                          }`}
+                        >
+                          {isCamouflage ? 'ON' : 'OFF'}
+                        </span>
+                        <span className="text-[11px] text-[#555555] font-mono hidden sm:inline">Alt+C</span>
+                      </div>
+                    </button>
                     {currentUser?.isSuperAdmin && onOpenPermissionsManage && (
                       <button
                         type="button"
@@ -558,9 +587,9 @@ export function Header({
                           onOpenPermissionsManage();
                           setIsSystemMenuOpen(false);
                         }}
-                        className="w-full px-2.5 py-1.5 text-left text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] rounded flex items-center gap-2.5 transition cursor-pointer"
+                        className="w-full px-2.5 py-2 text-left text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                       >
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#616773]" />
+                        <ShieldCheck className="w-4 h-4 text-[#555555]" />
                         <span>팀원별 권한 관리</span>
                       </button>
                     )}
@@ -572,9 +601,9 @@ export function Header({
                           onOpenSuperAdminRegister();
                           setIsSystemMenuOpen(false);
                         }}
-                        className="w-full px-2.5 py-1.5 text-left text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] rounded flex items-center gap-2.5 transition cursor-pointer"
+                        className="w-full px-2.5 py-2 text-left text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                       >
-                        <UserPlus className="w-3.5 h-3.5 text-[#616773]" />
+                        <UserPlus className="w-4 h-4 text-[#555555]" />
                         <span>최고 관리자 등록/설정</span>
                       </button>
                     )}
@@ -586,16 +615,15 @@ export function Header({
                         onResetData();
                       }}
                       disabled={isResetting}
-                      className="w-full px-2.5 py-1.5 text-left text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] rounded flex items-center gap-2.5 transition cursor-pointer disabled:opacity-30"
+                      className="w-full px-2.5 py-2 text-left text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer disabled:opacity-30 font-medium"
                     >
-                      <RotateCcw className={`w-3.5 h-3.5 text-[#616773] ${isResetting ? 'animate-spin' : ''}`} />
+                      <RotateCcw className={`w-4 h-4 text-[#555555] ${isResetting ? 'animate-spin' : ''}`} />
                       <span>초기 샘플 데이터 복원</span>
                     </button>
                   </div>
 
-                  {/* Group: 계정 전환 및 로그아웃 */}
                   {(onOpenLogin || onLogout) && (
-                    <div className="px-1 py-1 border-t border-[#23262F]">
+                    <div className="px-1.5 py-1.5 border-t border-[#E2E8F0]">
                       {onOpenLogin && (
                         <button
                           type="button"
@@ -604,9 +632,9 @@ export function Header({
                             onOpenLogin();
                             setIsSystemMenuOpen(false);
                           }}
-                          className="w-full px-2.5 py-1.5 text-left text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] rounded flex items-center gap-2.5 transition cursor-pointer"
+                          className="w-full px-2.5 py-2 text-left text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                         >
-                          <LogIn className="w-3.5 h-3.5 text-[#616773]" />
+                          <LogIn className="w-4 h-4 text-[#555555]" />
                           <span>계정 전환</span>
                         </button>
                       )}
@@ -618,9 +646,9 @@ export function Header({
                             onLogout();
                             setIsSystemMenuOpen(false);
                           }}
-                          className="w-full px-2.5 py-1.5 text-left text-xs text-[#616773] hover:text-red-400 hover:bg-red-500/10 rounded flex items-center gap-2.5 transition cursor-pointer"
+                          className="w-full px-2.5 py-2 text-left text-[13px] text-[#E53E3E] hover:bg-[#FEF2F2] flex items-center gap-2.5 transition cursor-pointer font-semibold"
                         >
-                          <LogOut className="w-3.5 h-3.5" />
+                          <LogOut className="w-4 h-4" />
                           <span>로그아웃</span>
                         </button>
                       )}
@@ -635,7 +663,7 @@ export function Header({
               type="button"
               id="mobile-hamburger-btn"
               onClick={() => setIsMobileDrawerOpen(true)}
-              className="md:hidden w-7 h-7 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#16181D] hover:bg-[#1F2229] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+              className="md:hidden w-8 h-8 text-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#111111] transition cursor-pointer flex items-center justify-center"
               title="전체 사역 및 시스템 메뉴 열기"
               aria-label="전체 사역 및 시스템 메뉴 열기"
             >
@@ -647,37 +675,33 @@ export function Header({
 
       {/* MOBILE SLIDE-OUT DRAWER (SHEET) */}
       {isMobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 md:hidden animate-in fade-in duration-200">
-          {/* Backdrop */}
+        <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-black/45 transition-opacity"
             onClick={() => setIsMobileDrawerOpen(false)}
             aria-hidden="true"
           />
 
-          {/* Drawer Surface */}
-          <div className="fixed right-0 top-0 bottom-0 w-[290px] sm:w-[320px] bg-[#14161B] border-l border-[#23262F] shadow-2xl flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-200">
-            {/* Drawer Header */}
+          <div className="fixed right-0 top-0 bottom-0 w-[300px] sm:w-[330px] bg-[#FFFFFF] border-l-2 border-[#111111] flex flex-col justify-between overflow-y-auto">
             <div>
-              <div className="flex items-center justify-between p-4 border-b border-[#23262F]">
+              <div className="flex items-center justify-between p-4 border-b-2 border-[#111111]">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-md bg-[#1C1E24] text-[#ECEEF2] border border-[#2B2F3A] flex items-center justify-center font-bold text-xs">
+                  <div className="w-8 h-8 bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-bold text-xs">
                     V
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-xs text-[#ECEEF2] truncate">
-                      {currentUser?.name || '비전트립 ViTA'}
+                    <p className="font-bold text-sm text-[#111111] truncate">
+                      {currentUser?.name || terms.brandName}
                     </p>
-                    <p className="text-[10px] text-[#616773] truncate">
+                    <p className="text-xs text-[#555555] truncate">
                       {currentUser?.role || (currentUser?.isSuperAdmin ? '최고 관리자' : '게스트 모드')}
                     </p>
                   </div>
                 </div>
-                {/* Close Button (Icon-Only per RULE[AGENTS_md]) */}
                 <button
                   type="button"
                   onClick={() => setIsMobileDrawerOpen(false)}
-                  className="w-7 h-7 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] transition cursor-pointer flex items-center justify-center"
+                  className="w-8 h-8 text-[#111111] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
                   title="메뉴 닫기"
                   aria-label="메뉴 닫기"
                 >
@@ -685,10 +709,9 @@ export function Header({
                 </button>
               </div>
 
-              {/* Active Project Switcher Section */}
               {activeProject && (
-                <div className="p-3 border-b border-[#23262F] bg-[#111215]">
-                  <p className="text-[10px] text-[#616773] font-medium mb-1">현재 활성 프로젝트</p>
+                <div className="p-3.5 border-b border-[#E2E8F0] bg-[#F8F9FA]">
+                  <p className="text-[11px] text-[#555555] font-bold mb-1.5">현재 활성 프로젝트</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -696,40 +719,38 @@ export function Header({
                       onTabChange('dashboard');
                       if (onOpenProjectSelector) onOpenProjectSelector();
                     }}
-                    className="w-full text-left p-2 rounded-lg bg-[#16181D] hover:bg-[#1C1E24] border border-[#23262F] flex items-center justify-between text-xs transition cursor-pointer"
+                    className="w-full text-left p-2.5 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#111111] flex items-center justify-between text-[13px] transition cursor-pointer"
                   >
                     <div className="truncate pr-2">
-                      <p className="font-medium text-[#ECEEF2] truncate">{activeProject.name}</p>
+                      <p className="font-bold text-[#111111] truncate">{mask(activeProject.name)}</p>
                       {activeProject.country && (
-                        <p className="text-[10px] text-[#9BA1AE]">{activeProject.country}</p>
+                        <p className="text-xs text-[#555555]">{mask(activeProject.country)}</p>
                       )}
                     </div>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#616773] shrink-0" />
+                    <ChevronDown className="w-4 h-4 text-[#111111] shrink-0" />
                   </button>
                 </div>
               )}
 
-              {/* Mobile Fast Action: 새 프로젝트 등록 */}
-              <div className="p-3 border-b border-[#23262F] bg-[#16181D]/60 flex items-center justify-between">
-                <span className="text-xs text-[#9BA1AE] font-medium">새 비전트립 프로젝트</span>
+              <div className="p-3.5 border-b border-[#E2E8F0] bg-[#FFFFFF] flex items-center justify-between">
+                <span className="text-[13px] text-[#111111] font-bold">{mask('새 비전트립 프로젝트')}</span>
                 <button
                   type="button"
                   onClick={() => {
                     setIsMobileDrawerOpen(false);
                     onTriggerCreateProject?.();
                   }}
-                  className="w-7 h-7 rounded-md text-[#ECEEF2] bg-[#22252E] hover:bg-[#2B2F3A] border border-[#333744] transition cursor-pointer flex items-center justify-center shrink-0"
+                  className="w-8 h-8 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
                   title="새로 만들기"
                   aria-label="새로 만들기"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Nav Section 1: 주요 사역 탭 */}
-              <div className="p-3 border-b border-[#23262F]">
-                <div className="px-1 mb-2 text-[10px] font-semibold text-[#616773] uppercase tracking-wider">
-                  주요 사역 메뉴
+              <div className="p-3.5 border-b border-[#E2E8F0]">
+                <div className="px-1 mb-2 text-[11px] font-bold text-[#555555] uppercase tracking-wider">
+                  {mask('주요 사역 메뉴')}
                 </div>
                 <div className="space-y-1">
                   {CORE_TABS.map((tab) => {
@@ -743,27 +764,26 @@ export function Header({
                           onTabChange(tab.id);
                           setIsMobileDrawerOpen(false);
                         }}
-                        className={`w-full px-3 py-2 rounded-lg text-xs flex items-center justify-between transition cursor-pointer ${
+                        className={`w-full px-3 py-2 text-[13px] flex items-center justify-between transition cursor-pointer ${
                           isActive
-                            ? 'text-[#ECEEF2] bg-[#22252E] font-medium border border-[#333744]'
-                            : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04]'
+                            ? 'bg-[#111111] text-[#FFFFFF] font-bold'
+                            : 'text-[#111111] hover:bg-[#F8F9FA] font-medium'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <Icon className="w-4 h-4 text-[#616773]" />
-                          <span>{tab.label}</span>
+                          <Icon className={`w-4 h-4 ${isActive ? 'text-[#FFE600]' : 'text-[#555555]'}`} />
+                          <span>{mask(tab.label)}</span>
                         </div>
-                        {isActive && <Check className="w-3.5 h-3.5 text-[#ECEEF2]" />}
+                        {isActive && <Check className="w-4 h-4 text-[#FFE600]" />}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Nav Section 2: 현장 지원 및 물류 */}
-              <div className="p-3 border-b border-[#23262F]">
-                <div className="px-1 mb-2 text-[10px] font-semibold text-[#616773] uppercase tracking-wider">
-                  현장 지원 및 물류
+              <div className="p-3.5 border-b border-[#E2E8F0]">
+                <div className="px-1 mb-2 text-[11px] font-bold text-[#555555] uppercase tracking-wider">
+                  {mask('현장 지원 및 물류')}
                 </div>
                 <div className="space-y-1">
                   {LOGISTICS_TABS.map((tab) => {
@@ -777,29 +797,47 @@ export function Header({
                           onTabChange(tab.id);
                           setIsMobileDrawerOpen(false);
                         }}
-                        className={`w-full px-3 py-1.5 rounded-lg text-xs flex items-center justify-between transition cursor-pointer ${
+                        className={`w-full px-3 py-2 text-[13px] flex items-center justify-between transition cursor-pointer ${
                           isActive
-                            ? 'text-[#ECEEF2] bg-[#22252E] font-medium border border-[#333744]'
-                            : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04]'
+                            ? 'bg-[#5BC2E7] text-[#111111] font-bold border border-[#111111]'
+                            : 'text-[#111111] hover:bg-[#F8F9FA] font-medium'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <Icon className="w-3.5 h-3.5 text-[#616773]" />
-                          <span>{tab.label}</span>
+                          <Icon className="w-4 h-4 text-[#111111]" />
+                          <span>{mask(tab.label)}</span>
                         </div>
-                        {isActive && <Check className="w-3.5 h-3.5 text-[#ECEEF2]" />}
+                        {isActive && <Check className="w-4 h-4 text-[#111111]" />}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Nav Section 3: 시스템 및 관리 도구 */}
-              <div className="p-3">
-                <div className="px-1 mb-2 text-[10px] font-semibold text-[#616773] uppercase tracking-wider">
+              <div className="p-3.5">
+                <div className="px-1 mb-2 text-[11px] font-bold text-[#555555] uppercase tracking-wider">
                   시스템 도구
                 </div>
                 <div className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleCamouflage()}
+                    className="w-full px-3 py-2 text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center justify-between transition cursor-pointer font-medium"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Shield className={`w-4 h-4 ${isCamouflage ? 'text-[#DD6B20]' : 'text-[#555555]'}`} />
+                      <span>보안 모드 (용어 마스킹)</span>
+                    </div>
+                    <span
+                      className={`text-[11px] px-1.5 py-0.5 font-bold border ${
+                        isCamouflage
+                          ? 'bg-[#FFE600] text-[#111111] border-[#111111]'
+                          : 'bg-[#F8F9FA] text-[#555555] border-[#E2E8F0]'
+                      }`}
+                    >
+                      {isCamouflage ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
                   {onSwitchToMobileMode && (
                     <button
                       type="button"
@@ -807,9 +845,9 @@ export function Header({
                         setIsMobileDrawerOpen(false);
                         onSwitchToMobileMode();
                       }}
-                      className="w-full px-3 py-1.5 rounded-lg text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] flex items-center gap-2.5 transition cursor-pointer"
+                      className="w-full px-3 py-2 text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                     >
-                      <Smartphone className="w-3.5 h-3.5 text-[#616773]" />
+                      <Smartphone className="w-4 h-4 text-[#555555]" />
                       <span>모바일 팀원 컨시어지 뷰</span>
                     </button>
                   )}
@@ -822,9 +860,9 @@ export function Header({
                         if (isIOS) setShowIOSGuide(true);
                         else install();
                       }}
-                      className="w-full px-3 py-1.5 rounded-lg text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] flex items-center gap-2.5 transition cursor-pointer"
+                      className="w-full px-3 py-2 text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#616773]" />
+                      <Download className="w-4 h-4 text-[#555555]" />
                       <span>홈 화면에 앱 설치 (PWA)</span>
                     </button>
                   )}
@@ -836,10 +874,10 @@ export function Header({
                         setIsMobileDrawerOpen(false);
                         onOpenPermissionsManage();
                       }}
-                      className="w-full px-3 py-1.5 rounded-lg text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] flex items-center gap-2.5 transition cursor-pointer"
+                      className="w-full px-3 py-2 text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                     >
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#616773]" />
-                      <span>팀원 권한 관리</span>
+                      <ShieldCheck className="w-4 h-4 text-[#555555]" />
+                      <span>팀원별 권한 관리</span>
                     </button>
                   )}
 
@@ -850,24 +888,10 @@ export function Header({
                         setIsMobileDrawerOpen(false);
                         onOpenSuperAdminRegister();
                       }}
-                      className="w-full px-3 py-1.5 rounded-lg text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] flex items-center gap-2.5 transition cursor-pointer"
+                      className="w-full px-3 py-2 text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                     >
-                      <UserPlus className="w-3.5 h-3.5 text-[#616773]" />
-                      <span>최고 관리자 등록</span>
-                    </button>
-                  )}
-
-                  {onOpenIntro && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsMobileDrawerOpen(false);
-                        onOpenIntro();
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] flex items-center gap-2.5 transition cursor-pointer"
-                    >
-                      <Compass className="w-3.5 h-3.5 text-indigo-400" />
-                      <span>비전트립 ViTA 소개 및 안내</span>
+                      <UserPlus className="w-4 h-4 text-[#555555]" />
+                      <span>최고 관리자 등록/설정</span>
                     </button>
                   )}
 
@@ -878,20 +902,19 @@ export function Header({
                       onResetData();
                     }}
                     disabled={isResetting}
-                    className="w-full px-3 py-1.5 rounded-lg text-xs text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] flex items-center gap-2.5 transition cursor-pointer disabled:opacity-30"
+                    className="w-full px-3 py-2 text-[13px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer disabled:opacity-30 font-medium"
                   >
-                    <RotateCcw className={`w-3.5 h-3.5 text-[#616773] ${isResetting ? 'animate-spin' : ''}`} />
+                    <RotateCcw className={`w-4 h-4 text-[#555555] ${isResetting ? 'animate-spin' : ''}`} />
                     <span>초기 샘플 데이터 복원</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Drawer Footer: Status & Auth */}
-            <div className="p-3 border-t border-[#23262F] bg-[#111215] space-y-2">
-              <div className="flex items-center justify-between text-[11px] text-[#9BA1AE] px-1">
-                <span className="flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full ${!isOnline ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+            <div className="p-3.5 border-t border-[#E2E8F0] bg-[#F8F9FA] space-y-2.5">
+              <div className="flex items-center justify-between text-xs text-[#555555] px-1">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <span className={`w-2 h-2 rounded-full ${!isOnline ? 'bg-[#DD6B20]' : 'bg-[#38A169]'}`} />
                   {!isOnline ? '오프라인 모드' : '서버 실시간 연동'}
                 </span>
                 {onManualSync && (
@@ -899,14 +922,14 @@ export function Header({
                     type="button"
                     onClick={onManualSync}
                     disabled={isSyncing}
-                    className="text-[#ECEEF2] hover:underline cursor-pointer disabled:opacity-50"
+                    className="text-[#111111] font-bold hover:underline cursor-pointer disabled:opacity-50"
                   >
                     {isSyncing ? '동기화 중...' : '지금 동기화'}
                   </button>
                 )}
               </div>
 
-              <div className="flex items-center gap-2 pt-1 border-t border-[#1C1E24]">
+              <div className="flex items-center gap-2 pt-2 border-t border-[#E2E8F0]">
                 {onOpenLogin && (
                   <button
                     type="button"
@@ -914,7 +937,7 @@ export function Header({
                       setIsMobileDrawerOpen(false);
                       onOpenLogin();
                     }}
-                    className="flex-1 py-1.5 rounded-md bg-[#1C1E24] hover:bg-[#23262F] border border-[#2B2F3A] text-xs text-[#ECEEF2] text-center transition cursor-pointer"
+                    className="flex-1 py-2 bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#111111] text-[13px] font-bold text-[#111111] text-center transition cursor-pointer"
                   >
                     계정 전환
                   </button>
@@ -926,7 +949,7 @@ export function Header({
                       setIsMobileDrawerOpen(false);
                       onLogout();
                     }}
-                    className="flex-1 py-1.5 rounded-md text-xs text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 text-center transition cursor-pointer"
+                    className="flex-1 py-2 text-[13px] font-bold text-[#E53E3E] hover:bg-[#FEF2F2] border border-[#E2E8F0] text-center transition cursor-pointer"
                   >
                     로그아웃
                   </button>
@@ -939,25 +962,25 @@ export function Header({
 
       {/* iOS PWA Install Guide Modal */}
       {showIOSGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-xl bg-[#16181D] border border-[#23262F] p-6 text-[#ECEEF2]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#23262F] mb-4">
-              <h3 className="text-base font-semibold text-[#ECEEF2] tracking-tight">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
+          <div className="w-full max-w-sm bg-[#FFFFFF] border-2 border-[#111111] p-6 text-[#111111]">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-[#111111] mb-4">
+              <h3 className="text-base font-extrabold text-[#111111] tracking-tight">
                 iOS 홈 화면에 앱 추가
               </h3>
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="p-1 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] transition cursor-pointer flex items-center justify-center"
+                className="p-1.5 text-[#111111] hover:bg-[#F8F9FA] border border-[#E2E8F0] transition cursor-pointer flex items-center justify-center"
                 title="닫기"
                 aria-label="닫기"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="space-y-3 text-xs text-[#9BA1AE] leading-relaxed">
+            <div className="space-y-3 text-sm text-[#555555] leading-relaxed">
               <p>인터넷이 불안정한 선교지에서도 홈 화면에서 네이티브 앱처럼 바로 실행할 수 있습니다.</p>
-              <div className="bg-white/[0.02] rounded-lg p-3 space-y-1.5 border border-[#23262F]">
+              <div className="bg-[#F8F9FA] p-3.5 space-y-1.5 border border-[#E2E8F0] text-[#111111]">
                 <p>1. Safari 하단 툴바의 <strong>공유</strong> 버튼을 탭합니다.</p>
                 <p>2. 메뉴에서 <strong>홈 화면에 추가</strong>를 선택합니다.</p>
               </div>
@@ -965,7 +988,7 @@ export function Header({
             <button
               type="button"
               onClick={() => setShowIOSGuide(false)}
-              className="mt-5 w-full rounded-lg bg-[#252831] hover:bg-[#2F333E] border border-[#3A404F] py-2 text-xs font-semibold text-[#ECEEF2] transition cursor-pointer flex items-center justify-center"
+              className="mt-5 w-full bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] py-2.5 text-sm font-bold text-[#111111] transition cursor-pointer flex items-center justify-center"
               title="안내 창 닫기 확인"
               aria-label="안내 창 닫기 확인"
             >

@@ -12,6 +12,7 @@ import { BudgetStats } from './budget/BudgetStats';
 import { BudgetQuickAdd } from './budget/BudgetQuickAdd';
 import { BudgetTable } from './budget/BudgetTable';
 import { BudgetImportModal } from './budget/BudgetImportModal';
+import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 
 interface BudgetViewProps {
   budget: BudgetItem[];
@@ -30,6 +31,7 @@ export function BudgetView({
   onDeleteBudgetItem,
   onBatchImport,
 }: BudgetViewProps) {
+  const { isSecurityMode, mask } = useSecurityCamouflage();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [importInitialText, setImportInitialText] = useState('');
@@ -88,7 +90,7 @@ export function BudgetView({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `비전트립_선교재정_장부_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `${isSecurityMode ? '문화교류_운영재정_장부' : '비전트립_선교재정_장부'}_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -110,20 +112,35 @@ export function BudgetView({
   };
 
   return (
-    <div className="space-y-4 pb-12">
+    <div className="space-y-5 pb-12">
       {/* Minimalist Unified Header */}
       <ViewHeader
         id="budget-view-header"
         icon={FileSpreadsheet}
-        title="선교 재정 관리"
+        title={mask('선교 재정 관리')}
         badge={`총 ${budget.length}건`}
         stats={
-          <div className="flex items-center gap-2">
-            <span>수입 <strong className="text-[#ECEEF2] font-mono tabular-nums">+₩{formatCurrency(totals.totalIncome)}</strong></span>
-            <span className="text-[#353A47]">·</span>
-            <span>지출 <strong className="text-[#9BA1AE] font-mono tabular-nums">-₩{formatCurrency(totals.totalExpense)}</strong></span>
-            <span className="text-[#353A47]">·</span>
-            <span>잔액 <strong className="font-semibold font-mono tabular-nums text-[#ECEEF2]">₩{formatCurrency(totals.netBalance)}</strong></span>
+          <div className="flex flex-wrap items-center gap-2.5 text-[13px] text-[#555555]">
+            <span>
+              수입{' '}
+              <strong className="text-[#38A169] font-extrabold font-mono tabular-nums">
+                +₩{formatCurrency(totals.totalIncome)}
+              </strong>
+            </span>
+            <span className="text-[#CBD5E1]">|</span>
+            <span>
+              지출{' '}
+              <strong className="text-[#E53E3E] font-extrabold font-mono tabular-nums">
+                -₩{formatCurrency(totals.totalExpense)}
+              </strong>
+            </span>
+            <span className="text-[#CBD5E1]">|</span>
+            <span>
+              잔액{' '}
+              <strong className="font-extrabold font-mono tabular-nums text-[#111111]">
+                ₩{formatCurrency(totals.netBalance)}
+              </strong>
+            </span>
           </div>
         }
         actions={
@@ -131,11 +148,11 @@ export function BudgetView({
             <button
               id="budget-export-csv-btn"
               onClick={handleExportCSV}
-              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-md text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center"
               title="엑셀(CSV) 다운로드"
               aria-label="엑셀(CSV) 다운로드"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-4 h-4 stroke-[2.25]" />
             </button>
 
             <button
@@ -144,7 +161,7 @@ export function BudgetView({
                 setImportInitialText('');
                 setIsImportModalOpen(true);
               }}
-              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-md text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#CBD5E1] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
               title="데이터 가져오기"
               aria-label="데이터 가져오기"
             >
@@ -154,7 +171,7 @@ export function BudgetView({
             <button
               id="budget-print-btn"
               onClick={() => window.print()}
-              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-md text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#CBD5E1] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
               title="장부 인쇄"
               aria-label="장부 인쇄"
             >
@@ -173,7 +190,7 @@ export function BudgetView({
       />
 
       {/* Spreadsheet / Ledger Container */}
-      <div className="bg-[#16181D] border border-[#23262F] rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-[#FFFFFF] border border-[#E2E8F0] border-t-2 border-t-[#111111] rounded-lg overflow-hidden">
         {/* 1. Visual KPI Stats & Mobile-Optimized Collapsible Analytics */}
         <BudgetStats
           budget={budget}

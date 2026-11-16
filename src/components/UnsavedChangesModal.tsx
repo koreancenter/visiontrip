@@ -24,45 +24,43 @@ export function UnsavedChangesModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45">
         <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 8 }}
+          initial={{ opacity: 0, scale: 0.98, y: 6 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 8 }}
+          exit={{ opacity: 0, scale: 0.98, y: 6 }}
           transition={{ duration: 0.15, ease: 'easeOut' }}
-          className="bg-[#16181D] rounded-2xl max-w-md w-full p-6 border border-[#23262F] space-y-4 shadow-2xl"
+          className="bg-[#FFFFFF] max-w-md w-full p-6 border-2 border-[#111111] space-y-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="unsaved-modal-title"
         >
-          {/* Header - Pure Typography Title without Left Icon */}
-          <div className="space-y-1.5">
-            <h3 id="unsaved-modal-title" className="text-sm font-semibold text-[#ECEEF2] tracking-tight">
+          <div className="space-y-2 border-b border-[#E2E8F0] pb-3">
+            <h3 id="unsaved-modal-title" className="text-base font-extrabold text-[#111111] tracking-tight">
               {title}
             </h3>
-            <p className="text-xs text-[#9BA1AE] leading-relaxed">
+            <p className="text-sm text-[#555555] leading-relaxed">
               {message}
             </p>
           </div>
 
-          {/* Target Info Ribbon */}
           {targetName && (
-            <div className="bg-[#131417] rounded-lg px-3 py-2 border border-[#23262F] text-xs flex items-center justify-between gap-2">
-              <span className="text-[#616773] font-medium">이동 대상:</span>
-              <span className="font-semibold text-[#ECEEF2] truncate">{targetName}</span>
+            <div className="bg-[#F8F9FA] px-3.5 py-2.5 border border-[#E2E8F0] text-[13px] flex items-center justify-between gap-2">
+              <span className="text-[#555555] font-medium">이동 대상:</span>
+              <span className="font-bold text-[#111111] truncate">{targetName}</span>
             </div>
           )}
 
-          {/* Icon-Only Action Group with Tooltips & Accessibility Labels per RULE[AGENTS_md] */}
-          <div className="pt-3 flex items-center justify-between border-t border-[#23262F]">
-            <span className="text-[11px] text-[#616773]">
+          {/* Icon-Only Action Group per RULE[AGENTS_md] */}
+          <div className="pt-2 flex items-center justify-between">
+            <span className="text-xs text-[#555555]">
               선택한 동작으로 계속 진행합니다.
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={onStay}
-                className="p-2 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+                className="p-2 text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
                 title="편집 계속하기 (취소)"
                 aria-label="편집 계속하기 (취소)"
               >
@@ -73,7 +71,7 @@ export function UnsavedChangesModal({
                 <button
                   type="button"
                   onClick={onSaveAndProceed}
-                  className="p-2 rounded-lg text-[#ECEEF2] bg-[#252831] hover:bg-[#303441] border border-[#3A404F] transition cursor-pointer flex items-center justify-center"
+                  className="p-2 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center"
                   title="저장 후 이동"
                   aria-label="저장 후 이동"
                 >
@@ -84,7 +82,7 @@ export function UnsavedChangesModal({
               <button
                 type="button"
                 onClick={onDiscard}
-                className="p-2 rounded-lg text-[#616773] hover:text-[#EF4444] hover:bg-red-500/10 bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] hover:border-red-500/20 transition cursor-pointer flex items-center justify-center"
+                className="p-2 text-[#E53E3E] hover:bg-[#FEF2F2] bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#E53E3E] transition cursor-pointer flex items-center justify-center"
                 title="저장하지 않고 이동 (변경사항 취소)"
                 aria-label="저장하지 않고 이동 (변경사항 취소)"
               >

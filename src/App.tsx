@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useMemo } from 'react';
 import { MainTabType, UserAccount } from './types';
 import { useAuthSession } from './hooks/useAuthSession';
 import { useVisionTripData } from './hooks/useVisionTripData';
+import { useSecurityCamouflage } from './context/SecurityCamouflageContext';
 
 import { Header } from './components/Header';
 import { ProjectDashboardView } from './components/ProjectDashboardView';
@@ -25,6 +26,7 @@ import { PermissionsManageModal } from './components/PermissionsManageModal';
 import { IntroScreen } from './components/IntroScreen';
 
 export default function App() {
+  const { mask } = useSecurityCamouflage();
   const [currentTab, setCurrentTab] = useState<MainTabType>('dashboard');
 
   // Top-nav project action state
@@ -174,19 +176,19 @@ export default function App() {
     );
   }
 
-  // Desktop Luxury Minimalist Main Layout
+  // Desktop Crisp Editorial Light Main Layout
   return (
-    <div className="min-h-screen bg-[#111215] text-[#ECEEF2] flex flex-col font-sans antialiased selection:bg-[#2D323E] selection:text-[#ECEEF2]">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#111111] flex flex-col font-sans antialiased selection:bg-[#5BC2E7] selection:text-[#111111]">
       {/* If viewed on a mobile device / screen with desktop mode active, provide quick 1-tap return banner */}
       {auth.isMobileScreen && auth.viewModeOverride === 'desktop' && (
-        <div className="bg-[#181A20] border-b border-[#2B2F3A] px-3.5 py-1.5 flex items-center justify-between text-xs shrink-0 z-50">
-          <span className="text-[#9BA1AE] text-[11px] truncate pr-2">
-            📱 모바일 화면에서 전체 관리자 모드를 표시 중입니다.
+        <div className="bg-[#F8F9FA] border-b-2 border-[#111111] px-4 py-2 flex items-center justify-between text-[13px] shrink-0 z-50">
+          <span className="text-[#111111] font-medium truncate pr-2">
+            모바일 화면에서 전체 관리자 모드를 표시 중입니다.
           </span>
           <button
             type="button"
             onClick={() => auth.setViewModeOverride('mobile')}
-            className="px-2.5 py-1 rounded bg-[#22252E] hover:bg-[#2B2F3A] text-[#ECEEF2] border border-[#333744] text-[11px] font-medium transition cursor-pointer shrink-0"
+            className="px-3 py-1 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] text-xs font-bold transition cursor-pointer shrink-0"
           >
             모바일 뷰 복귀
           </button>
@@ -220,12 +222,14 @@ export default function App() {
         onOpenIntro={() => setShowIntro(true)}
       />
 
-      {/* Main Content View by Tab with responsive padding */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6">
+      {/* Main Content View by Tab with generous editorial spacing */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6 lg:p-8">
         {data.loading ? (
-          <div className="flex flex-col items-center justify-center py-20 text-[#9BA1AE] space-y-3">
-            <div className="w-6 h-6 border-2 border-[#4A5060] border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-xs font-medium tracking-tight text-[#9BA1AE]">비전트립 사역 데이터를 불러오는 중입니다...</p>
+          <div className="flex flex-col items-center justify-center py-24 text-[#555555] space-y-3">
+            <div className="w-7 h-7 border-2 border-[#111111] border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-sm font-medium tracking-tight text-[#111111]">
+              {mask('비전트립 사역 데이터를 불러오는 중입니다...')}
+            </p>
           </div>
         ) : (
           <>
@@ -407,27 +411,27 @@ export default function App() {
         isOpen={Boolean(pendingTab)}
         targetName={
           pendingTab === 'dashboard'
-            ? '사역 대시보드'
+            ? mask('사역 대시보드')
             : pendingTab === 'mypage'
             ? '마이페이지'
             : pendingTab === 'schedule'
-            ? '사역 일정'
+            ? mask('사역 일정')
             : pendingTab === 'documents'
-            ? '선교 문서·안전'
+            ? mask('선교 문서·안전')
             : pendingTab === 'attendees'
-            ? '선교 팀원'
+            ? mask('선교 팀원')
             : pendingTab === 'accommodations'
-            ? '숙소·선교관'
+            ? mask('숙소·선교관')
             : pendingTab === 'vehicles'
             ? '이동·수송 차량'
             : pendingTab === 'venues'
-            ? '선교지·사역지'
+            ? mask('선교지·사역지')
             : pendingTab === 'vendors'
-            ? '동역자·협력선교사'
+            ? mask('동역자·협력선교사')
             : pendingTab === 'tasks'
             ? '준비 과제·물품'
             : pendingTab === 'budget'
-            ? '선교 재정'
+            ? mask('선교 재정')
             : '선택한 메뉴'
         }
         onStay={() => setPendingTab(null)}

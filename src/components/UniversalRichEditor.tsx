@@ -21,7 +21,6 @@ import {
   RemoveFormatting,
   Code2,
   AtSign,
-  Sparkles,
 } from 'lucide-react';
 import {
   SlashMentionDropdown,
@@ -29,7 +28,7 @@ import {
   MentionItem,
 } from './SlashMentionDropdown';
 import { Attendee, Accommodation, Venue, Vendor, Task } from '../types';
-import { api } from '../services/api';
+import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 
 export interface UniversalRichEditorProps {
   content: string;
@@ -39,7 +38,6 @@ export interface UniversalRichEditorProps {
   editable?: boolean;
   minHeight?: string;
   className?: string;
-  // Available data entities for slash mention
   attendees?: Attendee[];
   accommodations?: Accommodation[];
   venues?: Venue[];
@@ -61,9 +59,10 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
   vendors = [],
   tasks = [],
 }) => {
+  const { isSecurityMode, mask } = useSecurityCamouflage();
+  const displayContent = !editable && isSecurityMode ? mask(content) : content;
   const editorRef = useRef<HTMLDivElement>(null);
 
-  // Slash Mention States
   const [isSlashOpen, setIsSlashOpen] = useState(false);
   const [slashPosition, setSlashPosition] = useState<{ top: number; left: number; isBelow?: boolean }>({
     top: 0,
@@ -75,66 +74,9 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
   const [slashSelectedIndex, setSlashSelectedIndex] = useState(0);
   const [slashTriggerPos, setSlashTriggerPos] = useState<number | null>(null);
 
-  // Keep latest onChange in ref to prevent unnecessary re-creations
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
-  // Initialize Tiptap Editor
-  const editor = useEditor({
-    immediatelyRender: false,
-    editable,
-    extensions: [
-      StarterKit.configure({
-        heading: {
-          levels: [1, 2, 3],
-        },
-      }),
-      Placeholder.configure({
-        placeholder,
-        emptyEditorClass:
-          'before:content-[attr(data-placeholder)] before:text-[#616773] before:float-left before:pointer-events-none before:h-0',
-      }),
-      Markdown.configure({
-        html: false,
-        transformPastedText: true,
-        transformCopiedText: true,
-      }),
-    ],
-    content,
-    editorProps: {
-      attributes: {
-        class:
-          'focus:outline-hidden prose prose-invert max-w-none text-[#ECEEF2] text-sm leading-relaxed p-4 min-h-full font-sans',
-      },
-    },
-    onUpdate: ({ editor: ed }) => {
-      // Get markdown string from tiptap-markdown storage
-      const markdown = (ed.storage as any).markdown?.getMarkdown?.() ?? ed.getText();
-      onChangeRef.current?.(markdown);
-      checkSlashTrigger(ed);
-    },
-    onSelectionUpdate: ({ editor: ed }) => {
-      checkSlashTrigger(ed);
-    },
-  });
-
-  // Sync external content update if changed outside
-  useEffect(() => {
-    if (!editor) return;
-    const currentMarkdown = (editor.storage as any).markdown?.getMarkdown?.() ?? editor.getText();
-    if (content !== currentMarkdown) {
-      editor.commands.setContent(content || '', { emitUpdate: false });
-    }
-  }, [content, editor]);
-
-  // Update editable mode
-  useEffect(() => {
-    if (editor) {
-      editor.setEditable(editable);
-    }
-  }, [editable, editor]);
-
-  // Calculate coordinates for slash dropdown
   const checkSlashTrigger = useCallback(
     (ed: any) => {
       if (!editable) {
@@ -151,22 +93,18 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
         return;
       }
 
-      // Get text before cursor in current text block
       const textBefore = $from.parent.textBetween(0, $from.parentOffset, undefined, '\ufffc');
       const lastSlashIdx = textBefore.lastIndexOf('/');
 
       if (lastSlashIdx !== -1) {
-        // Ensure slash is at start of line or preceded by space
         const charBeforeSlash = lastSlashIdx > 0 ? textBefore[lastSlashIdx - 1] : ' ';
         if (charBeforeSlash === ' ' || charBeforeSlash === '\n' || lastSlashIdx === 0) {
           const query = textBefore.slice(lastSlashIdx + 1);
-          // Only trigger if no newline and reasonable query length
           if (!query.includes('\n') && query.length < 25) {
             const absoluteSlashPos = $from.start() + lastSlashIdx;
             setSlashTriggerPos(absoluteSlashPos);
             setSlashSearchTerm(query);
 
-            // Calculate DOM coordinates of cursor
             try {
               const coords = view.coordsAtPos($from.pos);
               const editorContainer = editorRef.current;
@@ -194,11 +132,60 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
     [editable]
   );
 
-  // Entities converted to MentionItems
+  const editor = useEditor({
+    immediatelyRender: false,
+    editable,
+    extensions: [
+      StarterKit.configure({
+        heading: {
+          levels: [1, 2, 3],
+        },
+      }),
+      Placeholder.configure({
+        placeholder: mask(placeholder),
+        emptyEditorClass:
+          'before:content-[attr(data-placeholder)] before:text-[#555555] before:opacity-60 before:float-left before:pointer-events-none before:h-0',
+      }),
+      Markdown.configure({
+        html: false,
+        transformPastedText: true,
+        transformCopiedText: true,
+      }),
+    ],
+    content: displayContent,
+    editorProps: {
+      attributes: {
+        class:
+          'focus:outline-hidden prose max-w-none text-[#111111] text-[15px] leading-relaxed p-4 min-h-full font-sans',
+      },
+    },
+    onUpdate: ({ editor: ed }) => {
+      const markdown = (ed.storage as any).markdown?.getMarkdown?.() ?? ed.getText();
+      onChangeRef.current?.(markdown);
+      checkSlashTrigger(ed);
+    },
+    onSelectionUpdate: ({ editor: ed }) => {
+      checkSlashTrigger(ed);
+    },
+  });
+
+  useEffect(() => {
+    if (!editor) return;
+    const currentMarkdown = (editor.storage as any).markdown?.getMarkdown?.() ?? editor.getText();
+    if (displayContent !== currentMarkdown) {
+      editor.commands.setContent(displayContent || '', { emitUpdate: false });
+    }
+  }, [displayContent, editor]);
+
+  useEffect(() => {
+    if (editor) {
+      editor.setEditable(editable);
+    }
+  }, [editable, editor]);
+
   const allMentionItems = useMemo<MentionItem[]>(() => {
     const list: MentionItem[] = [];
 
-    // Attendees
     attendees.forEach((att) => {
       list.push({
         id: `att-${att.id}`,
@@ -211,7 +198,6 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
       });
     });
 
-    // Accommodations
     accommodations.forEach((acc) => {
       list.push({
         id: `acc-${acc.id}`,
@@ -224,7 +210,6 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
       });
     });
 
-    // Venues
     venues.forEach((v) => {
       list.push({
         id: `ven-${v.id}`,
@@ -237,7 +222,6 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
       });
     });
 
-    // Vendors
     vendors.forEach((vd) => {
       list.push({
         id: `vnd-${vd.id}`,
@@ -250,7 +234,6 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
       });
     });
 
-    // Tasks
     tasks.forEach((t) => {
       list.push({
         id: `tsk-${t.id}`,
@@ -265,7 +248,6 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
     return list;
   }, [attendees, accommodations, venues, vendors, tasks]);
 
-  // Filtered items
   const filteredMentionItems = useMemo(() => {
     let items = allMentionItems;
     if (slashCategory !== 'all') {
@@ -283,7 +265,6 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
     return items.slice(0, 15);
   }, [allMentionItems, slashCategory, slashSearchTerm]);
 
-  // Handle Mention Selection
   const handleSelectMentionItem = (item: MentionItem) => {
     if (!editor || slashTriggerPos === null) return;
 
@@ -318,7 +299,6 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
     const { state } = editor;
     const currentCursor = state.selection.$from.pos;
 
-    // Delete trigger slash and typed query, then insert formatted text
     editor
       .chain()
       .focus()
@@ -330,7 +310,6 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
     setSlashTriggerPos(null);
   };
 
-  // Keyboard navigation for slash dropdown
   const handleEditorKeyDown = (e: React.KeyboardEvent) => {
     if (!isSlashOpen) return;
 
@@ -355,7 +334,6 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
     }
   };
 
-  // Character and word counts
   const stats = useMemo(() => {
     if (!editor) return { characters: 0, words: 0 };
     const text = editor.getText();
@@ -366,7 +344,7 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
 
   if (!editor) {
     return (
-      <div className="w-full h-48 bg-[#16181D] animate-pulse rounded-lg border border-[#23262F]" />
+      <div className="w-full h-48 bg-[#F8F9FA] border border-[#E2E8F0]" />
     );
   }
 
@@ -374,235 +352,225 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
     <div
       ref={editorRef}
       onKeyDown={handleEditorKeyDown}
-      className={`relative w-full border border-[#23262F] rounded-lg bg-[#16181D] text-[#ECEEF2] overflow-hidden shadow-2xs focus-within:border-[#ECEEF2]/40 focus-within:ring-1 focus-within:ring-[#ECEEF2]/20 transition flex flex-col ${className}`}
+      className={`relative w-full border border-[#E2E8F0] bg-[#FFFFFF] text-[#111111] overflow-hidden focus-within:border-[#111111] transition flex flex-col ${className}`}
     >
-      {/* ============================================================ */}
-      {/* 1. UNIFIED FIXED TOP MAIN TOOLBAR (ICON-ONLY BUTTONS)         */}
-      {/* ============================================================ */}
+      {/* 1. UNIFIED FIXED TOP MAIN TOOLBAR (ICON-ONLY BUTTONS) */}
       {editable && (
         <div
           id="universal-rich-editor-toolbar"
-          className="px-2 py-1.5 bg-[#1C1E24] border-b border-[#23262F] flex flex-wrap items-center justify-between gap-1 select-none shrink-0"
+          className="px-2.5 py-2 bg-[#F8F9FA] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-1.5 select-none shrink-0"
         >
-          {/* Action buttons left side */}
           <div className="flex flex-wrap items-center gap-0.5">
-            {/* History: Undo / Redo */}
             <button
               type="button"
               onClick={() => editor.chain().focus().undo().run()}
               disabled={!editor.can().undo()}
-              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831] disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
+              className="p-1.5 text-[#111111] hover:bg-[#FFFFFF] border border-transparent hover:border-[#111111] disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
               title="실행 취소 (Ctrl+Z)"
               aria-label="실행 취소"
             >
-              <Undo className="w-3.5 h-3.5" />
+              <Undo className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => editor.chain().focus().redo().run()}
               disabled={!editor.can().redo()}
-              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831] disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
+              className="p-1.5 text-[#111111] hover:bg-[#FFFFFF] border border-transparent hover:border-[#111111] disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
               title="다시 실행 (Ctrl+Y)"
               aria-label="다시 실행"
             >
-              <Redo className="w-3.5 h-3.5" />
+              <Redo className="w-4 h-4" />
             </button>
 
-            <span className="w-px h-4 bg-[#23262F] mx-1" />
+            <span className="w-px h-4 bg-[#E2E8F0] mx-1" />
 
-            {/* Headings */}
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 transition cursor-pointer border ${
                 editor.isActive('heading', { level: 1 })
-                  ? 'bg-[#2D3342] text-[#ECEEF2] border border-[#444C5F] shadow-2xs'
-                  : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831]'
+                  ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                  : 'text-[#555555] border-transparent hover:text-[#111111] hover:bg-[#FFFFFF]'
               }`}
               title="대제목 (H1)"
               aria-label="대제목"
             >
-              <Heading1 className="w-3.5 h-3.5" />
+              <Heading1 className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 transition cursor-pointer border ${
                 editor.isActive('heading', { level: 2 })
-                  ? 'bg-[#2D3342] text-[#ECEEF2] border border-[#444C5F] shadow-2xs'
-                  : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831]'
+                  ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                  : 'text-[#555555] border-transparent hover:text-[#111111] hover:bg-[#FFFFFF]'
               }`}
               title="중제목 (H2)"
               aria-label="중제목"
             >
-              <Heading2 className="w-3.5 h-3.5" />
+              <Heading2 className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 transition cursor-pointer border ${
                 editor.isActive('heading', { level: 3 })
-                  ? 'bg-[#2D3342] text-[#ECEEF2] border border-[#444C5F] shadow-2xs'
-                  : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831]'
+                  ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                  : 'text-[#555555] border-transparent hover:text-[#111111] hover:bg-[#FFFFFF]'
               }`}
               title="소제목 (H3)"
               aria-label="소제목"
             >
-              <Heading3 className="w-3.5 h-3.5" />
+              <Heading3 className="w-4 h-4" />
             </button>
 
-            <span className="w-px h-4 bg-[#23262F] mx-1" />
+            <span className="w-px h-4 bg-[#E2E8F0] mx-1" />
 
-            {/* Basic Formatting: Bold, Italic, Strike, Code */}
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleBold().run()}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 transition cursor-pointer border ${
                 editor.isActive('bold')
-                  ? 'bg-[#2D3342] text-[#ECEEF2] border border-[#444C5F] shadow-2xs'
-                  : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831]'
+                  ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                  : 'text-[#555555] border-transparent hover:text-[#111111] hover:bg-[#FFFFFF]'
               }`}
               title="굵게 (Ctrl+B)"
               aria-label="굵게"
             >
-              <Bold className="w-3.5 h-3.5" />
+              <Bold className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleItalic().run()}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 transition cursor-pointer border ${
                 editor.isActive('italic')
-                  ? 'bg-[#2D3342] text-[#ECEEF2] border border-[#444C5F] shadow-2xs'
-                  : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831]'
+                  ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                  : 'text-[#555555] border-transparent hover:text-[#111111] hover:bg-[#FFFFFF]'
               }`}
               title="기울임 (Ctrl+I)"
               aria-label="기울임"
             >
-              <Italic className="w-3.5 h-3.5" />
+              <Italic className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleStrike().run()}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 transition cursor-pointer border ${
                 editor.isActive('strike')
-                  ? 'bg-[#2D3342] text-[#ECEEF2] border border-[#444C5F] shadow-2xs'
-                  : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831]'
+                  ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                  : 'text-[#555555] border-transparent hover:text-[#111111] hover:bg-[#FFFFFF]'
               }`}
               title="취소선"
               aria-label="취소선"
             >
-              <Strikethrough className="w-3.5 h-3.5" />
+              <Strikethrough className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleCode().run()}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 transition cursor-pointer border ${
                 editor.isActive('code')
-                  ? 'bg-[#2D3342] text-[#ECEEF2] border border-[#444C5F] shadow-2xs'
-                  : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831]'
+                  ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                  : 'text-[#555555] border-transparent hover:text-[#111111] hover:bg-[#FFFFFF]'
               }`}
               title="인라인 코드"
               aria-label="인라인 코드"
             >
-              <Code className="w-3.5 h-3.5" />
+              <Code className="w-4 h-4" />
             </button>
 
-            <span className="w-px h-4 bg-[#23262F] mx-1" />
+            <span className="w-px h-4 bg-[#E2E8F0] mx-1" />
 
-            {/* Lists & Quotes */}
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleBulletList().run()}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 transition cursor-pointer border ${
                 editor.isActive('bulletList')
-                  ? 'bg-[#2D3342] text-[#ECEEF2] border border-[#444C5F] shadow-2xs'
-                  : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831]'
+                  ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                  : 'text-[#555555] border-transparent hover:text-[#111111] hover:bg-[#FFFFFF]'
               }`}
               title="글머리 기호 목록"
               aria-label="글머리 기호 목록"
             >
-              <List className="w-3.5 h-3.5" />
+              <List className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleOrderedList().run()}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 transition cursor-pointer border ${
                 editor.isActive('orderedList')
-                  ? 'bg-[#2D3342] text-[#ECEEF2] border border-[#444C5F] shadow-2xs'
-                  : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831]'
+                  ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                  : 'text-[#555555] border-transparent hover:text-[#111111] hover:bg-[#FFFFFF]'
               }`}
               title="번호 매기기 목록"
               aria-label="번호 매기기 목록"
             >
-              <ListOrdered className="w-3.5 h-3.5" />
+              <ListOrdered className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleBlockquote().run()}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 transition cursor-pointer border ${
                 editor.isActive('blockquote')
-                  ? 'bg-[#2D3342] text-[#ECEEF2] border border-[#444C5F] shadow-2xs'
-                  : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831]'
+                  ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                  : 'text-[#555555] border-transparent hover:text-[#111111] hover:bg-[#FFFFFF]'
               }`}
               title="인용구 블록"
               aria-label="인용구 블록"
             >
-              <Quote className="w-3.5 h-3.5" />
+              <Quote className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 transition cursor-pointer border ${
                 editor.isActive('codeBlock')
-                  ? 'bg-[#2D3342] text-[#ECEEF2] border border-[#444C5F] shadow-2xs'
-                  : 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831]'
+                  ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                  : 'text-[#555555] border-transparent hover:text-[#111111] hover:bg-[#FFFFFF]'
               }`}
               title="코드 블록"
               aria-label="코드 블록"
             >
-              <Code2 className="w-3.5 h-3.5" />
+              <Code2 className="w-4 h-4" />
             </button>
 
-            <span className="w-px h-4 bg-[#23262F] mx-1" />
+            <span className="w-px h-4 bg-[#E2E8F0] mx-1" />
 
-            {/* Separator / Clear */}
             <button
               type="button"
               onClick={() => editor.chain().focus().setHorizontalRule().run()}
-              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831] transition cursor-pointer"
+              className="p-1.5 text-[#555555] hover:text-[#111111] hover:bg-[#FFFFFF] transition cursor-pointer"
               title="가로 구분선 삽입"
               aria-label="가로 구분선"
             >
-              <Minus className="w-3.5 h-3.5" />
+              <Minus className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
-              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831] transition cursor-pointer"
+              className="p-1.5 text-[#555555] hover:text-[#111111] hover:bg-[#FFFFFF] transition cursor-pointer"
               title="서식 지우기"
               aria-label="서식 지우기"
             >
-              <RemoveFormatting className="w-3.5 h-3.5" />
+              <RemoveFormatting className="w-4 h-4" />
             </button>
 
-            <span className="w-px h-4 bg-[#23262F] mx-1" />
+            <span className="w-px h-4 bg-[#E2E8F0] mx-1" />
 
-            {/* Slash Mention Button */}
             <button
               type="button"
               onClick={() => {
                 editor.chain().focus().insertContent('/').run();
               }}
-              className="p-1.5 rounded-md text-[#ECEEF2] hover:text-white bg-[#252831] hover:bg-[#282832] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center"
               title="데이터 멘션 삽입 ('/' 단축키: 참가자, 숙소, 장소, 거래처, 할 일)"
               aria-label="데이터 멘션 삽입"
             >
-              <AtSign className="w-3.5 h-3.5" />
+              <AtSign className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Right side stats */}
-          <div className="flex items-center gap-2 text-[10px] text-[#9BA1AE] font-mono px-1">
+          <div className="flex items-center gap-2 text-xs text-[#555555] font-mono px-1 tabular-nums">
             <span>{stats.characters}자</span>
             <span>·</span>
             <span>{stats.words}단어</span>
@@ -610,19 +578,17 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
         </div>
       )}
 
-      {/* ============================================================ */}
-      {/* 2. UNIFIED INLINE BUBBLE MENU (FLOATING SELECTION MENU)       */}
-      {/* ============================================================ */}
+      {/* 2. UNIFIED INLINE BUBBLE MENU */}
       {editable && (
         <BubbleMenu
           editor={editor}
-          className="flex items-center gap-0.5 p-1 bg-[#1C1E24]/95 backdrop-blur-md text-[#ECEEF2] rounded-lg shadow-xl border border-[#23262F] select-none animate-in fade-in zoom-in-95 duration-100"
+          className="flex items-center gap-0.5 p-1 bg-[#FFFFFF] text-[#111111] border-2 border-[#111111] select-none"
         >
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleBold().run()}
-            className={`p-1.5 rounded hover:bg-[#252831] transition cursor-pointer ${
-              editor.isActive('bold') ? 'bg-[#2D3342] text-[#ECEEF2]' : 'text-[#9BA1AE]'
+            className={`p-1.5 hover:bg-[#F8F9FA] transition cursor-pointer ${
+              editor.isActive('bold') ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#111111]'
             }`}
             title="굵게 (Ctrl+B)"
             aria-label="굵게"
@@ -632,8 +598,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleItalic().run()}
-            className={`p-1.5 rounded hover:bg-[#252831] transition cursor-pointer ${
-              editor.isActive('italic') ? 'bg-[#2D3342] text-[#ECEEF2]' : 'text-[#9BA1AE]'
+            className={`p-1.5 hover:bg-[#F8F9FA] transition cursor-pointer ${
+              editor.isActive('italic') ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#111111]'
             }`}
             title="기울임 (Ctrl+I)"
             aria-label="기울임"
@@ -643,8 +609,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleStrike().run()}
-            className={`p-1.5 rounded hover:bg-[#252831] transition cursor-pointer ${
-              editor.isActive('strike') ? 'bg-[#2D3342] text-[#ECEEF2]' : 'text-[#9BA1AE]'
+            className={`p-1.5 hover:bg-[#F8F9FA] transition cursor-pointer ${
+              editor.isActive('strike') ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#111111]'
             }`}
             title="취소선"
             aria-label="취소선"
@@ -654,8 +620,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleCode().run()}
-            className={`p-1.5 rounded hover:bg-[#252831] transition cursor-pointer ${
-              editor.isActive('code') ? 'bg-[#2D3342] text-[#ECEEF2]' : 'text-[#9BA1AE]'
+            className={`p-1.5 hover:bg-[#F8F9FA] transition cursor-pointer ${
+              editor.isActive('code') ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#111111]'
             }`}
             title="인라인 코드"
             aria-label="인라인 코드"
@@ -663,13 +629,13 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
             <Code className="w-3.5 h-3.5" />
           </button>
 
-          <span className="w-px h-4 bg-[#23262F] mx-0.5" />
+          <span className="w-px h-4 bg-[#E2E8F0] mx-0.5" />
 
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-            className={`p-1.5 rounded hover:bg-[#252831] transition cursor-pointer ${
-              editor.isActive('heading', { level: 2 }) ? 'bg-[#2D3342] text-[#ECEEF2]' : 'text-[#9BA1AE]'
+            className={`p-1.5 hover:bg-[#F8F9FA] transition cursor-pointer ${
+              editor.isActive('heading', { level: 2 }) ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#111111]'
             }`}
             title="소제목 (H2)"
             aria-label="소제목"
@@ -679,8 +645,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleBulletList().run()}
-            className={`p-1.5 rounded hover:bg-[#252831] transition cursor-pointer ${
-              editor.isActive('bulletList') ? 'bg-[#2D3342] text-[#ECEEF2]' : 'text-[#9BA1AE]'
+            className={`p-1.5 hover:bg-[#F8F9FA] transition cursor-pointer ${
+              editor.isActive('bulletList') ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#111111]'
             }`}
             title="글머리 기호 목록"
             aria-label="글머리 기호 목록"
@@ -690,8 +656,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
-            className={`p-1.5 rounded hover:bg-[#252831] transition cursor-pointer ${
-              editor.isActive('blockquote') ? 'bg-[#2D3342] text-[#ECEEF2]' : 'text-[#9BA1AE]'
+            className={`p-1.5 hover:bg-[#F8F9FA] transition cursor-pointer ${
+              editor.isActive('blockquote') ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#111111]'
             }`}
             title="인용구"
             aria-label="인용구"
@@ -701,15 +667,13 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
         </BubbleMenu>
       )}
 
-      {/* ============================================================ */}
-      {/* 3. TIPTAP EDITOR CONTENT CANVAS                               */}
-      {/* ============================================================ */}
+      {/* 3. TIPTAP EDITOR CONTENT CANVAS */}
       <div
-        className="flex-1 overflow-y-auto custom-scrollbar bg-[#111215] text-[#ECEEF2] transition-all duration-300 ease-out"
+        className="flex-1 overflow-y-auto custom-scrollbar bg-[#FFFFFF] text-[#111111] transition-all duration-300 ease-out"
         style={{ minHeight: isSlashOpen ? '480px' : minHeight }}
       >
         {!editable && (!content || content.trim() === '') ? (
-          <div className="py-10 text-center text-[#616773] text-xs">
+          <div className="py-12 text-center text-[#555555] text-sm">
             {emptyMessage}
           </div>
         ) : (
@@ -717,9 +681,7 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
         )}
       </div>
 
-      {/* ============================================================ */}
-      {/* 4. SLASH MENTION DROPDOWN OVERLAY                            */}
-      {/* ============================================================ */}
+      {/* 4. SLASH MENTION DROPDOWN OVERLAY */}
       {isSlashOpen && editable && (
         <SlashMentionDropdown
           position={slashPosition}

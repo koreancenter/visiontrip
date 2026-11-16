@@ -1,4 +1,4 @@
-const CACHE_NAME = 'visiontrip-pwa-v3';
+const CACHE_NAME = 'visiontrip-pwa-v5';
 
 const STATIC_PRECACHE = [
   '/',
@@ -39,8 +39,16 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Exclude API requests so that IndexedDB & offline outbox handle data logic
-  if (url.pathname.startsWith('/api/')) {
+  // NEVER cache API, Vite modules, dev dependencies, or HMR requests
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/node_modules/') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@') ||
+    url.searchParams.has('v') ||
+    url.searchParams.has('t') ||
+    url.searchParams.has('import')
+  ) {
     return;
   }
 

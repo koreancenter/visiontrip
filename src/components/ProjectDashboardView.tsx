@@ -4,7 +4,6 @@ import {
   Calendar,
   Users,
   FileSpreadsheet,
-  FileText,
   CheckSquare,
   Bed,
   Car,
@@ -17,13 +16,6 @@ import {
   RefreshCw,
   Plus,
   ArrowRight,
-  ExternalLink,
-  ShieldCheck,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  Phone,
-  BookOpen,
   X,
   Save,
   Check,
@@ -43,6 +35,8 @@ import {
 } from '../types';
 import { ProjectWithStats, DashboardSummary } from '../services/api';
 import { formatCurrency } from '../utils/format';
+import { useCamouflage } from '../context/CamouflageContext';
+import { EditorialCategoryBadge } from './EditorialCategoryBadge';
 
 interface ProjectDashboardViewProps {
   project: ProjectWithStats | VisionTripProject | null;
@@ -75,7 +69,6 @@ interface ProjectDashboardViewProps {
 
 export function ProjectDashboardView({
   project,
-  projects = [],
   events = [],
   attendees = [],
   budget = [],
@@ -84,8 +77,6 @@ export function ProjectDashboardView({
   vehicles = [],
   venues = [],
   vendors = [],
-  documents = [],
-  summary,
   onNavigateTab,
   onUpdateProject,
   onDeleteProject,
@@ -97,6 +88,7 @@ export function ProjectDashboardView({
   triggerCreateModal,
   onResetTriggerCreate,
 }: ProjectDashboardViewProps) {
+  const { mask } = useCamouflage();
   // Modal states for editing and creating projects
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -136,9 +128,9 @@ export function ProjectDashboardView({
   const [createTargetGroup, setCreateTargetGroup] = useState('청년선교부');
   const [createLeaderName, setCreateLeaderName] = useState('');
   const [createLeaderContact, setCreateLeaderContact] = useState('');
-  const [createStatus, setCreateStatus] = useState<VisionTripProject['status']>('준비중');
-  const [createTargetAttendees, setCreateTargetAttendees] = useState(15);
-  const [createEstimatedBudget, setCreateEstimatedBudget] = useState(15000000);
+  const [createStatus] = useState<VisionTripProject['status']>('준비중');
+  const [createTargetAttendees] = useState(15);
+  const [createEstimatedBudget] = useState(15000000);
   const [createDescription, setCreateDescription] = useState('');
   const [createCopyActive, setCreateCopyActive] = useState(false);
 
@@ -235,7 +227,6 @@ export function ProjectDashboardView({
     }
   };
 
-
   // Statistics calculations
   const confirmedAttendees = useMemo(
     () => attendees.filter((a) => a.status === '참여확정' || a.status === '현지합류').length,
@@ -311,260 +302,265 @@ export function ProjectDashboardView({
 
   if (!project) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 text-[#9BA1AE] space-y-4">
-        <LayoutDashboard className="w-10 h-10 text-[#616773]" />
-        <div className="text-center">
-          <p className="text-sm font-semibold text-[#ECEEF2]">선택된 비전트립 프로젝트가 없습니다</p>
-          <p className="text-xs text-[#616773] mt-1">상단 좌측 프로젝트 선택 메뉴에서 사역 프로젝트를 선택해 주세요.</p>
+      <div className="flex flex-col items-center justify-center py-24 text-[#555555] space-y-5 bg-[#FFFFFF] border-t-2 border-t-[#111111] border border-[#E2E8F0]">
+        <LayoutDashboard className="w-10 h-10 text-[#111111]" />
+        <div className="text-center space-y-1">
+          <p className="text-base font-bold text-[#111111]">{mask('선택된 비전트립 프로젝트가 없습니다')}</p>
+          <p className="text-sm text-[#555555]">{mask('상단 좌측 프로젝트 선택 메뉴에서 사역 프로젝트를 선택해 주세요.')}</p>
         </div>
         <button
           type="button"
           onClick={() => setIsCreateModalOpen(true)}
-          className="w-8 h-8 rounded-lg bg-[#22252E] hover:bg-[#2B2F3A] border border-[#333744] text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
-          title="새 비전트립 프로젝트 추가"
-          aria-label="새 비전트립 프로젝트 추가"
+          className="w-10 h-10 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
+          title={mask('새 비전트립 프로젝트 추가')}
+          aria-label={mask('새 비전트립 프로젝트 추가')}
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-5 h-5" />
         </button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 pb-12 animate-in fade-in duration-200">
-      {/* 1. PROJECT HERO / EXECUTIVE BANNER */}
-      <section className="rounded-2xl bg-[#16181D] border border-[#23262F] p-4 sm:p-6 shadow-xl relative overflow-hidden">
-        {/* Subtle background ambient tint */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-indigo-500/5 via-blue-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 space-y-3.5 sm:space-y-4">
-          {/* Top Row: Project Title & Icon-Only Action Buttons (Mobile: Title full-width + Buttons row below) */}
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
-            <div className="min-w-0 flex-1">
-              <h1 className="text-lg sm:text-2xl font-bold text-[#ECEEF2] tracking-tight break-keep leading-snug">
-                {project.name}
+    <div className="space-y-6 pb-12">
+      {/* 1. PROJECT HERO / EXECUTIVE EDITORIAL BANNER */}
+      <section className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] p-5 sm:p-7">
+        <div className="space-y-4">
+          {/* Top Row: Project Title & Icon-Only Action Buttons */}
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#555555] uppercase tracking-wider">
+                <span>{mask(project.country || 'VISION TRIP')}</span>
+                <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
+                <span className="bg-[#5BC2E7] text-[#111111] px-2 py-0.5 font-bold">
+                  {project.status || '준비중'}
+                </span>
+              </div>
+              <h1
+                className="text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight break-keep leading-snug"
+                title={mask(project.name)}
+              >
+                {mask(project.name)}
               </h1>
             </div>
 
-            {/* Action Buttons: Icon-Only per RULE[AGENTS_md] */}
+            {/* Action Buttons: Strictly Icon-Only per RULE[AGENTS_md] */}
             <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto" aria-label="프로젝트 액션 버튼 그룹">
               <button
                 type="button"
                 onClick={handleOpenEditModal}
-                className="w-8 h-8 rounded-lg bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] hover:border-[#3D4352] text-[#ECEEF2] transition cursor-pointer flex items-center justify-center"
+                className="w-9 h-9 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] transition cursor-pointer flex items-center justify-center"
                 title="프로젝트 기본 정보 수정"
                 aria-label="프로젝트 기본 정보 수정"
               >
-                <Pencil className="w-3.5 h-3.5" />
+                <Pencil className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onDuplicateProject(project.id)}
-                className="w-8 h-8 rounded-lg bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] hover:border-[#3D4352] text-[#ECEEF2] transition cursor-pointer flex items-center justify-center"
+                className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] transition cursor-pointer flex items-center justify-center"
                 title="프로젝트 복제"
                 aria-label="프로젝트 복제"
               >
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="w-8 h-8 rounded-lg bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] hover:border-[#3D4352] text-[#9BA1AE] hover:text-[#ECEEF2] transition cursor-pointer flex items-center justify-center"
-                title="사역 대시보드 인쇄 및 PDF 저장"
-                aria-label="사역 대시보드 인쇄 및 PDF 저장"
+                className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#555555] hover:text-[#111111] transition cursor-pointer flex items-center justify-center"
+                title={mask('사역 대시보드 인쇄 및 PDF 저장')}
+                aria-label={mask('사역 대시보드 인쇄 및 PDF 저장')}
               >
-                <Printer className="w-3.5 h-3.5" />
+                <Printer className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={onRefresh}
                 disabled={isRefreshing}
-                className="w-8 h-8 rounded-lg bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] hover:border-[#3D4352] text-[#9BA1AE] hover:text-[#ECEEF2] transition cursor-pointer flex items-center justify-center disabled:opacity-40"
+                className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#555555] hover:text-[#111111] transition cursor-pointer flex items-center justify-center disabled:opacity-40"
                 title="데이터 새로고침"
                 aria-label="데이터 새로고침"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#ECEEF2]' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#111111]' : ''}`} />
               </button>
               <button
                 type="button"
                 onClick={() => setIsDeleteModalOpen(true)}
-                className="w-8 h-8 rounded-lg bg-[#1C1E24] hover:bg-red-500/20 border border-[#2B2F3A] hover:border-red-500/40 text-[#616773] hover:text-red-400 transition cursor-pointer flex items-center justify-center"
+                className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#E53E3E] border border-[#E2E8F0] hover:border-[#111111] text-[#555555] hover:text-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
                 title="프로젝트 삭제"
                 aria-label="프로젝트 삭제"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* Key Meta Specs - Flat Integrated Strip (No nested box-in-box) */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-y-2.5 sm:gap-y-3 gap-x-3 sm:gap-x-6 pt-3 pb-1 border-t border-[#23262F]/80 text-xs">
+          {/* Key Meta Specs - Flat Architectural Strip */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-y-3 gap-x-6 pt-4 pb-1 border-t border-[#E2E8F0]">
             <div className="min-w-0">
-              <span className="text-[#616773] text-[10px] sm:text-[11px] font-medium block mb-0.5">사역지 / 거점</span>
-              <p className="font-medium text-[#ECEEF2] text-xs truncate" title={project.destination}>
-                {project.destination}
+              <span className="text-[#555555] text-xs font-semibold block mb-1">{mask('사역지 / 거점')}</span>
+              <p className="font-bold text-[#111111] text-sm truncate min-w-0" title={mask(project.destination)}>
+                {mask(project.destination)}
               </p>
             </div>
             <div className="min-w-0">
-              <span className="text-[#616773] text-[10px] sm:text-[11px] font-medium block mb-0.5">파견 기간</span>
-              <p className="font-medium text-[#ECEEF2] text-[11px] sm:text-xs font-mono tabular-nums whitespace-nowrap">
+              <span className="text-[#555555] text-xs font-semibold block mb-1">파견 기간</span>
+              <p className="font-bold text-[#111111] text-sm font-mono tabular-nums whitespace-nowrap">
                 {project.startDate} ~ {project.endDate}
               </p>
             </div>
             <div className="min-w-0">
-              <span className="text-[#616773] text-[10px] sm:text-[11px] font-medium block mb-0.5">인솔 단장 / 책임자</span>
-              <p className="font-medium text-[#ECEEF2] text-xs truncate">
-                {project.leaderName}
+              <span className="text-[#555555] text-xs font-semibold block mb-1">{mask('인솔 단장 / 책임자')}</span>
+              <p className="font-bold text-[#111111] text-sm truncate min-w-0">
+                {mask(project.leaderName)}
                 {project.leaderContact && (
-                  <span className="text-[#848B98] font-mono text-[10px] sm:text-[11px] ml-1">
+                  <span className="text-[#555555] font-mono text-xs ml-1.5 font-medium tabular-nums">
                     ({project.leaderContact})
                   </span>
                 )}
               </p>
             </div>
             <div className="min-w-0">
-              <span className="text-[#616773] text-[10px] sm:text-[11px] font-medium block mb-0.5">파견 부서 및 대상</span>
-              <p className="font-medium text-[#ECEEF2] text-xs truncate">
-                {project.targetGroup || '청년선교부'}
+              <span className="text-[#555555] text-xs font-semibold block mb-1">파견 부서 및 대상</span>
+              <p className="font-bold text-[#111111] text-sm truncate min-w-0">
+                {mask(project.targetGroup || '청년선교부')}
               </p>
             </div>
           </div>
 
-          {/* Scripture Verse & Mission Vision Quote - Elegant inline without nested box */}
+          {/* Scripture Verse & Mission Vision Quote */}
           {project.theme && (
-            <div className="flex items-start gap-2 pt-1 text-xs border-t border-[#23262F]/40 flex-wrap sm:flex-nowrap">
-              <span className="text-indigo-400 font-semibold text-[11px] shrink-0 mt-0.5">
-                주제 표어:
+            <div className="flex items-baseline gap-2.5 pt-3 border-t border-[#E2E8F0] flex-wrap sm:flex-nowrap min-w-0 bg-[#F8F9FA] px-3.5 py-2.5">
+              <span className="text-[#111111] font-extrabold text-xs shrink-0">
+                주제 표어
               </span>
-              <p className="font-serif italic text-[#ECEEF2] text-xs break-keep">
-                "{project.theme}"
+              <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
+              <p className="font-serif italic text-[#111111] text-sm font-medium break-keep min-w-0" title={mask(project.theme)}>
+                "{mask(project.theme)}"
               </p>
             </div>
           )}
 
           {/* Description */}
           {project.description && (
-            <p className="text-xs text-[#848B98] leading-relaxed pt-0.5 break-keep">
-              {project.description}
+            <p className="text-sm text-[#555555] leading-relaxed break-keep">
+              {mask(project.description)}
             </p>
           )}
         </div>
       </section>
 
       {/* 2. CORE MINISTRY 4-KPI SUMMARY CARDS */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="사역 핵심 지표">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label={mask('사역 핵심 지표')}>
         {/* KPI 1: 선교 팀원 */}
-        <div className="p-4 rounded-xl bg-[#16181D] border border-[#23262F] flex flex-col justify-between hover:border-[#2D313D] transition">
-          <div className="flex items-start justify-between mb-2">
+        <div className="p-5 bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between">
             <div>
-              <span className="text-xs text-[#9BA1AE] font-medium">선교 팀원 현황</span>
-              <div className="flex items-baseline gap-1 mt-1">
-                <span className="text-2xl font-bold text-[#ECEEF2] font-mono tabular-nums">
+              <span className="text-xs text-[#555555] font-bold">{mask('선교 팀원 현황')}</span>
+              <div className="flex items-baseline gap-1.5 mt-1.5">
+                <span className="text-2xl font-extrabold text-[#111111] font-mono tabular-nums">
                   {confirmedAttendees}
                 </span>
-                <span className="text-xs text-[#616773] font-mono">
+                <span className="text-sm text-[#555555] font-mono font-semibold tabular-nums">
                   / {targetAttendees}명
                 </span>
               </div>
             </div>
-            {/* Quick Link Button: Icon-Only per RULE[AGENTS_md] */}
             <button
               type="button"
               onClick={() => onNavigateTab('attendees')}
-              className="w-7 h-7 rounded-md bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
-              title="선교 팀원 전체 관리로 이동"
-              aria-label="선교 팀원 전체 관리로 이동"
+              className="w-8 h-8 bg-[#F8F9FA] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
+              title={mask('선교 팀원 전체 관리로 이동')}
+              aria-label={mask('선교 팀원 전체 관리로 이동')}
             >
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
           <div>
-            <div className="w-full h-1.5 bg-[#23262F] rounded-full overflow-hidden mb-1.5">
+            <div className="w-full h-2 bg-[#E2E8F0] overflow-hidden mb-2">
               <div
-                className="h-full bg-blue-500 rounded-full transition-all duration-300"
+                className="h-full bg-[#3182CE] transition-all duration-300"
                 style={{ width: `${Math.min(100, attendeesRate)}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#616773]">
-              <span>목표 대비 {attendeesRate}% 확정</span>
-              <span>등록 대기 {Math.max(0, targetAttendees - confirmedAttendees)}명</span>
+            <div className="flex items-center justify-between text-xs text-[#555555] font-medium tabular-nums">
+              <span>목표 대비 <strong className="text-[#111111]">{attendeesRate}%</strong> 확정</span>
+              <span>대기 {Math.max(0, targetAttendees - confirmedAttendees)}명</span>
             </div>
           </div>
         </div>
 
         {/* KPI 2: 사역 일정 */}
-        <div className="p-4 rounded-xl bg-[#16181D] border border-[#23262F] flex flex-col justify-between hover:border-[#2D313D] transition">
-          <div className="flex items-start justify-between mb-2">
+        <div className="p-5 bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between">
             <div>
-              <span className="text-xs text-[#9BA1AE] font-medium">사역 일정 현황</span>
-              <div className="flex items-baseline gap-1 mt-1">
-                <span className="text-2xl font-bold text-[#ECEEF2] font-mono tabular-nums">
+              <span className="text-xs text-[#555555] font-bold">{mask('사역 일정 현황')}</span>
+              <div className="flex items-baseline gap-1.5 mt-1.5">
+                <span className="text-2xl font-extrabold text-[#111111] font-mono tabular-nums">
                   {totalEventsCount}
                 </span>
-                <span className="text-xs text-[#616773] font-mono">건 등록</span>
+                <span className="text-sm text-[#555555] font-mono font-semibold">건 등록</span>
               </div>
             </div>
-            {/* Quick Link Button: Icon-Only per RULE[AGENTS_md] */}
             <button
               type="button"
               onClick={() => onNavigateTab('schedule')}
-              className="w-7 h-7 rounded-md bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
-              title="사역 3단 캘린더 일정으로 이동"
-              aria-label="사역 3단 캘린더 일정으로 이동"
+              className="w-8 h-8 bg-[#F8F9FA] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
+              title={mask('사역 3단 캘린더 일정으로 이동')}
+              aria-label={mask('사역 3단 캘린더 일정으로 이동')}
             >
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
           <div>
-            <div className="w-full h-1.5 bg-[#23262F] rounded-full overflow-hidden mb-1.5">
+            <div className="w-full h-2 bg-[#E2E8F0] overflow-hidden mb-2">
               <div
-                className="h-full bg-indigo-500 rounded-full transition-all duration-300"
+                className="h-full bg-[#111111] transition-all duration-300"
                 style={{ width: `${Math.min(100, eventsRate)}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#616773]">
-              <span>완료 {completedEventsCount}건</span>
+            <div className="flex items-center justify-between text-xs text-[#555555] font-medium tabular-nums">
+              <span>완료 <strong className="text-[#111111]">{completedEventsCount}</strong>건</span>
               <span>진행예정 {Math.max(0, totalEventsCount - completedEventsCount)}건</span>
             </div>
           </div>
         </div>
 
         {/* KPI 3: 준비 과제 & 물품 */}
-        <div className="p-4 rounded-xl bg-[#16181D] border border-[#23262F] flex flex-col justify-between hover:border-[#2D313D] transition">
-          <div className="flex items-start justify-between mb-2">
+        <div className="p-5 bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between">
             <div>
-              <span className="text-xs text-[#9BA1AE] font-medium">준비 과제 & 물품</span>
-              <div className="flex items-baseline gap-1 mt-1">
-                <span className="text-2xl font-bold text-[#ECEEF2] font-mono tabular-nums">
+              <span className="text-xs text-[#555555] font-bold">준비 과제 & 물품</span>
+              <div className="flex items-baseline gap-1.5 mt-1.5">
+                <span className="text-2xl font-extrabold text-[#111111] font-mono tabular-nums">
                   {completedTasksCount}
                 </span>
-                <span className="text-xs text-[#616773] font-mono">
+                <span className="text-sm text-[#555555] font-mono font-semibold tabular-nums">
                   / {totalTasksCount}건
                 </span>
               </div>
             </div>
-            {/* Quick Link Button: Icon-Only per RULE[AGENTS_md] */}
             <button
               type="button"
               onClick={() => onNavigateTab('tasks')}
-              className="w-7 h-7 rounded-md bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 bg-[#F8F9FA] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
               title="준비 과제 및 패킹 물품으로 이동"
               aria-label="준비 과제 및 패킹 물품으로 이동"
             >
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
           <div>
-            <div className="w-full h-1.5 bg-[#23262F] rounded-full overflow-hidden mb-1.5">
+            <div className="w-full h-2 bg-[#E2E8F0] overflow-hidden mb-2">
               <div
-                className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+                className="h-full bg-[#38A169] transition-all duration-300"
                 style={{ width: `${Math.min(100, tasksRate)}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#616773]">
-              <span>달성률 {tasksRate}%</span>
+            <div className="flex items-center justify-between text-xs text-[#555555] font-medium tabular-nums">
+              <span>달성률 <strong className="text-[#111111]">{tasksRate}%</strong></span>
               {urgentTasksCount > 0 ? (
-                <span className="text-amber-400 font-medium">긴급 {urgentTasksCount}건</span>
+                <span className="text-[#E53E3E] font-bold">긴급 {urgentTasksCount}건</span>
               ) : (
                 <span>긴급 과제 없음</span>
               )}
@@ -573,78 +569,78 @@ export function ProjectDashboardView({
         </div>
 
         {/* KPI 4: 선교 재정 */}
-        <div className="p-4 rounded-xl bg-[#16181D] border border-[#23262F] flex flex-col justify-between hover:border-[#2D313D] transition">
-          <div className="flex items-start justify-between mb-2">
+        <div className="p-5 bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between">
             <div>
-              <span className="text-xs text-[#9BA1AE] font-medium">선교 재정 잔액</span>
-              <div className="mt-1">
-                <span className="text-xl font-bold text-[#ECEEF2] font-mono tabular-nums">
+              <span className="text-xs text-[#555555] font-bold">{mask('선교 재정 잔액')}</span>
+              <div className="mt-1.5">
+                <span className="text-xl font-extrabold text-[#111111] font-mono tabular-nums">
                   {formatCurrency(budgetBalance)}
                 </span>
               </div>
             </div>
-            {/* Quick Link Button: Icon-Only per RULE[AGENTS_md] */}
             <button
               type="button"
               onClick={() => onNavigateTab('budget')}
-              className="w-7 h-7 rounded-md bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
-              title="선교 재정 장부로 이동"
-              aria-label="선교 재정 장부로 이동"
+              className="w-8 h-8 bg-[#F8F9FA] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
+              title={mask('선교 재정 장부로 이동')}
+              aria-label={mask('선교 재정 장부로 이동')}
             >
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
           <div>
-            <div className="w-full h-1.5 bg-[#23262F] rounded-full overflow-hidden mb-1.5">
+            <div className="w-full h-2 bg-[#E2E8F0] overflow-hidden mb-2">
               <div
-                className="h-full bg-amber-500 rounded-full transition-all duration-300"
+                className="h-full bg-[#DD6B20] transition-all duration-300"
                 style={{ width: `${Math.min(100, budgetExecutionRate)}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#616773]">
-              <span>목표: {formatCurrency(estimatedBudget)}</span>
-              <span>집행률 {budgetExecutionRate}%</span>
+            <div className="flex items-center justify-between text-xs text-[#555555] font-medium tabular-nums">
+              <span>목표 {formatCurrency(estimatedBudget)}</span>
+              <span>집행 <strong className="text-[#111111]">{budgetExecutionRate}%</strong></span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. TWO-COLUMN OPERATIONAL SECTIONS (Flat Divided Lists, No Box-in-Box) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      {/* 3. TWO-COLUMN OPERATIONAL SECTIONS */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* COLUMN 1: UPCOMING SCHEDULE & FIELD LOGISTICS */}
-        <div className="space-y-5">
+        <div className="space-y-6">
           {/* Section: 핵심 사역 일정 타임라인 */}
-          <div className="rounded-xl bg-[#16181D] border border-[#23262F] overflow-hidden shadow-sm">
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#23262F] bg-[#14161A]/50">
+          <div className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E2E8F0] bg-[#F8F9FA]">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#8B93A7]" />
-                <h3 className="font-semibold text-xs sm:text-sm text-[#ECEEF2]">사역 일정 주요 하이라이트</h3>
+                <Calendar className="w-4 h-4 text-[#111111]" />
+                <h3 className="font-extrabold text-sm text-[#111111]">{mask('사역 일정 주요 하이라이트')}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateTab('schedule')}
-                className="w-7 h-7 rounded-md bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
-                title="사역 일정 전체보기"
-                aria-label="사역 일정 전체보기"
+                className="w-8 h-8 bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
+                title={mask('사역 일정 전체보기')}
+                aria-label={mask('사역 일정 전체보기')}
               >
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
 
             {upcomingEvents.length === 0 ? (
-              <p className="text-xs text-[#616773] py-8 text-center">등록된 사역 일정이 없습니다.</p>
+              <p className="text-sm text-[#555555] py-10 text-center">{mask('등록된 사역 일정이 없습니다.')}</p>
             ) : (
-              <div className="divide-y divide-[#20232B]">
+              <div className="divide-y divide-[#E2E8F0]">
                 {upcomingEvents.map((evt) => (
                   <div
                     key={evt.id}
-                    className="px-4 sm:px-5 py-2.5 hover:bg-[#1C1E25]/50 transition flex items-center gap-3 text-xs"
+                    className="px-5 py-3.5 hover:bg-[#F8F9FA] transition flex items-center gap-3 text-sm"
                   >
-                    <span className="font-mono text-xs font-semibold text-[#8B93A7] shrink-0 tabular-nums">
+                    <EditorialCategoryBadge category={evt.category} />
+                    <span className="font-mono text-xs font-bold text-[#555555] shrink-0 tabular-nums">
                       {evt.date}
                     </span>
-                    <span className="font-medium text-xs text-[#ECEEF2] truncate" title={evt.title}>
-                      {evt.title}
+                    <span className="font-semibold text-sm text-[#111111] truncate min-w-0 flex-1" title={mask(evt.title)}>
+                      {mask(evt.title)}
                     </span>
                   </div>
                 ))}
@@ -653,111 +649,107 @@ export function ProjectDashboardView({
           </div>
 
           {/* Section: 현장 인프라 & 숙소/차량/사역지 */}
-          <div className="rounded-xl bg-[#16181D] border border-[#23262F] overflow-hidden shadow-sm">
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#23262F] bg-[#14161A]/50">
+          <div className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E2E8F0] bg-[#F8F9FA]">
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#8B93A7]" />
-                <h3 className="font-semibold text-xs sm:text-sm text-[#ECEEF2]">현장 지원 인프라 및 거점</h3>
+                <MapPin className="w-4 h-4 text-[#111111]" />
+                <h3 className="font-extrabold text-sm text-[#111111]">{mask('현장 지원 인프라 및 거점')}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateTab('accommodations')}
-                className="w-7 h-7 rounded-md bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
                 title="현장 지원 및 숙소로 이동"
                 aria-label="현장 지원 및 숙소로 이동"
               >
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="divide-y divide-[#20232B] text-xs">
-              {/* Accommodations */}
-              <div className="px-4 sm:px-5 py-2.5 hover:bg-[#1C1E25]/50 transition flex items-center justify-between gap-3">
+            <div className="divide-y divide-[#E2E8F0] text-sm">
+              <div className="px-5 py-3.5 hover:bg-[#F8F9FA] transition flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Bed className="w-4 h-4 text-[#8B93A7] shrink-0" />
-                  <span className="font-medium text-[#ECEEF2] truncate">숙소 / 선교관</span>
+                  <Bed className="w-4 h-4 text-[#555555] shrink-0" />
+                  <span className="font-semibold text-[#111111] truncate min-w-0">{mask('숙소 / 선교관')}</span>
                 </div>
-                <span className="font-mono text-xs text-[#9BA1AE] shrink-0">{accommodations.length}곳</span>
+                <span className="font-mono text-sm font-bold text-[#111111] shrink-0 tabular-nums">{accommodations.length}곳</span>
               </div>
 
-              {/* Vehicles */}
-              <div className="px-4 sm:px-5 py-2.5 hover:bg-[#1C1E25]/50 transition flex items-center justify-between gap-3">
+              <div className="px-5 py-3.5 hover:bg-[#F8F9FA] transition flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Car className="w-4 h-4 text-[#8B93A7] shrink-0" />
-                  <span className="font-medium text-[#ECEEF2] truncate">이동 차량</span>
+                  <Car className="w-4 h-4 text-[#555555] shrink-0" />
+                  <span className="font-semibold text-[#111111] truncate min-w-0">이동 차량</span>
                 </div>
-                <span className="font-mono text-xs text-[#9BA1AE] shrink-0">{vehicles.length}대</span>
+                <span className="font-mono text-sm font-bold text-[#111111] shrink-0 tabular-nums">{vehicles.length}대</span>
               </div>
 
-              {/* Venues */}
-              <div className="px-4 sm:px-5 py-2.5 hover:bg-[#1C1E25]/50 transition flex items-center justify-between gap-3">
+              <div className="px-5 py-3.5 hover:bg-[#F8F9FA] transition flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <MapPin className="w-4 h-4 text-[#8B93A7] shrink-0" />
-                  <span className="font-medium text-[#ECEEF2] truncate">사역지 / 협력교회</span>
+                  <MapPin className="w-4 h-4 text-[#555555] shrink-0" />
+                  <span className="font-semibold text-[#111111] truncate min-w-0">{mask('사역지 / 협력교회')}</span>
                 </div>
-                <span className="font-mono text-xs text-[#9BA1AE] shrink-0">{venues.length}곳</span>
+                <span className="font-mono text-sm font-bold text-[#111111] shrink-0 tabular-nums">{venues.length}곳</span>
               </div>
 
-              {/* Vendors */}
-              <div className="px-4 sm:px-5 py-2.5 hover:bg-[#1C1E25]/50 transition flex items-center justify-between gap-3">
+              <div className="px-5 py-3.5 hover:bg-[#F8F9FA] transition flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Handshake className="w-4 h-4 text-[#8B93A7] shrink-0" />
-                  <span className="font-medium text-[#ECEEF2] truncate">협력 선교사 / 기관</span>
+                  <Handshake className="w-4 h-4 text-[#555555] shrink-0" />
+                  <span className="font-semibold text-[#111111] truncate min-w-0">{mask('협력 선교사 / 기관')}</span>
                 </div>
-                <span className="font-mono text-xs text-[#9BA1AE] shrink-0">{vendors.length}처</span>
+                <span className="font-mono text-sm font-bold text-[#111111] shrink-0 tabular-nums">{vendors.length}처</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* COLUMN 2: TEAM ROSTER, TASKS & BUDGET */}
-        <div className="space-y-5">
+        <div className="space-y-6">
           {/* Section: 선교 팀원 및 인솔 조직도 */}
-          <div className="rounded-xl bg-[#16181D] border border-[#23262F] overflow-hidden shadow-sm">
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#23262F] bg-[#14161A]/50">
+          <div className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E2E8F0] bg-[#F8F9FA]">
               <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#8B93A7]" />
-                <h3 className="font-semibold text-xs sm:text-sm text-[#ECEEF2]">선교 팀원 및 인솔 조직</h3>
+                <Users className="w-4 h-4 text-[#111111]" />
+                <h3 className="font-extrabold text-sm text-[#111111]">{mask('선교 팀원 및 인솔 조직')}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateTab('attendees')}
-                className="w-7 h-7 rounded-md bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
-                title="선교 팀원 전체 명단으로 이동"
-                aria-label="선교 팀원 전체 명단으로 이동"
+                className="w-8 h-8 bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
+                title={mask('선교 팀원 전체 명단으로 이동')}
+                aria-label={mask('선교 팀원 전체 명단으로 이동')}
               >
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
 
             {keyAttendees.length === 0 ? (
-              <p className="text-xs text-[#616773] py-8 text-center">등록된 선교 팀원이 없습니다.</p>
+              <p className="text-sm text-[#555555] py-10 text-center">{mask('등록된 선교 팀원이 없습니다.')}</p>
             ) : (
-              <div className="divide-y divide-[#20232B]">
+              <div className="divide-y divide-[#E2E8F0]">
                 {keyAttendees.map((att) => (
                   <div
                     key={att.id}
-                    className="px-4 sm:px-5 py-2 hover:bg-[#1C1E25]/50 transition flex items-center justify-between gap-3 text-xs"
+                    className="px-5 py-3 hover:bg-[#F8F9FA] transition flex items-center justify-between gap-3 text-sm"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-semibold text-xs text-[#ECEEF2] truncate">
+                      <span className="font-bold text-[#111111] truncate">
                         {att.name}
                       </span>
-                      <span className="text-[11px] text-[#9BA1AE]">
-                        {att.position}
+                      <span className="text-xs font-medium text-[#555555]">
+                        {mask(att.position)}
                       </span>
-                      <span className="text-[11px] text-[#616773] truncate">
-                        · {att.role}
+                      <span className="text-xs text-[#555555] truncate">
+                        · {mask(att.role)}
                       </span>
                     </div>
                     <span
-                      className={`text-[9px] px-1.5 py-0.5 rounded font-medium border shrink-0 ${
+                      className={`text-xs font-bold shrink-0 ${
                         att.status === '참여확정'
-                          ? 'bg-blue-500/10 text-blue-300 border-blue-500/20'
-                          : 'bg-[#1C1E24] text-[#9BA1AE] border-[#2B2F3A]'
+                          ? 'text-[#3182CE]'
+                          : 'text-[#555555]'
                       }`}
                     >
-                      {att.status}
+                      {mask(att.status)}
                     </span>
                   </div>
                 ))}
@@ -766,53 +758,53 @@ export function ProjectDashboardView({
           </div>
 
           {/* Section: 준비 과제 및 긴급 체크리스트 */}
-          <div className="rounded-xl bg-[#16181D] border border-[#23262F] overflow-hidden shadow-sm">
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#23262F] bg-[#14161A]/50">
+          <div className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E2E8F0] bg-[#F8F9FA]">
               <div className="flex items-center gap-2">
-                <CheckSquare className="w-4 h-4 text-[#8B93A7]" />
-                <h3 className="font-semibold text-xs sm:text-sm text-[#ECEEF2]">핵심 준비 과제 및 체크리스트</h3>
+                <CheckSquare className="w-4 h-4 text-[#111111]" />
+                <h3 className="font-extrabold text-sm text-[#111111]">핵심 준비 과제 및 체크리스트</h3>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateTab('tasks')}
-                className="w-7 h-7 rounded-md bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
                 title="과제 및 물품 전체 관리로 이동"
                 aria-label="과제 및 물품 전체 관리로 이동"
               >
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
 
             {urgentTasks.length === 0 ? (
-              <p className="text-xs text-[#616773] py-6 text-center">대기 중인 긴급 과제가 없습니다. 모든 과제가 완료되었습니다.</p>
+              <p className="text-sm text-[#555555] py-8 text-center">대기 중인 긴급 과제가 없습니다. 모든 과제가 완료되었습니다.</p>
             ) : (
-              <div className="divide-y divide-[#20232B]">
+              <div className="divide-y divide-[#E2E8F0]">
                 {urgentTasks.map((tsk) => (
                   <div
                     key={tsk.id}
-                    className="px-4 sm:px-5 py-2.5 hover:bg-[#1C1E25]/50 transition flex items-center justify-between gap-3 text-xs"
+                    className="px-5 py-3 hover:bg-[#F8F9FA] transition flex items-center justify-between gap-3 text-sm"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => onToggleTask(tsk.id)}
-                        className="w-4.5 h-4.5 rounded border border-[#3D4352] hover:border-emerald-500 bg-[#1C1E24] flex items-center justify-center text-[#ECEEF2] shrink-0 transition cursor-pointer"
+                        className="w-5 h-5 border border-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] flex items-center justify-center text-[#111111] shrink-0 transition cursor-pointer"
                         title={tsk.status === '완료' ? '미완료로 변경' : '과제 완료 처리'}
                         aria-label={tsk.status === '완료' ? '미완료로 변경' : '과제 완료 처리'}
                       >
-                        {tsk.status === '완료' && <Check className="w-3 h-3 text-emerald-400" />}
+                        {tsk.status === '완료' && <Check className="w-3.5 h-3.5 text-[#38A169]" />}
                       </button>
-                      <p className={`text-xs font-medium text-[#ECEEF2] truncate ${tsk.status === '완료' ? 'line-through text-[#616773]' : ''}`} title={tsk.title}>
-                        {tsk.title}
+                      <p className={`text-sm font-semibold text-[#111111] truncate ${tsk.status === '완료' ? 'line-through text-[#555555]' : ''}`} title={mask(tsk.title)}>
+                        {mask(tsk.title)}
                       </p>
                     </div>
                     <span
-                      className={`text-[9px] px-1.5 py-0.5 rounded font-medium border shrink-0 ${
+                      className={`text-xs font-extrabold shrink-0 ${
                         tsk.priority === '긴급'
-                          ? 'bg-red-500/10 text-red-400 border-red-500/20'
+                          ? 'text-[#E53E3E]'
                           : tsk.priority === '높음'
-                          ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                          : 'bg-[#1C1E24] text-[#9BA1AE] border-[#2B2F3A]'
+                          ? 'text-[#DD6B20]'
+                          : 'text-[#555555]'
                       }`}
                     >
                       {tsk.priority}
@@ -824,43 +816,43 @@ export function ProjectDashboardView({
           </div>
 
           {/* Section: 선교 재정 최근 입출금 내역 */}
-          <div className="rounded-xl bg-[#16181D] border border-[#23262F] overflow-hidden shadow-sm">
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#23262F] bg-[#14161A]/50">
+          <div className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E2E8F0] bg-[#F8F9FA]">
               <div className="flex items-center gap-2">
-                <FileSpreadsheet className="w-4 h-4 text-[#8B93A7]" />
-                <h3 className="font-semibold text-xs sm:text-sm text-[#ECEEF2]">최근 재정 집행 내역</h3>
+                <FileSpreadsheet className="w-4 h-4 text-[#111111]" />
+                <h3 className="font-extrabold text-sm text-[#111111]">{mask('최근 재정 집행 내역')}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateTab('budget')}
-                className="w-7 h-7 rounded-md bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
-                title="선교 재정 장부로 이동"
-                aria-label="선교 재정 장부로 이동"
+                className="w-8 h-8 bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
+                title={mask('선교 재정 장부로 이동')}
+                aria-label={mask('선교 재정 장부로 이동')}
               >
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
 
             {recentBudgetItems.length === 0 ? (
-              <p className="text-xs text-[#616773] py-6 text-center">등록된 재정 내역이 없습니다.</p>
+              <p className="text-sm text-[#555555] py-8 text-center">{mask('등록된 재정 내역이 없습니다.')}</p>
             ) : (
-              <div className="divide-y divide-[#20232B]">
+              <div className="divide-y divide-[#E2E8F0]">
                 {recentBudgetItems.map((item) => (
                   <div
                     key={item.id}
-                    className="px-4 sm:px-5 py-2.5 hover:bg-[#1C1E25]/50 transition flex items-center justify-between gap-3 text-xs"
+                    className="px-5 py-3.5 hover:bg-[#F8F9FA] transition flex items-center justify-between gap-3 text-sm"
                   >
-                    <p className="font-medium text-xs text-[#ECEEF2] truncate min-w-0 flex-1" title={item.description}>
-                      {item.description}
+                    <p className="font-semibold text-[#111111] truncate min-w-0 flex-1" title={mask(item.description)}>
+                      {mask(item.description)}
                     </p>
                     <div className="text-right shrink-0">
                       {item.income > 0 && (
-                        <p className="font-semibold text-emerald-400 font-mono tabular-nums">
+                        <p className="font-bold text-[#38A169] font-mono tabular-nums">
                           +{formatCurrency(item.income)}
                         </p>
                       )}
                       {item.expense > 0 && (
-                        <p className="font-semibold text-[#ECEEF2] font-mono tabular-nums">
+                        <p className="font-bold text-[#E53E3E] font-mono tabular-nums">
                           -{formatCurrency(item.expense)}
                         </p>
                       )}
@@ -877,14 +869,14 @@ export function ProjectDashboardView({
 
       {/* Edit Project Modal */}
       {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#16181D] rounded-2xl border border-[#23262F] w-full max-w-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh] shadow-2xl">
-            <div className="px-5 py-4 bg-[#131417] border-b border-[#23262F] flex items-center justify-between shrink-0">
-              <h3 className="font-semibold text-sm text-[#ECEEF2]">비전트립 프로젝트 정보 수정</h3>
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="px-5 py-4 bg-[#F8F9FA] border-b border-[#E2E8F0] flex items-center justify-between shrink-0">
+              <h3 className="font-extrabold text-base text-[#111111]">{mask('비전트립 프로젝트 정보 수정')}</h3>
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="w-7 h-7 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] transition cursor-pointer flex items-center justify-center"
+                className="w-8 h-8 text-[#555555] hover:text-[#111111] hover:bg-[#FFE600] border border-transparent hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
                 title="닫기"
                 aria-label="닫기"
               >
@@ -892,35 +884,35 @@ export function ProjectDashboardView({
               </button>
             </div>
 
-            <form onSubmit={handleSaveEdit} className="p-5 overflow-y-auto space-y-4 text-xs">
+            <form onSubmit={handleSaveEdit} className="p-5 overflow-y-auto space-y-4 text-sm">
               <div>
-                <label className="block text-[11px] text-[#9BA1AE] mb-1">프로젝트 명칭 *</label>
+                <label className="block text-xs font-bold text-[#555555] mb-1">프로젝트 명칭 *</label>
                 <input
                   type="text"
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">파견 국가 *</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">파견 국가 *</label>
                   <input
                     type="text"
                     required
                     value={editCountry}
                     onChange={(e) => setEditCountry(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">진행 상태</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">진행 상태</label>
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as VisionTripProject['status'])}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                   >
                     <option value="계획단계">계획단계</option>
                     <option value="준비중">준비중</option>
@@ -931,110 +923,110 @@ export function ProjectDashboardView({
               </div>
 
               <div>
-                <label className="block text-[11px] text-[#9BA1AE] mb-1">사역지 및 거점 센터 *</label>
+                <label className="block text-xs font-bold text-[#555555] mb-1">{mask('사역지 및 거점 센터')} *</label>
                 <input
                   type="text"
                   required
                   value={editDestination}
                   onChange={(e) => setEditDestination(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">파견 시작일 *</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">파견 시작일 *</label>
                   <input
                     type="date"
                     required
                     value={editStartDate}
                     onChange={(e) => setEditStartDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">파견 종료일 *</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">파견 종료일 *</label>
                   <input
                     type="date"
                     required
                     value={editEndDate}
                     onChange={(e) => setEditEndDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">인솔 단장 / 책임자</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">인솔 단장 / 책임자</label>
                   <input
                     type="text"
                     value={editLeaderName}
                     onChange={(e) => setEditLeaderName(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">인솔자 연락처</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">인솔자 연락처</label>
                   <input
                     type="text"
                     value={editLeaderContact}
                     onChange={(e) => setEditLeaderContact(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">목표 파견 팀원 수 (명)</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">목표 파견 팀원 수 (명)</label>
                   <input
                     type="number"
                     min="1"
                     value={editTargetAttendees}
                     onChange={(e) => setEditTargetAttendees(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">목표 예산 (원)</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">목표 예산 (원)</label>
                   <input
                     type="number"
                     min="0"
                     step="100000"
                     value={editEstimatedBudget}
                     onChange={(e) => setEditEstimatedBudget(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] text-[#9BA1AE] mb-1">주제 말씀 / 성경 구절</label>
+                <label className="block text-xs font-bold text-[#555555] mb-1">{mask('주제 말씀 / 성경 구절')}</label>
                 <input
                   type="text"
                   value={editTheme}
                   onChange={(e) => setEditTheme(e.target.value)}
-                  placeholder="예: 땅 끝까지 이르러 내 증인이 되리라 (행 1:8)"
-                  className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                  placeholder={mask('예: 땅 끝까지 이르러 내 증인이 되리라 (행 1:8)')}
+                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] text-[#9BA1AE] mb-1">사역 비전 및 개요</label>
+                <label className="block text-xs font-bold text-[#555555] mb-1">{mask('사역 비전 및 개요')}</label>
                 <textarea
                   rows={3}
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                 />
               </div>
 
-              <div className="pt-3 border-t border-[#23262F] flex items-center justify-end gap-2">
+              <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="w-8 h-8 rounded-lg bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
+                  className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#555555] hover:text-[#111111] flex items-center justify-center transition cursor-pointer"
                   title="취소"
                   aria-label="취소"
                 >
@@ -1043,7 +1035,7 @@ export function ProjectDashboardView({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-8 h-8 rounded-lg bg-[#22252E] hover:bg-[#2B2F3A] border border-[#333744] text-[#ECEEF2] flex items-center justify-center transition cursor-pointer disabled:opacity-50"
+                  className="w-9 h-9 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer disabled:opacity-50"
                   title="변경사항 저장"
                   aria-label="변경사항 저장"
                 >
@@ -1057,14 +1049,14 @@ export function ProjectDashboardView({
 
       {/* Create Project Modal */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#16181D] rounded-2xl border border-[#23262F] w-full max-w-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh] shadow-2xl">
-            <div className="px-5 py-4 bg-[#131417] border-b border-[#23262F] flex items-center justify-between shrink-0">
-              <h3 className="font-semibold text-sm text-[#ECEEF2]">새 비전트립 프로젝트 등록</h3>
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="px-5 py-4 bg-[#F8F9FA] border-b border-[#E2E8F0] flex items-center justify-between shrink-0">
+              <h3 className="font-extrabold text-base text-[#111111]">{mask('새 비전트립 프로젝트 등록')}</h3>
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="w-7 h-7 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] transition cursor-pointer flex items-center justify-center"
+                className="w-8 h-8 text-[#555555] hover:text-[#111111] hover:bg-[#FFE600] border border-transparent hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
                 title="닫기"
                 aria-label="닫기"
               >
@@ -1072,130 +1064,127 @@ export function ProjectDashboardView({
               </button>
             </div>
 
-            <form onSubmit={handleSaveCreate} className="p-5 overflow-y-auto space-y-4 text-xs">
+            <form onSubmit={handleSaveCreate} className="p-5 overflow-y-auto space-y-4 text-sm">
               <div>
-                <label className="block text-[11px] text-[#9BA1AE] mb-1">프로젝트 명칭 *</label>
+                <label className="block text-xs font-bold text-[#555555] mb-1">프로젝트 명칭 *</label>
                 <input
                   type="text"
                   required
-                  placeholder="예: 2026 인도네시아 발리 케이웨이브 미션 선교센터 비전트립"
+                  placeholder={mask('예: 2026 인도네시아 발리 케이웨이브 미션 선교센터 비전트립')}
                   value={createName}
                   onChange={(e) => setCreateName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">파견 국가 *</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">파견 국가 *</label>
                   <input
                     type="text"
                     required
                     placeholder="예: 인도네시아, 태국, 캄보디아, 일본 등"
                     value={createCountry}
                     onChange={(e) => setCreateCountry(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">진행 상태</label>
-                  <select
-                    value={createStatus}
-                    onChange={(e) => setCreateStatus(e.target.value as VisionTripProject['status'])}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
-                  >
-                    <option value="계획단계">계획단계</option>
-                    <option value="준비중">준비중</option>
-                    <option value="진행중">진행중</option>
-                  </select>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">파견 부서 및 대상</label>
+                  <input
+                    type="text"
+                    value={createTargetGroup}
+                    onChange={(e) => setCreateTargetGroup(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
+                  />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] text-[#9BA1AE] mb-1">사역지 및 거점 센터 *</label>
+                <label className="block text-xs font-bold text-[#555555] mb-1">{mask('사역지 및 거점 센터')} *</label>
                 <input
                   type="text"
                   required
-                  placeholder="예: 발리 케이웨이브 미션 선교센터"
+                  placeholder={mask('예: 발리 케이웨이브 미션 선교센터')}
                   value={createDestination}
                   onChange={(e) => setCreateDestination(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">파견 시작일</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">파견 시작일</label>
                   <input
                     type="date"
                     value={createStartDate}
                     onChange={(e) => setCreateStartDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">파견 종료일</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">파견 종료일</label>
                   <input
                     type="date"
                     value={createEndDate}
                     onChange={(e) => setCreateEndDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">인솔 단장 / 책임자</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">인솔 단장 / 책임자</label>
                   <input
                     type="text"
-                    placeholder="예: 김선우 목사"
+                    placeholder={mask('예: 김선우 목사')}
                     value={createLeaderName}
                     onChange={(e) => setCreateLeaderName(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#9BA1AE] mb-1">인솔자 연락처</label>
+                  <label className="block text-xs font-bold text-[#555555] mb-1">인솔자 연락처</label>
                   <input
                     type="text"
                     placeholder="010-0000-0000"
                     value={createLeaderContact}
                     onChange={(e) => setCreateLeaderContact(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] text-[#9BA1AE] mb-1">주제 말씀 / 성경 구절</label>
+                <label className="block text-xs font-bold text-[#555555] mb-1">{mask('주제 말씀 / 성경 구절')}</label>
                 <input
                   type="text"
-                  placeholder="예: 일어나라 빛을 발하라 (사 60:1)"
+                  placeholder={mask('예: 일어나라 빛을 발하라 (사 60:1)')}
                   value={createTheme}
                   onChange={(e) => setCreateTheme(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] focus:outline-hidden focus:border-[#4A5060]"
+                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-sm text-[#111111] focus:outline-hidden focus:border-[#111111]"
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex items-center gap-2.5 pt-1">
                 <input
                   type="checkbox"
                   id="create-copy-active-checkbox"
                   checked={createCopyActive}
                   onChange={(e) => setCreateCopyActive(e.target.checked)}
-                  className="rounded border-[#2B2F3A] bg-[#1C1E24] text-blue-500 focus:ring-0 cursor-pointer"
+                  className="accent-[#111111] cursor-pointer w-4 h-4"
                 />
-                <label htmlFor="create-copy-active-checkbox" className="text-xs text-[#9BA1AE] cursor-pointer">
+                <label htmlFor="create-copy-active-checkbox" className="text-xs font-medium text-[#555555] cursor-pointer">
                   현재 활성 프로젝트의 기본 일정 및 템플릿 항목 복사
                 </label>
               </div>
 
-              <div className="pt-3 border-t border-[#23262F] flex items-center justify-end gap-2">
+              <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="w-8 h-8 rounded-lg bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
+                  className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#555555] hover:text-[#111111] flex items-center justify-center transition cursor-pointer"
                   title="취소"
                   aria-label="취소"
                 >
@@ -1204,7 +1193,7 @@ export function ProjectDashboardView({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-8 h-8 rounded-lg bg-[#22252E] hover:bg-[#2B2F3A] border border-[#333744] text-[#ECEEF2] flex items-center justify-center transition cursor-pointer disabled:opacity-50"
+                  className="w-9 h-9 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer disabled:opacity-50"
                   title="프로젝트 등록"
                   aria-label="프로젝트 등록"
                 >
@@ -1218,18 +1207,18 @@ export function ProjectDashboardView({
 
       {/* Delete Confirmation Modal */}
       {isDeleteModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#16181D] rounded-2xl border border-red-500/30 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150 p-5 shadow-2xl space-y-4">
-            <h3 className="font-semibold text-sm text-red-400">비전트립 프로젝트 삭제 확인</h3>
-            <p className="text-xs text-[#9BA1AE] leading-relaxed">
-              정말로 <strong className="text-[#ECEEF2]">'{project.name}'</strong> 프로젝트를 삭제하시겠습니까?
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-md overflow-hidden p-5 space-y-4">
+            <h3 className="font-extrabold text-base text-[#E53E3E]">비전트립 프로젝트 삭제 확인</h3>
+            <p className="text-sm text-[#555555] leading-relaxed">
+              정말로 <strong className="text-[#111111]">'{project.name}'</strong> 프로젝트를 삭제하시겠습니까?
               해당 프로젝트와 연계된 모든 사역 데이터가 삭제됩니다.
             </p>
             <div className="pt-2 flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setIsDeleteModalOpen(false)}
-                className="w-8 h-8 rounded-lg bg-[#1C1E24] hover:bg-[#252831] border border-[#2B2F3A] text-[#9BA1AE] hover:text-[#ECEEF2] flex items-center justify-center transition cursor-pointer"
+                className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#555555] hover:text-[#111111] flex items-center justify-center transition cursor-pointer"
                 title="취소"
                 aria-label="취소"
               >
@@ -1239,7 +1228,7 @@ export function ProjectDashboardView({
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={isSubmitting}
-                className="w-8 h-8 rounded-lg bg-red-600/80 hover:bg-red-600 border border-red-500 text-white flex items-center justify-center transition cursor-pointer disabled:opacity-50"
+                className="w-9 h-9 bg-[#E53E3E] hover:bg-[#C53030] border border-[#111111] text-white flex items-center justify-center transition cursor-pointer disabled:opacity-50"
                 title="프로젝트 삭제 실행"
                 aria-label="프로젝트 삭제 실행"
               >

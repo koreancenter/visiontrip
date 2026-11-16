@@ -1,75 +1,76 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Low-Strain Soft Minimalist Design System Foundation (Phase 1)
-   - Eliminates pitch-black OLED glare and harsh pure-white halation.
-   - Root Canvas: Deep Obsidian Charcoal (#111215)
-   - Surfaces:
-     * Surface Panel:    #16181D (Subtle +3% delta, smooth & velvety)
-     * Surface Elevated: #1C1E24 (Modals, popovers, active controls)
-     * Surface Sub:      #131417 (Nested containers, inputs)
-   - 3-Level Low-Strain Typography Hierarchy:
-     * Primary Text:   #ECEEF2 (Soft off-white, 92% luminance, eliminates Korean font halation)
-     * Secondary Text: #9BA1AE (Readable neutral slate for labels and context)
-     * Muted Text:     #616773 (Quiet timestamps, dividers, counts)
-   - Hairline Dividers: #23262F (Gentle 1px border without harsh cages)
-   - Refined Accent:   #2C303B (Subtle tone-on-tone elevation, zero blinding white spots)
+   Crisp Editorial Light Design System Foundation (Sejong Center Style)
+   - Primary Canvas: Pure White (#FFFFFF)
+   - Secondary Containers: Crisp Light Gray (#F8F9FA)
+   - Primary Typography: Deep Jet Black (#111111)
+   - Secondary Metadata: Medium Slate (#555555)
+   - Architectural Borders:
+     * Main Section Headers / Top Rules: 2px solid #111111
+     * Horizontal Table / List Dividers: 1px solid #E2E8F0
+   - Solid Accents:
+     * Active Tabs / Selection: #111111 (white text) or #5BC2E7 (black text)
+     * Primary Actions / Directional Controls: #FFE600 (1px solid #111111)
    ========================================================================== */
 
 :root {
-  --lux-canvas: #111215;
-  --lux-surface: #16181D;
-  --lux-surface-hover: #1F222A;
-  --lux-surface-elevated: #1C1E24;
-  --lux-surface-sub: #131417;
-  --lux-border: #23262F;
-  --lux-hairline: rgba(255, 255, 255, 0.07);
+  --lux-canvas: #FFFFFF;
+  --lux-surface: #FFFFFF;
+  --lux-surface-hover: #F8F9FA;
+  --lux-surface-elevated: #FFFFFF;
+  --lux-surface-sub: #F8F9FA;
+  --lux-border: #E2E8F0;
+  --lux-hairline: #E2E8F0;
+  --lux-rule: #111111;
 
-  --lux-text-primary: #ECEEF2;
-  --lux-text-secondary: #9BA1AE;
-  --lux-text-muted: #616773;
-  --lux-accent: #2C303B;
-  --lux-accent-hover: #373C49;
+  --lux-text-primary: #111111;
+  --lux-text-secondary: #555555;
+  --lux-text-muted: #555555;
+  --lux-accent: #111111;
+  --lux-accent-hover: #222222;
+  --lux-sky: #5BC2E7;
+  --lux-yellow: #FFE600;
 
-  /* Backward compatibility tokens mapped directly to Low-Strain Soft palette */
-  --sumi-canvas: #111215;
-  --sumi-panel: #16181D;
-  --sumi-card: #16181D;
-  --sumi-elevated: #1C1E24;
-  --sumi-hover: #1F222A;
-  --sumi-border: #23262F;
-  --sumi-hairline: #23262F;
+  /* Backward compatibility tokens mapped cleanly to Crisp Editorial Light palette */
+  --sumi-canvas: #FFFFFF;
+  --sumi-panel: #FFFFFF;
+  --sumi-card: #FFFFFF;
+  --sumi-elevated: #F8F9FA;
+  --sumi-hover: #F8F9FA;
+  --sumi-border: #E2E8F0;
+  --sumi-hairline: #E2E8F0;
 
-  --hanji-white: #ECEEF2;
-  --hanji-ash: #9BA1AE;
-  --hanji-muted: #616773;
-  --hanji-dim: #3B3F48;
+  --hanji-white: #111111;
+  --hanji-ash: #555555;
+  --hanji-muted: #555555;
+  --hanji-dim: #E2E8F0;
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-/* Prevent horizontal layout shifts while preserving subtle dark scrollbars */
+/* Preserve clean layout gutter without dark background */
 html {
   scrollbar-gutter: stable;
   overflow-y: scroll;
-  background-color: #111215;
-  color: #ECEEF2;
+  background-color: #FFFFFF;
+  color: #111111;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+  font-family: "Plus Jakarta Sans", "Pretendard Variable", Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #111215;
-  color: #ECEEF2;
-  letter-spacing: -0.012em;
-  selection-background-color: #2D323E;
-  selection-color: #ECEEF2;
+  background-color: #FFFFFF;
+  color: #111111;
+  letter-spacing: -0.015em;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 ::selection {
-  background-color: #2D323E;
-  color: #ECEEF2;
+  background-color: #5BC2E7;
+  color: #111111;
 }
 
 /* Tabular Numerals for Finance, Dates, and Precision Counters */
@@ -77,100 +78,145 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Surface Tokens: Elimination of nested box shadows and thick outlines */
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Surface Tokens: Sharp Architectural Edges, Zero Heavy Drop Shadows */
 .surface-canvas {
-  background-color: #111215;
+  background-color: #FFFFFF;
 }
 
 .surface-panel {
-  background-color: #16181D;
-  border: 1px solid #23262F;
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
   box-shadow: none;
 }
 
 .surface-elevated {
-  background-color: #1C1E24;
-  border: 1px solid #23262F;
+  background-color: #F8F9FA;
+  border: 1px solid #111111;
   box-shadow: none;
 }
 
 .hairline-divider {
-  border-color: #23262F;
+  border-color: #E2E8F0;
 }
 
-/* Strict 3-Level Typography Helpers */
+/* High-Contrast Editorial Typography Helpers */
 .text-sumi-deep, .text-lux-primary {
-  color: #ECEEF2;
+  color: #111111;
 }
 
 .text-sumi-medium, .text-lux-secondary {
-  color: #9BA1AE;
+  color: #555555;
 }
 
 .text-sumi-muted, .text-lux-muted {
-  color: #616773;
+  color: #555555;
 }
 
 .border-hanji-line {
-  border-color: #23262F;
+  border-color: #E2E8F0;
 }
 
 .bg-hanji-paper {
-  background-color: #16181D;
+  background-color: #FFFFFF;
 }
 
 .bg-hanji-canvas {
-  background-color: #111215;
+  background-color: #FFFFFF;
 }
 
 .bg-hanji-tint {
-  background-color: #1A1C22;
+  background-color: #F8F9FA;
 }
 
-/* Global Form Controls: Low-Strain Soft Charcoal Controls */
+/* Global Form Controls: Crisp Pure White Inputs & High-Contrast Focus */
 input, select, textarea {
-  background-color: #131417;
-  color: #ECEEF2;
-  border: 1px solid #23262F;
+  background-color: #FFFFFF;
+  color: #111111;
+  border: 1px solid #E2E8F0;
 }
 
 input::placeholder, textarea::placeholder {
-  color: #616773;
+  color: #555555;
+  opacity: 0.72;
 }
 
 input:focus, select:focus, textarea:focus {
-  border-color: #4A5060 !important;
+  border-color: #111111 !important;
   outline: none;
-  box-shadow: 0 0 0 1px #4A5060;
+  box-shadow: 0 0 0 1px #111111;
+}
+
+/* TipTap / ProseMirror Light Editorial Styling */
+.ProseMirror {
+  color: #111111;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.ProseMirror h1, .ProseMirror h2, .ProseMirror h3 {
+  color: #111111;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ProseMirror h1 { font-size: 1.35rem; margin-top: 1rem; margin-bottom: 0.5rem; }
+.ProseMirror h2 { font-size: 1.15rem; margin-top: 0.9rem; margin-bottom: 0.4rem; border-bottom: 1px solid #E2E8F0; padding-bottom: 0.25rem; }
+.ProseMirror h3 { font-size: 1rem; margin-top: 0.75rem; margin-bottom: 0.35rem; }
+.ProseMirror p { margin-bottom: 0.5rem; color: #111111; }
+.ProseMirror ul, .ProseMirror ol { padding-left: 1.25rem; margin-bottom: 0.5rem; color: #111111; }
+.ProseMirror blockquote {
+  background: #F8F9FA;
+  border-top: 1px solid #E2E8F0;
+  border-bottom: 1px solid #E2E8F0;
+  padding: 0.6rem 0.85rem;
+  color: #555555;
+  margin: 0.6rem 0;
+}
+.ProseMirror code {
+  background: #F8F9FA;
+  border: 1px solid #E2E8F0;
+  color: #111111;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.85em;
+}
+.ProseMirror pre {
+  background: #F8F9FA;
+  border: 1px solid #E2E8F0;
+  color: #111111;
+  padding: 0.75rem;
+  overflow-x: auto;
+}
+.ProseMirror hr {
+  border-color: #111111;
+  margin: 1rem 0;
 }
 
 /* ==========================================================================
-   Ultra Minimalist Custom Scrollbar (Deep Mineral Charcoal & Hairline)
+   Crisp Minimalist Light Scrollbar
    ========================================================================== */
 
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #F8F9FA;
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #23262F;
-  border-radius: 9999px;
-  border: 1px solid transparent;
-  background-clip: content-box;
-  transition: background-color 0.15s ease;
+  background-color: #CBD5E1;
+  border-radius: 0px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #313642;
+  background-color: #555555;
 }
 
 ::-webkit-scrollbar-thumb:active {
-  background-color: #424959;
+  background-color: #111111;
 }
 
 ::-webkit-scrollbar-button {
@@ -183,52 +229,41 @@ input:focus, select:focus, textarea:focus {
   background: transparent;
 }
 
-/* Firefox / Modern CSS Standard */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #23262F transparent;
+  scrollbar-color: #CBD5E1 #F8F9FA;
 }
 
 *:hover {
-  scrollbar-color: #313642 transparent;
+  scrollbar-color: #555555 #F8F9FA;
 }
 
-/* Custom Scrollbar Utility Classes */
 .custom-scrollbar {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(17, 18, 21, 0.5);
-  border-radius: 9999px;
+  background: #F8F9FA;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #23262F;
-  border-radius: 9999px;
-  border: 1px solid transparent;
-  background-clip: content-box;
+  background-color: #CBD5E1;
 }
 
 .custom-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: #313642;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: #424959;
+  background-color: #555555;
 }
 
 /* ==========================================================================
    Executive Mission Briefing Print & PDF Stylesheet
    ========================================================================== */
 @media print {
-  /* Hide navigation, buttons, popovers, and interactive elements */
   header,
   nav,
   button,
@@ -238,47 +273,36 @@ input:focus, select:focus, textarea:focus {
     display: none !important;
   }
 
-  /* Paper background and clean high-contrast text */
   html, body, #root, main {
     background: #ffffff !important;
-    color: #111827 !important;
+    color: #111111 !important;
     overflow: visible !important;
     padding: 0 !important;
     margin: 0 !important;
     max-width: 100% !important;
   }
 
-  /* Clean containers for printing */
   section, div {
     background-color: transparent !important;
-    color: #111827 !important;
+    color: #111111 !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
     text-shadow: none !important;
   }
 
-  /* Soft readable borders */
   .border, [class*="border-"] {
-    border-color: #d1d5db !important;
+    border-color: #E2E8F0 !important;
   }
 
-  /* High contrast readable text */
-  .text-\[\#ECEEF2\], .text-white, h1, h2, h3, h4, p, span, strong {
-    color: #111827 !important;
+  .text-\[\#111111\], h1, h2, h3, h4, p, span, strong {
+    color: #111111 !important;
   }
 
-  .text-\[\#9BA1AE\], .text-\[\#616773\], .text-gray-400 {
-    color: #4b5563 !important;
+  .text-\[\#555555\] {
+    color: #555555 !important;
   }
 
-  /* Progress bars and badges printable visibility */
-  .bg-blue-500, .bg-indigo-500, .bg-emerald-500, .bg-amber-500 {
-    print-color-adjust: exact !important;
-    -webkit-print-color-adjust: exact !important;
-  }
-
-  /* Avoid awkward page cuts */
-  section, .rounded-xl, .rounded-2xl {
+  section {
     break-inside: avoid;
     page-break-inside: avoid;
     margin-bottom: 12px !important;

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   OfficialDocument,
   ScheduleEvent,
@@ -13,6 +13,7 @@ import { DocumentSidebar } from './documents/DocumentSidebar';
 import { DocumentPreview } from './documents/DocumentPreview';
 import { DocumentEditor } from './documents/DocumentEditor';
 import { DocumentEmailModal, EmailFormState } from './documents/DocumentEmailModal';
+import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 
 interface DocumentsViewProps {
   documents?: OfficialDocument[];
@@ -62,6 +63,7 @@ export function DocumentsView({
   const safeVenues = Array.isArray(venues) ? venues : [];
   const safeVendors = Array.isArray(vendors) ? vendors : [];
   const safeTasks = Array.isArray(tasks) ? tasks : [];
+  const { mask } = useSecurityCamouflage();
 
   const [selectedDocId, setSelectedDocId] = useState<string>(safeDocs[0]?.id || '');
   const [searchQuery, setSearchQuery] = useState('');
@@ -290,7 +292,9 @@ export function DocumentsView({
   // Copy Kakao text
   const handleCopyKakao = async () => {
     if (!selectedDoc) return;
-    const text = `[선교 공식 공문 안내]\n\n문서번호: ${selectedDoc.docNumber}\n시행일자: ${selectedDoc.dispatchDate}\n제목: ${selectedDoc.title}\n수신: ${selectedDoc.recipientName}\n발신: ${selectedDoc.senderName} (${selectedDoc.senderContact})\n\n[본문 내용 요약]\n${selectedDoc.content?.slice(0, 300)}...\n\n자세한 공문 전문과 첨부파일은 비전트립 선교 행정 시스템에서 확인 가능합니다.`;
+    const text = mask(
+      `[선교 공식 공문 안내]\n\n문서번호: ${selectedDoc.docNumber}\n시행일자: ${selectedDoc.dispatchDate}\n제목: ${selectedDoc.title}\n수신: ${selectedDoc.recipientName}\n발신: ${selectedDoc.senderName} (${selectedDoc.senderContact})\n\n[본문 내용 요약]\n${selectedDoc.content?.slice(0, 300)}...\n\n자세한 공문 전문과 첨부파일은 비전트립 선교 행정 시스템에서 확인 가능합니다.`
+    );
 
     try {
       await navigator.clipboard.writeText(text);
@@ -308,7 +312,9 @@ export function DocumentsView({
     if (!selectedDoc || !selectedDoc.recipientPhone) return;
     const cleanPhone = selectedDoc.recipientPhone.replace(/[^0-9]/g, '');
     const text = encodeURIComponent(
-      `[Official Mission Document]\nDoc No: ${selectedDoc.docNumber}\nDate: ${selectedDoc.dispatchDate}\nSubject: ${selectedDoc.title}\nTo: ${selectedDoc.recipientName}\nFrom: ${selectedDoc.senderName}\n\nGreetings in Christ Jesus.\nPlease review the official mission letter sent by Vision Trip Delegation.\n\nThank you!`
+      mask(
+        `[Official Document]\nDoc No: ${selectedDoc.docNumber}\nDate: ${selectedDoc.dispatchDate}\nSubject: ${selectedDoc.title}\nTo: ${selectedDoc.recipientName}\nFrom: ${selectedDoc.senderName}\n\nPlease review the official letter sent by Delegation Operation Team.\n\nThank you!`
+      )
     );
     window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank');
     onMarkChannel(selectedDoc.id, 'whatsapp');
@@ -349,16 +355,16 @@ export function DocumentsView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Top Standard View Header */}
       <ViewHeader
-        title="선교 문서 및 대외 공문"
-        subtitle="현지 교회 협조문, 파견 증명서, 참가 서약서, 대사관 비상연락 공문 및 다이렉트 이메일·메신저 행정 시스템"
+        title={mask('선교 문서 및 대외 공문')}
+        subtitle={mask('현지 교회 협조문, 파견 증명서, 참가 서약서, 대사관 비상연락 공문 및 다이렉트 이메일·메신저 행정 시스템')}
         badge={`${safeDocs.length}건`}
       />
 
       {/* Master-Detail Split Screen Layout */}
-      <div className="flex flex-col lg:flex-row items-start gap-4">
+      <div className="flex flex-col lg:flex-row items-start gap-5">
         {/* LEFT PANEL: Master List Sidebar */}
         <DocumentSidebar
           documents={filteredDocs}

@@ -13,6 +13,7 @@ import {
 import { OfficialDocument } from '../../types';
 import { UniversalRichEditor } from '../UniversalRichEditor';
 import { UniversalActionGroup } from '../UniversalActionGroup';
+import { useSecurityCamouflage, CamouflageText } from '../../context/SecurityCamouflageContext';
 
 interface DocumentPreviewProps {
   document: OfficialDocument | null;
@@ -39,36 +40,39 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   copiedKakao,
   saveNotice,
 }) => {
+  const { mask } = useSecurityCamouflage();
+
   if (!document) {
     return (
-      <div className="p-12 text-center text-[#616773] w-full bg-[#16181D] rounded-xl border border-[#23262F]">
-        <FileText className="w-12 h-12 mx-auto mb-3 text-[#353A47]" />
-        <p className="text-sm font-medium text-[#9BA1AE]">선택된 공문이 없습니다. 좌측에서 공문을 선택해 주세요.</p>
+      <div className="p-12 text-center text-[#555555] w-full bg-[#FFFFFF] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111]">
+        <FileText className="w-12 h-12 mx-auto mb-3 text-[#CBD5E1]" />
+        <p className="text-[15px] font-bold text-[#111111]">선택된 공문이 없습니다. 좌측에서 공문을 선택해 주세요.</p>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 min-w-0 bg-[#16181D] rounded-xl border border-[#23262F] flex flex-col overflow-hidden">
+    <div className="flex-1 min-w-0 bg-[#FFFFFF] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111] flex flex-col overflow-hidden">
       {/* Detail Action Header Bar */}
-      <div className="p-3 border-b border-[#23262F] bg-[#111215] flex flex-wrap items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+      <div className="p-3.5 sm:px-5 border-b border-[#E2E8F0] bg-[#F8F9FA] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
             type="button"
             onClick={onBackToList}
-            className="lg:hidden p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#1C1E24] transition cursor-pointer shrink-0"
+            className="lg:hidden p-2 rounded-md text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#CBD5E1] transition cursor-pointer shrink-0"
             title="목록으로 돌아가기"
             aria-label="목록으로 돌아가기"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <div className="min-w-0">
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#1C1E24] text-[#9BA1AE] border border-[#23262F] mr-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-xs font-mono font-extrabold px-2 py-0.5 rounded-sm bg-[#5BC2E7] text-[#111111] shrink-0">
               {document.docNumber}
             </span>
-            <span className="text-xs font-bold text-[#ECEEF2] truncate inline-block max-w-[280px] sm:max-w-md align-middle">
-              {document.title}
-            </span>
+            <CamouflageText
+              original={document.title}
+              className="text-[15px] font-extrabold text-[#111111] truncate max-w-[280px] sm:max-w-md"
+            />
           </div>
         </div>
 
@@ -77,7 +81,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           <button
             type="button"
             onClick={onPrint}
-            className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#1C1E24] transition cursor-pointer flex items-center justify-center border border-[#23262F]"
+            className="w-8 h-8 rounded-md text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] transition cursor-pointer flex items-center justify-center border border-[#CBD5E1] hover:border-[#111111]"
             title="공문 정식 인쇄 / PDF 저장"
             aria-label="공문 정식 인쇄 / PDF 저장"
           >
@@ -87,7 +91,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           <button
             type="button"
             onClick={onOpenEmailModal}
-            className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#1C1E24] transition cursor-pointer flex items-center justify-center border border-[#23262F]"
+            className="w-8 h-8 rounded-md text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] transition cursor-pointer flex items-center justify-center border border-[#111111]"
             title="공문 다이렉트 이메일 발송"
             aria-label="공문 다이렉트 이메일 발송"
           >
@@ -97,18 +101,22 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           <button
             type="button"
             onClick={onCopyKakao}
-            className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#1C1E24] transition cursor-pointer flex items-center justify-center border border-[#23262F]"
+            className={`w-8 h-8 rounded-md transition cursor-pointer flex items-center justify-center border ${
+              copiedKakao
+                ? 'bg-[#38A169] text-[#FFFFFF] border-[#111111]'
+                : 'text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border-[#CBD5E1] hover:border-[#111111]'
+            }`}
             title={copiedKakao ? '카카오톡 공유 텍스트 복사됨!' : '카카오톡 공유 텍스트 복사'}
             aria-label="카카오톡 공유 텍스트 복사"
           >
-            {copiedKakao ? <Check className="w-4 h-4 text-[#ECEEF2]" /> : <Share2 className="w-4 h-4" />}
+            {copiedKakao ? <Check className="w-4 h-4 stroke-[2.5]" /> : <Share2 className="w-4 h-4" />}
           </button>
 
           {document.recipientPhone && (
             <button
               type="button"
               onClick={onSendWhatsApp}
-              className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#1C1E24] transition cursor-pointer flex items-center justify-center border border-[#23262F]"
+              className="w-8 h-8 rounded-md text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] transition cursor-pointer flex items-center justify-center border border-[#CBD5E1] hover:border-[#111111]"
               title={`WhatsApp으로 공문 전달 (${document.recipientPhone})`}
               aria-label="WhatsApp으로 공문 전달"
             >
@@ -128,57 +136,57 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
       </div>
 
       {/* Printable Sheet Canvas Area */}
-      <div className="p-4 sm:p-6 max-h-[calc(100vh-250px)] overflow-y-auto custom-scrollbar bg-[#111215] flex-1">
+      <div className="p-4 sm:p-6 max-h-[calc(100vh-250px)] overflow-y-auto custom-scrollbar bg-[#F8F9FA] flex-1">
         {/* Notice feedback */}
         {saveNotice && (
-          <div className="mb-4 px-3.5 py-2 bg-[#1C1E24] border border-[#23262F] text-[#ECEEF2] text-xs font-medium rounded-lg flex items-center gap-2">
-            <Check className="w-4 h-4 text-[#ECEEF2] shrink-0" />
+          <div className="mb-4 px-4 py-2.5 bg-[#FFE600] border border-[#111111] text-[#111111] text-[13px] font-bold rounded-md flex items-center gap-2">
+            <Check className="w-4 h-4 text-[#111111] shrink-0 stroke-[2.5]" />
             <span>{saveNotice}</span>
           </div>
         )}
 
         {/* Paper Sheet Preview */}
-        <div id="printable-official-document" className="bg-[#16181D] rounded-xl border border-[#23262F] p-6 sm:p-10 relative">
+        <div id="printable-official-document" className="bg-[#FFFFFF] rounded-sm border border-[#CBD5E1] border-t-4 border-t-[#111111] p-6 sm:p-10 relative">
           {/* Header: Organization Letterhead */}
-          <div className="border-b-2 border-[#23262F] pb-4 mb-6 text-center space-y-1.5">
-            <div className="flex items-center justify-center gap-1.5 text-[#616773] text-[11px] tracking-wider uppercase font-semibold">
-              <Building2 className="w-3.5 h-3.5 text-[#9BA1AE]" />
+          <div className="border-b-2 border-[#111111] pb-4 mb-6 text-center space-y-1.5">
+            <div className="flex items-center justify-center gap-1.5 text-[#555555] text-xs tracking-wider uppercase font-bold">
+              <Building2 className="w-4 h-4 text-[#111111]" />
               <span>Republic of Korea & Indonesia Global Delegation Operation Headquarters</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#ECEEF2] tracking-tight font-serif">
-              {document.senderName}
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight font-serif">
+              {mask(document.senderName)}
             </h1>
-            <p className="text-xs text-[#9BA1AE] mt-1 font-mono">
-              우편: 04000 대한민국 서울특별시 / 전화: {document.senderContact}
+            <p className="text-xs text-[#555555] mt-1 font-mono font-semibold">
+              우편: 04000 대한민국 서울특별시 / 전화: {mask(document.senderContact)}
             </p>
           </div>
 
           {/* Metadata Table */}
-          <div className="border-t border-b border-[#23262F] py-3 text-xs text-[#9BA1AE] space-y-1.5 font-sans mb-6 bg-[#111215] px-4 rounded-lg">
+          <div className="border-t-2 border-b-2 border-[#111111] py-3.5 text-[13px] text-[#333333] space-y-2 font-sans mb-6 bg-[#F8F9FA] px-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <span className="font-bold text-[#ECEEF2] w-20 inline-block">문서번호 :</span>
-                <span className="font-mono font-semibold text-[#ECEEF2]">{document.docNumber}</span>
+                <span className="font-extrabold text-[#111111] w-20 inline-block">문서번호 :</span>
+                <span className="font-mono tabular-nums font-bold text-[#111111]">{document.docNumber}</span>
               </div>
               <div>
-                <span className="font-bold text-[#ECEEF2] w-20 inline-block">시행일자 :</span>
-                <span>{document.dispatchDate}</span>
+                <span className="font-extrabold text-[#111111] w-20 inline-block">시행일자 :</span>
+                <span className="font-mono tabular-nums font-semibold text-[#111111]">{document.dispatchDate}</span>
               </div>
             </div>
             <div>
-              <span className="font-bold text-[#ECEEF2] w-20 inline-block">수 신 처 :</span>
-              <span className="font-bold text-[#ECEEF2]">{document.recipientName}</span>
+              <span className="font-extrabold text-[#111111] w-20 inline-block">수 신 처 :</span>
+              <span className="font-extrabold text-[#111111]">{mask(document.recipientName)}</span>
               {document.recipientEmail && (
-                <span className="text-[#616773] ml-2 font-mono">({document.recipientEmail})</span>
+                <span className="text-[#555555] ml-2 font-mono">({document.recipientEmail})</span>
               )}
             </div>
             <div>
-              <span className="font-bold text-[#ECEEF2] w-20 inline-block">경 유 :</span>
-              <span className="text-[#9BA1AE]">대외협력처 / 선교위원회 사무국</span>
+              <span className="font-extrabold text-[#111111] w-20 inline-block">경 유 :</span>
+              <span className="text-[#333333] font-medium">{mask('대외협력처 / 선교위원회 사무국')}</span>
             </div>
-            <div className="pt-1 border-t border-[#23262F]">
-              <span className="font-bold text-[#ECEEF2] w-20 inline-block">제 목 :</span>
-              <span className="font-extrabold text-[#ECEEF2] text-sm">{document.title}</span>
+            <div className="pt-2 border-t border-[#CBD5E1]">
+              <span className="font-extrabold text-[#111111] w-20 inline-block">제 목 :</span>
+              <span className="font-extrabold text-[#111111] text-[15px]">{mask(document.title)}</span>
             </div>
           </div>
 
@@ -195,15 +203,15 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
           {/* Attachments Section */}
           {document.attachments && document.attachments.length > 0 && (
-            <div className="mt-8 pt-4 border-t border-[#23262F] text-xs">
-              <div className="font-bold text-[#ECEEF2] mb-1.5 flex items-center gap-1.5">
-                <Paperclip className="w-3.5 h-3.5 text-[#9BA1AE]" />
+            <div className="mt-8 pt-4 border-t border-[#E2E8F0] text-[13px]">
+              <div className="font-extrabold text-[#111111] mb-2 flex items-center gap-1.5">
+                <Paperclip className="w-4 h-4 text-[#111111]" />
                 <span>[붙임 서류]</span>
               </div>
-              <ul className="space-y-1 text-[#9BA1AE] pl-5 list-disc">
+              <ul className="space-y-1 text-[#333333] pl-5 list-disc">
                 {document.attachments.map((att, idx) => (
                   <li key={idx} className="font-medium">
-                    {att}
+                    {mask(att)}
                   </li>
                 ))}
               </ul>
@@ -211,16 +219,16 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           )}
 
           {/* Footer Sign-off & Stamp Seal */}
-          <div className="mt-12 pt-6 border-t-2 border-[#23262F] flex items-center justify-between">
+          <div className="mt-12 pt-6 border-t-2 border-[#111111] flex items-center justify-between gap-4">
             <div>
-              <div className="text-xs text-[#616773]">위와 같이 정식 공문을 발송합니다.</div>
-              <div className="text-lg font-bold text-[#ECEEF2] mt-1">{document.senderName}</div>
+              <div className="text-xs font-medium text-[#555555]">위와 같이 정식 공문을 발송합니다.</div>
+              <div className="text-lg font-extrabold text-[#111111] mt-1">{mask(document.senderName)}</div>
             </div>
 
-            {/* Minimalist Monochrome Korean Church Mission Seal */}
-            <div className="relative w-20 h-20 rounded-full border-2 border-[#ECEEF2] text-[#ECEEF2] flex flex-col items-center justify-center p-1 font-serif text-[11px] font-bold text-center leading-tight shadow-sm select-none rotate-[-6deg] bg-[#1C1E24]">
+            {/* Crisp Editorial Korean Official Red Stamp Seal */}
+            <div className="relative w-20 h-20 rounded-full border-2 border-[#E53E3E] text-[#E53E3E] flex flex-col items-center justify-center p-1 font-serif text-[11px] font-bold text-center leading-tight select-none rotate-[-6deg] bg-[#FFF5F5] shrink-0">
               <div className="text-[10px] tracking-wider">대한민국</div>
-              <div className="border-t border-b border-[#ECEEF2] my-0.5 py-0.5 w-full text-center font-extrabold text-xs">
+              <div className="border-t border-b border-[#E53E3E] my-0.5 py-0.5 w-full text-center font-extrabold text-xs">
                 공 식
               </div>
               <div className="text-[10px] tracking-wider">직 인</div>
@@ -228,10 +236,10 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           </div>
 
           {/* Email Dispatch Audit Log & Status History */}
-          <div className="mt-8 pt-4 border-t border-dashed border-[#23262F] text-xs text-[#616773] flex flex-wrap items-center justify-between gap-2 bg-[#111215] p-3 rounded-lg">
+          <div className="mt-8 pt-4 border-t border-dashed border-[#CBD5E1] text-xs text-[#555555] flex flex-wrap items-center justify-between gap-2 bg-[#F8F9FA] p-3.5 rounded-sm">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-[#ECEEF2]">발송 현황:</span>
-              <span className="font-medium text-[#9BA1AE]">
+              <span className="font-extrabold text-[#111111]">발송 현황:</span>
+              <span className="font-semibold text-[#333333]">
                 {document.status === '발송완료'
                   ? `이메일 발송 완료 (${document.sentAt ? new Date(document.sentAt).toLocaleString('ko-KR') : ''})`
                   : '미발송 (초안 검토중)'}
@@ -239,7 +247,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
 
             {document.lastEmailLogs && document.lastEmailLogs.length > 0 && (
-              <div className="text-[11px] text-[#9BA1AE] font-mono">
+              <div className="text-xs text-[#555555] font-mono font-semibold">
                 최근 발송처: {document.lastEmailLogs[0].sentTo}
               </div>
             )}

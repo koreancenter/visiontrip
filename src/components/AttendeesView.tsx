@@ -3,16 +3,7 @@ import {
   Users,
   Plus,
   Search,
-  Phone,
-  Mail,
-  Bed,
-  Building,
   ArrowLeft,
-  Tag,
-  ShieldCheck,
-  HeartHandshake,
-  Calendar,
-  AlertTriangle,
   Check,
   AlertCircle,
 } from 'lucide-react';
@@ -24,6 +15,7 @@ import { MarkdownToolbar } from './markdown/MarkdownToolbar';
 import { SlashMentionDropdown } from './SlashMentionDropdown';
 import { useSlashMention } from '../hooks/useSlashMention';
 import { UnsavedChangesModal } from './UnsavedChangesModal';
+import { useCamouflage } from '../context/CamouflageContext';
 
 interface AttendeesViewProps {
   attendees: Attendee[];
@@ -42,6 +34,7 @@ export function AttendeesView({
   onDeleteAttendee,
   onDirtyChange,
 }: AttendeesViewProps) {
+  const { mask } = useCamouflage();
   const safeAttendees = Array.isArray(attendees) ? attendees : [];
   const safeAccommodations = Array.isArray(accommodations) ? accommodations : [];
 
@@ -380,34 +373,34 @@ export function AttendeesView({
     }
   };
 
-  // Status Badge Helper - Pure Typography with Minimalist Ink Dot
-  const getStatusBadge = (status: Attendee['status']) => {
+  // Status Badge Helper - Crisp Editorial Typography
+  const getStatusBadge = (status: Attendee['status'], inverted = false) => {
     switch (status) {
       case '참여확정':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ECEEF2]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ECEEF2]" />
+          <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${inverted ? 'text-[#5BC2E7]' : 'text-[#38A169]'}`}>
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-[#5BC2E7]' : 'bg-[#38A169]'}`} />
             참여확정
           </span>
         );
       case '현지합류':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9BA1AE]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#9BA1AE]" />
+          <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${inverted ? 'text-[#FFE600]' : 'text-[#3182CE]'}`}>
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-[#FFE600]' : 'bg-[#3182CE]'}`} />
             현지합류
           </span>
         );
       case '보류/취소':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#616773]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#353A47]" />
+          <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${inverted ? 'text-[#FCA5A5]' : 'text-[#E53E3E]'}`}>
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-[#FCA5A5]' : 'bg-[#E53E3E]'}`} />
             보류/취소
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9BA1AE]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#616773]" />
+          <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${inverted ? 'text-[#E2E8F0]' : 'text-[#555555]'}`}>
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-[#E2E8F0]' : 'bg-[#555555]'}`} />
             등록대기
           </span>
         );
@@ -421,17 +414,17 @@ export function AttendeesView({
 
   return (
     <div className="space-y-4">
-      {/* Minimalist Unified Header */}
+      {/* Crisp Editorial Unified Header */}
       <ViewHeader
         id="attendees-view-header"
         icon={Users}
-        title="선교 팀원 관리"
+        title={mask('선교 팀원 관리')}
         badge={`총 ${totalCount}명`}
         stats={
-          <div className="flex items-center gap-2 text-xs text-[#9BA1AE]">
-            <span>참여확정 <strong className="text-[#ECEEF2] font-mono tabular-nums">{confirmedCount}명</strong></span>
-            <span className="text-[#353A47]">·</span>
-            <span>훈련 이수 <strong className="text-[#ECEEF2] font-mono tabular-nums">{trainedCount}명</strong></span>
+          <div className="flex items-center gap-2 text-xs text-[#555555]">
+            <span>참여확정 <strong className="text-[#111111] font-extrabold font-mono tabular-nums">{confirmedCount}명</strong></span>
+            <span className="text-[#CBD5E1]">·</span>
+            <span>훈련 이수 <strong className="text-[#111111] font-extrabold font-mono tabular-nums">{trainedCount}명</strong></span>
           </div>
         }
         actions={
@@ -439,7 +432,7 @@ export function AttendeesView({
             type="button"
             id="btn-new-attendee"
             onClick={handleNewClick}
-            className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#23262F] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+            className="w-9 h-9 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center"
             title="신규 팀원 등록"
             aria-label="신규 팀원 등록"
           >
@@ -449,40 +442,40 @@ export function AttendeesView({
       />
 
       {/* Master-Detail Split Screen Layout */}
-      <div className="flex flex-col lg:flex-row items-start gap-4">
+      <div className="flex flex-col lg:flex-row items-start gap-5">
         {/* LEFT PANEL: Master List */}
         <div
-          className={`w-full lg:w-[420px] lg:shrink-0 bg-[#16181D] rounded-xl border border-[#23262F] flex flex-col overflow-hidden ${
+          className={`w-full lg:w-[400px] lg:shrink-0 bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
           {/* List Toolbar: Search & Filters */}
-          <div className="p-3 border-b border-[#23262F] bg-[#111215] space-y-2.5">
+          <div className="p-3.5 border-b border-[#E2E8F0] bg-[#F8F9FA] space-y-2.5">
             <div className="relative">
-              <Search className="w-4 h-4 text-[#616773] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#555555] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="팀원 성명, 사역 역할, 연락처 검색..."
+                placeholder={mask('팀원 성명, 사역 역할, 연락처 검색...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#1C1E24] text-[#ECEEF2] placeholder-[#616773] border border-[#23262F] rounded-lg focus:outline-hidden focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2]"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-[#FFFFFF] text-[#111111] placeholder-[#94A3B8] border border-[#CBD5E1] focus:outline-hidden focus:border-[#111111]"
               />
             </div>
 
             {/* Filters Row */}
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="flex items-center bg-[#1C1E24] px-2 py-1 rounded-md border border-[#23262F]">
+              <div className="flex items-center bg-[#FFFFFF] px-2.5 py-1.5 border border-[#CBD5E1]">
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="w-full bg-transparent border-0 text-xs text-[#ECEEF2] focus:outline-hidden cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+                  className="w-full bg-transparent border-0 text-xs font-semibold text-[#111111] focus:outline-hidden cursor-pointer"
                 >
-                  <option value="전체">사역 역할: 전체</option>
-                  <option value="인솔목회자/팀장">인솔목회자/팀장</option>
+                  <option value="전체">{mask('사역 역할')}: 전체</option>
+                  <option value="인솔목회자/팀장">{mask('인솔목회자/팀장')}</option>
                   <option value="총무/행정">총무/행정</option>
                   <option value="회계/재정">회계/재정</option>
-                  <option value="찬양/예배">찬양/예배</option>
-                  <option value="사역팀(VBS/전도)">사역팀(VBS/전도)</option>
+                  <option value="찬양/예배">{mask('찬양/예배')}</option>
+                  <option value="사역팀(VBS/전도)">{mask('사역팀(VBS/전도)')}</option>
                   <option value="미디어/기록">미디어/기록</option>
                   <option value="의료/보건">의료/보건</option>
                   <option value="통역/현지소통">통역/현지소통</option>
@@ -490,11 +483,11 @@ export function AttendeesView({
                 </select>
               </div>
 
-              <div className="flex items-center bg-[#1C1E24] px-2 py-1 rounded-md border border-[#23262F]">
+              <div className="flex items-center bg-[#FFFFFF] px-2.5 py-1.5 border border-[#CBD5E1]">
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full bg-transparent border-0 text-xs text-[#ECEEF2] focus:outline-hidden cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+                  className="w-full bg-transparent border-0 text-xs font-semibold text-[#111111] focus:outline-hidden cursor-pointer"
                 >
                   <option value="전체">참여 상태: 전체</option>
                   <option value="참여확정">참여확정</option>
@@ -505,10 +498,10 @@ export function AttendeesView({
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-[11px] text-[#9BA1AE] px-0.5">
-              <span>팀원 {filteredAttendees.length}명</span>
+            <div className="flex items-center justify-between text-xs font-semibold text-[#555555] px-0.5">
+              <span>팀원 <strong className="text-[#111111] tabular-nums">{filteredAttendees.length}</strong>명</span>
               {isNewMode && (
-                <span className="text-[#ECEEF2] font-semibold">
+                <span className="bg-[#FFE600] text-[#111111] px-2 py-0.5 font-bold border border-[#111111]">
                   신규 등록 중
                 </span>
               )}
@@ -516,14 +509,14 @@ export function AttendeesView({
           </div>
 
           {/* Attendees Scrollable List */}
-          <div className="divide-y divide-[#23262F] max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
+          <div className="divide-y divide-[#E2E8F0] max-h-[calc(100vh-280px)] min-h-[440px] overflow-y-auto custom-scrollbar">
             {filteredAttendees.length === 0 ? (
-              <div className="p-8 text-center text-[#616773] space-y-3 flex flex-col items-center">
-                <p className="text-xs font-medium">검색된 팀원이 없습니다.</p>
+              <div className="p-10 text-center text-[#555555] space-y-3 flex flex-col items-center">
+                <p className="text-sm font-medium">검색된 팀원이 없습니다.</p>
                 <button
                   type="button"
                   onClick={handleNewClick}
-                  className="p-2 rounded-md text-[#111215] bg-[#ECEEF2] hover:bg-[#252831] transition cursor-pointer inline-flex items-center justify-center"
+                  className="w-9 h-9 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer inline-flex items-center justify-center"
                   title="새 팀원 추가하기"
                   aria-label="새 팀원 추가하기"
                 >
@@ -533,25 +526,28 @@ export function AttendeesView({
             ) : (
               filteredAttendees.map((att) => {
                 const isSelected = !isNewMode && selectedId === att.id;
-                const acc = safeAccommodations.find((a) => a?.id === att.accommodationId);
 
                 return (
                   <div
                     key={att.id}
                     onClick={() => handleCardClick(att)}
-                    className={`p-3 transition cursor-pointer select-none relative ${
+                    className={`px-4 py-3.5 text-left transition cursor-pointer select-none ${
                       isSelected
-                        ? 'bg-[#1C1E24] border-l-2 border-[#ECEEF2]'
-                        : 'hover:bg-[#1C1E24]/60 border-l-2 border-transparent'
+                        ? 'bg-[#111111] text-[#FFFFFF]'
+                        : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 truncate">
-                        <span className="font-semibold text-sm text-[#ECEEF2] truncate">{att.name}</span>
-                        <span className="text-xs text-[#9BA1AE] font-medium shrink-0">· {att.role}</span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={`font-extrabold text-sm truncate ${isSelected ? 'text-[#FFFFFF]' : 'text-[#111111]'}`}>
+                          {att.name}
+                        </span>
+                        <span className={`text-xs font-medium truncate ${isSelected ? 'text-[#CBD5E1]' : 'text-[#555555]'}`}>
+                          · {mask(att.role)}
+                        </span>
                       </div>
 
-                      <div className="shrink-0">{getStatusBadge(att.status)}</div>
+                      <div className="shrink-0">{getStatusBadge(att.status, isSelected)}</div>
                     </div>
                   </div>
                 );
@@ -562,21 +558,21 @@ export function AttendeesView({
 
         {/* RIGHT PANEL: Detail View & Editor */}
         <div
-          className={`flex-1 w-full bg-[#16181D] rounded-xl border border-[#23262F] flex flex-col overflow-hidden min-h-[550px] ${
+          className={`flex-1 w-full bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col overflow-hidden min-h-[580px] ${
             !mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
           {!selectedAttendee && !isNewMode ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#616773] space-y-3">
-              <Users className="w-12 h-12 text-[#353A47]" />
-              <p className="text-sm font-medium text-[#ECEEF2]">선택된 팀원이 없습니다.</p>
-              <p className="text-xs text-[#9BA1AE] max-w-xs">
+            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center text-[#555555] space-y-4">
+              <Users className="w-12 h-12 text-[#111111]" />
+              <p className="text-base font-bold text-[#111111]">선택된 팀원이 없습니다.</p>
+              <p className="text-sm text-[#555555] max-w-xs">
                 왼쪽 명단에서 팀원을 클릭하여 상세 사역 정보 및 여권/안전 사항을 확인하거나 신규 팀원을 등록하세요.
               </p>
               <button
                 type="button"
                 onClick={handleStartNew}
-                className="p-2 text-xs font-semibold bg-[#252831] hover:bg-[#2F3442] border border-[#3A404F] text-[#ECEEF2] rounded-lg transition cursor-pointer flex items-center justify-center"
+                className="w-9 h-9 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] transition cursor-pointer flex items-center justify-center"
                 title="신규 팀원 등록"
                 aria-label="신규 팀원 등록"
               >
@@ -584,18 +580,18 @@ export function AttendeesView({
               </button>
             </div>
           ) : (
-            <div className="flex-1 flex flex-col h-full overflow-hidden p-4 sm:p-5 gap-3">
+            <div className="flex-1 flex flex-col h-full overflow-hidden p-5 sm:p-6 gap-4">
               {/* Feedback Toast Banner */}
               {saveNotice && (
-                <div className="shrink-0 px-3.5 py-1.5 bg-[#1C1E24] border border-[#23262F] text-[#ECEEF2] text-xs font-medium rounded-lg flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ECEEF2] shrink-0" />
+                <div className="shrink-0 px-4 py-2 bg-[#FFE600] border border-[#111111] text-[#111111] text-xs font-bold flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#111111] shrink-0" />
                   <span>{saveNotice}</span>
                 </div>
               )}
 
               {formError && (
-                <div className="shrink-0 px-3.5 py-1.5 bg-[#1C1E24] border border-[#353A47] text-[#ECEEF2] text-xs font-medium rounded-lg flex items-center gap-2">
-                  <AlertCircle className="w-3.5 h-3.5 text-[#ECEEF2] shrink-0" />
+                <div className="shrink-0 px-4 py-2 bg-[#E53E3E] border border-[#111111] text-[#FFFFFF] text-xs font-bold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-[#FFFFFF] shrink-0" />
                   <span>{formError}</span>
                 </div>
               )}
@@ -604,11 +600,11 @@ export function AttendeesView({
                 /* PREVIEW MODE */
                 <>
                   <div className="shrink-0 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => setMobileShowDetail(false)}
-                        className="lg:hidden p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#1C1E24] transition"
+                        className="lg:hidden w-8 h-8 text-[#111111] bg-[#F8F9FA] border border-[#111111] flex items-center justify-center"
                         title="목록으로 돌아가기"
                         aria-label="목록으로 돌아가기"
                       >
@@ -616,7 +612,7 @@ export function AttendeesView({
                       </button>
                       <h2
                         id="attendee-detail-title-preview"
-                        className="text-xl sm:text-2xl font-bold text-[#ECEEF2] tracking-tight leading-tight select-text truncate"
+                        className="text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight leading-tight select-text truncate"
                         title={selectedAttendee.name}
                       >
                         {selectedAttendee.name}
@@ -633,82 +629,82 @@ export function AttendeesView({
                     />
                   </div>
 
-                  {/* Structured Metadata Grid for High Readability & Instant Alignment */}
-                  <div className="shrink-0 bg-[#1C1E24] border border-[#23262F] rounded-xl p-3.5 space-y-3">
+                  {/* Structured Metadata Grid */}
+                  <div className="shrink-0 bg-[#F8F9FA] border border-[#E2E8F0] p-4 space-y-3.5">
                     {/* Top Row: Role, Organization & Status */}
-                    <div className="flex items-center justify-between border-b border-[#23262F] pb-2.5 flex-wrap gap-2 text-xs">
+                    <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 flex-wrap gap-2">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="text-[#ECEEF2] font-bold text-sm">{selectedAttendee.role}</span>
+                        <span className="text-[#111111] font-extrabold text-sm">{mask(selectedAttendee.role)}</span>
                         {(selectedAttendee.organization || selectedAttendee.position) && (
                           <>
-                            <span className="text-[#353A47]">|</span>
-                            <span className="text-[#9BA1AE]">
-                              {[selectedAttendee.organization, selectedAttendee.position].filter(Boolean).join(' · ')}
+                            <span className="text-[#CBD5E1]">·</span>
+                            <span className="text-sm text-[#555555] font-medium">
+                              {[mask(selectedAttendee.organization), mask(selectedAttendee.position)].filter(Boolean).join(' · ')}
                             </span>
                           </>
                         )}
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-[11px] text-[#848B98]">
-                          훈련: <strong className="text-[#ECEEF2]">{selectedAttendee.trainingStatus || '훈련이수'}</strong>
+                        <span className="text-xs text-[#555555] font-semibold">
+                          훈련: <strong className="text-[#111111]">{selectedAttendee.trainingStatus || '훈련이수'}</strong>
                         </span>
                         {getStatusBadge(selectedAttendee.status)}
                       </div>
                     </div>
 
                     {/* 4-Column Metadata Matrix */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                       <div>
-                        <span className="text-[10px] text-[#616773] block uppercase font-mono tracking-wider">연락처</span>
+                        <span className="text-xs text-[#555555] block font-bold tracking-wider">연락처</span>
                         {selectedAttendee.phone ? (
-                          <a href={`tel:${selectedAttendee.phone}`} className="font-mono text-[#ECEEF2] hover:underline font-medium text-xs mt-0.5 inline-block">
+                          <a href={`tel:${selectedAttendee.phone}`} className="font-mono tabular-nums text-[#111111] hover:underline font-bold text-sm mt-1 inline-block">
                             {selectedAttendee.phone}
                           </a>
                         ) : (
-                          <span className="text-[#616773] text-xs mt-0.5 inline-block">-</span>
+                          <span className="text-[#94A3B8] text-sm mt-1 inline-block">-</span>
                         )}
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-[#616773] block uppercase font-mono tracking-wider">이메일</span>
+                        <span className="text-xs text-[#555555] block font-bold tracking-wider">이메일</span>
                         {selectedAttendee.email ? (
-                          <a href={`mailto:${selectedAttendee.email}`} className="text-[#ECEEF2] hover:underline truncate block text-xs mt-0.5 font-medium" title={selectedAttendee.email}>
+                          <a href={`mailto:${selectedAttendee.email}`} className="text-[#111111] hover:underline truncate block text-sm mt-1 font-semibold" title={selectedAttendee.email}>
                             {selectedAttendee.email}
                           </a>
                         ) : (
-                          <span className="text-[#616773] text-xs mt-0.5 inline-block">-</span>
+                          <span className="text-[#94A3B8] text-sm mt-1 inline-block">-</span>
                         )}
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-[#616773] block uppercase font-mono tracking-wider">여권 만료일</span>
-                        <span className="font-mono text-[#ECEEF2] text-xs mt-0.5 inline-block font-medium">
+                        <span className="text-xs text-[#555555] block font-bold tracking-wider">여권 만료일</span>
+                        <span className="font-mono tabular-nums text-[#111111] text-sm mt-1 inline-block font-bold">
                           {selectedAttendee.passportExpiry || '-'}
                         </span>
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-[#616773] block uppercase font-mono tracking-wider">배정 숙소</span>
-                        <span className="text-[#ECEEF2] text-xs mt-0.5 font-medium truncate block" title={safeAccommodations.find((a) => a?.id === selectedAttendee.accommodationId)?.name}>
+                        <span className="text-xs text-[#555555] block font-bold tracking-wider">배정 숙소</span>
+                        <span className="text-[#111111] text-sm mt-1 font-bold truncate block" title={safeAccommodations.find((a) => a?.id === selectedAttendee.accommodationId)?.name}>
                           {safeAccommodations.find((a) => a?.id === selectedAttendee.accommodationId)?.name || '미배정'}
                           {selectedAttendee.roomNumber ? ` (${selectedAttendee.roomNumber})` : ''}
                         </span>
                       </div>
                     </div>
 
-                    {/* Emergency Contact & Dietary/Health (if present) */}
+                    {/* Emergency Contact & Dietary/Health */}
                     {(selectedAttendee.emergencyContact || selectedAttendee.dietaryReq) && (
-                      <div className="pt-2.5 border-t border-[#23262F] flex flex-wrap items-center gap-4 text-xs text-[#9BA1AE]">
+                      <div className="pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center gap-5 text-sm text-[#555555]">
                         {selectedAttendee.emergencyContact && (
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[#616773] font-medium">비상연락:</span>
-                            <span className="text-[#ECEEF2] font-medium">{selectedAttendee.emergencyContact}</span>
+                            <span className="font-bold text-[#555555]">비상연락:</span>
+                            <span className="text-[#111111] font-bold font-mono tabular-nums">{selectedAttendee.emergencyContact}</span>
                           </div>
                         )}
                         {selectedAttendee.dietaryReq && (
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[#616773] font-medium">식단/건강 유의:</span>
-                            <span className="text-amber-300 font-medium">{selectedAttendee.dietaryReq}</span>
+                            <span className="font-bold text-[#555555]">식단/건강 유의:</span>
+                            <span className="text-[#DD6B20] font-bold">{selectedAttendee.dietaryReq}</span>
                           </div>
                         )}
                       </div>
@@ -716,9 +712,9 @@ export function AttendeesView({
                   </div>
 
                   {/* Markdown Notes Preview */}
-                  <div className="flex-1 overflow-y-auto custom-scrollbar p-4 bg-[#111215] rounded-lg border border-[#23262F]">
-                    <h3 className="text-xs font-bold text-[#9BA1AE] mb-2 uppercase tracking-wider">
-                      사역 메모 & 개인 기도제목
+                  <div className="flex-1 overflow-y-auto custom-scrollbar p-5 bg-[#FFFFFF] border border-[#E2E8F0]">
+                    <h3 className="text-xs font-extrabold text-[#555555] mb-3 uppercase tracking-wider">
+                      {mask('사역 메모 & 개인 기도제목')}
                     </h3>
                     {selectedAttendee.notes ? (
                       <MarkdownContentRenderer
@@ -726,15 +722,15 @@ export function AttendeesView({
                         onToggleCheckItem={handleToggleCheckItem}
                       />
                     ) : (
-                      <p className="text-xs text-[#616773] italic">등록된 사역 메모 또는 기도제목이 없습니다.</p>
+                      <p className="text-sm text-[#94A3B8] italic">{mask('등록된 사역 메모 또는 기도제목이 없습니다.')}</p>
                     )}
                   </div>
                 </>
               ) : (
                 /* EDIT / CREATE MODE */
-                <form onSubmit={handleSave} className="flex-1 flex flex-col overflow-hidden gap-3">
+                <form onSubmit={handleSave} className="flex-1 flex flex-col overflow-hidden gap-4">
                   <div className="shrink-0 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => {
@@ -743,13 +739,13 @@ export function AttendeesView({
                           setIsNewMode(false);
                           setMobileShowDetail(false);
                         }}
-                        className="lg:hidden p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#1C1E24] transition"
+                        className="lg:hidden w-8 h-8 text-[#111111] bg-[#F8F9FA] border border-[#111111] flex items-center justify-center"
                         title="취소하고 돌아가기"
                         aria-label="취소하고 돌아가기"
                       >
                         <ArrowLeft className="w-4 h-4" />
                       </button>
-                      <h2 className="text-xl sm:text-2xl font-bold text-[#ECEEF2] tracking-tight truncate">
+                      <h2 className="text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight truncate">
                         {isNewMode ? '신규 팀원 등록' : `'${formName}' 팀원 정보 수정`}
                       </h2>
                     </div>
@@ -770,31 +766,31 @@ export function AttendeesView({
                   </div>
 
                   {/* Form Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 p-3 bg-[#111215] border border-[#23262F] rounded-lg text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 bg-[#F8F9FA] border border-[#E2E8F0] text-sm">
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">성명 *</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">성명 *</label>
                       <input
                         type="text"
                         required
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
                         placeholder="팀원 성명"
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] placeholder-[#616773] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-sm focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">사역 R&R 구분</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">{mask('사역 R&R 구분')}</label>
                       <select
                         value={formRole}
                         onChange={(e) => setFormRole(e.target.value as Attendee['role'])}
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2] cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-sm focus:border-[#111111] cursor-pointer"
                       >
-                        <option value="인솔목회자/팀장">인솔목회자/팀장</option>
+                        <option value="인솔목회자/팀장">{mask('인솔목회자/팀장')}</option>
                         <option value="총무/행정">총무/행정</option>
                         <option value="회계/재정">회계/재정</option>
-                        <option value="찬양/예배">찬양/예배</option>
-                        <option value="사역팀(VBS/전도)">사역팀(VBS/전도)</option>
+                        <option value="찬양/예배">{mask('찬양/예배')}</option>
+                        <option value="사역팀(VBS/전도)">{mask('사역팀(VBS/전도)')}</option>
                         <option value="미디어/기록">미디어/기록</option>
                         <option value="의료/보건">의료/보건</option>
                         <option value="통역/현지소통">통역/현지소통</option>
@@ -803,33 +799,33 @@ export function AttendeesView({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">소속 교회/부서</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">{mask('소속 교회/부서')}</label>
                       <input
                         type="text"
                         value={formOrg}
                         onChange={(e) => setFormOrg(e.target.value)}
-                        placeholder="예: 비전교회 청년부"
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] placeholder-[#616773] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2]"
+                        placeholder={mask('예: 비전교회 청년부')}
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-sm focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">직분/직책</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">직분/직책</label>
                       <input
                         type="text"
                         value={formPos}
                         onChange={(e) => setFormPos(e.target.value)}
-                        placeholder="예: 목사, 전도사, 리더, 부원"
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] placeholder-[#616773] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2]"
+                        placeholder={mask('예: 목사, 전도사, 리더, 부원')}
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-sm focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">참여 상태</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">참여 상태</label>
                       <select
                         value={formStatus}
                         onChange={(e) => setFormStatus(e.target.value as Attendee['status'])}
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2] cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-sm focus:border-[#111111] cursor-pointer"
                       >
                         <option value="참여확정">참여확정</option>
                         <option value="현지합류">현지합류</option>
@@ -839,11 +835,11 @@ export function AttendeesView({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">사전 훈련 상태</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">사전 훈련 상태</label>
                       <select
                         value={formTrainingStatus}
                         onChange={(e) => setFormTrainingStatus(e.target.value as Attendee['trainingStatus'])}
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2] cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-sm focus:border-[#111111] cursor-pointer"
                       >
                         <option value="훈련이수">훈련이수</option>
                         <option value="훈련중">훈련중</option>
@@ -852,54 +848,54 @@ export function AttendeesView({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">연락처</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">연락처</label>
                       <input
                         type="tel"
                         value={formPhone}
                         onChange={(e) => setFormPhone(e.target.value)}
                         placeholder="010-0000-0000"
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] placeholder-[#616773] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-sm font-mono tabular-nums focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">이메일</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">이메일</label>
                       <input
                         type="email"
                         value={formEmail}
                         onChange={(e) => setFormEmail(e.target.value)}
                         placeholder="email@example.com"
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] placeholder-[#616773] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-sm focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">여권 만료일</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">여권 만료일</label>
                       <input
                         type="date"
                         value={formPassportExpiry}
                         onChange={(e) => setFormPassportExpiry(e.target.value)}
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-sm font-mono tabular-nums focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">국내 비상연락망 (보호자)</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">국내 비상연락망 (보호자)</label>
                       <input
                         type="text"
                         value={formEmergencyContact}
                         onChange={(e) => setFormEmergencyContact(e.target.value)}
                         placeholder="예: 모친 (010-1234-5678)"
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] placeholder-[#616773] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-sm focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">배정 숙소</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">배정 숙소</label>
                       <select
                         value={formAccId}
                         onChange={(e) => setFormAccId(e.target.value)}
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2] cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-sm focus:border-[#111111] cursor-pointer"
                       >
                         <option value="">미배정</option>
                         {accommodations.map((acc) => (
@@ -911,30 +907,30 @@ export function AttendeesView({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">배정 호실</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">배정 호실</label>
                       <input
                         type="text"
                         value={formRoomNum}
                         onChange={(e) => setFormRoomNum(e.target.value)}
                         placeholder="예: 102호, 201호"
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] placeholder-[#616773] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-sm focus:border-[#111111]"
                       />
                     </div>
 
                     <div className="sm:col-span-2 lg:col-span-4">
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">식단/알레르기/상비약 유의사항</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">식단/알레르기/상비약 유의사항</label>
                       <input
                         type="text"
                         value={formDietary}
                         onChange={(e) => setFormDietary(e.target.value)}
                         placeholder="예: 땅콩 알레르기, 복용 약물(비염약), 특별 주의사항"
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] placeholder-[#616773] text-xs focus:ring-1 focus:ring-[#ECEEF2] focus:border-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-sm focus:border-[#111111]"
                       />
                     </div>
                   </div>
 
                   {/* Markdown Notes Editor */}
-                  <div className="flex-1 flex flex-col min-h-[180px] border border-[#23262F] rounded-lg overflow-hidden bg-[#16181D]">
+                  <div className="flex-1 flex flex-col min-h-[200px] border border-[#E2E8F0] overflow-hidden bg-[#FFFFFF]">
                     <MarkdownToolbar
                       textareaRef={textareaRef}
                       content={formNotes}
@@ -949,8 +945,8 @@ export function AttendeesView({
                           handleSlashCheckTrigger();
                         }}
                         onKeyDown={handleSlashKeyDown}
-                        placeholder={`사역 준비 메모 및 개인 기도제목을 자유롭게 입력하세요.\n💡 문장 첫머리에 '/' 입력 시 숙소, 사역지 연계 가능\n예시:\n### 사역 담당\n- [ ] VBS 복음 팔찌 50세트 챙기기\n- [ ] 주일 찬양 기타 반주 준비\n> 기도제목: 현지 아이들과 언어의 장벽을 넘어 사랑으로 소통하도록`}
-                        className="w-full h-full p-3 text-xs bg-[#16181D] text-[#ECEEF2] placeholder-[#616773] focus:outline-hidden resize-none font-mono leading-relaxed"
+                        placeholder={mask(`사역 준비 메모 및 개인 기도제목을 자유롭게 입력하세요.\n💡 문장 첫머리에 '/' 입력 시 숙소, 사역지 연계 가능\n예시:\n### 사역 담당\n- [ ] VBS 복음 팔찌 50세트 챙기기\n- [ ] 주일 찬양 기타 반주 준비\n> 기도제목: 현지 아이들과 언어의 장벽을 넘어 사랑으로 소통하도록`)}
+                        className="w-full h-full p-4 text-sm bg-[#FFFFFF] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden resize-none font-mono leading-relaxed"
                       />
                       <SlashMentionDropdown
                         isOpen={isSlashOpen}

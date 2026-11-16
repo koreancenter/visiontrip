@@ -1,6 +1,8 @@
 import React from 'react';
-import { Search, Filter, FileText, Plus, CheckCircle, Clock } from 'lucide-react';
+import { Search, Filter, FileText, Plus } from 'lucide-react';
 import { OfficialDocument } from '../../types';
+import { EditorialCategoryBadge } from '../EditorialCategoryBadge';
+import { useSecurityCamouflage, CamouflageText } from '../../context/SecurityCamouflageContext';
 
 interface DocumentSidebarProps {
   documents: OfficialDocument[];
@@ -29,49 +31,75 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
   onStatusFilterChange,
   mobileShowDetail,
 }) => {
+  const { mask } = useSecurityCamouflage();
+
+  const renderStatusIndicator = (status: OfficialDocument['status'], inverted: boolean) => {
+    const dotColor =
+      status === '발송완료'
+        ? 'bg-[#38A169]'
+        : status === '결재완료'
+        ? 'bg-[#3182CE]'
+        : status === '회신완료'
+        ? inverted
+          ? 'bg-[#FFFFFF]'
+          : 'bg-[#111111]'
+        : 'bg-[#DD6B20]';
+
+    return (
+      <span
+        className={`inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 ${
+          inverted ? 'text-[#FFFFFF]' : 'text-[#555555]'
+        }`}
+      >
+        <span className={`w-2 h-2 rounded-full ${dotColor}`} />
+        <span>{status}</span>
+      </span>
+    );
+  };
+
   return (
     <div
-      className={`w-full lg:w-[420px] lg:shrink-0 bg-[#16181D] rounded-xl border border-[#23262F] flex flex-col overflow-hidden ${
+      className={`w-full lg:w-[400px] lg:shrink-0 bg-[#FFFFFF] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111] flex flex-col overflow-hidden ${
         mobileShowDetail ? 'hidden lg:flex' : 'flex'
       }`}
     >
       {/* List Toolbar: Search & Filters */}
-      <div className="p-3 border-b border-[#23262F] bg-[#111215] space-y-2.5">
+      <div className="p-3.5 border-b border-[#E2E8F0] bg-[#F8F9FA] space-y-2.5">
         {/* Search Input & Quick New Button */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#616773] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#555555] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="문서번호, 공문 제목, 수신처 검색..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#1C1E24] border border-[#23262F] rounded-lg text-[#ECEEF2] placeholder-[#616773] focus:outline-hidden focus:ring-1 focus:ring-[#ECEEF2]"
+              className="w-full pl-9 pr-3 py-2 text-[13px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder-[#718096] focus:outline-hidden focus:border-[#111111]"
             />
           </div>
           <button
             type="button"
             onClick={onOpenCreate}
-            className="p-1.5 rounded-lg text-[#111215] bg-[#ECEEF2] hover:bg-[#252831] transition cursor-pointer flex items-center justify-center shrink-0 shadow-sm"
+            className="w-9 h-9 rounded-md text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
             title="새 공문 작성"
             aria-label="새 공문 작성"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 stroke-[2.25]" />
           </button>
         </div>
 
         {/* Filters Row */}
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="flex items-center gap-1 bg-[#1C1E24] px-2 py-1 rounded-md border border-[#23262F]">
-            <Filter className="w-3 h-3 text-[#616773] shrink-0" />
+        <div className="grid grid-cols-2 gap-2 text-[13px]">
+          <div className="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1.5 rounded-md border border-[#CBD5E1]">
+            <Filter className="w-3.5 h-3.5 text-[#555555] shrink-0" />
             <select
               value={categoryFilter}
               onChange={(e) => onCategoryFilterChange(e.target.value)}
-              className="w-full bg-transparent border-0 text-xs text-[#ECEEF2] focus:outline-hidden cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+              className="w-full bg-transparent border-0 text-[13px] font-medium text-[#111111] focus:outline-hidden cursor-pointer"
             >
               <option value="전체">분류: 전체</option>
-              <option value="파견확인서">파견확인서</option>
-              <option value="선교협조공문">선교협조공문</option>
+              <option value="파견확인서">{mask('파견확인서')}</option>
+              <option value="선교협조공문">{mask('선교협조공문')}</option>
               <option value="부모동의서">부모동의서</option>
               <option value="여행자보험">여행자보험</option>
               <option value="비자/입국서류">비자/입국서류</option>
@@ -79,12 +107,12 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
             </select>
           </div>
 
-          <div className="flex items-center gap-1 bg-[#1C1E24] px-2 py-1 rounded-md border border-[#23262F]">
-            <Filter className="w-3 h-3 text-[#616773] shrink-0" />
+          <div className="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1.5 rounded-md border border-[#CBD5E1]">
+            <Filter className="w-3.5 h-3.5 text-[#555555] shrink-0" />
             <select
               value={statusFilter}
               onChange={(e) => onStatusFilterChange(e.target.value)}
-              className="w-full bg-transparent border-0 text-xs text-[#ECEEF2] focus:outline-hidden cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+              className="w-full bg-transparent border-0 text-[13px] font-medium text-[#111111] focus:outline-hidden cursor-pointer"
             >
               <option value="전체">상태: 전체</option>
               <option value="초안">초안</option>
@@ -97,57 +125,50 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
       </div>
 
       {/* Documents Scrollable List */}
-      <div className="divide-y divide-[#23262F] max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
+      <div className="flex flex-col divide-y divide-[#E2E8F0] max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
         {documents.length === 0 ? (
-          <div className="p-8 text-center text-[#616773] space-y-3 flex flex-col items-center">
-            <FileText className="w-8 h-8 mx-auto text-[#353A47]" />
-            <p className="text-xs font-medium text-[#9BA1AE]">검색 조건에 일치하는 공문이 없습니다.</p>
+          <div className="p-10 text-center text-[#555555] space-y-3 flex flex-col items-center">
+            <FileText className="w-9 h-9 mx-auto text-[#CBD5E1]" />
+            <p className="text-[13px] font-semibold text-[#555555]">검색 조건에 일치하는 공문이 없습니다.</p>
             <button
               type="button"
               onClick={onOpenCreate}
-              className="p-2 rounded-md text-[#111215] bg-[#ECEEF2] hover:bg-[#252831] transition cursor-pointer inline-flex items-center justify-center"
+              className="w-9 h-9 rounded-md text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer inline-flex items-center justify-center"
               title="새 공문 작성"
               aria-label="새 공문 작성"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 stroke-[2.25]" />
             </button>
           </div>
         ) : (
           documents.map((doc) => {
             const isSelected = selectedDocId === doc.id;
             return (
-              <div
+              <button
                 key={doc.id}
+                type="button"
                 onClick={() => onSelectDoc(doc)}
-                className={`p-3.5 transition cursor-pointer select-none text-left relative ${
+                className={`w-full px-4 py-3.5 text-left transition cursor-pointer select-none ${
                   isSelected
-                    ? 'bg-[#1C1E24] border-l-2 border-[#ECEEF2]'
-                    : 'hover:bg-[#151518]'
+                    ? 'bg-[#111111] text-[#FFFFFF]'
+                    : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 truncate min-w-0">
-                    <span className="text-[10px] font-semibold text-[#9BA1AE] bg-[#111215] px-1.5 py-0.5 rounded border border-[#23262F] shrink-0">
-                      {doc.category}
-                    </span>
-                    <h4 className="text-xs font-semibold text-[#ECEEF2] truncate">
-                      {doc.title}
-                    </h4>
+                <div className="flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2 truncate min-w-0">
+                    <EditorialCategoryBadge category={doc.category} />
+                    <CamouflageText
+                      as="h4"
+                      original={doc.title}
+                      className={`text-[14px] font-bold truncate ${
+                        isSelected ? 'text-[#FFFFFF]' : 'text-[#111111]'
+                      }`}
+                    />
                   </div>
 
-                  <span
-                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-1 shrink-0 ${
-                      doc.status === '발송완료'
-                        ? 'bg-[#1C1E24] text-[#ECEEF2] border border-[#353A47]'
-                        : doc.status === '결재완료'
-                        ? 'bg-[#1C1E24] text-[#9BA1AE] border border-[#23262F]'
-                        : 'bg-[#141417] text-[#616773] border border-[#23262F]'
-                    }`}
-                  >
-                    <span>{doc.status}</span>
-                  </span>
+                  {renderStatusIndicator(doc.status, isSelected)}
                 </div>
-              </div>
+              </button>
             );
           })
         )}

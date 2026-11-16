@@ -17,6 +17,7 @@ import { ScheduleWeekTier } from './schedule/ScheduleWeekTier';
 import { TierSplitter } from './schedule/TierSplitter';
 import { PastEventsModal } from './schedule/PastEventsModal';
 import { UnsavedChangesModal } from './UnsavedChangesModal';
+import { useCamouflage } from '../context/CamouflageContext';
 
 interface ScheduleViewProps {
   events: ScheduleEvent[];
@@ -50,11 +51,11 @@ export function ScheduleView({
   onSaveEvent,
   onDeleteEvent,
   onBatchUpdateEvents,
-  onToggleArchiveEvent,
   onAutoCompletePastEvents,
   onArchivePastEvents,
   onDirtyChange,
 }: ScheduleViewProps) {
+  const { mask } = useCamouflage();
   const safeEvents = Array.isArray(events) ? events : [];
   // Current reference year and month (Default to Sep 2026 per current context)
   const [currentYear, setCurrentYear] = useState(2026);
@@ -174,8 +175,8 @@ export function ScheduleView({
     return safeEvents;
   }, [safeEvents, archiveFilter]);
 
-  // Resizable Tier Layout
-  const DEFAULT_WIDTHS: [number, number, number] = [33.33, 33.33, 33.34];
+  // Balanced Resizable Tier Layout (24% Month / 34% Week / 42% Document Editor)
+  const DEFAULT_WIDTHS: [number, number, number] = [24, 34, 42];
   const MIN_WIDTH = 18;
   const MAX_SINGLE_TIER = 100 - MIN_WIDTH * 2;
 
@@ -185,6 +186,10 @@ export function ScheduleView({
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length === 3 && parsed.every((n) => typeof n === 'number')) {
+          // Automatically upgrade legacy cramped equal thirds to balanced editorial ratio
+          if (Math.abs(parsed[0] - 33.33) < 0.2 && Math.abs(parsed[1] - 33.33) < 0.2) {
+            return DEFAULT_WIDTHS;
+          }
           return parsed as [number, number, number];
         }
       }
@@ -212,7 +217,7 @@ export function ScheduleView({
 
   const twoTierWidths = useMemo((): [number, number] => {
     const sum = tierWidths[1] + tierWidths[2];
-    if (sum <= 0) return [50, 50];
+    if (sum <= 0) return [45, 55];
     const w1 = Math.round((tierWidths[1] / sum) * 1000) / 10;
     return [w1, Math.round((100 - w1) * 10) / 10];
   }, [tierWidths]);
@@ -234,7 +239,6 @@ export function ScheduleView({
       const currentShare1 = (tierWidths[1] / available) * 100;
       let targetShare1 = tierIndex === 1 ? currentShare1 + delta : currentShare1 - delta;
       targetShare1 = Math.max(20, Math.min(80, targetShare1));
-      const targetShare2 = 100 - targetShare1;
       const newW1 = Math.round(((targetShare1 / 100) * available) * 10) / 10;
       const newW2 = Math.round((available - newW1) * 10) / 10;
       applyPreset([tierWidths[0], newW1, newW2]);
@@ -613,21 +617,20 @@ export function ScheduleView({
   const activeWeek = calendarWeeks[selectedWeekIndex] || calendarWeeks[0];
 
   return (
-    <div className="space-y-3">
-      {/* Minimalist Unified Header */}
+    <div className="space-y-4">
+      {/* Crisp Editorial Unified Header */}
       <ViewHeader
         id="schedule-view-header"
         icon={CalendarDays}
-        title="사역 일정 & 묵상"
+        title={mask('사역 일정 & 묵상')}
         badge={`${currentYear}년 ${currentMonth + 1}월 · ${activeWeek ? `${activeWeek.weekNumber}주차` : ''}`}
         stats={
           pastUncompletedEvents.length > 0 ? (
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#9BA1AE]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#6B7280] shrink-0" />
-              <span>미완료 지난일정 <strong className="text-[#ECEEF2] font-semibold">{pastUncompletedEvents.length}</strong>건</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#555555]">
+              <span>미완료 지난일정 <strong className="text-[#E53E3E] font-extrabold">{pastUncompletedEvents.length}</strong>건</span>
             </span>
           ) : (
-            <span className="text-[#9BA1AE]">총 <strong className="text-[#ECEEF2] font-semibold">{visibleEvents.length}</strong>개 일정</span>
+            <span className="text-[#555555] font-semibold">총 <strong className="text-[#111111] font-extrabold">{visibleEvents.length}</strong>개 일정</span>
           )
         }
         actions={
@@ -635,9 +638,9 @@ export function ScheduleView({
             type="button"
             id="btn-schedule-manage-past"
             onClick={() => setIsManagePastModalOpen(true)}
-            className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
-            title="지난 일정 자동 완료 및 보관함 관리"
-            aria-label="지난 일정 자동 완료 및 보관함 관리"
+            className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center"
+            title={mask('지난 일정 자동 완료 및 보관함 관리')}
+            aria-label={mask('지난 일정 자동 완료 및 보관함 관리')}
           >
             <CalendarCheck className="w-4 h-4" />
           </button>
@@ -753,7 +756,7 @@ export function ScheduleView({
             width: isMonthCollapsed ? `calc(${twoTierWidths[1]}% - 28px)` : `calc(${tierWidths[2]}% - 12px)`,
             flex: isMonthCollapsed ? `0 0 calc(${twoTierWidths[1]}% - 28px)` : `0 0 calc(${tierWidths[2]}% - 12px)`,
           }}
-          className="w-full lg:min-w-[210px] bg-[#121215] rounded-xl border border-[#26262C] shadow-xs overflow-hidden transition-all duration-150 flex flex-col min-h-[540px] lg:min-h-[640px]"
+          className="w-full lg:min-w-[260px] bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] overflow-hidden transition-all duration-150 flex flex-col min-h-[560px] lg:min-h-[680px]"
         >
           {/* Toast Notification */}
           <AnimatePresence>
@@ -762,9 +765,9 @@ export function ScheduleView({
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="px-3.5 py-1.5 bg-[#18181D] border-b border-[#26262C] text-[#F5F3ED] text-xs font-medium flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#FFE600] border-b border-[#111111] text-[#111111] text-xs font-bold flex items-center gap-2"
               >
-                <Check className="w-3.5 h-3.5 text-[#F5F3ED] shrink-0" />
+                <Check className="w-4 h-4 text-[#111111] shrink-0" />
                 <span>{reorderNotice}</span>
               </motion.div>
             )}
@@ -801,20 +804,20 @@ export function ScheduleView({
 
       {/* Delete Confirmation Modal */}
       {eventToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-[#121215] rounded-xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-[#26262C] text-[#F5F3ED]">
-            <div className="flex items-center gap-2 text-[#F5F3ED]">
-              <AlertTriangle className="w-5 h-5 text-[#A29E94]" />
-              <h4 className="text-sm font-bold text-[#F5F3ED]">일정 삭제 확인</h4>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div className="bg-[#FFFFFF] max-w-sm w-full p-5 space-y-4 border-2 border-[#111111] text-[#111111]">
+            <div className="flex items-center gap-2 text-[#111111]">
+              <AlertTriangle className="w-5 h-5 text-[#E53E3E]" />
+              <h4 className="text-base font-extrabold text-[#111111]">일정 삭제 확인</h4>
             </div>
-            <p className="text-xs text-[#A29E94]">
-              정말로 <strong className="text-[#F5F3ED]">'{eventToDelete.title}'</strong> 일정을 삭제하시겠습니까?
+            <p className="text-sm text-[#555555]">
+              정말로 <strong className="text-[#111111]">'{eventToDelete.title}'</strong> 일정을 삭제하시겠습니까?
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setEventToDelete(null)}
-                className="w-8 h-8 rounded-lg border border-[#26262C] bg-[#18181D] hover:bg-[#202026] text-[#A29E94] hover:text-[#F5F3ED] transition cursor-pointer flex items-center justify-center"
+                className="w-9 h-9 border border-[#E2E8F0] hover:border-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#555555] hover:text-[#111111] transition cursor-pointer flex items-center justify-center"
                 title="취소"
                 aria-label="취소"
               >
@@ -826,7 +829,7 @@ export function ScheduleView({
                   handleDocumentDelete(eventToDelete.id);
                   setEventToDelete(null);
                 }}
-                className="w-8 h-8 rounded-lg bg-[#F5F3ED] hover:bg-white text-[#0A0A0B] transition cursor-pointer flex items-center justify-center shadow-xs"
+                className="w-9 h-9 bg-[#E53E3E] hover:bg-[#C53030] border border-[#111111] text-white transition cursor-pointer flex items-center justify-center"
                 title="삭제하기"
                 aria-label="삭제하기"
               >

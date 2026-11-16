@@ -185,7 +185,7 @@ export const MarkdownToolbar: React.FC<MarkdownToolbarProps> = ({
 
   return (
     <div
-      className={`shrink-0 flex items-center justify-between gap-1 py-1 px-1.5 bg-[#1C1E24] rounded-md border border-[#23262F] text-[#9BA1AE] ${className}`}
+      className={`shrink-0 flex items-center justify-between gap-1 py-1.5 px-2 bg-[#F8F9FA] border-b border-[#E2E8F0] text-[#111111] ${className}`}
     >
       <div className="flex items-center gap-0.5 flex-wrap">
         {MARKDOWN_TOOLS.map((tool) => {
@@ -199,16 +199,16 @@ export const MarkdownToolbar: React.FC<MarkdownToolbarProps> = ({
               onClick={() => applyFormat(tool.type)}
               title={tool.label}
               aria-label={tool.label}
-              className="w-6 h-6 flex items-center justify-center rounded text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] active:scale-95 transition cursor-pointer"
+              className="w-7 h-7 flex items-center justify-center text-[#555555] hover:text-[#111111] hover:bg-[#FFFFFF] border border-transparent hover:border-[#111111] transition cursor-pointer"
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className="w-4 h-4" />
             </button>
           );
         })}
 
         {(onSlashTrigger || onOpenSlashMention) && (
           <>
-            <div className="w-px h-3.5 bg-[#23262F] mx-0.5" />
+            <div className="w-px h-4 bg-[#E2E8F0] mx-1" />
             <button
               type="button"
               id={`${idPrefix}-btn-slash-mention`}
@@ -216,9 +216,9 @@ export const MarkdownToolbar: React.FC<MarkdownToolbarProps> = ({
               onClick={onSlashTrigger || onOpenSlashMention}
               title="슬래시(/) 멘션 입력 (참가자, 숙소, 장소, 거래처, 할 일)"
               aria-label="슬래시(/) 멘션 입력"
-              className="w-6 h-6 flex items-center justify-center rounded text-[#ECEEF2] bg-[#252831] hover:bg-[#2F3442] active:scale-95 transition cursor-pointer border border-[#3A404F]"
+              className="w-7 h-7 flex items-center justify-center text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] transition cursor-pointer border border-[#111111]"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-4 h-4" />
             </button>
           </>
         )}

@@ -7,6 +7,7 @@ import {
   Search,
 } from 'lucide-react';
 import { UserAccount } from '../types';
+import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -27,6 +28,7 @@ export function LoginModal({
   users,
   currentUserId,
 }: LoginModalProps) {
+  const { mask } = useSecurityCamouflage();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -71,7 +73,6 @@ export function LoginModal({
       return;
     }
 
-    // For non-super-admins, try legitimate login with default PIN for members or populate form
     if (targetUser.role === 'SUPER_ADMIN' || targetUser.isSuperAdmin) {
       setIdentifier(targetUser.email || targetUser.name);
       setPassword('');
@@ -103,18 +104,20 @@ export function LoginModal({
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-[#16181D] rounded-2xl shadow-2xl border border-[#23262F] w-full max-w-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[85vh]">
-        {/* Header - Pure Typography Title without Left Icon */}
-        <div className="px-5 py-4 bg-[#131417] border-b border-[#23262F] flex items-center justify-between shrink-0">
+    <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+      <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-xl overflow-hidden flex flex-col max-h-[85vh]">
+        {/* Header */}
+        <div className="px-5 py-4 bg-[#F8F9FA] border-b-2 border-[#111111] flex items-center justify-between shrink-0">
           <div>
-            <h3 className="font-semibold text-sm text-[#ECEEF2] tracking-tight">비전트립 로그인 & 계정 전환</h3>
-            <p className="text-[11px] text-[#9BA1AE] mt-0.5 font-normal">최고 관리자 또는 팀원 계정으로 전환합니다</p>
+            <h3 className="font-extrabold text-base text-[#111111] tracking-tight">
+              {mask('비전트립 로그인 & 계정 전환')}
+            </h3>
+            <p className="text-xs text-[#555555] mt-0.5 font-medium">최고 관리자 또는 팀원 계정으로 전환합니다</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#616773] hover:text-[#ECEEF2] hover:bg-white/[0.05] transition cursor-pointer flex items-center justify-center"
+            className="p-2 text-[#111111] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
             title="닫기"
             aria-label="닫기"
           >
@@ -123,16 +126,16 @@ export function LoginModal({
         </div>
 
         {/* Content */}
-        <div className="p-5 space-y-4 text-xs overflow-y-auto flex-1 custom-scrollbar">
+        <div className="p-5 space-y-5 text-sm overflow-y-auto flex-1 custom-scrollbar">
           {error && (
-            <div className="p-2.5 rounded-lg bg-[#1C1E24] border border-[#EF4444]/30 text-[#EF4444]">
+            <div className="p-3 bg-[#FEF2F2] border border-[#E53E3E] text-[#E53E3E] text-[13px] font-medium">
               {error}
             </div>
           )}
 
           {/* Direct Input Form */}
-          <form onSubmit={handleSubmit} className="p-3.5 bg-[#131417] rounded-xl border border-[#23262F] space-y-2.5">
-            <div className="font-semibold text-[#ECEEF2] flex items-center justify-between">
+          <form onSubmit={handleSubmit} className="p-4 bg-[#F8F9FA] border border-[#E2E8F0] space-y-3">
+            <div className="font-bold text-[#111111] flex items-center justify-between text-[13px]">
               <span>계정 직접 로그인</span>
               <button
                 type="button"
@@ -140,40 +143,40 @@ export function LoginModal({
                   onClose();
                   onOpenSuperAdminRegister();
                 }}
-                className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#252831] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+                className="p-1.5 text-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#111111] transition cursor-pointer flex items-center justify-center"
                 title="최고 관리자 신규 등록/수정 열기"
                 aria-label="최고 관리자 신규 등록/수정 열기"
               >
-                <ShieldCheck className="w-3.5 h-3.5" />
+                <ShieldCheck className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <input
                   type="text"
                   placeholder="이메일 또는 성명 (예: 이진우)"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] placeholder:text-[#616773] focus:outline-hidden focus:border-[#4A5060]"
+                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E2E8F0] text-[13px] text-[#111111]"
                 />
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <input
                   type="password"
                   placeholder="비밀번호 또는 PIN (기본: 1234)"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-[#1C1E24] border border-[#23262F] rounded-lg text-xs text-[#ECEEF2] placeholder:text-[#616773] focus:outline-hidden focus:border-[#4A5060]"
+                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E2E8F0] text-[13px] text-[#111111]"
                 />
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="p-2 rounded-lg bg-[#252831] hover:bg-[#303441] text-[#ECEEF2] border border-[#3A404F] transition cursor-pointer flex items-center justify-center shrink-0 disabled:opacity-40 shadow-xs"
+                  className="p-2.5 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0 disabled:opacity-40"
                   title="로그인 실행"
                   aria-label="로그인 실행"
                 >
-                  <LogIn className={`w-3.5 h-3.5 ${isSubmitting ? 'animate-spin' : ''}`} />
+                  <LogIn className={`w-4 h-4 ${isSubmitting ? 'animate-spin' : ''}`} />
                 </button>
               </div>
             </div>
@@ -181,43 +184,45 @@ export function LoginModal({
 
           {/* Quick Member / Role Selector */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-semibold text-[#ECEEF2]">
+            <div className="flex items-center justify-between mb-3 gap-2">
+              <span className="font-bold text-[13px] text-[#111111]">
                 등록된 팀원 & 관리자 빠른 선택
               </span>
-              <div className="relative w-36">
-                <Search className="w-3 h-3 absolute left-2 top-1/2 -translate-y-1/2 text-[#616773]" />
+              <div className="relative w-44">
+                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#555555]" />
                 <input
                   type="text"
                   placeholder="팀원 검색..."
                   value={quickSearch}
                   onChange={(e) => setQuickSearch(e.target.value)}
-                  className="w-full pl-6 pr-2 py-1 bg-[#131417] border border-[#23262F] rounded-lg text-[11px] text-[#ECEEF2] placeholder:text-[#616773] focus:outline-hidden focus:border-[#4A5060]"
+                  className="w-full pl-8 pr-2.5 py-1.5 bg-[#FFFFFF] border border-[#E2E8F0] text-xs text-[#111111]"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1 custom-scrollbar">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1 custom-scrollbar">
               {filteredUsers.map((user) => {
                 const isCurrent = user.id === currentUserId;
                 return (
                   <div
                     key={user.id}
-                    className={`p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+                    className={`p-3 border transition flex items-center justify-between gap-2 ${
                       isCurrent
-                        ? 'bg-[#1C1E24] border-l-2 border-[#4A5062] border-[#23262F] shadow-2xs'
-                        : 'bg-[#131417] hover:bg-[#1C1E24] border-[#23262F]'
+                        ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                        : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] border-[#E2E8F0] text-[#111111]'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-semibold text-[#ECEEF2] truncate">{user.name}</span>
-                        <span className="text-[11px] text-[#9BA1AE] font-normal">
+                        <span className={`font-bold text-[13px] truncate ${isCurrent ? 'text-[#FFFFFF]' : 'text-[#111111]'}`}>
+                          {user.name}
+                        </span>
+                        <span className={`text-xs font-medium ${isCurrent ? 'text-[#5BC2E7]' : 'text-[#555555]'}`}>
                           ·{' '}
                           {user.role === 'SUPER_ADMIN'
                             ? '최고관리자'
                             : user.role === 'PROJECT_ADMIN'
-                            ? '사역팀장'
+                            ? mask('사역팀장')
                             : user.role === 'FINANCE_ADMIN'
                             ? '회계담당'
                             : user.role === 'LOGISTICS_ADMIN'
@@ -225,8 +230,8 @@ export function LoginModal({
                             : '일반팀원'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#616773] truncate mt-0.5">
-                        {user.organization}
+                      <div className={`text-xs truncate mt-0.5 ${isCurrent ? 'text-[#E2E8F0]' : 'text-[#555555]'}`}>
+                        {mask(user.organization)}
                       </div>
                     </div>
 
@@ -234,15 +239,15 @@ export function LoginModal({
                       type="button"
                       onClick={() => handleQuickSwitch(user)}
                       disabled={isCurrent || isSubmitting}
-                      className={`p-1.5 rounded-lg transition cursor-pointer flex items-center justify-center shrink-0 ${
+                      className={`p-2 transition cursor-pointer flex items-center justify-center shrink-0 border ${
                         isCurrent
-                          ? 'bg-[#252831] text-[#ECEEF2] border border-[#3A404F] cursor-default'
-                          : 'bg-[#1C1E24] text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#252831] border border-[#23262F]'
+                          ? 'bg-[#5BC2E7] text-[#111111] border-[#5BC2E7] cursor-default'
+                          : 'bg-[#FFFFFF] text-[#111111] hover:bg-[#FFE600] border-[#111111]'
                       }`}
                       title={isCurrent ? '현재 로그인된 사용자' : `${user.name} 계정으로 즉시 전환`}
                       aria-label={isCurrent ? '현재 로그인된 사용자' : `${user.name} 계정으로 즉시 전환`}
                     >
-                      <UserCheck className="w-3.5 h-3.5" />
+                      <UserCheck className="w-4 h-4" />
                     </button>
                   </div>
                 );
@@ -252,16 +257,16 @@ export function LoginModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 bg-[#131417] border-t border-[#23262F] flex items-center justify-between text-[11px] text-[#9BA1AE]">
-          <span>초기 설정 PIN 번호: <strong className="text-[#ECEEF2]">1234</strong></span>
+        <div className="px-5 py-3 bg-[#F8F9FA] border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#555555]">
+          <span>초기 설정 PIN 번호: <strong className="text-[#111111] font-mono">1234</strong></span>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.05] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+            className="p-1.5 text-[#111111] hover:bg-[#FFE600] bg-[#FFFFFF] border border-[#111111] transition cursor-pointer flex items-center justify-center"
             title="모달 닫기"
             aria-label="모달 닫기"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
       </div>

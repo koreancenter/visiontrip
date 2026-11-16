@@ -59,22 +59,22 @@ export function ScheduleMonthTier({
           onClick={() => onToggleMonthCollapse(false)}
           title="월간 캘린더 열기"
           aria-label="월간 캘린더 열기"
-          className="hidden lg:flex flex-col items-center justify-between py-4 px-1.5 w-10 shrink-0 self-stretch min-h-[580px] bg-[#16181D] hover:bg-[#1C1E24] border border-[#23262F] hover:border-[#2E333F] rounded-xl shadow-xs transition-all cursor-pointer group select-none relative mr-2"
+          className="hidden lg:flex flex-col items-center justify-between py-4 px-1.5 w-11 shrink-0 self-stretch min-h-[600px] bg-[#F8F9FA] hover:bg-[#FFE600]/40 border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] hover:border-[#111111] transition-all cursor-pointer group select-none relative mr-2"
         >
           <div className="flex flex-col items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-[#1C1E24] text-[#ECEEF2] flex items-center justify-center text-xs font-bold transition group-hover:bg-[#252831]">
-              <CalendarIcon className="w-3.5 h-3.5" />
+            <div className="w-8 h-8 bg-[#FFFFFF] border border-[#111111] text-[#111111] flex items-center justify-center text-xs font-bold transition group-hover:bg-[#FFE600]">
+              <CalendarIcon className="w-4 h-4" />
             </div>
-            <PanelLeftOpen className="w-3.5 h-3.5 text-[#9BA1AE] group-hover:text-[#ECEEF2] transition" />
+            <PanelLeftOpen className="w-4 h-4 text-[#555555] group-hover:text-[#111111] transition" />
           </div>
 
-          <div className="[writing-mode:vertical-rl] flex items-center gap-2 text-xs font-semibold text-[#9BA1AE] group-hover:text-[#ECEEF2] tracking-wider my-auto py-3">
-            <span className="font-mono text-[11px] text-[#9BA1AE]">
+          <div className="[writing-mode:vertical-rl] flex items-center gap-2 text-xs font-extrabold text-[#111111] tracking-wider my-auto py-3">
+            <span className="font-mono text-xs text-[#111111] tabular-nums">
               {currentYear}.{String(currentMonth + 1).padStart(2, '0')}
             </span>
           </div>
 
-          <ChevronRight className="w-4 h-4 text-[#9BA1AE] group-hover:text-[#ECEEF2] group-hover:translate-x-0.5 transition" />
+          <ChevronRight className="w-4 h-4 text-[#111111] group-hover:translate-x-0.5 transition" />
         </button>
 
         {/* Mobile Collapsed Banner */}
@@ -83,13 +83,13 @@ export function ScheduleMonthTier({
           onClick={() => onToggleMonthCollapse(false)}
           title="월간 캘린더 펼치기"
           aria-label="월간 캘린더 펼치기"
-          className="lg:hidden w-full flex items-center justify-between p-3 bg-[#16181D] hover:bg-[#1C1E24] border border-[#23262F] rounded-xl shadow-xs text-xs font-semibold text-[#ECEEF2] transition cursor-pointer"
+          className="lg:hidden w-full flex items-center justify-between p-3.5 bg-[#F8F9FA] hover:bg-[#FFE600]/30 border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] text-sm font-bold text-[#111111] transition cursor-pointer"
         >
           <div className="flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-[#9BA1AE]" />
+            <CalendarIcon className="w-4 h-4 text-[#111111]" />
             <span>{currentYear}년 {currentMonth + 1}월 캘린더</span>
           </div>
-          <PanelLeftOpen className="w-4 h-4 text-[#9BA1AE]" />
+          <PanelLeftOpen className="w-4 h-4 text-[#111111]" />
         </button>
       </>
     );
@@ -101,71 +101,71 @@ export function ScheduleMonthTier({
         width: `calc(${tierWidth}% - 12px)`,
         flex: `0 0 calc(${tierWidth}% - 12px)`,
       }}
-      className="w-full lg:min-w-[210px] bg-[#16181D] rounded-xl border border-[#23262F] shadow-xs overflow-hidden transition-[width] duration-75 relative select-none"
+      className="w-full lg:min-w-[230px] bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] overflow-hidden transition-[width] duration-75 relative select-none"
     >
-      <div className="p-3">
-        {/* Minimalist Month Navigation & Controls (Icon-only buttons per conventions) */}
-        <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#23262F]">
+      <div className="p-3.5">
+        {/* Month Navigation & Controls (Icon-only buttons per RULE[AGENTS_md]) */}
+        <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E2E8F0]">
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={onPrevMonth}
-              className="p-1 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-transparent hover:border-[#23262F] transition cursor-pointer"
+              className="w-7 h-7 text-[#111111] hover:bg-[#FFE600] border border-transparent hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
               title="이전 달"
               aria-label="이전 달"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <span className="text-xs font-semibold text-[#ECEEF2] px-1 font-mono tracking-tight">
+            <span className="text-sm font-extrabold text-[#111111] px-1.5 font-mono tabular-nums tracking-tight">
               {currentYear}.{String(currentMonth + 1).padStart(2, '0')}
             </span>
 
             <button
               type="button"
               onClick={onNextMonth}
-              className="p-1 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-transparent hover:border-[#23262F] transition cursor-pointer"
+              className="w-7 h-7 text-[#111111] hover:bg-[#FFE600] border border-transparent hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
               title="다음 달"
               aria-label="다음 달"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
 
             <button
               type="button"
               onClick={onGoToToday}
-              className="p-1 ml-0.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-transparent hover:border-[#23262F] transition cursor-pointer"
+              className="w-7 h-7 ml-0.5 text-[#555555] hover:text-[#111111] hover:bg-[#FFE600] border border-transparent hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
               title="오늘 날짜로 이동"
               aria-label="오늘 날짜로 이동"
             >
-              <CalendarIcon className="w-3.5 h-3.5" />
+              <CalendarIcon className="w-4 h-4" />
             </button>
           </div>
 
           <button
             type="button"
             onClick={() => onToggleMonthCollapse(true)}
-            className="p-1 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-transparent hover:border-[#23262F] transition cursor-pointer"
+            className="w-7 h-7 text-[#555555] hover:text-[#111111] hover:bg-[#F8F9FA] border border-transparent hover:border-[#E2E8F0] transition cursor-pointer flex items-center justify-center"
             title="월간 캘린더 접기"
             aria-label="월간 캘린더 접기"
           >
-            <PanelLeftClose className="w-3.5 h-3.5" />
+            <PanelLeftClose className="w-4 h-4" />
           </button>
         </div>
 
-        {/* 7-Day Header: Clean typography in muted tone */}
-        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-[#616773] mb-1">
+        {/* 7-Day Header */}
+        <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-[#555555] mb-1.5">
           <span>월</span>
           <span>화</span>
           <span>수</span>
           <span>목</span>
           <span>금</span>
-          <span>토</span>
-          <span>일</span>
+          <span className="text-[#3182CE]">토</span>
+          <span className="text-[#E53E3E]">일</span>
         </div>
 
-        {/* Clean Week Rows */}
-        <div className="space-y-0.5">
+        {/* Week Rows */}
+        <div className="space-y-1">
           {calendarWeeks.map((week, idx) => {
             const isSelectedWeek = selectedWeekIndex === idx;
 
@@ -174,8 +174,10 @@ export function ScheduleMonthTier({
                 key={`week-${week.weekNumber}-${week.startDate}`}
                 id={`week-row-${idx}`}
                 onClick={() => onSelectWeek(idx)}
-                className={`grid grid-cols-7 gap-1 py-0.5 px-0.5 rounded-lg transition-colors cursor-pointer ${
-                  isSelectedWeek ? 'bg-[#1C1E24]' : 'hover:bg-[#1C1E24]/60'
+                className={`grid grid-cols-7 gap-1 py-1 px-0.5 transition-colors cursor-pointer border ${
+                  isSelectedWeek
+                    ? 'bg-[#F8F9FA] border-[#111111]'
+                    : 'border-transparent hover:bg-[#F8F9FA]'
                 }`}
               >
                 {week.days.map((day) => {
@@ -214,25 +216,25 @@ export function ScheduleMonthTier({
                       aria-label={`${day.dateStr}${day.isToday ? ' (오늘)' : ''}${
                         hasEvents ? ` (${dayEvents.length}건 일정)` : ''
                       }`}
-                      className={`relative w-7 h-7 mx-auto rounded-md flex flex-col items-center justify-center text-[11px] font-mono transition cursor-pointer ${
+                      className={`relative w-8 h-8 mx-auto flex flex-col items-center justify-center text-xs font-mono tabular-nums transition cursor-pointer ${
                         dragOverDate === day.dateStr
-                          ? 'bg-[#222631] text-[#ECEEF2] font-semibold ring-2 ring-[#ECEEF2] scale-105 z-10'
+                          ? 'bg-[#FFE600] text-[#111111] font-extrabold border-2 border-[#111111] scale-105 z-10'
                           : isDaySelected
-                          ? 'bg-[#2D3342] text-[#ECEEF2] font-semibold border border-[#444C5F] shadow-xs'
+                          ? 'bg-[#5BC2E7] text-[#111111] font-extrabold border border-[#111111]'
                           : day.isToday
-                          ? 'text-[#ECEEF2] font-semibold ring-1 ring-[#5E6678] bg-[#1C1E24]'
+                          ? 'bg-[#FFE600] text-[#111111] font-extrabold border border-[#111111]'
                           : day.isCurrentMonth
-                          ? 'text-[#ECEEF2] hover:bg-[#222631]'
-                          : 'text-[#616773] hover:bg-[#1C1E24] hover:text-[#9BA1AE]'
+                          ? 'text-[#111111] font-semibold hover:bg-[#E2E8F0]/60'
+                          : 'text-[#94A3B8] hover:bg-[#F8F9FA] hover:text-[#555555]'
                       }`}
                     >
                       <span className="leading-none">{day.dayOfMonth}</span>
 
-                      {/* Minimal Event Indicator: subtle dot */}
+                      {/* Crisp Event Indicator dot */}
                       {hasEvents && (
                         <span
-                          className={`absolute bottom-0.5 w-1 h-1 rounded-full ${
-                            isDaySelected ? 'bg-[#9BA1AE]' : 'bg-[#616773]'
+                          className={`absolute bottom-1 w-1.5 h-1.5 rounded-full ${
+                            isDaySelected || day.isToday ? 'bg-[#111111]' : 'bg-[#3182CE]'
                           }`}
                         />
                       )}

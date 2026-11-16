@@ -3,14 +3,10 @@ import {
   Bed,
   Plus,
   MapPin,
-  Phone,
-  Calendar,
-  Users,
   Search,
   Filter,
   Check,
   AlertCircle,
-  DollarSign,
   ArrowLeft,
   UserCheck,
   X,
@@ -362,27 +358,27 @@ export function AccommodationsView({
     }
   };
 
-  // Status Badge Helper - Zero-Pill Minimalist Typography
-  const getStatusBadge = (status: Accommodation['status']) => {
+  // Status Badge Helper - Crisp Editorial Typography
+  const getStatusBadge = (status: Accommodation['status'], inverted = false) => {
     switch (status) {
       case '배정여유':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ECEEF2]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ECEEF2]" />
+          <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${inverted ? 'text-[#5BC2E7]' : 'text-[#38A169]'}`}>
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-[#5BC2E7]' : 'bg-[#38A169]'}`} />
             배정여유
           </span>
         );
       case '배정완료':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9BA1AE]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#9BA1AE]" />
+          <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${inverted ? 'text-[#FFE600]' : 'text-[#3182CE]'}`}>
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-[#FFE600]' : 'bg-[#3182CE]'}`} />
             배정완료
           </span>
         );
       case '예약대기':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#616773]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#353A47]" />
+          <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${inverted ? 'text-[#CBD5E1]' : 'text-[#DD6B20]'}`}>
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-[#CBD5E1]' : 'bg-[#DD6B20]'}`} />
             예약대기
           </span>
         );
@@ -396,19 +392,19 @@ export function AccommodationsView({
 
   return (
     <div className="space-y-4">
-      {/* Minimalist Unified Header */}
+      {/* Crisp Editorial Unified Header */}
       <ViewHeader
         id="accommodations-view-header"
         icon={Bed}
         title="숙소 및 선교관 배정"
         badge={`총 ${totalRooms}개 호실`}
         stats={
-          <div className="flex items-center gap-2 text-xs text-[#9BA1AE]">
-            <span>정원 <strong className="text-[#ECEEF2] font-mono tabular-nums">{totalCapacity}명</strong></span>
-            <span className="text-[#353A47]">·</span>
-            <span>배정 <strong className="text-[#ECEEF2] font-mono tabular-nums">{totalAssignedAttendees}명</strong></span>
-            <span className="text-[#353A47]">·</span>
-            <span>잔여 <strong className="text-[#ECEEF2] font-mono tabular-nums">{Math.max(0, totalCapacity - totalAssignedAttendees)}석</strong></span>
+          <div className="flex items-center gap-2 text-xs text-[#555555]">
+            <span>정원 <strong className="text-[#111111] font-extrabold font-mono tabular-nums">{totalCapacity}명</strong></span>
+            <span className="text-[#CBD5E1]">·</span>
+            <span>배정 <strong className="text-[#111111] font-extrabold font-mono tabular-nums">{totalAssignedAttendees}명</strong></span>
+            <span className="text-[#CBD5E1]">·</span>
+            <span>잔여 <strong className="text-[#111111] font-extrabold font-mono tabular-nums">{Math.max(0, totalCapacity - totalAssignedAttendees)}석</strong></span>
           </div>
         }
         actions={
@@ -416,7 +412,7 @@ export function AccommodationsView({
             type="button"
             id="btn-new-accommodation"
             onClick={handleNewClick}
-            className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] bg-[#1C1E24] hover:bg-[#23262F] border border-[#23262F] transition cursor-pointer flex items-center justify-center"
+            className="w-9 h-9 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center"
             title="신규 숙소 호실 등록"
             aria-label="신규 숙소 호실 등록"
           >
@@ -426,33 +422,33 @@ export function AccommodationsView({
       />
 
       {/* Master-Detail Split Layout */}
-      <div className="flex flex-col lg:flex-row items-start gap-4">
+      <div className="flex flex-col lg:flex-row items-start gap-5">
         {/* LEFT PANEL: Master List */}
         <div
-          className={`w-full lg:w-[420px] lg:shrink-0 bg-[#16181D] rounded-xl border border-[#23262F] flex flex-col overflow-hidden ${
+          className={`w-full lg:w-[400px] lg:shrink-0 bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
           {/* List Toolbar: Search & Filter */}
-          <div className="p-3 border-b border-[#23262F] bg-[#111215] space-y-2.5">
+          <div className="p-3.5 border-b border-[#E2E8F0] bg-[#F8F9FA] space-y-2.5">
             <div className="relative">
-              <Search className="w-4 h-4 text-[#616773] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#555555] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="선교관, 호텔, 게스트하우스, 방 유형, 호수 검색..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#1C1E24] border border-[#23262F] rounded-lg text-[#ECEEF2] placeholder-[#616773] focus:outline-hidden focus:ring-1 focus:ring-[#ECEEF2]"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111]"
               />
             </div>
 
             <div className="flex items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-1 bg-[#1C1E24] px-2 py-1 rounded-md border border-[#23262F] flex-1">
-                <Filter className="w-3 h-3 text-[#616773] shrink-0" />
+              <div className="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1.5 border border-[#CBD5E1] flex-1">
+                <Filter className="w-3.5 h-3.5 text-[#555555] shrink-0" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full bg-transparent border-0 text-xs text-[#ECEEF2] focus:outline-hidden cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+                  className="w-full bg-transparent border-0 text-xs font-semibold text-[#111111] focus:outline-hidden cursor-pointer"
                 >
                   <option value="전체">배정 상태: 전체</option>
                   <option value="배정여유">배정여유</option>
@@ -461,22 +457,22 @@ export function AccommodationsView({
                 </select>
               </div>
 
-              <div className="text-[11px] text-[#9BA1AE] shrink-0">
+              <div className="text-xs font-bold text-[#555555] shrink-0 tabular-nums">
                 {filteredAccommodations.length}개 객실
               </div>
             </div>
           </div>
 
           {/* Rooms Scrollable List */}
-          <div className="divide-y divide-[#23262F] max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
+          <div className="divide-y divide-[#E2E8F0] max-h-[calc(100vh-280px)] min-h-[440px] overflow-y-auto custom-scrollbar">
             {filteredAccommodations.length === 0 ? (
-              <div className="p-8 text-center text-[#616773] space-y-3 flex flex-col items-center">
-                <Bed className="w-8 h-8 mx-auto text-[#353A47]" />
-                <p className="text-xs font-medium text-[#9BA1AE]">검색된 객실이 없습니다.</p>
+              <div className="p-10 text-center text-[#555555] space-y-3 flex flex-col items-center">
+                <Bed className="w-8 h-8 mx-auto text-[#111111]" />
+                <p className="text-sm font-medium text-[#555555]">검색된 객실이 없습니다.</p>
                 <button
                   type="button"
                   onClick={handleNewClick}
-                  className="p-2 rounded-md text-[#111215] bg-[#ECEEF2] hover:bg-[#252831] transition cursor-pointer inline-flex items-center justify-center"
+                  className="w-9 h-9 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer inline-flex items-center justify-center"
                   title="새 객실 등록하기"
                   aria-label="새 객실 등록하기"
                 >
@@ -486,33 +482,30 @@ export function AccommodationsView({
             ) : (
               filteredAccommodations.map((acc) => {
                 const isSelected = !isNewMode && selectedId === acc.id;
-                const assignedCount = attendees.filter(
-                  (att) =>
-                    att.accommodationId === acc.id ||
-                    (acc.assignedAttendeeIds && acc.assignedAttendeeIds.includes(att.id))
-                ).length;
 
                 return (
                   <div
                     key={acc.id}
                     onClick={() => handleCardClick(acc)}
-                    className={`p-3 transition cursor-pointer select-none relative ${
+                    className={`px-4 py-3.5 text-left transition cursor-pointer select-none ${
                       isSelected
-                        ? 'bg-[#1C1E24] border-l-2 border-[#ECEEF2]'
-                        : 'hover:bg-[#1C1E24]/60 border-l-2 border-transparent'
+                        ? 'bg-[#111111] text-[#FFFFFF]'
+                        : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 truncate">
-                        <span className="font-semibold text-sm text-[#ECEEF2] truncate">{acc.name}</span>
+                        <span className={`font-extrabold text-sm truncate ${isSelected ? 'text-[#FFFFFF]' : 'text-[#111111]'}`}>
+                          {acc.name}
+                        </span>
                         {acc.roomNumber && (
-                          <span className="text-xs font-mono tabular-nums text-[#9BA1AE] font-medium shrink-0">
+                          <span className={`text-xs font-mono tabular-nums font-semibold shrink-0 ${isSelected ? 'text-[#CBD5E1]' : 'text-[#555555]'}`}>
                             · {acc.roomNumber}호
                           </span>
                         )}
                       </div>
 
-                      <div className="shrink-0">{getStatusBadge(acc.status)}</div>
+                      <div className="shrink-0">{getStatusBadge(acc.status, isSelected)}</div>
                     </div>
                   </div>
                 );
@@ -523,21 +516,21 @@ export function AccommodationsView({
 
         {/* RIGHT PANEL: Detail View & Editor */}
         <div
-          className={`flex-1 w-full bg-[#16181D] rounded-xl border border-[#23262F] flex flex-col overflow-hidden min-h-[550px] ${
+          className={`flex-1 w-full bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col overflow-hidden min-h-[580px] ${
             !mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
           {!selectedAcc && !isNewMode ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#616773] space-y-3">
-              <Bed className="w-12 h-12 text-[#353A47]" />
-              <p className="text-sm font-medium text-[#ECEEF2]">선택된 객실이 없습니다.</p>
-              <p className="text-xs text-[#9BA1AE] max-w-xs">
+            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center text-[#555555] space-y-4">
+              <Bed className="w-12 h-12 text-[#111111]" />
+              <p className="text-base font-bold text-[#111111]">선택된 객실이 없습니다.</p>
+              <p className="text-sm text-[#555555] max-w-xs">
                 왼쪽 목록에서 객실을 클릭하여 마크다운 상세 정보를 확인하거나 신규 객실을 등록하세요.
               </p>
               <button
                 type="button"
                 onClick={handleStartNew}
-                className="p-2 text-xs font-semibold bg-[#252831] hover:bg-[#2F3442] border border-[#3A404F] text-[#ECEEF2] rounded-lg transition cursor-pointer flex items-center justify-center"
+                className="w-9 h-9 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] transition cursor-pointer flex items-center justify-center"
                 title="신규 객실 등록"
                 aria-label="신규 객실 등록"
               >
@@ -545,18 +538,18 @@ export function AccommodationsView({
               </button>
             </div>
           ) : (
-            <div className="flex-1 flex flex-col h-full overflow-hidden p-4 sm:p-5 gap-3">
+            <div className="flex-1 flex flex-col h-full overflow-hidden p-5 sm:p-6 gap-4">
               {/* Feedback Toast Banner */}
               {saveNotice && (
-                <div className="shrink-0 px-3.5 py-1.5 bg-[#1C1E24] border border-[#23262F] text-[#ECEEF2] text-xs font-medium rounded-lg flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ECEEF2] shrink-0" />
+                <div className="shrink-0 px-4 py-2 bg-[#FFE600] border border-[#111111] text-[#111111] text-xs font-bold flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#111111] shrink-0" />
                   <span>{saveNotice}</span>
                 </div>
               )}
 
               {error && (
-                <div className="shrink-0 px-3.5 py-1.5 bg-[#1C1E24] border border-[#353A47] text-[#ECEEF2] text-xs font-medium rounded-lg flex items-center gap-2">
-                  <AlertCircle className="w-3.5 h-3.5 text-[#ECEEF2] shrink-0" />
+                <div className="shrink-0 px-4 py-2 bg-[#E53E3E] border border-[#111111] text-[#FFFFFF] text-xs font-bold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-[#FFFFFF] shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
@@ -566,11 +559,11 @@ export function AccommodationsView({
                 <>
                   {/* Title & Preview Actions Header */}
                   <div className="shrink-0 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => setMobileShowDetail(false)}
-                        className="lg:hidden p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#1C1E24] transition"
+                        className="lg:hidden w-8 h-8 text-[#111111] bg-[#F8F9FA] border border-[#111111] flex items-center justify-center"
                         title="목록으로 돌아가기"
                         aria-label="목록으로 돌아가기"
                       >
@@ -578,7 +571,7 @@ export function AccommodationsView({
                       </button>
                       <h2
                         id="accommodation-detail-title-preview"
-                        className="text-xl sm:text-2xl font-bold text-[#ECEEF2] tracking-tight leading-tight select-text truncate"
+                        className="text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight leading-tight select-text truncate"
                         title={selectedAcc.name}
                       >
                         {selectedAcc.name} {selectedAcc.roomNumber ? `(${selectedAcc.roomNumber})` : ''}
@@ -595,16 +588,16 @@ export function AccommodationsView({
                     />
                   </div>
 
-                  {/* Structured Metadata Grid for High Readability & Instant Alignment */}
-                  <div className="shrink-0 bg-[#1C1E24] border border-[#23262F] rounded-xl p-3.5 space-y-3">
+                  {/* Structured Metadata Grid */}
+                  <div className="shrink-0 bg-[#F8F9FA] border border-[#E2E8F0] p-4 space-y-3.5">
                     {/* Top Row: Room Type & Status */}
-                    <div className="flex items-center justify-between border-b border-[#23262F] pb-2.5 flex-wrap gap-2 text-xs">
+                    <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 flex-wrap gap-2">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="text-[#ECEEF2] font-bold text-sm">{selectedAcc.roomType}</span>
+                        <span className="text-[#111111] font-extrabold text-sm">{selectedAcc.roomType}</span>
                         {selectedAcc.roomNumber && (
                           <>
-                            <span className="text-[#353A47]">|</span>
-                            <span className="text-[#9BA1AE] font-mono font-medium">{selectedAcc.roomNumber}호실</span>
+                            <span className="text-[#CBD5E1]">·</span>
+                            <span className="text-[#555555] font-mono tabular-nums font-semibold text-sm">{selectedAcc.roomNumber}호실</span>
                           </>
                         )}
                       </div>
@@ -614,63 +607,63 @@ export function AccommodationsView({
                     </div>
 
                     {/* 4-Column Metadata Matrix */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                       <div>
-                        <span className="text-[10px] text-[#616773] block uppercase font-mono tracking-wider">수용 정원 / 배정</span>
-                        <span className="font-mono text-[#ECEEF2] text-xs mt-0.5 inline-block font-semibold">
+                        <span className="text-xs text-[#555555] block font-bold tracking-wider">수용 정원 / 배정</span>
+                        <span className="font-mono tabular-nums text-[#111111] text-sm mt-1 inline-block font-extrabold">
                           {assignedAttendees.length} / {selectedAcc.capacity}명
                         </span>
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-[#616773] block uppercase font-mono tracking-wider">숙박 기간</span>
-                        <span className="font-mono text-[#ECEEF2] text-xs mt-0.5 inline-block font-medium">
+                        <span className="text-xs text-[#555555] block font-bold tracking-wider">숙박 기간</span>
+                        <span className="font-mono tabular-nums text-[#111111] text-sm mt-1 inline-block font-semibold">
                           {selectedAcc.checkIn || '-'} ~ {selectedAcc.checkOut || '-'}
                         </span>
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-[#616773] block uppercase font-mono tracking-wider">1박 비용</span>
-                        <span className="font-mono text-[#ECEEF2] text-xs mt-0.5 inline-block font-semibold">
+                        <span className="text-xs text-[#555555] block font-bold tracking-wider">1박 비용</span>
+                        <span className="font-mono tabular-nums text-[#111111] text-sm mt-1 inline-block font-bold">
                           {selectedAcc.costPerNight ? `₩${selectedAcc.costPerNight.toLocaleString()}` : '무료/미정'}
                         </span>
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-[#616773] block uppercase font-mono tracking-wider">현지 연락처</span>
+                        <span className="text-xs text-[#555555] block font-bold tracking-wider">현지 연락처</span>
                         {selectedAcc.contact ? (
-                          <a href={`tel:${selectedAcc.contact}`} className="font-mono text-[#ECEEF2] hover:underline font-medium text-xs mt-0.5 inline-block">
+                          <a href={`tel:${selectedAcc.contact}`} className="font-mono tabular-nums text-[#111111] hover:underline font-bold text-sm mt-1 inline-block">
                             {selectedAcc.contact}
                           </a>
                         ) : (
-                          <span className="text-[#616773] text-xs mt-0.5 inline-block">-</span>
+                          <span className="text-[#94A3B8] text-sm mt-1 inline-block">-</span>
                         )}
                       </div>
                     </div>
 
                     {/* Address Line (if present) */}
                     {selectedAcc.address && (
-                      <div className="pt-2.5 border-t border-[#23262F] flex items-center gap-1.5 text-xs text-[#9BA1AE]">
-                        <MapPin className="w-3.5 h-3.5 text-[#616773] shrink-0" />
-                        <span className="truncate text-[#ECEEF2]">{selectedAcc.address}</span>
+                      <div className="pt-3 border-t border-[#E2E8F0] flex items-center gap-2 text-sm text-[#555555]">
+                        <MapPin className="w-4 h-4 text-[#111111] shrink-0" />
+                        <span className="truncate text-[#111111] font-medium">{selectedAcc.address}</span>
                       </div>
                     )}
                   </div>
 
                   {/* Assigned Attendees Clean Bar */}
                   {assignedAttendees.length > 0 && (
-                    <div className="shrink-0 flex items-center gap-2 flex-wrap text-xs bg-[#1C1E24] p-2.5 rounded-lg border border-[#23262F]">
-                      <span className="text-[11px] font-semibold text-[#9BA1AE] flex items-center gap-1 shrink-0">
-                        <UserCheck className="w-3.5 h-3.5 text-[#616773]" />
+                    <div className="shrink-0 flex items-center gap-2.5 flex-wrap text-xs bg-[#F8F9FA] p-3 border border-[#E2E8F0]">
+                      <span className="text-xs font-extrabold text-[#111111] flex items-center gap-1.5 shrink-0">
+                        <UserCheck className="w-4 h-4 text-[#111111]" />
                         배정 팀원:
                       </span>
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                      <div className="flex items-center gap-2 flex-wrap">
                         {assignedAttendees.map((att) => (
                           <span
                             key={att.id}
-                            className="bg-[#111215] text-[#ECEEF2] px-2 py-0.5 rounded border border-[#23262F] text-xs font-medium"
+                            className="bg-[#FFFFFF] text-[#111111] px-2.5 py-1 border border-[#CBD5E1] text-xs font-bold"
                           >
-                            {att.name} <span className="text-[#616773] text-[11px]">({att.organization || att.role})</span>
+                            {att.name} <span className="text-[#555555] font-medium">({att.organization || att.role})</span>
                           </span>
                         ))}
                       </div>
@@ -678,7 +671,7 @@ export function AccommodationsView({
                   )}
 
                   {/* Document / Markdown Content Preview */}
-                  <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 bg-[#111215] rounded-lg border border-[#23262F]">
+                  <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-5 bg-[#FFFFFF] border border-[#E2E8F0]">
                     <MarkdownContentRenderer
                       content={selectedAcc.notes || ''}
                       onToggleCheckItem={handleToggleCheckItem}
@@ -695,7 +688,7 @@ export function AccommodationsView({
                       <button
                         type="button"
                         onClick={() => setMobileShowDetail(false)}
-                        className="lg:hidden p-1.5 rounded-lg text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#1C1E24] transition"
+                        className="lg:hidden w-8 h-8 text-[#111111] bg-[#F8F9FA] border border-[#111111] flex items-center justify-center"
                         title="목록으로 돌아가기"
                         aria-label="목록으로 돌아가기"
                       >
@@ -707,14 +700,14 @@ export function AccommodationsView({
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
                         placeholder="선교센터/숙소명 입력 *"
-                        className="flex-1 min-w-0 px-3 py-1.5 text-lg font-bold text-[#ECEEF2] bg-[#1C1E24] border border-[#23262F] focus:border-[#ECEEF2] focus:ring-1 focus:ring-[#ECEEF2] rounded-lg transition"
+                        className="flex-1 min-w-0 px-3 py-2 text-lg font-extrabold text-[#111111] bg-[#FFFFFF] border border-[#CBD5E1] focus:border-[#111111] focus:outline-hidden transition"
                       />
                       <input
                         type="text"
                         value={formRoomNumber}
                         onChange={(e) => setFormRoomNumber(e.target.value)}
                         placeholder="호수 (예: 702호)"
-                        className="w-32 px-3 py-1.5 text-sm font-semibold text-[#ECEEF2] bg-[#1C1E24] border border-[#23262F] focus:border-[#ECEEF2] focus:ring-1 focus:ring-[#ECEEF2] rounded-lg transition"
+                        className="w-32 px-3 py-2 text-sm font-bold text-[#111111] bg-[#FFFFFF] border border-[#CBD5E1] focus:border-[#111111] focus:outline-hidden transition"
                       />
                     </div>
 
@@ -733,7 +726,7 @@ export function AccommodationsView({
                             onClick={() => {
                               if (selectedAcc) loadAccommodation(selectedAcc);
                             }}
-                            className="p-1.5 rounded-md text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-[#1C1E24] transition cursor-pointer flex items-center justify-center"
+                            className="w-8 h-8 text-[#555555] hover:text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
                             title="수정 취소"
                             aria-label="수정 취소"
                           >
@@ -744,38 +737,38 @@ export function AccommodationsView({
                     />
                   </div>
 
-                  {/* Compact Structured Metadata Inputs Bar */}
-                  <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#111215] p-2.5 rounded-lg border border-[#23262F] text-xs">
+                  {/* Structured Metadata Inputs Bar */}
+                  <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F8F9FA] p-3.5 border border-[#E2E8F0] text-sm">
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">객실 유형</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">객실 유형</label>
                       <input
                         type="text"
                         required
                         value={formRoomType}
                         onChange={(e) => setFormRoomType(e.target.value)}
                         placeholder="디럭스 트윈 / 스위트"
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] text-xs focus:ring-1 focus:ring-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-sm focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">수용 정원 (명)</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">수용 정원 (명)</label>
                       <input
                         type="number"
                         min={1}
                         max={50}
                         value={formCapacity}
                         onChange={(e) => setFormCapacity(Number(e.target.value))}
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] text-xs focus:ring-1 focus:ring-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-sm font-mono tabular-nums focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">배정 상태</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">배정 상태</label>
                       <select
                         value={formStatus}
                         onChange={(e) => setFormStatus(e.target.value as Accommodation['status'])}
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] text-xs focus:ring-1 focus:ring-[#ECEEF2] cursor-pointer [&>option]:bg-[#16181D] [&>option]:text-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-sm focus:border-[#111111] cursor-pointer"
                       >
                         <option value="배정여유">배정여유</option>
                         <option value="배정완료">배정완료</option>
@@ -784,55 +777,55 @@ export function AccommodationsView({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">1박 숙박 비용 (원)</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">1박 숙박 비용 (원)</label>
                       <input
                         type="number"
                         step={10000}
                         value={formCostPerNight}
                         onChange={(e) => setFormCostPerNight(Number(e.target.value))}
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] text-xs focus:ring-1 focus:ring-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-sm font-mono tabular-nums focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">체크인 날짜</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">체크인 날짜</label>
                       <input
                         type="date"
                         value={formCheckIn}
                         onChange={(e) => setFormCheckIn(e.target.value)}
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] text-xs focus:ring-1 focus:ring-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-sm font-mono tabular-nums focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">체크아웃 날짜</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">체크아웃 날짜</label>
                       <input
                         type="date"
                         value={formCheckOut}
                         onChange={(e) => setFormCheckOut(e.target.value)}
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] text-xs focus:ring-1 focus:ring-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] text-sm font-mono tabular-nums focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">프론트/담당 연락처</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">프론트/담당 연락처</label>
                       <input
                         type="text"
                         value={formContact}
                         onChange={(e) => setFormContact(e.target.value)}
                         placeholder="02-123-4567"
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] placeholder-[#616773] text-xs focus:ring-1 focus:ring-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-sm font-mono tabular-nums focus:border-[#111111]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#9BA1AE] mb-0.5">도로명 주소</label>
+                      <label className="block text-xs font-bold text-[#555555] mb-1">도로명 주소</label>
                       <input
                         type="text"
                         value={formAddress}
                         onChange={(e) => setFormAddress(e.target.value)}
                         placeholder="서울특별시 용산구 소월로"
-                        className="w-full px-2 py-1 bg-[#1C1E24] border border-[#23262F] rounded text-[#ECEEF2] placeholder-[#616773] text-xs focus:ring-1 focus:ring-[#ECEEF2]"
+                        className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder-[#94A3B8] text-sm focus:border-[#111111]"
                       />
                     </div>
                   </div>
@@ -878,7 +871,7 @@ export function AccommodationsView({
                       }}
                       onKeyDown={handleSlashKeyDown}
                       placeholder={`자유롭게 객실 메모나 특이사항을 적어보세요.\n💡 문장 첫머리에 '/' 입력 시 참석자, 숙소, 장소, 거래처, 할 일 멘션 가능\n예시:\n### 체크인 안내\n- [ ] 객실 키 수령 및 배부\n- [ ] 조식 쿠폰 동봉\n> 특이사항: 엑스트라 베드 사전 요청 완료`}
-                      className={`flex-1 w-full bg-[#16181D] border border-[#23262F] rounded-lg p-3 text-sm text-[#ECEEF2] placeholder-[#616773] focus:outline-hidden focus:ring-1 focus:ring-[#ECEEF2] leading-relaxed font-sans resize-none transition-all duration-300 ease-out custom-scrollbar overflow-y-auto ${isSlashOpen ? 'min-h-[480px]' : 'min-h-[220px]'}`}
+                      className={`flex-1 w-full bg-[#FFFFFF] border border-[#CBD5E1] p-4 text-sm text-[#111111] placeholder-[#94A3B8] focus:outline-hidden focus:border-[#111111] leading-relaxed font-sans resize-none transition-all duration-300 ease-out custom-scrollbar overflow-y-auto ${isSlashOpen ? 'min-h-[480px]' : 'min-h-[220px]'}`}
                     />
 
                     {isSlashOpen && (

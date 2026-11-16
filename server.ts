@@ -14,7 +14,7 @@ import vehicleRoutes from './server/routes/vehicleRoutes';
 import projectRoutes from './server/routes/projectRoutes';
 import authRoutes from './server/routes/authRoutes';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 async function startServer() {
   const app = express();
@@ -23,7 +23,6 @@ async function startServer() {
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
@@ -44,6 +43,12 @@ async function startServer() {
   app.use('/api', taskRoutes);
   app.use('/api', documentRoutes);
   app.use('/api', budgetRoutes);
+
+  // Ensure Service Worker is never cached by browser HTTP cache
+  app.get('/sw.js', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    next();
+  });
 
   // Vite middleware for development vs static build for production
   if (process.env.NODE_ENV !== 'production') {

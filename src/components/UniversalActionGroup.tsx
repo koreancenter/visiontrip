@@ -63,16 +63,16 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
   return (
     <div
       id="universal-action-group"
-      className={`inline-flex items-center gap-1 p-0.5 bg-[#16181D] rounded-lg border border-[#23262F] shrink-0 select-none ${className}`}
+      className={`inline-flex items-center gap-1 p-1 bg-[#F8F9FA] border border-[#E2E8F0] shrink-0 select-none ${className}`}
     >
       {/* Save Feedback Notice (Pure Typography) */}
       {saveFeedback && (
-        <span className="text-xs text-[#ECEEF2] font-medium px-2 py-0.5 animate-in fade-in">
+        <span className="text-[13px] text-[#111111] font-bold px-2 py-0.5">
           {saveFeedback}
         </span>
       )}
 
-      {/* Extra actions if provided (rendered first or middle) */}
+      {/* Extra actions if provided */}
       {extraActions}
 
       {/* 1. View / Edit Mode Toggle Button (Icon-Only per RULE[AGENTS_md]) */}
@@ -83,35 +83,35 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
           onClick={onToggleMode || onCancel}
           title={mode === 'edit' ? (cancelLabel || viewModeLabel) : (editLabel || editModeLabel)}
           aria-label={mode === 'edit' ? (cancelLabel || viewModeLabel) : (editLabel || editModeLabel)}
-          className={`p-1.5 rounded-md transition cursor-pointer flex items-center justify-center ${
+          className={`p-2 transition cursor-pointer flex items-center justify-center border ${
             mode === 'edit'
-              ? 'text-[#9BA1AE] hover:text-[#ECEEF2] hover:bg-white/[0.04] border border-transparent hover:border-[#23262F]'
-              : 'text-[#ECEEF2] bg-[#23262F] border border-[#2D313D] hover:bg-[#2B2F3A]'
+              ? 'bg-[#111111] text-[#FFFFFF] border-[#111111] hover:bg-[#222222]'
+              : 'bg-[#FFFFFF] text-[#111111] border-[#E2E8F0] hover:border-[#111111] hover:bg-[#F8F9FA]'
           }`}
         >
           {mode === 'edit' ? (
-            <Eye className="w-4 h-4 text-[#9BA1AE]" />
+            <Eye className="w-4 h-4" />
           ) : (
-            <Edit3 className="w-4 h-4 text-[#ECEEF2]" />
+            <Edit3 className="w-4 h-4" />
           )}
         </button>
       )}
 
-      {/* 2. Save / Action Button (Icon-Only per RULE[AGENTS_md]) */}
+      {/* 2. Save / Action Button (Icon-Only per RULE[AGENTS_md], Vivid Yellow CTA) */}
       {onSave && (
         <button
           type="button"
           id="btn-action-save"
           onClick={onSave}
           disabled={isSaving || saveDisabled}
-          className="p-1.5 rounded-md bg-[#252831] hover:bg-[#303441] text-[#ECEEF2] border border-[#3A404F] transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+          className="p-2 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center font-bold"
           title={saveLabel}
           aria-label={saveLabel}
         >
           {isSaving ? (
-            <RefreshCw className="w-4 h-4 animate-spin text-[#ECEEF2]" />
+            <RefreshCw className="w-4 h-4 animate-spin text-[#111111]" />
           ) : (
-            <Save className="w-4 h-4 text-[#ECEEF2]" />
+            <Save className="w-4 h-4 text-[#111111]" />
           )}
         </button>
       )}
@@ -123,7 +123,7 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
           id="btn-action-delete"
           onClick={onDelete}
           disabled={deleteDisabled}
-          className="p-1.5 rounded-md text-[#616773] hover:text-[#EF4444] hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+          className="p-2 bg-[#FFFFFF] text-[#555555] hover:text-[#E53E3E] hover:border-[#E53E3E] border border-[#E2E8F0] transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center"
           title={deleteTitle || deleteLabel}
           aria-label={deleteTitle || deleteLabel}
         >
