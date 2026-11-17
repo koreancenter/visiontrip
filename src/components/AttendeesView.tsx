@@ -445,7 +445,7 @@ export function AttendeesView({
       <div className="flex flex-col lg:flex-row items-start gap-6">
         {/* LEFT PANEL: Master List */}
         <div
-          className={`w-full lg:w-[400px] lg:shrink-0 bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col overflow-hidden ${
+          className={`w-full lg:w-[360px] lg:shrink-0 bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -531,23 +531,23 @@ export function AttendeesView({
                   <div
                     key={att.id}
                     onClick={() => handleCardClick(att)}
-                    className={`px-4 py-3.5 min-h-[54px] text-left transition cursor-pointer select-none flex items-center ${
+                    className={`px-4 py-3.5 min-h-[54px] text-left transition cursor-pointer select-none flex items-center border-l-4 ${
                       isSelected
-                        ? 'bg-[#111111] text-[#FFFFFF]'
-                        : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
+                        ? 'border-l-[#111111] bg-[#F8F9FA] text-[#111111] font-bold'
+                        : 'border-l-transparent bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 w-full">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className={`font-extrabold text-[15px] truncate ${isSelected ? 'text-[#FFFFFF]' : 'text-[#111111]'}`}>
+                        <span className="font-extrabold text-[15px] truncate text-[#111111]">
                           {att.name}
                         </span>
-                        <span className={`text-[13px] font-medium truncate ${isSelected ? 'text-[#CBD5E1]' : 'text-[#555555]'}`}>
+                        <span className="text-[13px] font-medium truncate text-[#555555]">
                           · {mask(att.role)}
                         </span>
                       </div>
 
-                      <div className="shrink-0">{getStatusBadge(att.status, isSelected)}</div>
+                      <div className="shrink-0">{getStatusBadge(att.status)}</div>
                     </div>
                   </div>
                 );

@@ -64,19 +64,21 @@ export function BudgetView({
 
   // Export to Excel CSV with UTF-8 BOM
   const handleExportCSV = () => {
-    const headers = ['번호', '날짜', '내역', '수입', '지출', '잔액', '비고'];
+    const headers = ['번호', '일자', '항목', '내역', '수입', '지출', '잔액', '비고'];
     const rows = sortedWithBalance.map((item, idx) => [
       idx + 1,
       `"${item.date}"`,
-      `"${item.description.replace(/"/g, '""')}"`,
+      `"${mask(item.category || (Number(item.income) > 0 ? '수입' : '지출')).replace(/"/g, '""')}"`,
+      `"${mask(item.description).replace(/"/g, '""')}"`,
       item.income || 0,
       item.expense || 0,
       item.calculatedBalance || 0,
-      `"${(item.remarks || '').replace(/"/g, '""')}"`,
+      `"${mask(item.remarks || '').replace(/"/g, '""')}"`,
     ]);
 
     rows.push([
       '합계',
+      '',
       '',
       '총계',
       totals.totalIncome,

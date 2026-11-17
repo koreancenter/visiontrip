@@ -448,7 +448,7 @@ export function TasksView({
         {/* LEFT PANEL: Master List */}
         {/* ============================================================ */}
         <div
-          className={`w-full lg:w-[400px] lg:shrink-0 bg-[#FFFFFF] text-[#111111] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111] flex flex-col overflow-hidden ${
+          className={`w-full lg:w-[360px] lg:shrink-0 bg-[#FFFFFF] text-[#111111] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111] flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -529,16 +529,16 @@ export function TasksView({
               filteredTasks.map((t) => {
                 const isSelected = !isNewMode && selectedId === t.id;
                 const isCompleted = t.status === '완료';
-                const priority = getPriorityIndicator(t.priority, isSelected);
+                const priority = getPriorityIndicator(t.priority, false);
 
                 return (
                   <div
                     key={t.id}
                     onClick={() => handleCardClick(t)}
-                    className={`min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center gap-2.5 ${
+                    className={`min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center gap-2.5 border-l-4 ${
                       isSelected
-                        ? 'bg-[#111111] text-[#FFFFFF]'
-                        : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
+                        ? 'border-l-[#111111] bg-[#F8F9FA] text-[#111111]'
+                        : 'border-l-transparent bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
                     }`}
                   >
                     {/* Quick Toggle Checkbox */}
@@ -546,11 +546,7 @@ export function TasksView({
                       type="button"
                       onClick={(e) => handleQuickToggle(t.id, e)}
                       className={`w-4 h-4 rounded-sm border flex items-center justify-center transition cursor-pointer shrink-0 ${
-                        isSelected
-                          ? isCompleted
-                            ? 'bg-[#FFE600] border-[#FFE600] text-[#111111]'
-                            : 'border-[#FFFFFF]/70 hover:border-[#FFFFFF] bg-transparent'
-                          : isCompleted
+                        isCompleted
                           ? 'bg-[#111111] border-[#111111] text-[#FFFFFF]'
                           : 'border-[#94A3B8] hover:border-[#111111] bg-[#FFFFFF]'
                       }`}
@@ -568,13 +564,7 @@ export function TasksView({
                         <CamouflageText
                           original={t.title}
                           className={`font-bold text-[15px] truncate ${
-                            isCompleted
-                              ? isSelected
-                                ? 'line-through text-[#94A3B8]'
-                                : 'line-through text-[#94A3B8]'
-                              : isSelected
-                              ? 'text-[#FFFFFF]'
-                              : 'text-[#111111]'
+                            isCompleted ? 'line-through text-[#94A3B8]' : 'text-[#111111]'
                           }`}
                         />
                         <span className={`inline-flex items-center gap-1 text-[13px] shrink-0 font-mono ${priority.text}`}>

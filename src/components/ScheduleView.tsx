@@ -1,9 +1,12 @@
-import { useState, useMemo, useEffect, useRef, useCallback, MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent, DragEvent as ReactDragEvent } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback, DragEvent as ReactDragEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Check,
   CalendarCheck,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
   AlertTriangle,
   X,
   Trash2,
@@ -11,10 +14,8 @@ import {
 import { ScheduleEvent, Venue, Vendor, Attendee, Accommodation, Task } from '../types';
 import { ViewHeader } from './ViewHeader';
 import { EventDocumentEditor } from './EventDocumentEditor';
+import { EditorialCategoryBadge } from './EditorialCategoryBadge';
 import { WeekInfo, formatDateStr } from './schedule/types';
-import { ScheduleMonthTier } from './schedule/ScheduleMonthTier';
-import { ScheduleWeekTier } from './schedule/ScheduleWeekTier';
-import { TierSplitter } from './schedule/TierSplitter';
 import { PastEventsModal } from './schedule/PastEventsModal';
 import { UnsavedChangesModal } from './UnsavedChangesModal';
 import { useCamouflage } from '../context/CamouflageContext';
@@ -39,6 +40,16 @@ interface ScheduleViewProps {
   onDirtyChange?: (isDirty: boolean, saveFn?: () => Promise<void> | void) => void;
 }
 
+const WEEKDAY_HEADERS = [
+  { label: '월', isSunday: false, isSaturday: false },
+  { label: '화', isSunday: false, isSaturday: false },
+  { label: '수', isSunday: false, isSaturday: false },
+  { label: '목', isSunday: false, isSaturday: false },
+  { label: '금', isSunday: false, isSaturday: false },
+  { label: '토', isSunday: false, isSaturday: true },
+  { label: '일', isSunday: true, isSaturday: false },
+];
+
 export function ScheduleView({
   events = [],
   venues = [],
@@ -57,14 +68,14 @@ export function ScheduleView({
 }: ScheduleViewProps) {
   const { mask } = useCamouflage();
   const safeEvents = Array.isArray(events) ? events : [];
+
   // Current reference year and month (Default to Sep 2026 per current context)
   const [currentYear, setCurrentYear] = useState(2026);
   const [currentMonth, setCurrentMonth] = useState(8); // 8 is September (0-indexed)
 
-  const [selectedWeekIndex, setSelectedWeekIndex] = useState<number>(1);
   const [selectedDay, setSelectedDay] = useState<string>('2026-09-07');
   const [activeEventId, setActiveEventId] = useState<string | null>(null);
-  const prevSelectedDayRef = useRef(selectedDay);
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
 
   // Unsaved changes tracking in EventDocumentEditor
   const [isEditorDirty, setIsEditorDirty] = useState(false);
@@ -94,13 +105,16 @@ export function ScheduleView({
     };
   }, [onDirtyChange]);
 
-  const interceptNavigation = (name: string, action: () => void) => {
-    if (isEditorDirty) {
-      setPendingScheduleNav({ name, action });
-    } else {
-      action();
-    }
-  };
+  const interceptNavigation = useCallback(
+    (name: string, action: () => void) => {
+      if (isEditorDirty) {
+        setPendingScheduleNav({ name, action });
+      } else {
+        action();
+      }
+    },
+    [isEditorDirty]
+  );
 
   const handleConfirmDiscard = () => {
     if (!pendingScheduleNav) return;
@@ -128,7 +142,7 @@ export function ScheduleView({
   const [draggingEventId, setDraggingEventId] = useState<string | null>(null);
   const [dragOverDate, setDragOverDate] = useState<string | null>(null);
 
-  // Triggers for Right Editor
+  // Triggers for Slide-Over Editor Drawer
   const [editFocusTrigger, setEditFocusTrigger] = useState(0);
   const [previewTrigger, setPreviewTrigger] = useState(0);
   const [eventToDelete, setEventToDelete] = useState<ScheduleEvent | null>(null);
@@ -175,191 +189,7 @@ export function ScheduleView({
     return safeEvents;
   }, [safeEvents, archiveFilter]);
 
-  // Balanced Resizable Tier Layout (24% Month / 34% Week / 42% Document Editor)
-  const DEFAULT_WIDTHS: [number, number, number] = [24, 34, 42];
-  const MIN_WIDTH = 18;
-  const MAX_SINGLE_TIER = 100 - MIN_WIDTH * 2;
-
-  const [tierWidths, setTierWidths] = useState<[number, number, number]>(() => {
-    try {
-      const saved = localStorage.getItem('schedule_tier_widths');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length === 3 && parsed.every((n) => typeof n === 'number')) {
-          // Automatically upgrade legacy cramped equal thirds to balanced editorial ratio
-          if (Math.abs(parsed[0] - 33.33) < 0.2 && Math.abs(parsed[1] - 33.33) < 0.2) {
-            return DEFAULT_WIDTHS;
-          }
-          return parsed as [number, number, number];
-        }
-      }
-    } catch {}
-    return DEFAULT_WIDTHS;
-  });
-
-  const [isMonthCollapsed, setIsMonthCollapsed] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('schedule_month_collapsed') === 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  const toggleMonthCollapse = (forceState?: boolean) => {
-    setIsMonthCollapsed((prev) => {
-      const nextVal = typeof forceState === 'boolean' ? forceState : !prev;
-      try {
-        localStorage.setItem('schedule_month_collapsed', String(nextVal));
-      } catch {}
-      return nextVal;
-    });
-  };
-
-  const twoTierWidths = useMemo((): [number, number] => {
-    const sum = tierWidths[1] + tierWidths[2];
-    if (sum <= 0) return [45, 55];
-    const w1 = Math.round((tierWidths[1] / sum) * 1000) / 10;
-    return [w1, Math.round((100 - w1) * 10) / 10];
-  }, [tierWidths]);
-
-  const applyPreset = (widths: [number, number, number]) => {
-    setTierWidths(widths);
-    try {
-      localStorage.setItem('schedule_tier_widths', JSON.stringify(widths));
-    } catch {}
-  };
-
-  const adjustTierWidth = (tierIndex: number, delta: number) => {
-    if (isMonthCollapsed) {
-      if (tierIndex === 0) {
-        toggleMonthCollapse(false);
-        return;
-      }
-      const available = 100 - tierWidths[0];
-      const currentShare1 = (tierWidths[1] / available) * 100;
-      let targetShare1 = tierIndex === 1 ? currentShare1 + delta : currentShare1 - delta;
-      targetShare1 = Math.max(20, Math.min(80, targetShare1));
-      const newW1 = Math.round(((targetShare1 / 100) * available) * 10) / 10;
-      const newW2 = Math.round((available - newW1) * 10) / 10;
-      applyPreset([tierWidths[0], newW1, newW2]);
-      return;
-    }
-
-    const current = [...tierWidths] as [number, number, number];
-    const targetNew = current[tierIndex] + delta;
-    if (targetNew < MIN_WIDTH || targetNew > MAX_SINGLE_TIER) return;
-
-    const otherIndices = [0, 1, 2].filter((i) => i !== tierIndex);
-    const halfDelta = delta / 2;
-    let newOther0 = current[otherIndices[0]] - halfDelta;
-    let newOther1 = current[otherIndices[1]] - halfDelta;
-
-    if (newOther0 < MIN_WIDTH) {
-      const deficit = MIN_WIDTH - newOther0;
-      newOther0 = MIN_WIDTH;
-      newOther1 -= deficit;
-    } else if (newOther1 < MIN_WIDTH) {
-      const deficit = MIN_WIDTH - newOther1;
-      newOther1 = MIN_WIDTH;
-      newOther0 -= deficit;
-    }
-
-    const res: [number, number, number] = [0, 0, 0];
-    res[tierIndex] = Math.round(targetNew * 10) / 10;
-    res[otherIndices[0]] = Math.round(newOther0 * 10) / 10;
-    res[otherIndices[1]] = Math.round((100 - res[tierIndex] - res[otherIndices[0]]) * 10) / 10;
-    applyPreset(res);
-  };
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const handleStartDrag = (
-    eOrIndex: ReactMouseEvent | ReactTouchEvent | number,
-    indexOrE?: number | ReactMouseEvent | ReactTouchEvent
-  ) => {
-    let startEvent: ReactMouseEvent | ReactTouchEvent | undefined;
-    let splitIndex = 0;
-
-    if (typeof eOrIndex === 'number') {
-      splitIndex = eOrIndex;
-      startEvent = indexOrE as ReactMouseEvent | ReactTouchEvent;
-    } else {
-      startEvent = eOrIndex;
-      splitIndex = typeof indexOrE === 'number' ? indexOrE : 0;
-    }
-
-    if (startEvent && typeof startEvent.preventDefault === 'function') {
-      startEvent.preventDefault();
-    }
-    const container = containerRef.current;
-    if (!container || !startEvent) return;
-
-    const startX =
-      'touches' in startEvent && startEvent.touches.length > 0
-        ? startEvent.touches[0].clientX
-        : 'clientX' in startEvent
-        ? startEvent.clientX
-        : 0;
-    const startWidths = [...tierWidths];
-
-    const handleMove = (moveEvent: MouseEvent | TouchEvent) => {
-      const currentX = 'touches' in moveEvent ? moveEvent.touches[0].clientX : moveEvent.clientX;
-      const containerRect = container.getBoundingClientRect();
-      const deltaPercent = ((currentX - startX) / containerRect.width) * 100;
-
-      if (isMonthCollapsed) {
-        const available = 100 - startWidths[0];
-        let newW1 = startWidths[1] + deltaPercent;
-        let newW2 = startWidths[2] - deltaPercent;
-        if (newW1 < 15) {
-          newW1 = 15;
-          newW2 = available - 15;
-        } else if (newW2 < 15) {
-          newW2 = 15;
-          newW1 = available - 15;
-        }
-        applyPreset([startWidths[0], newW1, newW2]);
-        return;
-      }
-
-      if (splitIndex === 0) {
-        let newW0 = startWidths[0] + deltaPercent;
-        let newW1 = startWidths[1] - deltaPercent;
-        if (newW0 < MIN_WIDTH) {
-          newW0 = MIN_WIDTH;
-          newW1 = startWidths[0] + startWidths[1] - MIN_WIDTH;
-        } else if (newW1 < MIN_WIDTH) {
-          newW1 = MIN_WIDTH;
-          newW0 = startWidths[0] + startWidths[1] - MIN_WIDTH;
-        }
-        applyPreset([newW0, newW1, startWidths[2]]);
-      } else {
-        let newW1 = startWidths[1] + deltaPercent;
-        let newW2 = startWidths[2] - deltaPercent;
-        if (newW1 < MIN_WIDTH) {
-          newW1 = MIN_WIDTH;
-          newW2 = startWidths[1] + startWidths[2] - MIN_WIDTH;
-        } else if (newW2 < MIN_WIDTH) {
-          newW2 = MIN_WIDTH;
-          newW1 = startWidths[1] + startWidths[2] - MIN_WIDTH;
-        }
-        applyPreset([startWidths[0], newW1, newW2]);
-      }
-    };
-
-    const handleEnd = () => {
-      document.removeEventListener('mousemove', handleMove);
-      document.removeEventListener('mouseup', handleEnd);
-      document.removeEventListener('touchmove', handleMove);
-      document.removeEventListener('touchend', handleEnd);
-    };
-
-    document.addEventListener('mousemove', handleMove);
-    document.addEventListener('mouseup', handleEnd);
-    document.addEventListener('touchmove', handleMove);
-    document.addEventListener('touchend', handleEnd);
-  };
-
-  // Calendar Weeks calculation
+  // Calendar Weeks calculation (Monday - Sunday 7-column grid)
   const calendarWeeks = useMemo(() => {
     const weeks: WeekInfo[] = [];
     const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
@@ -409,14 +239,6 @@ export function ScheduleView({
     return weeks;
   }, [currentYear, currentMonth]);
 
-  useEffect(() => {
-    if (!selectedDay) return;
-    const foundWeekIdx = calendarWeeks.findIndex((w) => w.days.some((d) => d.dateStr === selectedDay));
-    if (foundWeekIdx !== -1 && foundWeekIdx !== selectedWeekIndex) {
-      setSelectedWeekIndex(foundWeekIdx);
-    }
-  }, [calendarWeeks, selectedDay, selectedWeekIndex]);
-
   const handleSelectDateAndSync = (newDateStr: string) => {
     setSelectedDay(newDateStr);
     const [y, m] = newDateStr.split('-').map(Number);
@@ -435,43 +257,20 @@ export function ScheduleView({
     });
     map.forEach((list) => {
       list.sort((a, b) => {
+        const orderA = typeof a.order === 'number' ? a.order : 9999;
+        const orderB = typeof b.order === 'number' ? b.order : 9999;
         const timeDiff = (a.startTime || '').localeCompare(b.startTime || '');
         if (timeDiff !== 0) return timeDiff;
-        return (a.order ?? 9999) - (b.order ?? 9999);
+        return orderA - orderB;
       });
     });
     return map;
   }, [visibleEvents]);
 
-  const dayEvents = useMemo(() => {
-    if (!selectedDay) return [];
-    const list = eventsByDate.get(selectedDay) || [];
-    return [...list].sort((a, b) => {
-      const orderA = typeof a.order === 'number' ? a.order : 9999;
-      const orderB = typeof b.order === 'number' ? b.order : 9999;
-      if (orderA !== orderB) return orderA - orderB;
-      return a.startTime.localeCompare(b.startTime);
-    });
-  }, [selectedDay, eventsByDate]);
-
-  useEffect(() => {
-    if (selectedDay !== prevSelectedDayRef.current) {
-      prevSelectedDayRef.current = selectedDay;
-      const dayList = eventsByDate.get(selectedDay) || [];
-      if (dayList.length > 0) {
-        if (!activeEventId || !dayList.some((e) => e.id === activeEventId)) {
-          setActiveEventId(dayList[0].id);
-        }
-      } else {
-        setActiveEventId(null);
-      }
-    }
-  }, [selectedDay, eventsByDate, activeEventId]);
-
   const activeSelectedEvent = useMemo(() => {
     if (!activeEventId) return null;
-    return (dayEvents || []).find((e) => e?.id === activeEventId) || null;
-  }, [activeEventId, dayEvents]);
+    return safeEvents.find((e) => e?.id === activeEventId) || null;
+  }, [activeEventId, safeEvents]);
 
   const showReorderNotice = (msg: string) => {
     setReorderNotice(msg);
@@ -479,6 +278,43 @@ export function ScheduleView({
       setReorderNotice(null);
     }, 3200);
   };
+
+  const handleOpenEventDrawer = (evt: ScheduleEvent) => {
+    interceptNavigation(`'${evt.title}' 일정 보기`, () => {
+      handleSelectDateAndSync(evt.date);
+      setActiveEventId(evt.id);
+      setPreviewTrigger((c) => c + 1);
+      setIsDrawerOpen(true);
+    });
+  };
+
+  const handleOpenNewEventDrawer = (dateStr: string) => {
+    interceptNavigation('신규 일정 등록', () => {
+      handleSelectDateAndSync(dateStr);
+      setActiveEventId(null);
+      setEditFocusTrigger((c) => c + 1);
+      setIsDrawerOpen(true);
+      if (onAddEvent) onAddEvent(dateStr);
+    });
+  };
+
+  const handleCloseDrawer = useCallback(() => {
+    interceptNavigation('일정 상세 창 닫기', () => {
+      setIsDrawerOpen(false);
+    });
+  }, [interceptNavigation]);
+
+  // Escape key closes drawer safely through unsaved changes check
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !pendingScheduleNav && !eventToDelete && !isManagePastModalOpen) {
+        handleCloseDrawer();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isDrawerOpen, pendingScheduleNav, eventToDelete, isManagePastModalOpen, handleCloseDrawer]);
 
   const handleDocumentSave = (data: Partial<ScheduleEvent>, isNew?: boolean) => {
     if (onSaveEvent) {
@@ -496,12 +332,8 @@ export function ScheduleView({
   const handleDocumentDelete = (id: string) => {
     const target = safeEvents.find((e) => e?.id === id);
     onDeleteEvent(id);
-    const remaining = (dayEvents || []).filter((e) => e?.id !== id);
-    if (remaining.length > 0) {
-      setActiveEventId(remaining[0].id);
-    } else {
-      setActiveEventId(null);
-    }
+    setActiveEventId(null);
+    setIsDrawerOpen(false);
     if (target) showReorderNotice(`'${target.title}' 일정을 삭제했습니다.`);
   };
 
@@ -613,8 +445,10 @@ export function ScheduleView({
     showReorderNotice(val ? '화면 접속 시 자동 보관이 활성화되었습니다.' : '자동 보관이 비활성화되었습니다.');
   };
 
-  // Active week
-  const activeWeek = calendarWeeks[selectedWeekIndex] || calendarWeeks[0];
+  const monthEventsCount = useMemo(() => {
+    const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+    return visibleEvents.filter((e) => e?.date?.startsWith(prefix)).length;
+  }, [visibleEvents, currentYear, currentMonth]);
 
   return (
     <div className="space-y-8">
@@ -623,175 +457,414 @@ export function ScheduleView({
         id="schedule-view-header"
         icon={CalendarDays}
         title={mask('사역 일정 & 묵상')}
-        badge={`${currentYear}년 ${currentMonth + 1}월 · ${activeWeek ? `${activeWeek.weekNumber}주차` : ''}`}
+        badge={`${currentYear}년 ${currentMonth + 1}월`}
         stats={
           pastUncompletedEvents.length > 0 ? (
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#555555]">
-              <span>미완료 지난일정 <strong className="text-[#E53E3E] font-extrabold">{pastUncompletedEvents.length}</strong>건</span>
+            <span className="inline-flex items-center gap-2 font-semibold text-[#555555]">
+              <span>
+                이번 달 <strong className="text-[#111111] font-extrabold font-mono tabular-nums">{monthEventsCount}</strong>건
+              </span>
+              <span className="text-[#CBD5E1]">|</span>
+              <span>
+                미완료 지난일정 <strong className="text-[#E53E3E] font-extrabold font-mono tabular-nums">{pastUncompletedEvents.length}</strong>건
+              </span>
             </span>
           ) : (
-            <span className="text-[#555555] font-semibold">총 <strong className="text-[#111111] font-extrabold">{visibleEvents.length}</strong>개 일정</span>
+            <span className="text-[#555555] font-semibold">
+              이번 달 <strong className="text-[#111111] font-extrabold font-mono tabular-nums">{monthEventsCount}</strong>건 · 전체{' '}
+              <strong className="text-[#111111] font-extrabold font-mono tabular-nums">{visibleEvents.length}</strong>개 일정
+            </span>
           )
         }
         actions={
-          <button
-            type="button"
-            id="btn-schedule-manage-past"
-            onClick={() => setIsManagePastModalOpen(true)}
-            className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center"
-            title={mask('지난 일정 자동 완료 및 보관함 관리')}
-            aria-label={mask('지난 일정 자동 완료 및 보관함 관리')}
-          >
-            <CalendarCheck className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              id="btn-schedule-manage-past"
+              onClick={() => setIsManagePastModalOpen(true)}
+              className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center"
+              title={mask('지난 일정 자동 완료 및 보관함 관리')}
+              aria-label={mask('지난 일정 자동 완료 및 보관함 관리')}
+            >
+              <CalendarCheck className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              id="btn-schedule-new-event"
+              onClick={() => handleOpenNewEventDrawer(selectedDay || todayStr)}
+              className="w-9 h-9 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center"
+              title="선택한 날짜에 새 일정 등록"
+              aria-label="선택한 날짜에 새 일정 등록"
+            >
+              <Plus className="w-4 h-4 stroke-[2.25]" />
+            </button>
+          </div>
         }
       />
 
-      {/* 3-Tier Resizable Layout: Tier 1 (Month) <-> Tier 2 (Week) <-> Tier 3 (Document Editor) */}
-      <div ref={containerRef} className="flex flex-col lg:flex-row items-stretch relative w-full gap-4 lg:gap-0">
-        {/* Tier 1: Month View */}
-        <ScheduleMonthTier
-          currentYear={currentYear}
-          currentMonth={currentMonth}
-          calendarWeeks={calendarWeeks}
-          selectedWeekIndex={selectedWeekIndex}
-          selectedDay={selectedDay}
-          isMonthCollapsed={isMonthCollapsed}
-          tierWidth={tierWidths[0]}
-          eventsByDate={eventsByDate}
-          draggingEventId={draggingEventId}
-          dragOverDate={dragOverDate}
-          onToggleMonthCollapse={toggleMonthCollapse}
-          onPrevMonth={() => {
-            interceptNavigation('이전 달로 이동', () => {
-              if (currentMonth === 0) {
-                setCurrentYear((y) => y - 1);
-                setCurrentMonth(11);
-              } else {
-                setCurrentMonth((m) => m - 1);
-              }
-            });
-          }}
-          onNextMonth={() => {
-            interceptNavigation('다음 달로 이동', () => {
-              if (currentMonth === 11) {
-                setCurrentYear((y) => y + 1);
-                setCurrentMonth(0);
-              } else {
-                setCurrentMonth((m) => m + 1);
-              }
-            });
-          }}
-          onGoToToday={() => interceptNavigation('오늘 일정 보기', () => handleSelectDateAndSync(todayStr))}
-          onSelectWeek={(idx) => {
-            interceptNavigation(`${idx + 1}주차 선택`, () => {
-              setSelectedWeekIndex(idx);
-              const w = calendarWeeks[idx];
-              if (w && w.days[0]) handleSelectDateAndSync(w.days[0].dateStr);
-            });
-          }}
-          onSelectDay={(dateStr, weekIdx) => {
-            interceptNavigation(`'${dateStr}' 날짜 선택`, () => {
-              setSelectedWeekIndex(weekIdx);
-              handleSelectDateAndSync(dateStr);
-            });
-          }}
-          onDropOnDate={handleDropOnDate}
-          setDragOverDate={setDragOverDate}
-        />
-
-        {/* Splitter 0 (between Tier 1 and Tier 2) */}
-        {!isMonthCollapsed && (
-          <TierSplitter
-            index={0}
-            onDragStart={handleStartDrag}
-            onAdjustWidth={adjustTierWidth}
-            leftTierName="월간 뷰"
-            rightTierName="주간 뷰"
-          />
+      {/* Top Feedback Toast Banner */}
+      <AnimatePresence>
+        {reorderNotice && !isDrawerOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="px-5 py-3.5 bg-[#FFE600] border border-[#111111] text-[#111111] text-[15px] font-bold flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-2.5">
+              <Check className="w-4 h-4 text-[#111111] shrink-0 stroke-[2.5]" />
+              <span>{reorderNotice}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReorderNotice(null)}
+              className="text-[#111111] hover:opacity-70 cursor-pointer"
+              title="알림 닫기"
+              aria-label="알림 닫기"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </motion.div>
         )}
+      </AnimatePresence>
 
-        {/* Tier 2: Week & Day View */}
-        <ScheduleWeekTier
-          activeWeek={activeWeek}
-          eventsByDate={eventsByDate}
-          selectedDay={selectedDay}
-          activeEventId={activeEventId}
-          draggingEventId={draggingEventId}
-          dragOverDate={dragOverDate}
-          isMonthCollapsed={isMonthCollapsed}
-          tierWidth={isMonthCollapsed ? twoTierWidths[0] : tierWidths[1]}
-          onSelectDay={(dateStr) => interceptNavigation(`'${dateStr}' 선택`, () => handleSelectDateAndSync(dateStr))}
-          onSelectDateAndSync={(dateStr) => interceptNavigation(`'${dateStr}' 선택`, () => handleSelectDateAndSync(dateStr))}
-          onAddEvent={(dateStr) => interceptNavigation('신규 일정 등록', () => {
-            setActiveEventId(null);
-            if (onAddEvent) onAddEvent(dateStr);
-          })}
-          onEventCardDragStart={handleEventCardDragStart}
-          onEventCardDragEnd={handleEventCardDragEnd}
-          onDropOnDate={handleDropOnDate}
-          setDragOverDate={setDragOverDate}
-          setActiveEventId={(id) => {
-            const targetEvt = safeEvents.find((e) => e?.id === id);
-            interceptNavigation(targetEvt ? `'${targetEvt.title}' 일정` : '일정 선택', () => setActiveEventId(id));
-          }}
-          setPreviewTrigger={setPreviewTrigger}
-          setEditFocusTrigger={setEditFocusTrigger}
-          setEventToDelete={setEventToDelete}
-          showReorderNotice={showReorderNotice}
-        />
+      {/* FULL-WIDTH EDITORIAL CALENDAR CONTROLS BAR */}
+      <div className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-gray-200 p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          {/* Month Navigation Controls */}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              id="btn-prev-month"
+              onClick={() =>
+                interceptNavigation('이전 달로 이동', () => {
+                  if (currentMonth === 0) {
+                    setCurrentYear((y) => y - 1);
+                    setCurrentMonth(11);
+                  } else {
+                    setCurrentMonth((m) => m - 1);
+                  }
+                })
+              }
+              className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center"
+              title="이전 달"
+              aria-label="이전 달"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
 
-        {/* Splitter 1 (between Tier 2 and Tier 3) */}
-        <TierSplitter
-          index={1}
-          onDragStart={handleStartDrag}
-          onAdjustWidth={adjustTierWidth}
-          leftTierName="주간 뷰"
-          rightTierName="일정 편집기"
-        />
+            <h2 className="text-[22px] sm:text-[24px] font-extrabold text-[#111111] tracking-tight tabular-nums min-w-[140px] text-center">
+              {currentYear}년 {currentMonth + 1}월
+            </h2>
 
-        {/* Tier 3: Event Document Editor */}
-        <div
-          style={{
-            width: isMonthCollapsed ? `calc(${twoTierWidths[1]}% - 28px)` : `calc(${tierWidths[2]}% - 12px)`,
-            flex: isMonthCollapsed ? `0 0 calc(${twoTierWidths[1]}% - 28px)` : `0 0 calc(${tierWidths[2]}% - 12px)`,
-          }}
-          className="w-full lg:min-w-[260px] bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] overflow-hidden transition-all duration-150 flex flex-col min-h-[560px] lg:min-h-[680px]"
-        >
-          {/* Toast Notification */}
-          <AnimatePresence>
-            {reorderNotice && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="px-5 py-3 bg-[#FFE600] border-b border-[#111111] text-[#111111] text-[14px] font-bold flex items-center gap-2"
-              >
-                <Check className="w-4 h-4 text-[#111111] shrink-0" />
-                <span>{reorderNotice}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
+            <button
+              type="button"
+              id="btn-next-month"
+              onClick={() =>
+                interceptNavigation('다음 달로 이동', () => {
+                  if (currentMonth === 11) {
+                    setCurrentYear((y) => y + 1);
+                    setCurrentMonth(0);
+                  } else {
+                    setCurrentMonth((m) => m + 1);
+                  }
+                })
+              }
+              className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center"
+              title="다음 달"
+              aria-label="다음 달"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
 
-          <div className="flex-1 overflow-hidden flex flex-col">
-            <EventDocumentEditor
-              selectedEvent={activeSelectedEvent}
-              selectedDate={selectedDay}
-              onSaveEvent={handleDocumentSave}
-              onDeleteEvent={handleDocumentDelete}
-              onSelectNewEvent={() => interceptNavigation('신규 일정 등록', () => setActiveEventId(null))}
-              onDirtyChange={handleEditorDirtyChange}
-              focusTrigger={editFocusTrigger}
-              previewTrigger={previewTrigger}
-              attendees={attendees}
-              accommodations={accommodations}
-              venues={venues}
-              vendors={vendors}
-              tasks={tasks}
-            />
+            <button
+              type="button"
+              id="btn-goto-today"
+              onClick={() =>
+                interceptNavigation('오늘 일정 보기', () => {
+                  handleSelectDateAndSync(todayStr);
+                })
+              }
+              className="ml-1 px-3.5 py-1.5 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] text-[14px] font-bold transition cursor-pointer"
+            >
+              오늘 ({todayStr.slice(5)})
+            </button>
+          </div>
+
+          {/* Crisp Editorial Category Legend */}
+          <div className="flex flex-wrap items-center gap-4 text-[13px] font-semibold text-[#555555]">
+            <div className="flex items-center gap-1.5">
+              <EditorialCategoryBadge code="S" bg="#E53E3E" title="현지사역" />
+              <span>{mask('현지사역')}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <EditorialCategoryBadge code="M" bg="#3182CE" title="이동/행정" />
+              <span>이동·행정</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <EditorialCategoryBadge code="G" bg="#38A169" title="훈련/기도" />
+              <span>{mask('훈련·기도')}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <EditorialCategoryBadge code="CH" bg="#DD6B20" title="탐방/교제" />
+              <span>{mask('탐방·교제')}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* FULL-WIDTH 7-COLUMN EDITORIAL CALENDAR GRID */}
+        <div className="overflow-x-auto custom-scrollbar -mx-2 px-2">
+          <div className="min-w-[920px] lg:min-w-0">
+            {/* Weekday Column Headers */}
+            <div className="grid grid-cols-7 gap-3 pb-3">
+              {WEEKDAY_HEADERS.map((col) => (
+                <div
+                  key={col.label}
+                  className={`pt-2.5 border-t-2 text-[14px] font-extrabold tracking-wide flex items-center justify-between ${
+                    col.isSunday
+                      ? 'border-t-[#E53E3E] text-[#E53E3E]'
+                      : col.isSaturday
+                      ? 'border-t-[#111111] text-[#3182CE]'
+                      : 'border-t-[#111111] text-[#111111]'
+                  }`}
+                >
+                  <span>{col.label}</span>
+                  {col.isSunday && <span className="text-[13px] font-bold">SUN</span>}
+                </div>
+              ))}
+            </div>
+
+            {/* Calendar Weeks Matrix */}
+            <div className="space-y-4">
+              {calendarWeeks.map((week) => (
+                <div key={week.weekNumber} className="grid grid-cols-7 gap-3 items-stretch">
+                  {week.days.map((day) => {
+                    const dayEvts = eventsByDate.get(day.dateStr) || [];
+                    const isSunday = day.dayOfWeek === 0;
+                    const isSaturday = day.dayOfWeek === 6;
+                    const isSelected = selectedDay === day.dateStr;
+                    const isDragTarget = dragOverDate === day.dateStr;
+
+                    return (
+                      <div
+                        key={day.dateStr}
+                        onClick={() => handleSelectDateAndSync(day.dateStr)}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'move';
+                          if (dragOverDate !== day.dateStr) setDragOverDate(day.dateStr);
+                        }}
+                        onDragLeave={() => {
+                          if (dragOverDate === day.dateStr) setDragOverDate(null);
+                        }}
+                        onDrop={(e) => handleDropOnDate(day.dateStr, e)}
+                        className={`min-h-[164px] p-3 flex flex-col border-t-2 border-b border-gray-200 transition ${
+                          isSunday ? 'border-t-[#E53E3E]' : 'border-t-[#111111]'
+                        } ${
+                          isDragTarget
+                            ? 'bg-[#FFE600]/25 ring-2 ring-inset ring-[#111111]'
+                            : isSelected
+                            ? 'bg-[#F8F9FA]'
+                            : day.isCurrentMonth
+                            ? 'bg-[#FFFFFF]'
+                            : 'bg-[#F8F9FA]/60'
+                        }`}
+                      >
+                        {/* Day Cell Top Bar: Clear 15px Date Number + Icon-Only Add Button */}
+                        <div className="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-gray-200">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`text-[15px] font-extrabold font-mono tabular-nums ${
+                                !day.isCurrentMonth
+                                  ? 'text-[#94A3B8]'
+                                  : isSunday
+                                  ? 'text-[#E53E3E]'
+                                  : isSaturday
+                                  ? 'text-[#3182CE]'
+                                  : 'text-[#111111]'
+                              }`}
+                            >
+                              {day.dayOfMonth}
+                            </span>
+                            {day.isToday && (
+                              <span className="px-1.5 py-0.5 bg-[#FFE600] border border-[#111111] text-[#111111] text-[13px] font-extrabold leading-none">
+                                오늘
+                              </span>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenNewEventDrawer(day.dateStr);
+                            }}
+                            className="w-7 h-7 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-gray-200 hover:border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
+                            title={`${day.dateStr} 새 일정 추가`}
+                            aria-label={`${day.dateStr} 새 일정 추가`}
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        {/* Day Events Stack (Full readable titles with circular badges) */}
+                        <div className="flex-1 space-y-2">
+                          {dayEvts.map((evt) => {
+                            const isEventActive = activeEventId === evt.id && isDrawerOpen;
+                            return (
+                              <div
+                                key={evt.id}
+                                draggable
+                                onDragStart={(e) => handleEventCardDragStart(e, evt)}
+                                onDragEnd={handleEventCardDragEnd}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenEventDrawer(evt);
+                                }}
+                                className={`group p-2.5 border text-left transition cursor-pointer select-none ${
+                                  isEventActive
+                                    ? 'border-[#111111] border-l-4 border-l-[#111111] bg-[#FFFBEB]'
+                                    : 'border-gray-200 bg-[#FFFFFF] hover:border-[#111111] hover:bg-[#F8F9FA]'
+                                } ${draggingEventId === evt.id ? 'opacity-40' : ''}`}
+                              >
+                                <div className="flex items-start gap-2">
+                                  <EditorialCategoryBadge
+                                    category={evt.category}
+                                    className="mt-0.5 !min-w-[20px] !h-[20px] !text-[13px]"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center justify-between gap-1 text-[13px] font-mono tabular-nums text-[#555555]">
+                                      <span>{evt.startTime}</span>
+                                      {evt.status === '완료' && (
+                                        <Check className="w-3.5 h-3.5 text-[#38A169] shrink-0" />
+                                      )}
+                                    </div>
+                                    <p
+                                      className={`mt-0.5 text-[14px] font-bold leading-snug break-keep ${
+                                        evt.status === '완료'
+                                          ? 'line-through text-[#555555]'
+                                          : 'text-[#111111]'
+                                      }`}
+                                    >
+                                      {mask(evt.title)}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
+
+      {/* SLIDE-OVER EVENT DETAIL & EDITOR DRAWER */}
+      <AnimatePresence>
+        {isDrawerOpen && (
+          <div className="fixed inset-0 z-50 flex justify-end">
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={handleCloseDrawer}
+              className="fixed inset-0 bg-black/45"
+              aria-hidden="true"
+            />
+
+            {/* Right Slide-Over Panel */}
+            <motion.aside
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'tween', duration: 0.22 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="사역 일정 상세 및 편집"
+              className="relative z-10 w-full max-w-2xl h-full bg-[#FFFFFF] border-l-2 border-[#111111] flex flex-col overflow-hidden"
+            >
+              {/* Slim Editorial Drawer Header Bar */}
+              <div className="shrink-0 px-6 py-4 bg-[#F8F9FA] border-b border-gray-200 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {activeSelectedEvent ? (
+                    <EditorialCategoryBadge category={activeSelectedEvent.category} />
+                  ) : (
+                    <span className="px-2.5 py-0.5 bg-[#FFE600] border border-[#111111] text-[#111111] text-[13px] font-extrabold">
+                      신규 일정
+                    </span>
+                  )}
+                  <span className="text-[15px] font-extrabold text-[#111111] font-mono tabular-nums">
+                    {activeSelectedEvent?.date || selectedDay}
+                  </span>
+                  <span className="text-[13px] font-semibold text-[#555555] truncate">
+                    {activeSelectedEvent ? mask(activeSelectedEvent.category) : '새 일정 문서 작성'}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  id="btn-close-schedule-drawer"
+                  onClick={handleCloseDrawer}
+                  className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
+                  title="일정 상세 닫기"
+                  aria-label="일정 상세 닫기"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Drawer Notice Toast */}
+              <AnimatePresence>
+                {reorderNotice && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="px-6 py-3 bg-[#FFE600] border-b border-[#111111] text-[#111111] text-[14px] font-bold flex items-center gap-2"
+                  >
+                    <Check className="w-4 h-4 text-[#111111] shrink-0" />
+                    <span>{reorderNotice}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Drawer Main Editor Body */}
+              <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+                <EventDocumentEditor
+                  selectedEvent={activeSelectedEvent}
+                  selectedDate={selectedDay}
+                  onSaveEvent={handleDocumentSave}
+                  onDeleteEvent={(id) => {
+                    const target = safeEvents.find((e) => e?.id === id);
+                    if (target) setEventToDelete(target);
+                    else handleDocumentDelete(id);
+                  }}
+                  onSelectNewEvent={() =>
+                    interceptNavigation('신규 일정 등록', () => {
+                      setActiveEventId(null);
+                      setEditFocusTrigger((c) => c + 1);
+                    })
+                  }
+                  onDirtyChange={handleEditorDirtyChange}
+                  focusTrigger={editFocusTrigger}
+                  previewTrigger={previewTrigger}
+                  attendees={attendees}
+                  accommodations={accommodations}
+                  venues={venues}
+                  vendors={vendors}
+                  tasks={tasks}
+                />
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Unsaved Changes Confirmation Modal */}
       <UnsavedChangesModal
@@ -804,7 +877,7 @@ export function ScheduleView({
 
       {/* Delete Confirmation Modal */}
       {eventToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50">
           <div className="bg-[#FFFFFF] max-w-sm w-full p-6 space-y-4 border-2 border-[#111111] text-[#111111]">
             <div className="flex items-center gap-2.5 text-[#111111]">
               <AlertTriangle className="w-5 h-5 text-[#E53E3E]" />

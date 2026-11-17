@@ -484,7 +484,7 @@ export function VehiclesView({
       <div className="flex flex-col lg:flex-row items-start gap-6">
         {/* Left Column: Master List */}
         <div
-          className={`w-full lg:w-[400px] lg:shrink-0 bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col overflow-hidden ${
+          className={`w-full lg:w-[360px] lg:shrink-0 bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-[#E2E8F0] flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -575,19 +575,19 @@ export function VehiclesView({
                       loadVehicle(veh);
                       setMobileShowDetail(true);
                     }}
-                    className={`px-4 py-3.5 min-h-[54px] text-left transition cursor-pointer select-none flex items-center ${
+                    className={`px-4 py-3.5 min-h-[54px] text-left transition cursor-pointer select-none flex items-center border-l-4 ${
                       isSelected
-                        ? 'bg-[#111111] text-[#FFFFFF]'
-                        : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
+                        ? 'border-l-[#111111] bg-[#F8F9FA] text-[#111111] font-bold'
+                        : 'border-l-transparent bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 w-full">
                       <div className="min-w-0">
-                        <h3 className={`text-[15px] font-extrabold truncate tracking-tight ${isSelected ? 'text-[#FFFFFF]' : 'text-[#111111]'}`}>
+                        <h3 className="text-[15px] font-extrabold truncate tracking-tight text-[#111111]">
                           <CamouflageText original={veh.name} />
                         </h3>
                       </div>
-                      <span className={`text-[13px] font-mono tabular-nums font-bold shrink-0 ${isSelected ? 'text-[#FFE600]' : 'text-[#555555]'}`}>
+                      <span className={`text-[13px] font-mono tabular-nums font-bold shrink-0 ${isSelected ? 'text-[#111111]' : 'text-[#555555]'}`}>
                         {assignedCount}/{capacity}인
                       </span>
                     </div>

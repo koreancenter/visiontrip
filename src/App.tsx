@@ -220,6 +220,16 @@ export default function App() {
         isRefreshingData={data.loading}
         onTriggerCreateProject={handleTriggerCreateProject}
         onOpenIntro={() => setShowIntro(true)}
+        searchableData={{
+          events: data.events || [],
+          attendees: data.attendees || [],
+          tasks: data.tasks || [],
+          documents: data.documents || [],
+          accommodations: data.accommodations || [],
+          vehicles: data.vehicles || [],
+          venues: data.venues || [],
+          vendors: data.vendors || [],
+        }}
       />
 
       {/* Main Content View by Tab with generous editorial spacing */}

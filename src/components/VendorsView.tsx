@@ -393,7 +393,7 @@ export function VendorsView({
       <div className="flex flex-col lg:flex-row items-start gap-6">
         {/* LEFT PANEL: Master List */}
         <div
-          className={`w-full lg:w-[400px] lg:shrink-0 bg-[#FFFFFF] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111] flex flex-col overflow-hidden ${
+          className={`w-full lg:w-[360px] lg:shrink-0 bg-[#FFFFFF] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111] flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -468,33 +468,27 @@ export function VendorsView({
                     key={v.id}
                     type="button"
                     onClick={() => handleCardClick(v)}
-                    className={`w-full min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center ${
+                    className={`w-full min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center border-l-4 ${
                       isSelected
-                        ? 'bg-[#111111] text-[#FFFFFF]'
-                        : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
+                        ? 'border-l-[#111111] bg-[#F8F9FA] text-[#111111]'
+                        : 'border-l-transparent bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2.5 w-full">
                       <div className="flex items-center gap-2 min-w-0">
                         <EditorialCategoryBadge category={v.category} />
                         <span
-                          className={`font-bold text-[15px] truncate ${
-                            isSelected ? 'text-[#FFFFFF]' : 'text-[#111111]'
-                          }`}
+                          className="font-bold text-[15px] truncate text-[#111111]"
                           title={mask(v.name)}
                         >
                           {mask(v.name)}
                         </span>
-                        <span
-                          className={`text-[13px] font-medium shrink-0 hidden sm:inline ${
-                            isSelected ? 'text-[#CBD5E1]' : 'text-[#555555]'
-                          }`}
-                        >
+                        <span className="text-[13px] font-medium shrink-0 hidden sm:inline text-[#555555]">
                           · {mask(v.category)}
                         </span>
                       </div>
 
-                      <div className="shrink-0">{getStatusBadge(v.contractStatus, isSelected)}</div>
+                      <div className="shrink-0">{getStatusBadge(v.contractStatus)}</div>
                     </div>
                   </button>
                 );

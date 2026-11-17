@@ -59,7 +59,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
 
   return (
     <div
-      className={`w-full lg:w-[400px] lg:shrink-0 bg-[#FFFFFF] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111] flex flex-col overflow-hidden ${
+      className={`w-full lg:w-[360px] lg:shrink-0 bg-[#FFFFFF] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111] flex flex-col overflow-hidden ${
         mobileShowDetail ? 'hidden lg:flex' : 'flex'
       }`}
     >
@@ -148,10 +148,10 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                 key={doc.id}
                 type="button"
                 onClick={() => onSelectDoc(doc)}
-                className={`w-full min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center ${
+                className={`w-full min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center border-l-4 ${
                   isSelected
-                    ? 'bg-[#111111] text-[#FFFFFF]'
-                    : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
+                    ? 'border-l-[#111111] bg-[#F8F9FA] text-[#111111]'
+                    : 'border-l-transparent bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2.5 w-full">
@@ -160,13 +160,11 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                     <CamouflageText
                       as="h4"
                       original={doc.title}
-                      className={`text-[15px] font-bold truncate ${
-                        isSelected ? 'text-[#FFFFFF]' : 'text-[#111111]'
-                      }`}
+                      className="text-[15px] font-bold truncate text-[#111111]"
                     />
                   </div>
 
-                  {renderStatusIndicator(doc.status, isSelected)}
+                  {renderStatusIndicator(doc.status, false)}
                 </div>
               </button>
             );

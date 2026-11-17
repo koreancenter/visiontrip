@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import {
   LayoutDashboard,
   Calendar,
@@ -26,11 +26,43 @@ import {
   Plus,
   Compass,
   Shield,
+  Search,
 } from 'lucide-react';
-import { MainTabType, VisionTripProject, UserAccount } from '../types';
+import {
+  MainTabType,
+  VisionTripProject,
+  UserAccount,
+  ScheduleEvent,
+  Attendee,
+  Task,
+  OfficialDocument,
+  Accommodation,
+  Vehicle,
+  Venue,
+  Vendor,
+} from '../types';
 import { ProjectWithStats } from '../services/api';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useSecurityCamouflage, CamouflageText } from '../context/SecurityCamouflageContext';
+
+interface SearchableData {
+  events: ScheduleEvent[];
+  attendees: Attendee[];
+  tasks: Task[];
+  documents: OfficialDocument[];
+  accommodations: Accommodation[];
+  vehicles: Vehicle[];
+  venues: Venue[];
+  vendors: Vendor[];
+}
+
+interface SearchMatchItem {
+  id: string;
+  tab: MainTabType;
+  categoryLabel: string;
+  title: string;
+  subtitle: string;
+}
 
 interface HeaderProps {
   currentTab: MainTabType;
@@ -56,6 +88,7 @@ interface HeaderProps {
   isRefreshingData?: boolean;
   onTriggerCreateProject?: () => void;
   onOpenIntro?: () => void;
+  searchableData?: SearchableData;
 }
 
 function getShortenedProjectTitle(name: string): string {
@@ -104,6 +137,7 @@ export function Header({
   onSwitchToMobileMode,
   onTriggerCreateProject,
   onOpenIntro,
+  searchableData,
 }: HeaderProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const { isCamouflage, toggleCamouflage, mask, terms } = useSecurityCamouflage();
@@ -113,12 +147,153 @@ export function Header({
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
 
+  // Global search state
+  const [globalSearch, setGlobalSearch] = useState('');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
   const projectDropdownRef = useRef<HTMLDivElement>(null);
   const logisticsDropdownRef = useRef<HTMLDivElement>(null);
   const systemMenuRef = useRef<HTMLDivElement>(null);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
 
   const isLogisticsActive = LOGISTICS_TABS.some((t) => t.id === currentTab);
   const currentLogisticsTab = LOGISTICS_TABS.find((t) => t.id === currentTab);
+
+  // Instant search across all loaded domain collections
+  const searchMatches = useMemo<SearchMatchItem[]>(() => {
+    const q = globalSearch.trim().toLowerCase();
+    if (!q || !searchableData) return [];
+
+    const results: SearchMatchItem[] = [];
+
+    for (const evt of searchableData.events || []) {
+      if (!evt) continue;
+      if (
+        (evt.title || '').toLowerCase().includes(q) ||
+        (evt.location || '').toLowerCase().includes(q) ||
+        (evt.category || '').toLowerCase().includes(q)
+      ) {
+        results.push({
+          id: `evt-${evt.id}`,
+          tab: 'schedule',
+          categoryLabel: '사역 일정',
+          title: mask(evt.title),
+          subtitle: `${evt.date} ${evt.startTime || ''}${evt.location ? ` · ${mask(evt.location)}` : ''}`,
+        });
+      }
+    }
+
+    for (const att of searchableData.attendees || []) {
+      if (!att) continue;
+      if (
+        (att.name || '').toLowerCase().includes(q) ||
+        (att.role || '').toLowerCase().includes(q) ||
+        (att.organization || '').toLowerCase().includes(q)
+      ) {
+        results.push({
+          id: `att-${att.id}`,
+          tab: 'attendees',
+          categoryLabel: '선교 팀원',
+          title: att.name,
+          subtitle: `${mask(att.role)}${att.organization ? ` · ${mask(att.organization)}` : ''}`,
+        });
+      }
+    }
+
+    for (const doc of searchableData.documents || []) {
+      if (!doc) continue;
+      if (
+        (doc.title || '').toLowerCase().includes(q) ||
+        (doc.docNumber || '').toLowerCase().includes(q) ||
+        (doc.recipientName || '').toLowerCase().includes(q)
+      ) {
+        results.push({
+          id: `doc-${doc.id}`,
+          tab: 'documents',
+          categoryLabel: '선교 문서',
+          title: mask(doc.title),
+          subtitle: `${doc.docNumber} · ${mask(doc.recipientName)}`,
+        });
+      }
+    }
+
+    for (const task of searchableData.tasks || []) {
+      if (!task) continue;
+      if (
+        (task.title || '').toLowerCase().includes(q) ||
+        (task.assignee || '').toLowerCase().includes(q) ||
+        (task.category || '').toLowerCase().includes(q)
+      ) {
+        results.push({
+          id: `task-${task.id}`,
+          tab: 'tasks',
+          categoryLabel: '준비 과제',
+          title: mask(task.title),
+          subtitle: `${task.dueDate}${task.assignee ? ` · ${task.assignee}` : ''}`,
+        });
+      }
+    }
+
+    for (const acc of searchableData.accommodations || []) {
+      if (!acc) continue;
+      if ((acc.name || '').toLowerCase().includes(q) || (acc.roomNumber || '').toLowerCase().includes(q)) {
+        results.push({
+          id: `acc-${acc.id}`,
+          tab: 'accommodations',
+          categoryLabel: '숙소 배정',
+          title: acc.roomNumber ? `${acc.name} (${acc.roomNumber})` : acc.name,
+          subtitle: `${acc.roomType} · ${acc.status}`,
+        });
+      }
+    }
+
+    for (const veh of searchableData.vehicles || []) {
+      if (!veh) continue;
+      if ((veh.name || '').toLowerCase().includes(q) || (veh.driverName || '').toLowerCase().includes(q)) {
+        results.push({
+          id: `veh-${veh.id}`,
+          tab: 'vehicles',
+          categoryLabel: '이동 차량',
+          title: mask(veh.name),
+          subtitle: `${veh.driverName || '기사 미정'} · ${veh.status}`,
+        });
+      }
+    }
+
+    for (const ven of searchableData.venues || []) {
+      if (!ven) continue;
+      if ((ven.name || '').toLowerCase().includes(q) || (ven.managerName || '').toLowerCase().includes(q)) {
+        results.push({
+          id: `ven-${ven.id}`,
+          tab: 'venues',
+          categoryLabel: '선교지',
+          title: mask(ven.name),
+          subtitle: `${mask(ven.facilityType)} · ${ven.status}`,
+        });
+      }
+    }
+
+    for (const vnd of searchableData.vendors || []) {
+      if (!vnd) continue;
+      if ((vnd.name || '').toLowerCase().includes(q) || (vnd.contactPerson || '').toLowerCase().includes(q)) {
+        results.push({
+          id: `vnd-${vnd.id}`,
+          tab: 'vendors',
+          categoryLabel: '협력 선교사',
+          title: mask(vnd.name),
+          subtitle: `${mask(vnd.category)} · ${mask(vnd.contactPerson)}`,
+        });
+      }
+    }
+
+    return results.slice(0, 8);
+  }, [globalSearch, searchableData, mask]);
+
+  const handleSelectSearchMatch = (match: SearchMatchItem) => {
+    onTabChange(match.tab);
+    setGlobalSearch('');
+    setIsSearchOpen(false);
+  };
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -132,6 +307,9 @@ export function Header({
       if (systemMenuRef.current && !systemMenuRef.current.contains(target)) {
         setIsSystemMenuOpen(false);
       }
+      if (searchBoxRef.current && !searchBoxRef.current.contains(target)) {
+        setIsSearchOpen(false);
+      }
     }
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -140,6 +318,7 @@ export function Header({
         setIsLogisticsOpen(false);
         setIsSystemMenuOpen(false);
         setIsMobileDrawerOpen(false);
+        setIsSearchOpen(false);
       }
     }
 
@@ -163,36 +342,12 @@ export function Header({
   }, [isMobileDrawerOpen]);
 
   return (
-    <header className="bg-[#FFFFFF] border-b-2 border-[#111111] sticky top-0 z-40">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-3 sm:gap-5">
-          {/* ZONE 1: Brand & Active Project Selector */}
-          <div className="flex items-center gap-3 shrink-0 min-w-0">
-            <button
-              type="button"
-              onClick={() => onTabChange('dashboard')}
-              className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-hidden"
-              title={`${terms.brandName} 대시보드로 이동`}
-              aria-label={`${terms.brandName} 대시보드로 이동`}
-            >
-              <div className="w-9 h-9 bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-extrabold text-[15px] tracking-tight group-hover:bg-[#FFE600] group-hover:text-[#111111] border border-[#111111] transition">
-                V
-              </div>
-              <div className="hidden sm:flex flex-col min-w-0">
-                <CamouflageText
-                  original="비전트립 ViTA"
-                  camouflaged="문화교류 ViTA"
-                  className="font-extrabold text-[15px] tracking-tight text-[#111111] leading-tight"
-                />
-                <CamouflageText
-                  original="Vision Trip Assistant"
-                  camouflaged="Global Camp Assistant"
-                  className="text-[13px] text-[#555555] font-medium tracking-tight leading-none mt-1"
-                />
-              </div>
-            </button>
-
-            {/* Inline Project Switcher */}
+    <header className="bg-[#FFFFFF] sticky top-0 z-40">
+      {/* TIER 1: Thin Top Utility Strip (Project Switcher, Quick Status, System Controls) */}
+      <div className="bg-[#F8F9FA] border-b border-gray-200">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-between gap-3">
+          {/* Left: Inline Project Switcher & Quick Connection Status */}
+          <div className="flex items-center gap-3 min-w-0">
             {activeProject ? (
               <div className="relative min-w-0" ref={projectDropdownRef}>
                 <button
@@ -205,21 +360,21 @@ export function Header({
                       onOpenProjectSelector();
                     }
                   }}
-                  className="flex items-center gap-2 px-3.5 py-2 bg-[#F8F9FA] hover:bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#111111] transition text-left cursor-pointer max-w-[170px] sm:max-w-[270px] truncate min-w-0"
-                  title={`활성 프로젝트: ${mask(activeProject.name)} (클릭하여 프로젝트 전환 및 대시보드 보기)`}
-                  aria-label={`활성 프로젝트: ${mask(activeProject.name)} (클릭하여 프로젝트 전환 및 대시보드 보기)`}
+                  className="flex items-center gap-2 px-2.5 py-1 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-gray-200 hover:border-[#111111] transition text-left cursor-pointer max-w-[200px] sm:max-w-[300px] truncate min-w-0"
+                  title={`활성 프로젝트: ${mask(activeProject.name)} (클릭하여 프로젝트 전환)`}
+                  aria-label={`활성 프로젝트: ${mask(activeProject.name)} (클릭하여 프로젝트 전환)`}
                   aria-expanded={isProjectDropdownOpen}
                 >
-                  <span className="font-bold text-[15px] text-[#111111] truncate min-w-0">
+                  <span className="font-bold text-[13px] text-[#111111] truncate min-w-0">
                     {mask(activeProject.name)}
                   </span>
                   {activeProject.country && (
-                    <span className="hidden lg:inline px-2 py-0.5 text-[13px] font-bold bg-[#5BC2E7] text-[#111111] shrink-0">
+                    <span className="hidden sm:inline px-1.5 py-0.5 text-[13px] font-bold bg-[#5BC2E7] text-[#111111] leading-none shrink-0">
                       {mask(activeProject.country)}
                     </span>
                   )}
                   <ChevronDown
-                    className={`w-4 h-4 text-[#111111] shrink-0 transition-transform ${
+                    className={`w-3.5 h-3.5 text-[#111111] shrink-0 transition-transform ${
                       isProjectDropdownOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -227,7 +382,7 @@ export function Header({
 
                 {/* Project Dropdown */}
                 {isProjectDropdownOpen && (
-                  <div className="absolute top-full left-0 mt-1.5 w-64 sm:w-72 bg-[#FFFFFF] border-2 border-[#111111] p-2 z-50">
+                  <div className="absolute top-full left-0 mt-1 w-64 sm:w-72 bg-[#FFFFFF] border-2 border-[#111111] p-2 z-50">
                     <div className="max-h-64 overflow-y-auto space-y-1 custom-scrollbar">
                       {projects.map((proj) => {
                         const isActive = proj.id === activeProject.id;
@@ -242,16 +397,16 @@ export function Header({
                               onTabChange('dashboard');
                               setIsProjectDropdownOpen(false);
                             }}
-                            className={`w-full text-left px-3 py-2.5 transition cursor-pointer flex items-center justify-between gap-2 ${
+                            className={`w-full text-left px-3 py-2.5 transition cursor-pointer flex items-center justify-between gap-2 border-l-4 ${
                               isActive
-                                ? 'bg-[#111111] text-[#FFFFFF] font-bold'
-                                : 'text-[#111111] hover:bg-[#F8F9FA]'
+                                ? 'border-l-[#111111] bg-[#F8F9FA] text-[#111111] font-bold'
+                                : 'border-l-transparent text-[#111111] hover:bg-[#F8F9FA]'
                             }`}
                           >
                             <span className="text-[15px] truncate flex-1 tracking-tight" title={mask(proj.name)}>
                               {getShortenedProjectTitle(mask(proj.name))}
                             </span>
-                            {isActive && <Check className="w-4 h-4 text-[#FFE600] shrink-0" />}
+                            {isActive && <Check className="w-4 h-4 text-[#111111] shrink-0" />}
                           </button>
                         );
                       })}
@@ -259,103 +414,37 @@ export function Header({
                   </div>
                 )}
               </div>
-            ) : null}
+            ) : (
+              <span className="text-[13px] font-medium text-[#555555]">{terms.brandName}</span>
+            )}
+
+            {/* Quick Status Indicator */}
+            <div className="hidden sm:flex items-center gap-1.5 text-[13px] font-medium text-[#555555] pl-2 border-l border-gray-200">
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  !isOnline ? 'bg-[#DD6B20]' : isSyncing ? 'bg-[#3182CE]' : 'bg-[#38A169]'
+                }`}
+              />
+              <span>
+                {!isOnline
+                  ? `오프라인 (${pendingSyncCount}건 대기)`
+                  : isSyncing
+                  ? '동기화 중...'
+                  : '실시간 동기화'}
+              </span>
+            </div>
           </div>
 
-          {/* ZONE 2 (Desktop): Main Semantic Navigation Tabs */}
-          <div className="hidden md:flex items-center gap-1.5">
-            <nav className="flex items-center gap-1" aria-label={mask('메인 사역 탭')}>
-              {CORE_TABS.map((tab) => {
-                const isActive = currentTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    id={`tab-button-${tab.id}`}
-                    onClick={() => onTabChange(tab.id)}
-                    className={`py-2 px-3.5 text-[15px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 border ${
-                      isActive
-                        ? 'bg-[#111111] text-[#FFFFFF] border-[#111111] font-bold'
-                        : 'bg-transparent text-[#111111] border-transparent hover:bg-[#F8F9FA] hover:border-[#E2E8F0] font-medium'
-                    }`}
-                  >
-                    <span>{mask(tab.label)}</span>
-                  </button>
-                );
-              })}
-
-              {/* Logistics Dropdown Group (현장 지원) */}
-              <div className="relative" ref={logisticsDropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setIsLogisticsOpen((prev) => !prev)}
-                  className={`py-2 px-3.5 text-[15px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 border ${
-                    isLogisticsActive
-                      ? 'bg-[#5BC2E7] text-[#111111] border-[#111111] font-bold'
-                      : 'bg-transparent text-[#111111] border-transparent hover:bg-[#F8F9FA] hover:border-[#E2E8F0] font-medium'
-                  }`}
-                  title={mask('현장 물류 및 지원 (숙소, 차량, 사역지, 협력선교사, 준비과제)')}
-                  aria-expanded={isLogisticsOpen}
-                  aria-haspopup="true"
-                >
-                  <span>{mask('현장 지원')}</span>
-                  {isLogisticsActive && currentLogisticsTab && (
-                    <span className="text-[13px] font-bold">· {mask(currentLogisticsTab.label)}</span>
-                  )}
-                  <ChevronDown
-                    className={`w-4 h-4 text-[#111111] transition-transform duration-150 ${
-                      isLogisticsOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-
-                {isLogisticsOpen && (
-                  <div className="absolute top-full left-0 mt-1.5 w-56 bg-[#FFFFFF] border-2 border-[#111111] py-2 z-50">
-                    <div className="px-3.5 py-1.5 text-[13px] font-bold text-[#555555] uppercase tracking-wider border-b border-[#E2E8F0] mb-1">
-                      {mask('현장 지원 및 물류')}
-                    </div>
-                    {LOGISTICS_TABS.map((tab) => {
-                      const isActive = currentTab === tab.id;
-                      const Icon = tab.icon;
-                      return (
-                        <button
-                          key={tab.id}
-                          id={`tab-button-${tab.id}`}
-                          type="button"
-                          onClick={() => {
-                            onTabChange(tab.id);
-                            setIsLogisticsOpen(false);
-                          }}
-                          className={`w-full px-3.5 py-2.5 text-left text-[15px] flex items-center justify-between transition cursor-pointer ${
-                            isActive
-                              ? 'bg-[#111111] text-[#FFFFFF] font-bold'
-                              : 'text-[#111111] hover:bg-[#F8F9FA] font-medium'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <Icon className={`w-4 h-4 ${isActive ? 'text-[#FFE600]' : 'text-[#555555]'}`} />
-                            <span>{mask(tab.label)}</span>
-                          </div>
-                          {isActive && <Check className="w-4 h-4 text-[#FFE600]" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </nav>
-          </div>
-
-          {/* ZONE 3: Right Controls (Strictly Icon-Only Buttons per RULE[AGENTS_md]) */}
+          {/* Right: Utility Action Controls (Strictly Icon-Only per RULE[AGENTS_md]) */}
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Security Camouflage Mode Toggle */}
             <button
               type="button"
               id="header-camouflage-toggle-btn"
               onClick={toggleCamouflage}
-              className={`w-8 h-8 transition cursor-pointer flex items-center justify-center border ${
+              className={`w-7 h-7 transition cursor-pointer flex items-center justify-center border ${
                 isCamouflage
                   ? 'bg-[#FFE600] text-[#111111] border-[#111111]'
-                  : 'bg-[#FFFFFF] text-[#111111] border-[#E2E8F0] hover:border-[#111111] hover:bg-[#F8F9FA]'
+                  : 'bg-[#FFFFFF] text-[#111111] border-gray-200 hover:border-[#111111] hover:bg-[#F8F9FA]'
               }`}
               title={
                 isCamouflage
@@ -369,17 +458,16 @@ export function Header({
               }
               aria-pressed={isCamouflage}
             >
-              <Shield className="w-4 h-4" />
+              <Shield className="w-3.5 h-3.5" />
             </button>
 
-            {/* Network & Sync (Icon-Only) */}
             {onManualSync && (
               <button
                 type="button"
                 id="manual-offline-sync-btn"
                 onClick={onManualSync}
                 disabled={isSyncing || (!isOnline && pendingSyncCount === 0)}
-                className="relative w-8 h-8 text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer disabled:opacity-40 flex items-center justify-center"
+                className="relative w-7 h-7 text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-gray-200 hover:border-[#111111] transition cursor-pointer disabled:opacity-40 flex items-center justify-center"
                 title={
                   isSyncing
                     ? '서버와 데이터 동기화 진행 중...'
@@ -397,14 +485,9 @@ export function Header({
                     : '온라인 실시간 연동 완료'
                 }
               >
-                <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin text-[#111111]' : ''}`} />
-                <span
-                  className={`absolute bottom-1 right-1 w-2 h-2 rounded-full border border-white ${
-                    !isOnline ? 'bg-[#DD6B20]' : isSyncing ? 'bg-[#3182CE]' : 'bg-[#38A169]'
-                  }`}
-                />
+                <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin text-[#111111]' : ''}`} />
                 {pendingSyncCount > 0 && (
-                  <span className="absolute -top-2 -right-2 min-w-[20px] h-[20px] px-1 rounded-full bg-[#E53E3E] text-[#FFFFFF] font-bold text-[13px] flex items-center justify-center leading-none">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#E53E3E] text-[#FFFFFF] font-bold text-[13px] flex items-center justify-center leading-none">
                     {pendingSyncCount > 9 ? '9+' : pendingSyncCount}
                   </span>
                 )}
@@ -412,15 +495,15 @@ export function Header({
             )}
 
             {/* DESKTOP: Single Unified System & Account Dropdown Trigger (Icon-Only) */}
-            <div className="hidden md:block relative" ref={systemMenuRef}>
+            <div className="hidden lg:block relative" ref={systemMenuRef}>
               <button
                 type="button"
                 id="header-system-menu-btn"
                 onClick={() => setIsSystemMenuOpen((prev) => !prev)}
-                className={`w-8 h-8 transition cursor-pointer flex items-center justify-center border ${
+                className={`w-7 h-7 transition cursor-pointer flex items-center justify-center border ${
                   isSystemMenuOpen
                     ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
-                    : 'bg-[#FFFFFF] text-[#111111] border-[#E2E8F0] hover:border-[#111111] hover:bg-[#F8F9FA]'
+                    : 'bg-[#FFFFFF] text-[#111111] border-gray-200 hover:border-[#111111] hover:bg-[#F8F9FA]'
                 }`}
                 title="시스템 관리 및 계정 메뉴"
                 aria-label="시스템 관리 및 계정 메뉴"
@@ -429,21 +512,21 @@ export function Header({
               >
                 {currentUser ? (
                   <div
-                    className={`w-6 h-6 rounded-full font-bold text-[13px] flex items-center justify-center ${
+                    className={`w-5 h-5 rounded-full font-bold text-[13px] flex items-center justify-center leading-none ${
                       isSystemMenuOpen ? 'bg-[#FFE600] text-[#111111]' : 'bg-[#111111] text-[#FFFFFF]'
                     }`}
                   >
                     {currentUser.name.slice(0, 1)}
                   </div>
                 ) : (
-                  <User className="w-4 h-4" />
+                  <User className="w-3.5 h-3.5" />
                 )}
               </button>
 
               {isSystemMenuOpen && (
                 <div className="absolute top-full right-0 mt-1.5 w-76 bg-[#FFFFFF] border-2 border-[#111111] py-2 z-50">
                   {currentUser ? (
-                    <div className="px-4 py-3 border-b border-[#E2E8F0] mb-1">
+                    <div className="px-4 py-3 border-b border-gray-200 mb-1">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-8 h-8 rounded-full bg-[#111111] text-[#FFFFFF] font-bold text-[13px] flex items-center justify-center shrink-0">
@@ -465,7 +548,7 @@ export function Header({
                     </div>
                   ) : (
                     onOpenLogin && (
-                      <div className="px-4 py-3 border-b border-[#E2E8F0] mb-1">
+                      <div className="px-4 py-3 border-b border-gray-200 mb-1">
                         <button
                           type="button"
                           onClick={() => {
@@ -481,7 +564,7 @@ export function Header({
                   )}
 
                   {onTriggerCreateProject && (
-                    <div className="px-2 py-1.5 border-b border-[#E2E8F0]">
+                    <div className="px-2 py-1.5 border-b border-gray-200">
                       <button
                         type="button"
                         id="menu-create-project-btn"
@@ -549,7 +632,7 @@ export function Header({
                     )}
                   </div>
 
-                  <div className="px-2 py-2 border-t border-[#E2E8F0]">
+                  <div className="px-2 py-2 border-t border-gray-200">
                     <div className="px-3 py-1.5 text-[13px] font-bold text-[#555555] uppercase tracking-wider">
                       시스템 관리
                     </div>
@@ -571,7 +654,7 @@ export function Header({
                           className={`text-[13px] px-2 py-0.5 font-bold border ${
                             isCamouflage
                               ? 'bg-[#FFE600] text-[#111111] border-[#111111]'
-                              : 'bg-[#F8F9FA] text-[#555555] border-[#E2E8F0]'
+                              : 'bg-[#F8F9FA] text-[#555555] border-gray-200'
                           }`}
                         >
                           {isCamouflage ? 'ON' : 'OFF'}
@@ -623,7 +706,7 @@ export function Header({
                   </div>
 
                   {(onOpenLogin || onLogout) && (
-                    <div className="px-2 py-2 border-t border-[#E2E8F0]">
+                    <div className="px-2 py-2 border-t border-gray-200">
                       {onOpenLogin && (
                         <button
                           type="button"
@@ -658,12 +741,12 @@ export function Header({
               )}
             </div>
 
-            {/* MOBILE (< md): Hamburger Button (Icon-Only per RULE[AGENTS_md]) */}
+            {/* MOBILE/TABLET (< lg): Hamburger Button (Icon-Only per RULE[AGENTS_md]) */}
             <button
               type="button"
               id="mobile-hamburger-btn"
               onClick={() => setIsMobileDrawerOpen(true)}
-              className="md:hidden w-8 h-8 text-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#111111] transition cursor-pointer flex items-center justify-center"
+              className="lg:hidden w-7 h-7 text-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#111111] transition cursor-pointer flex items-center justify-center"
               title="전체 사역 및 시스템 메뉴 열기"
               aria-label="전체 사역 및 시스템 메뉴 열기"
             >
@@ -673,9 +756,192 @@ export function Header({
         </div>
       </div>
 
+      {/* TIER 2: Main GNB (height: 72px, border-b border-gray-200, spacious 16px bold nav gap-8, clean search bar) */}
+      <div className="bg-[#FFFFFF] border-b border-gray-200">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4 lg:gap-8">
+          {/* Brand Wordmark */}
+          <button
+            type="button"
+            onClick={() => onTabChange('dashboard')}
+            className="flex items-center gap-3 text-left group cursor-pointer focus:outline-hidden shrink-0"
+            title={`${terms.brandName} 대시보드로 이동`}
+            aria-label={`${terms.brandName} 대시보드로 이동`}
+          >
+            <div className="w-10 h-10 bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-extrabold text-[16px] tracking-tight group-hover:bg-[#FFE600] group-hover:text-[#111111] border border-[#111111] transition">
+              V
+            </div>
+            <div className="flex flex-col min-w-0">
+              <CamouflageText
+                original="비전트립 ViTA"
+                camouflaged="문화교류 ViTA"
+                className="font-extrabold text-[17px] tracking-tight text-[#111111] leading-tight"
+              />
+              <CamouflageText
+                original="Vision Trip Assistant"
+                camouflaged="Global Camp Assistant"
+                className="text-[13px] text-[#555555] font-medium tracking-tight leading-none mt-1"
+              />
+            </div>
+          </button>
+
+          {/* Main Semantic Navigation (Desktop >= lg, spacious 16px bold items with gap-8) */}
+          <nav
+            className="hidden lg:flex items-center gap-4 xl:gap-8 overflow-visible"
+            aria-label={mask('메인 사역 탭')}
+          >
+            {CORE_TABS.map((tab) => {
+              const isActive = currentTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  id={`tab-button-${tab.id}`}
+                  type="button"
+                  onClick={() => onTabChange(tab.id)}
+                  className={`py-2 px-3 text-[16px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'bg-[#111111] text-[#FFFFFF]'
+                      : 'text-[#111111] hover:text-[#555555] hover:bg-[#F8F9FA]'
+                  }`}
+                >
+                  {mask(tab.label)}
+                </button>
+              );
+            })}
+
+            {/* Logistics Dropdown Group (현장 지원) */}
+            <div className="relative shrink-0" ref={logisticsDropdownRef}>
+              <button
+                type="button"
+                onClick={() => setIsLogisticsOpen((prev) => !prev)}
+                className={`py-2 px-3 text-[16px] font-bold transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                  isLogisticsActive
+                    ? 'bg-[#5BC2E7] text-[#111111]'
+                    : 'text-[#111111] hover:text-[#555555] hover:bg-[#F8F9FA]'
+                }`}
+                title={mask('현장 물류 및 지원 (숙소, 차량, 사역지, 협력선교사, 준비과제)')}
+                aria-expanded={isLogisticsOpen}
+                aria-haspopup="true"
+              >
+                <span>{mask('현장 지원')}</span>
+                {isLogisticsActive && currentLogisticsTab && (
+                  <span className="text-[14px] font-extrabold">· {mask(currentLogisticsTab.label)}</span>
+                )}
+                <ChevronDown
+                  className={`w-4 h-4 text-[#111111] transition-transform duration-150 ${
+                    isLogisticsOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {isLogisticsOpen && (
+                <div className="absolute top-full left-0 mt-2 w-60 bg-[#FFFFFF] border-2 border-[#111111] py-2 z-50">
+                  <div className="px-4 py-2 text-[13px] font-bold text-[#555555] uppercase tracking-wider border-b border-gray-200 mb-1">
+                    {mask('현장 지원 및 물류')}
+                  </div>
+                  {LOGISTICS_TABS.map((tab) => {
+                    const isActive = currentTab === tab.id;
+                    const Icon = tab.icon;
+                    return (
+                      <button
+                        key={tab.id}
+                        id={`tab-button-${tab.id}`}
+                        type="button"
+                        onClick={() => {
+                          onTabChange(tab.id);
+                          setIsLogisticsOpen(false);
+                        }}
+                        className={`w-full px-4 py-3 text-left text-[15px] flex items-center justify-between transition cursor-pointer border-l-4 ${
+                          isActive
+                            ? 'border-l-[#111111] bg-[#F8F9FA] text-[#111111] font-bold'
+                            : 'border-l-transparent text-[#111111] hover:bg-[#F8F9FA] font-medium'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <Icon className="w-4 h-4 text-[#111111]" />
+                          <span>{mask(tab.label)}</span>
+                        </div>
+                        {isActive && <Check className="w-4 h-4 text-[#111111]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </nav>
+
+          {/* Right: Clean Wired Global Search Bar */}
+          <div className="relative w-48 sm:w-64 lg:w-72 shrink-0" ref={searchBoxRef}>
+            <div className="flex items-center gap-2 px-3.5 py-2 bg-[#F8F9FA] focus-within:bg-[#FFFFFF] border border-gray-200 focus-within:border-[#111111] transition">
+              <Search className="w-4 h-4 text-[#555555] shrink-0" />
+              <input
+                type="text"
+                id="global-gnb-search-input"
+                value={globalSearch}
+                onFocus={() => setIsSearchOpen(true)}
+                onChange={(e) => {
+                  setGlobalSearch(e.target.value);
+                  setIsSearchOpen(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && searchMatches.length > 0) {
+                    e.preventDefault();
+                    handleSelectSearchMatch(searchMatches[0]);
+                  }
+                }}
+                placeholder={mask('일정·팀원·문서 통합 검색...')}
+                aria-label={mask('통합 검색')}
+                className="w-full bg-transparent border-0 text-[15px] text-[#111111] placeholder-[#718096] focus:outline-hidden min-w-0"
+              />
+              {globalSearch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGlobalSearch('');
+                    setIsSearchOpen(false);
+                  }}
+                  className="text-[#555555] hover:text-[#111111] transition cursor-pointer shrink-0"
+                  title="검색어 지우기"
+                  aria-label="검색어 지우기"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Instant Search Results Popover */}
+            {isSearchOpen && globalSearch.trim().length > 0 && (
+              <div className="absolute top-full right-0 mt-1.5 w-80 sm:w-96 bg-[#FFFFFF] border-2 border-[#111111] z-50 max-h-96 overflow-y-auto custom-scrollbar divide-y divide-gray-200">
+                {searchMatches.length === 0 ? (
+                  <div className="px-4 py-6 text-center text-[15px] text-[#555555]">
+                    '{globalSearch}'에 대한 검색 결과가 없습니다.
+                  </div>
+                ) : (
+                  searchMatches.map((match) => (
+                    <button
+                      key={match.id}
+                      type="button"
+                      onClick={() => handleSelectSearchMatch(match)}
+                      className="w-full px-4 py-3 text-left hover:bg-[#F8F9FA] transition cursor-pointer flex items-start justify-between gap-3 border-l-4 border-l-transparent hover:border-l-[#111111]"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[15px] font-bold text-[#111111] truncate">{match.title}</p>
+                        <p className="text-[13px] text-[#555555] truncate mt-0.5">{match.subtitle}</p>
+                      </div>
+                      <span className="px-2 py-0.5 text-[13px] font-bold bg-[#F8F9FA] border border-gray-200 text-[#111111] shrink-0">
+                        {mask(match.categoryLabel)}
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
       {/* MOBILE SLIDE-OUT DRAWER (SHEET) */}
       {isMobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden">
           <div
             className="fixed inset-0 bg-black/45 transition-opacity"
             onClick={() => setIsMobileDrawerOpen(false)}
