@@ -77,31 +77,10 @@ export default function App() {
     return localStorage.getItem('vita_intro_dismissed') !== 'true';
   });
 
-  // Dedicated Intro Screen View
-  if (showIntro) {
-    return (
-      <IntroScreen
-        onStartAsGuest={() => {
-          auth.setIsGuestMode(true);
-          setShowIntro(false);
-        }}
-        onStartWithPin={(_pin) => {
-          auth.setIsGuestMode(true);
-          setShowIntro(false);
-        }}
-        onOpenLogin={() => {
-          setShowIntro(false);
-          auth.setIsLoginModalOpen(true);
-        }}
-        onClose={() => setShowIntro(false)}
-        isClosable={Boolean(auth.currentUser || auth.isGuestMode)}
-      />
-    );
-  }
-
-  // Dedicated Full-Screen Login Gate (when not logged in and not in guest preview mode)
-  if (!auth.currentUser && !auth.isGuestMode) {
-    return (
+  const renderMainView = () => {
+    // Dedicated Full-Screen Login Gate (when not logged in and not in guest preview mode)
+    if (!auth.currentUser && !auth.isGuestMode) {
+      return (
       <>
         <LoginView
           onLogin={auth.handleLogin}
@@ -121,64 +100,64 @@ export default function App() {
           currentSuperAdmin={(auth.allUsers || []).find((u) => u?.isSuperAdmin || u?.role === 'SUPER_ADMIN')}
         />
       </>
-    );
-  }
+      );
+    }
 
-  // Mobile Concierge View Mode
-  if (auth.isMobileMode) {
+    // Mobile Concierge View Mode
+    if (auth.isMobileMode) {
+      return (
+        <>
+          <MobileConciergeView
+            currentUser={auth.currentUser}
+            activeProject={(data.projects || []).find((p) => p?.id === data.activeProjectId) || null}
+            events={data.events || []}
+            tasks={data.tasks || []}
+            accommodations={data.accommodations || []}
+            vehicles={data.vehicles || []}
+            attendees={data.attendees || []}
+            venues={data.venues || []}
+            vendors={data.vendors || []}
+            onToggleTask={data.handleToggleTask}
+            onAddTask={data.handleAddTask}
+            onSwitchToDesktopMode={() => auth.setViewModeOverride('desktop')}
+            onOpenLogin={() => auth.setIsLoginModalOpen(true)}
+            onLogout={auth.handleLogout}
+            serverStatus={data.serverStatus}
+            isOnline={data.offlineSync.isOnline}
+            isSyncing={data.offlineSync.isSyncing}
+            pendingSyncCount={data.offlineSync.pendingCount}
+            onManualSync={data.offlineSync.syncNow}
+            onOpenIntro={() => setShowIntro(true)}
+          />
+
+          {/* Team Member & Admin Login Modal */}
+          <LoginModal
+            isOpen={auth.isLoginModalOpen}
+            onClose={() => auth.setIsLoginModalOpen(false)}
+            onLogin={auth.handleLogin}
+            onFastSwitch={auth.handleFastSwitch}
+            onOpenSuperAdminRegister={() => {
+              auth.setIsLoginModalOpen(false);
+              auth.setIsSuperAdminModalOpen(true);
+            }}
+            users={auth.allUsers || []}
+            currentUserId={auth.currentUser?.id}
+          />
+
+          {/* Super Admin Registration Modal */}
+          <SuperAdminRegisterModal
+            isOpen={auth.isSuperAdminModalOpen}
+            onClose={() => auth.setIsSuperAdminModalOpen(false)}
+            onRegister={auth.handleRegisterSuperAdmin}
+            currentSuperAdmin={(auth.allUsers || []).find((u) => u?.isSuperAdmin || u?.role === 'SUPER_ADMIN')}
+          />
+        </>
+      );
+    }
+
+    // Desktop Crisp Editorial Light Main Layout
     return (
-      <>
-        <MobileConciergeView
-          currentUser={auth.currentUser}
-          activeProject={(data.projects || []).find((p) => p?.id === data.activeProjectId) || null}
-          events={data.events || []}
-          tasks={data.tasks || []}
-          accommodations={data.accommodations || []}
-          vehicles={data.vehicles || []}
-          attendees={data.attendees || []}
-          venues={data.venues || []}
-          vendors={data.vendors || []}
-          onToggleTask={data.handleToggleTask}
-          onAddTask={data.handleAddTask}
-          onSwitchToDesktopMode={() => auth.setViewModeOverride('desktop')}
-          onOpenLogin={() => auth.setIsLoginModalOpen(true)}
-          onLogout={auth.handleLogout}
-          serverStatus={data.serverStatus}
-          isOnline={data.offlineSync.isOnline}
-          isSyncing={data.offlineSync.isSyncing}
-          pendingSyncCount={data.offlineSync.pendingCount}
-          onManualSync={data.offlineSync.syncNow}
-          onOpenIntro={() => setShowIntro(true)}
-        />
-
-        {/* Team Member & Admin Login Modal */}
-        <LoginModal
-          isOpen={auth.isLoginModalOpen}
-          onClose={() => auth.setIsLoginModalOpen(false)}
-          onLogin={auth.handleLogin}
-          onFastSwitch={auth.handleFastSwitch}
-          onOpenSuperAdminRegister={() => {
-            auth.setIsLoginModalOpen(false);
-            auth.setIsSuperAdminModalOpen(true);
-          }}
-          users={auth.allUsers || []}
-          currentUserId={auth.currentUser?.id}
-        />
-
-        {/* Super Admin Registration Modal */}
-        <SuperAdminRegisterModal
-          isOpen={auth.isSuperAdminModalOpen}
-          onClose={() => auth.setIsSuperAdminModalOpen(false)}
-          onRegister={auth.handleRegisterSuperAdmin}
-          currentSuperAdmin={(auth.allUsers || []).find((u) => u?.isSuperAdmin || u?.role === 'SUPER_ADMIN')}
-        />
-      </>
-    );
-  }
-
-  // Desktop Crisp Editorial Light Main Layout
-  return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#111111] flex flex-col font-sans antialiased selection:bg-[#5BC2E7] selection:text-[#111111]">
+      <div className="min-h-screen bg-[#FFFFFF] text-[#111111] flex flex-col font-sans antialiased selection:bg-[#5BC2E7] selection:text-[#111111]">
       {/* If viewed on a mobile device / screen with desktop mode active, provide quick 1-tap return banner */}
       {auth.isMobileScreen && auth.viewModeOverride === 'desktop' && (
         <div className="bg-[#F8F9FA] border-b-2 border-[#111111] px-4 py-2.5 flex items-center justify-between text-[14px] shrink-0 z-50">
@@ -511,5 +490,38 @@ export default function App() {
         onResetPin={auth.handleResetPin}
       />
     </div>
+    );
+  };
+
+  return (
+    <>
+      {renderMainView()}
+
+      {/* Onboarding / App Info Modal */}
+      <IntroScreen
+        isOpen={showIntro}
+        onStartAsGuest={() => {
+          auth.setIsGuestMode(true);
+          setShowIntro(false);
+        }}
+        onStartWithPin={(_pin) => {
+          auth.setIsGuestMode(true);
+          setShowIntro(false);
+        }}
+        onOpenLogin={() => {
+          setShowIntro(false);
+          if (auth.currentUser || auth.isGuestMode) {
+            auth.setIsLoginModalOpen(true);
+          }
+        }}
+        onClose={() => {
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('vita_intro_dismissed', 'true');
+          }
+          setShowIntro(false);
+        }}
+        isClosable={true}
+      />
+    </>
   );
 }
