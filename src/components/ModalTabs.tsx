@@ -22,20 +22,20 @@ export interface ModalTabsProps<T extends string = string> {
 }
 
 /**
- * Zero-CLS ModalTabs SubHeader Component
+ * Zero-CLS High-Contrast Editorial ModalTabs SubHeader Component
  *
  * Designed to sit inside BaseModal's `subHeader` (`shrink-0`) slot directly below the Header.
  * Guarantees zero horizontal or vertical layout shift and same-frame tab synchronization:
  * - No `layout` / `layoutId` animations anywhere; active indicator and content derive synchronously from `activeTab`
  * - Constant `font-semibold` weight across active/inactive states (zero text reflow)
  * - `tabular-nums` on numeric counters/badges
- * - Fixed vertical padding and persistent bottom border
+ * - Fixed vertical padding and crisp editorial contrast (`bg-zinc-900 text-white` active pills or `border-zinc-900` underline)
  */
 export function ModalTabs<T extends string = string>({
   tabs,
   activeTab,
   onChange,
-  variant = 'underline',
+  variant = 'segmented',
   rightSlot,
   ariaLabel = '모달 탭 메뉴',
   className = '',
@@ -79,12 +79,12 @@ export function ModalTabs<T extends string = string>({
   if (variant === 'segmented') {
     return (
       <div
-        className={`shrink-0 border-b border-slate-200/80 bg-slate-50/70 px-6 py-2.5 flex items-center justify-between gap-3 ${className}`}
+        className={`shrink-0 border-b border-zinc-200 bg-stone-50/80 px-6 py-2.5 flex items-center justify-between gap-3 ${className}`}
       >
         <div
           role="tablist"
           aria-label={ariaLabel}
-          className="inline-flex items-center gap-1 p-1 bg-slate-200/60 border border-slate-200/80 rounded-xl overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="inline-flex items-center gap-1 p-1 bg-stone-100 border border-zinc-200/80 rounded-xl overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map((tab, index) => {
             const isActive = tab.id === activeTab;
@@ -110,29 +110,20 @@ export function ModalTabs<T extends string = string>({
                   }
                 }}
                 onKeyDown={(e) => handleKeyDown(e, index)}
-                className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/25 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
                   isActive
-                    ? 'text-slate-900'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-zinc-900 text-white shadow-none'
+                    : 'bg-transparent text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/50'
                 }`}
               >
-                {/* Synchronous pill indicator driven by the exact same activeTab state */}
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-0 -z-10 rounded-lg border ${
-                    isActive
-                      ? 'bg-white border-slate-200/90 shadow-xs opacity-100'
-                      : 'bg-transparent border-transparent opacity-0'
-                  }`}
-                />
                 {tab.icon && <span className="shrink-0 flex items-center">{tab.icon}</span>}
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
                   <span
                     className={`font-mono tabular-nums text-[11px] leading-none px-1.5 py-0.5 rounded-md ${
                       isActive
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-slate-200/80 text-slate-600'
+                        ? 'bg-yellow-400 text-zinc-950'
+                        : 'bg-zinc-200 text-zinc-700'
                     }`}
                   >
                     {tab.badge}
@@ -149,7 +140,7 @@ export function ModalTabs<T extends string = string>({
 
   return (
     <div
-      className={`shrink-0 border-b border-slate-200/80 bg-slate-50/50 px-6 flex items-center justify-between gap-4 ${className}`}
+      className={`shrink-0 border-b border-zinc-200 bg-stone-50/70 px-6 flex items-center justify-between gap-4 ${className}`}
     >
       <div
         role="tablist"
@@ -180,10 +171,10 @@ export function ModalTabs<T extends string = string>({
                 }
               }}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              className={`relative py-3 px-3 text-[13px] font-semibold whitespace-nowrap shrink-0 flex items-center gap-2 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900/20 disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`relative py-3 px-3.5 text-[13px] font-semibold whitespace-nowrap shrink-0 flex items-center gap-2 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900/25 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
                 isActive
-                  ? 'text-slate-900'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'text-zinc-950'
+                  : 'text-zinc-500 hover:text-zinc-800'
               }`}
             >
               {tab.icon && <span className="shrink-0 flex items-center">{tab.icon}</span>}
@@ -192,8 +183,8 @@ export function ModalTabs<T extends string = string>({
                 <span
                   className={`font-mono tabular-nums text-[11px] leading-none px-1.5 py-0.5 rounded-md ${
                     isActive
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-200/80 text-slate-600'
+                      ? 'bg-zinc-900 text-white'
+                      : 'bg-zinc-200 text-zinc-700'
                   }`}
                 >
                   {tab.badge}
@@ -203,7 +194,7 @@ export function ModalTabs<T extends string = string>({
               <span
                 aria-hidden="true"
                 className={`absolute inset-x-0 bottom-0 h-0.5 ${
-                  isActive ? 'bg-slate-900 opacity-100' : 'bg-transparent opacity-0'
+                  isActive ? 'bg-zinc-900 opacity-100' : 'bg-transparent opacity-0'
                 }`}
               />
             </button>

@@ -30,6 +30,7 @@ import {
 import { ViewHeader } from './ViewHeader';
 import { EditorialCategoryBadge } from './EditorialCategoryBadge';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
+import { BaseModal, ModalIconActionButton } from './BaseModal';
 
 interface MyPageViewProps {
   currentUser: UserAccount;
@@ -594,71 +595,59 @@ export function MyPageView({
       )}
 
       {/* Profile Edit Modal */}
-      {isEditing && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-md overflow-hidden text-[#111111]">
-            <div className="px-6 py-5 bg-[#F8F9FA] border-b-2 border-[#111111] flex items-center justify-between">
-              <h3 className="font-bold text-[20px] text-[#111111]">개인 정보 및 비밀번호 수정</h3>
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                className="p-2 text-[#111111] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
-                title="닫기"
-                aria-label="닫기"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <BaseModal
+        isOpen={isEditing}
+        onClose={() => setIsEditing(false)}
+        size="md"
+        onSubmit={handleSaveProfile}
+        preventClose={isSubmitting}
+        icon={<Pencil className="w-4 h-4" />}
+        title="개인 정보 및 비밀번호 수정"
+        subtitle="연락처 및 로그인 보안 비밀번호를 변경합니다"
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => setIsEditing(false)}
+              disabled={isSubmitting}
+              icon={<X className="w-4 h-4" />}
+              label="취소"
+            />
+            <ModalIconActionButton
+              type="submit"
+              variant="primary"
+              disabled={isSubmitting}
+              icon={<Save className={`w-4 h-4 ${isSubmitting ? 'animate-spin' : ''}`} />}
+              label="저장"
+            />
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">연락처</label>
+            <input
+              type="text"
+              value={editPhone}
+              onChange={(e) => setEditPhone(e.target.value)}
+              className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-zinc-950 text-sm focus:outline-none focus:border-zinc-900"
+            />
+          </div>
 
-            <form onSubmit={handleSaveProfile} className="p-6 space-y-5 text-[15px]">
-              <div>
-                <label className="block font-bold text-[13px] text-[#111111] mb-1.5">연락처</label>
-                <input
-                  type="text"
-                  value={editPhone}
-                  onChange={(e) => setEditPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-[15px]"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-[13px] text-[#111111] mb-1.5">
-                  새 비밀번호 / PIN 변경
-                </label>
-                <input
-                  type="password"
-                  placeholder="변경할 비밀번호 (미변경 시 비워둠)"
-                  value={editPassword}
-                  onChange={(e) => setEditPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[#111111] text-[15px]"
-                />
-              </div>
-
-              <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(false)}
-                  disabled={isSubmitting}
-                  className="p-2.5 text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center disabled:opacity-50"
-                  title="취소"
-                  aria-label="취소"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="p-2.5 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center disabled:opacity-50"
-                  title="저장"
-                  aria-label="저장"
-                >
-                  <Save className={`w-4 h-4 ${isSubmitting ? 'animate-spin' : ''}`} />
-                </button>
-              </div>
-            </form>
+          <div>
+            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">
+              새 비밀번호 / PIN 변경
+            </label>
+            <input
+              type="password"
+              placeholder="변경할 비밀번호 (미변경 시 비워둠)"
+              value={editPassword}
+              onChange={(e) => setEditPassword(e.target.value)}
+              className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-zinc-950 placeholder:text-zinc-400 text-sm focus:outline-none focus:border-zinc-900"
+            />
           </div>
         </div>
-      )}
+      </BaseModal>
     </div>
   );
 }

@@ -19,6 +19,7 @@ import { WeekInfo, formatDateStr } from './schedule/types';
 import { PastEventsModal } from './schedule/PastEventsModal';
 import { UnsavedChangesModal } from './UnsavedChangesModal';
 import { useCamouflage } from '../context/CamouflageContext';
+import { BaseModal, ModalIconActionButton } from './BaseModal';
 
 interface ScheduleViewProps {
   events: ScheduleEvent[];
@@ -823,10 +824,11 @@ export function ScheduleView({
               <AnimatePresence>
                 {reorderNotice && (
                   <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="px-6 py-3 bg-[#FFE600] border-b border-[#111111] text-[#111111] text-[14px] font-bold flex items-center gap-2"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.12 }}
+                    className="shrink-0 px-6 py-3 bg-[#FFE600] border-b border-[#111111] text-[#111111] text-[14px] font-bold flex items-center gap-2"
                   >
                     <Check className="w-4 h-4 text-[#111111] shrink-0" />
                     <span>{reorderNotice}</span>
@@ -876,42 +878,40 @@ export function ScheduleView({
       />
 
       {/* Delete Confirmation Modal */}
-      {eventToDelete && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-[#FFFFFF] max-w-sm w-full p-6 space-y-4 border-2 border-[#111111] text-[#111111]">
-            <div className="flex items-center gap-2.5 text-[#111111]">
-              <AlertTriangle className="w-5 h-5 text-[#E53E3E]" />
-              <h4 className="text-[20px] font-extrabold text-[#111111]">일정 삭제 확인</h4>
-            </div>
-            <p className="text-[15px] text-[#555555] leading-relaxed">
-              정말로 <strong className="text-[#111111]">'{eventToDelete.title}'</strong> 일정을 삭제하시겠습니까?
-            </p>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setEventToDelete(null)}
-                className="w-9 h-9 border border-[#E2E8F0] hover:border-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#555555] hover:text-[#111111] transition cursor-pointer flex items-center justify-center"
-                title="취소"
-                aria-label="취소"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
+      <BaseModal
+        isOpen={Boolean(eventToDelete)}
+        onClose={() => setEventToDelete(null)}
+        size="sm"
+        zIndexClass="z-[60]"
+        icon={<AlertTriangle className="w-4 h-4 text-red-600" />}
+        title="일정 삭제 확인"
+        subtitle="선택한 사역 일정을 영구적으로 삭제합니다"
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => setEventToDelete(null)}
+              icon={<X className="w-4 h-4" />}
+              label="취소"
+            />
+            <ModalIconActionButton
+              variant="danger"
+              onClick={() => {
+                if (eventToDelete) {
                   handleDocumentDelete(eventToDelete.id);
                   setEventToDelete(null);
-                }}
-                className="w-9 h-9 bg-[#E53E3E] hover:bg-[#C53030] border border-[#111111] text-white transition cursor-pointer flex items-center justify-center"
-                title="삭제하기"
-                aria-label="삭제하기"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                }
+              }}
+              icon={<Trash2 className="w-4 h-4" />}
+              label="삭제하기"
+            />
+          </>
+        }
+      >
+        <p className="text-sm text-zinc-700 leading-relaxed">
+          정말로 <strong className="text-zinc-950">'{eventToDelete?.title}'</strong> 일정을 삭제하시겠습니까?
+        </p>
+      </BaseModal>
 
       {/* Past Events & Automation Modal */}
       <PastEventsModal

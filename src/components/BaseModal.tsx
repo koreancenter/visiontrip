@@ -277,13 +277,13 @@ export function BaseModal({
 
   const footerSection = hasFooter ? (
     <div
-      className={`shrink-0 border-t border-slate-100 bg-slate-50/70 px-6 py-3.5 flex items-center justify-between gap-3 ${footerClassName}`}
+      className={`shrink-0 border-t border-zinc-200 bg-stone-50/90 px-6 py-3.5 flex items-center justify-between gap-3 ${footerClassName}`}
     >
       {footer ? (
         footer
       ) : (
         <>
-          <div className="min-w-0 flex-1 text-xs text-slate-500 truncate">
+          <div className="min-w-0 flex-1 text-xs text-zinc-600 truncate">
             {footerHint}
           </div>
           {footerActions && (
@@ -307,7 +307,7 @@ export function BaseModal({
           transition={{ duration: 0.18, ease: 'easeOut' }}
           onMouseDown={handleBackdropMouseDown}
           onClick={handleBackdropClick}
-          className={`fixed inset-0 ${zIndexClass} bg-slate-900/45 backdrop-blur-[2px] flex justify-center overflow-y-auto ${sizePreset.backdropLayout} ${backdropClassName}`}
+          className={`fixed inset-0 ${zIndexClass} bg-zinc-950/50 backdrop-blur-[2px] flex justify-center overflow-y-auto ${sizePreset.backdropLayout} ${backdropClassName}`}
         >
           <motion.div
             ref={shellRef}
@@ -322,15 +322,15 @@ export function BaseModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 6 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className={`w-full ${sizePreset.maxWidth} ${sizePreset.shellHeight} bg-white border border-slate-200/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden outline-none ${shellClassName}`}
+            className={`w-full ${sizePreset.maxWidth} ${sizePreset.shellHeight} bg-white border border-zinc-900/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden outline-none ${shellClassName}`}
           >
             {/* 1. Header (shrink-0) */}
             <div
-              className={`shrink-0 px-6 py-4 border-b border-slate-100 bg-white flex items-center justify-between gap-4 ${headerClassName}`}
+              className={`shrink-0 px-6 py-4 border-b border-zinc-200/80 bg-white flex items-center justify-between gap-4 ${headerClassName}`}
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 {icon && (
-                  <div className="shrink-0 w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-700 flex items-center justify-center">
+                  <div className="shrink-0 w-9 h-9 rounded-xl bg-stone-100 border border-zinc-200 text-zinc-900 flex items-center justify-center">
                     {icon}
                   </div>
                 )}
@@ -338,7 +338,7 @@ export function BaseModal({
                   <div className="flex items-center gap-2 min-w-0">
                     <h2
                       id={titleId}
-                      className="text-lg font-bold text-slate-900 truncate leading-snug"
+                      className="text-lg font-extrabold tracking-tight text-zinc-950 truncate leading-snug"
                     >
                       {title}
                     </h2>
@@ -347,7 +347,7 @@ export function BaseModal({
                   {subtitle && (
                     <p
                       id={subtitleId}
-                      className="text-xs text-slate-500 truncate mt-0.5 leading-normal"
+                      className="text-xs text-zinc-500 truncate mt-0.5 leading-normal"
                     >
                       {subtitle}
                     </p>
@@ -365,7 +365,7 @@ export function BaseModal({
                         if (!preventClose) onClose();
                       }}
                       disabled={preventClose}
-                      className="w-8 h-8 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition cursor-pointer flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="w-8 h-8 rounded-lg text-zinc-600 hover:text-zinc-950 hover:bg-stone-100 border border-transparent hover:border-zinc-300 transition cursor-pointer flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
                       title={closeLabel}
                       aria-label={closeLabel}
                     >
@@ -436,13 +436,13 @@ export function ModalIconActionButton({
     string
   > = {
     secondary:
-      'bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300',
+      'bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300',
     primary:
-      'bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] shadow-xs',
+      'bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold border border-zinc-900/15',
     danger:
-      'bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-400',
+      'bg-white hover:bg-red-50 text-red-600 border border-zinc-300 hover:border-red-400',
     ghost:
-      'bg-transparent hover:bg-slate-100 text-slate-500 hover:text-slate-900 border border-transparent',
+      'bg-transparent hover:bg-zinc-100 text-zinc-600 hover:text-zinc-950 border border-transparent',
   };
 
   return (

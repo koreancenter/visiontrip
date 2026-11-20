@@ -38,6 +38,7 @@ import {
 import { formatDateStr } from '../../utils/format';
 import { EditorialCategoryBadge } from '../EditorialCategoryBadge';
 import { useSecurityCamouflage } from '../../context/SecurityCamouflageContext';
+import { BaseModal, ModalIconActionButton } from '../BaseModal';
 
 interface MobileConciergeViewProps {
   currentUser: UserAccount | null;
@@ -957,65 +958,61 @@ export function MobileConciergeView({
       </main>
 
       {/* New Task Modal */}
-      {isNewTaskModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-sm rounded-lg p-6 space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
-              <h3 className="text-[20px] font-bold text-[#111111]">새 과제 / 개인 준비물</h3>
-              <button
-                type="button"
-                onClick={() => setIsNewTaskModalOpen(false)}
-                className="w-8 h-8 rounded-md text-[#111111] hover:bg-[#F8F9FA] border border-[#CBD5E1] flex items-center justify-center cursor-pointer"
-                title="닫기"
-                aria-label="닫기"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <BaseModal
+        isOpen={isNewTaskModalOpen}
+        onClose={() => setIsNewTaskModalOpen(false)}
+        size="md"
+        onSubmit={handleCreateTask}
+        icon={<CheckSquare className="w-4 h-4" />}
+        title="새 과제 / 개인 준비물"
+        subtitle="개인 패킹 물품 또는 사역 준비 과제를 빠르게 등록합니다"
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => setIsNewTaskModalOpen(false)}
+              icon={<X className="w-4 h-4" />}
+              label="취소"
+            />
+            <ModalIconActionButton
+              type="submit"
+              variant="primary"
+              icon={<Send className="w-4 h-4" />}
+              label="과제 저장"
+            />
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">내용 / 물품명</label>
+            <input
+              type="text"
+              required
+              value={newTaskTitle}
+              onChange={(e) => setNewTaskTitle(e.target.value)}
+              placeholder="예: 상비약 챙기기, 통역 자료 복사"
+              className="w-full h-10 px-3.5 text-sm rounded-xl bg-white border border-zinc-300 text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
+            />
+          </div>
 
-            <form onSubmit={handleCreateTask} className="space-y-4">
-              <div>
-                <label className="text-[13px] font-bold text-[#555555] block mb-1.5">내용 / 물품명</label>
-                <input
-                  type="text"
-                  required
-                  value={newTaskTitle}
-                  onChange={(e) => setNewTaskTitle(e.target.value)}
-                  placeholder="예: 상비약 챙기기, 통역 자료 복사"
-                  className="w-full px-3.5 py-2.5 text-[15px] rounded-md bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] placeholder:text-[#718096] focus:outline-hidden focus:border-[#111111]"
-                />
-              </div>
-
-              <div>
-                <label className="text-[13px] font-bold text-[#555555] block mb-1.5">분류</label>
-                <select
-                  value={newTaskCategory}
-                  onChange={(e) => setNewTaskCategory(e.target.value as any)}
-                  className="w-full px-3.5 py-2.5 text-[15px] rounded-md bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                >
-                  <option value="물품/패킹">물품/패킹</option>
-                  <option value="사역준비/대본">{mask('사역준비/대본')}</option>
-                  <option value="영적훈련/기도">{mask('영적훈련/기도')}</option>
-                  <option value="행정/여권비자">행정/여권비자</option>
-                  <option value="미디어/보고">미디어/보고</option>
-                  <option value="기타">기타</option>
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="submit"
-                  className="w-10 h-10 rounded-md bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
-                  title="과제 저장"
-                  aria-label="과제 저장"
-                >
-                  <Send className="w-4 h-4" />
-                </button>
-              </div>
-            </form>
+          <div>
+            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">분류</label>
+            <select
+              value={newTaskCategory}
+              onChange={(e) => setNewTaskCategory(e.target.value as any)}
+              className="w-full h-10 px-3.5 text-sm rounded-xl bg-white border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-900"
+            >
+              <option value="물품/패킹">물품/패킹</option>
+              <option value="사역준비/대본">{mask('사역준비/대본')}</option>
+              <option value="영적훈련/기도">{mask('영적훈련/기도')}</option>
+              <option value="행정/여권비자">행정/여권비자</option>
+              <option value="미디어/보고">미디어/보고</option>
+              <option value="기타">기타</option>
+            </select>
           </div>
         </div>
-      )}
+      </BaseModal>
 
       {/* ==================== 4-ICON BOTTOM NAVIGATION BAR (Thumb Zone) ==================== */}
       <nav aria-label="모바일 하단 내비게이션" className="fixed bottom-0 inset-x-0 z-40 bg-[#FFFFFF] border-t-2 border-[#111111] px-6 py-2 pb-safe">

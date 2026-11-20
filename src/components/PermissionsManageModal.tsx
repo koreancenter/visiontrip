@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { X, Save, Search, Key } from 'lucide-react';
+import { X, Save, Search, Key, ShieldCheck, Check } from 'lucide-react';
 import { UserAccount, UserPermissions, UserRole } from '../types';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
+import { BaseModal, ModalIconActionButton } from './BaseModal';
 
 interface PermissionsManageModalProps {
   isOpen: boolean;
@@ -31,6 +32,8 @@ export function PermissionsManageModal({
   const [selectedUserId, setSelectedUserId] = useState<string>(safeUsers[0]?.id || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState('');
+  const [pinResetTargetUser, setPinResetTargetUser] = useState<UserAccount | null>(null);
+  const [isResettingPin, setIsResettingPin] = useState(false);
 
   const selectedUser = safeUsers.find((u) => u?.id === selectedUserId) || safeUsers[0];
   const [role, setRole] = useState<UserRole>(selectedUser?.role || 'TEAM_MEMBER');
@@ -48,8 +51,6 @@ export function PermissionsManageModal({
       canManageFinances: false,
     }
   );
-
-  if (!isOpen) return null;
 
   const handleSelectUser = (u: UserAccount) => {
     setSelectedUserId(u.id);
@@ -149,13 +150,18 @@ export function PermissionsManageModal({
     }
   };
 
-  const handleResetPinClick = async (userId: string) => {
-    if (!confirm('이 팀원의 비밀번호/PIN을 기본값(1234)으로 초기화하시겠습니까?')) return;
+  const handleConfirmResetPin = async () => {
+    if (!pinResetTargetUser) return;
     try {
-      await onResetPin(userId);
-      setMessage('비밀번호(PIN)가 1234로 초기화되었습니다.');
+      setIsResettingPin(true);
+      await onResetPin(pinResetTargetUser.id);
+      setMessage(`'${pinResetTargetUser.name}' 팀원의 비밀번호(PIN)가 1234로 초기화되었습니다.`);
+      setPinResetTargetUser(null);
     } catch (err: any) {
       setMessage(`오류: ${err.message}`);
+      setPinResetTargetUser(null);
+    } finally {
+      setIsResettingPin(false);
     }
   };
 
@@ -167,48 +173,68 @@ export function PermissionsManageModal({
       (u?.role || '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const isErrorMsg = message.startsWith('오류:');
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
-      <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <div className="p-6 bg-[#F8F9FA] border-b-2 border-[#111111] flex items-center justify-between shrink-0">
-          <div>
-            <h3 className="font-extrabold text-[20px] text-[#111111] tracking-tight leading-snug">팀원 권한 및 접근 제어 관리</h3>
-            <p className="text-[13px] text-[#555555] mt-1 font-medium">팀원별 역할 지정 및 탭별 세부 제어 권한(RBAC) 설정</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 text-[#111111] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
-            title="닫기"
-            aria-label="닫기"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {message && (
-          <div className="px-6 py-3 bg-[#5BC2E7] border-b border-[#111111] text-[#111111] text-[14px] font-bold shrink-0">
-            {message}
-          </div>
-        )}
-
-        {/* Body Split View */}
-        <div className="grid grid-cols-1 md:grid-cols-3 flex-1 overflow-hidden">
+    <>
+      <BaseModal
+        isOpen={isOpen}
+        onClose={onClose}
+        size="xl"
+        disableBodyPadding
+        preventClose={isSubmitting || isResettingPin}
+        icon={<ShieldCheck className="w-4 h-4" />}
+        title="팀원 권한 및 접근 제어 관리"
+        subtitle="팀원별 역할 지정 및 탭별 세부 제어 권한(RBAC) 설정"
+        bodyClassName="overflow-hidden"
+        footerHint={
+          message ? (
+            <span className={isErrorMsg ? 'text-red-600 font-semibold' : 'text-zinc-950 font-semibold'}>
+              {message}
+            </span>
+          ) : (
+            '저장 시 팀원이 즉시 변경된 권한으로 동작합니다.'
+          )
+        }
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={onClose}
+              disabled={isSubmitting}
+              icon={<X className="w-4 h-4" />}
+              label="닫기"
+            />
+            {selectedUser && (
+              <ModalIconActionButton
+                variant="primary"
+                onClick={handleSave}
+                disabled={isSubmitting}
+                icon={<Save className={`w-4 h-4 ${isSubmitting ? 'animate-spin' : ''}`} />}
+                label="권한 변경사항 저장"
+              />
+            )}
+          </>
+        }
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 h-full min-h-0 overflow-hidden">
           {/* Left Column: User List */}
-          <div className="border-r border-[#E2E8F0] bg-[#F8F9FA] p-4 flex flex-col overflow-hidden">
+          <div className="border-b md:border-b-0 md:border-r border-zinc-200 bg-stone-50/80 p-4 flex flex-col min-h-0 max-h-56 md:max-h-none overflow-hidden">
             <div className="relative mb-3 shrink-0">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#555555]" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
               <input
                 type="text"
                 placeholder="팀원 검색..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 bg-[#FFFFFF] border border-[#E2E8F0] text-[15px] text-[#111111]"
+                className="w-full h-10 pl-9 pr-3 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
               />
             </div>
 
-            <div className="divide-y divide-[#E2E8F0] border-t border-b border-[#E2E8F0] overflow-y-auto flex-1 custom-scrollbar">
+            <div
+              className="divide-y divide-zinc-200 border border-zinc-200 rounded-xl bg-white overflow-y-auto flex-1 min-h-0 custom-scrollbar"
+              style={{ scrollbarGutter: 'stable' }}
+            >
               {filteredUsers.map((u) => {
                 const isSelected = u.id === selectedUser?.id;
                 return (
@@ -218,13 +244,17 @@ export function PermissionsManageModal({
                     onClick={() => handleSelectUser(u)}
                     className={`w-full text-left px-3.5 py-3 min-h-[54px] transition cursor-pointer flex flex-col justify-center ${
                       isSelected
-                        ? 'bg-[#111111] text-[#FFFFFF] font-bold'
-                        : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
+                        ? 'bg-zinc-900 text-white font-bold'
+                        : 'bg-white hover:bg-stone-50 text-zinc-950'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[15px] font-bold truncate">{u.name}</span>
-                      <span className={`text-[13px] font-mono ${isSelected ? 'text-[#FFE600]' : 'text-[#555555]'}`}>
+                      <span className="text-sm font-bold truncate">{u.name}</span>
+                      <span
+                        className={`text-xs font-mono shrink-0 ${
+                          isSelected ? 'text-yellow-300' : 'text-zinc-500'
+                        }`}
+                      >
                         {u.role === 'SUPER_ADMIN'
                           ? '최고'
                           : u.role === 'PROJECT_ADMIN'
@@ -236,7 +266,11 @@ export function PermissionsManageModal({
                           : '팀원'}
                       </span>
                     </div>
-                    <span className={`text-[13px] truncate mt-0.5 ${isSelected ? 'text-[#E2E8F0]' : 'text-[#555555]'}`}>
+                    <span
+                      className={`text-xs truncate mt-0.5 ${
+                        isSelected ? 'text-zinc-300' : 'text-zinc-500'
+                      }`}
+                    >
                       {mask(u.organization)}
                     </span>
                   </button>
@@ -246,43 +280,43 @@ export function PermissionsManageModal({
           </div>
 
           {/* Right Column: Permission Editor */}
-          <div className="col-span-2 p-6 overflow-y-auto text-[15px] leading-relaxed space-y-6 bg-[#FFFFFF] custom-scrollbar">
+          <div
+            className="md:col-span-2 p-6 overflow-y-auto min-h-0 space-y-5 bg-white custom-scrollbar"
+            style={{ scrollbarGutter: 'stable' }}
+          >
             {selectedUser ? (
               <>
-                <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
-                  <div>
-                    <h4 className="text-[20px] font-extrabold text-[#111111] flex items-center gap-2">
-                      {selectedUser.name}
+                <div className="flex items-start justify-between gap-3 pb-4 border-b border-zinc-200">
+                  <div className="min-w-0">
+                    <h4 className="text-lg font-extrabold text-zinc-950 flex items-center gap-2 flex-wrap">
+                      <span>{selectedUser.name}</span>
                       {selectedUser.isSuperAdmin && (
-                        <span className="px-2.5 py-0.5 text-[13px] font-bold bg-[#FFE600] text-[#111111] border border-[#111111]">
+                        <span className="px-2 py-0.5 text-[11px] font-bold bg-yellow-400 text-zinc-950 border border-zinc-900/15 rounded-md">
                           최고 관리자
                         </span>
                       )}
                     </h4>
-                    <p className="text-[14px] text-[#555555] mt-1">
+                    <p className="text-xs text-zinc-500 mt-1 truncate">
                       {mask(selectedUser.organization)} · {selectedUser.email}
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleResetPinClick(selectedUser.id)}
-                    className="p-2 text-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#111111] transition cursor-pointer flex items-center justify-center"
-                    title="비밀번호(PIN) 1234로 초기화"
-                    aria-label="비밀번호(PIN) 1234로 초기화"
-                  >
-                    <Key className="w-4 h-4" />
-                  </button>
+                  <ModalIconActionButton
+                    variant="secondary"
+                    onClick={() => setPinResetTargetUser(selectedUser)}
+                    icon={<Key className="w-4 h-4" />}
+                    label="비밀번호(PIN) 1234로 초기화"
+                  />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[13px] text-[#111111] mb-1.5">
+                  <label className="block text-xs font-semibold text-zinc-800 mb-1.5">
                     {mask('사역 역할 지정 (프리셋)')}
                   </label>
                   <select
                     value={role}
                     onChange={(e) => handleApplyRolePreset(e.target.value as UserRole)}
-                    className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#111111] text-[15px] text-[#111111] font-semibold cursor-pointer"
+                    className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 font-semibold cursor-pointer focus:outline-none focus:border-zinc-900"
                   >
                     <option value="SUPER_ADMIN">최고 관리자 (모든 권한 허용)</option>
                     <option value="PROJECT_ADMIN">{mask('사역팀장 / 인솔단장 (일정·팀원·물품·공문 총괄)')}</option>
@@ -293,12 +327,12 @@ export function PermissionsManageModal({
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="font-bold text-[14px] text-[#111111]">세부 기능별 접근 권한</span>
-                    <span className="text-[13px] text-[#555555]">체크된 항목에 대해 편집/등록 가능</span>
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="font-bold text-xs text-zinc-800">세부 기능별 접근 권한</span>
+                    <span className="text-xs text-zinc-500">체크된 항목에 대해 편집/등록 가능</span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {[
                       { key: 'canManageProjects', label: mask('비전트립 프로젝트 관리') },
                       { key: 'canManageSchedules', label: mask('사역 일정 등록 및 편집') },
@@ -315,50 +349,73 @@ export function PermissionsManageModal({
                       return (
                         <label
                           key={perm.key}
-                          className={`px-3.5 py-3 min-h-[52px] border flex items-center justify-between transition cursor-pointer select-none ${
+                          className={`px-3.5 py-2.5 min-h-[46px] border rounded-xl flex items-center justify-between transition cursor-pointer select-none ${
                             isChecked
-                              ? 'bg-[#F8F9FA] border-[#111111] text-[#111111] font-bold'
-                              : 'bg-[#FFFFFF] hover:bg-[#F8F9FA] border-[#E2E8F0] text-[#555555]'
+                              ? 'bg-stone-50 border-zinc-900 text-zinc-950 font-semibold'
+                              : 'bg-white hover:bg-stone-50 border-zinc-200 text-zinc-600'
                           }`}
                         >
-                          <span className="text-[14px]">{perm.label}</span>
+                          <span className="text-xs sm:text-sm">{perm.label}</span>
                           <input
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => handleTogglePermission(perm.key as keyof UserPermissions)}
-                            className="w-4 h-4 accent-[#111111]"
+                            className="w-4 h-4 accent-zinc-900"
                           />
                         </label>
                       );
                     })}
                   </div>
                 </div>
-
-                {/* Save Button: Icon-Only per RULE[AGENTS_md] */}
-                <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between">
-                  <span className="text-[13px] text-[#555555]">
-                    저장 시 팀원이 즉시 변경된 권한으로 동작합니다.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleSave}
-                    disabled={isSubmitting}
-                    className="p-2.5 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center disabled:opacity-40"
-                    title="권한 변경사항 저장"
-                    aria-label="권한 변경사항 저장"
-                  >
-                    <Save className={`w-4 h-4 ${isSubmitting ? 'animate-spin' : ''}`} />
-                  </button>
-                </div>
               </>
             ) : (
-              <div className="py-16 text-center text-[15px] text-[#555555]">
+              <div className="py-16 text-center text-sm text-zinc-500">
                 선택된 팀원이 없습니다.
               </div>
             )}
           </div>
         </div>
-      </div>
-    </div>
+      </BaseModal>
+
+      {/* Stacked PIN Reset Confirmation Modal (replaces native confirm()) */}
+      <BaseModal
+        isOpen={Boolean(pinResetTargetUser)}
+        onClose={() => {
+          if (!isResettingPin) setPinResetTargetUser(null);
+        }}
+        size="sm"
+        zIndexClass="z-[60]"
+        preventClose={isResettingPin}
+        icon={<Key className="w-4 h-4" />}
+        title="비밀번호(PIN) 초기화 확인"
+        subtitle="기본값(1234)으로 즉시 재설정됩니다"
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => setPinResetTargetUser(null)}
+              disabled={isResettingPin}
+              icon={<X className="w-4 h-4" />}
+              label="취소"
+            />
+            <ModalIconActionButton
+              variant="primary"
+              onClick={handleConfirmResetPin}
+              disabled={isResettingPin}
+              icon={<Check className={`w-4 h-4 ${isResettingPin ? 'animate-spin' : ''}`} />}
+              label="1234로 초기화"
+            />
+          </>
+        }
+      >
+        <p className="text-sm text-zinc-700 leading-relaxed">
+          <strong className="text-zinc-950">'{pinResetTargetUser?.name}'</strong> 팀원의 비밀번호/PIN을 기본값(
+          <code className="px-1.5 py-0.5 bg-stone-100 border border-zinc-200 rounded font-mono text-zinc-950 font-bold">
+            1234
+          </code>
+          )으로 초기화하시겠습니까?
+        </p>
+      </BaseModal>
+    </>
   );
 }

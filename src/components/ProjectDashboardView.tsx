@@ -37,6 +37,7 @@ import { ProjectWithStats, DashboardSummary } from '../services/api';
 import { formatCurrency } from '../utils/format';
 import { useCamouflage } from '../context/CamouflageContext';
 import { EditorialCategoryBadge } from './EditorialCategoryBadge';
+import { BaseModal, ModalIconActionButton } from './BaseModal';
 
 interface ProjectDashboardViewProps {
   project: ProjectWithStats | VisionTripProject | null;
@@ -868,376 +869,356 @@ export function ProjectDashboardView({
       {/* 4. MODALS */}
 
       {/* Edit Project Modal */}
-      {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="px-6 py-4 bg-[#F8F9FA] border-b border-[#E2E8F0] flex items-center justify-between shrink-0">
-              <h3 className="font-bold text-[20px] text-[#111111]">{mask('비전트립 프로젝트 정보 수정')}</h3>
-              <button
-                type="button"
-                onClick={() => setIsEditModalOpen(false)}
-                className="w-9 h-9 text-[#555555] hover:text-[#111111] hover:bg-[#FFE600] border border-transparent hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
-                title="닫기"
-                aria-label="닫기"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      <BaseModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        size="lg"
+        fixedBodyHeight="h-[min(480px,64dvh)]"
+        onSubmit={handleSaveEdit}
+        preventClose={isSubmitting}
+        icon={<Pencil className="w-4 h-4" />}
+        title={mask('비전트립 프로젝트 정보 수정')}
+        subtitle="프로젝트 기본 정보 및 일정·목표 예산을 편집합니다"
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => setIsEditModalOpen(false)}
+              disabled={isSubmitting}
+              icon={<X className="w-4 h-4" />}
+              label="취소"
+            />
+            <ModalIconActionButton
+              type="submit"
+              variant="primary"
+              disabled={isSubmitting}
+              icon={<Save className="w-4 h-4" />}
+              label="변경사항 저장"
+            />
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">프로젝트 명칭 *</label>
+            <input
+              type="text"
+              required
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">파견 국가 *</label>
+              <input
+                type="text"
+                required
+                value={editCountry}
+                onChange={(e) => setEditCountry(e.target.value)}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900"
+              />
             </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">진행 상태</label>
+              <select
+                value={editStatus}
+                onChange={(e) => setEditStatus(e.target.value as VisionTripProject['status'])}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900"
+              >
+                <option value="계획단계">계획단계</option>
+                <option value="준비중">준비중</option>
+                <option value="진행중">진행중</option>
+                <option value="완료">완료</option>
+              </select>
+            </div>
+          </div>
 
-            <form onSubmit={handleSaveEdit} className="p-6 overflow-y-auto space-y-5 text-[15px]">
-              <div>
-                <label className="block text-[13px] font-bold text-[#555555] mb-1.5">프로젝트 명칭 *</label>
-                <input
-                  type="text"
-                  required
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                />
-              </div>
+          <div>
+            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">{mask('사역지 및 거점 센터')} *</label>
+            <input
+              type="text"
+              required
+              value={editDestination}
+              onChange={(e) => setEditDestination(e.target.value)}
+              className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900"
+            />
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">파견 국가 *</label>
-                  <input
-                    type="text"
-                    required
-                    value={editCountry}
-                    onChange={(e) => setEditCountry(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">진행 상태</label>
-                  <select
-                    value={editStatus}
-                    onChange={(e) => setEditStatus(e.target.value as VisionTripProject['status'])}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                  >
-                    <option value="계획단계">계획단계</option>
-                    <option value="준비중">준비중</option>
-                    <option value="진행중">진행중</option>
-                    <option value="완료">완료</option>
-                  </select>
-                </div>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">파견 시작일 *</label>
+              <input
+                type="date"
+                required
+                value={editStartDate}
+                onChange={(e) => setEditStartDate(e.target.value)}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900 font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">파견 종료일 *</label>
+              <input
+                type="date"
+                required
+                value={editEndDate}
+                onChange={(e) => setEditEndDate(e.target.value)}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900 font-mono tabular-nums"
+              />
+            </div>
+          </div>
 
-              <div>
-                <label className="block text-[13px] font-bold text-[#555555] mb-1.5">{mask('사역지 및 거점 센터')} *</label>
-                <input
-                  type="text"
-                  required
-                  value={editDestination}
-                  onChange={(e) => setEditDestination(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                />
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">인솔 단장 / 책임자</label>
+              <input
+                type="text"
+                value={editLeaderName}
+                onChange={(e) => setEditLeaderName(e.target.value)}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">인솔자 연락처</label>
+              <input
+                type="text"
+                value={editLeaderContact}
+                onChange={(e) => setEditLeaderContact(e.target.value)}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900 font-mono tabular-nums"
+              />
+            </div>
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">파견 시작일 *</label>
-                  <input
-                    type="date"
-                    required
-                    value={editStartDate}
-                    onChange={(e) => setEditStartDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">파견 종료일 *</label>
-                  <input
-                    type="date"
-                    required
-                    value={editEndDate}
-                    onChange={(e) => setEditEndDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
-                  />
-                </div>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">목표 파견 팀원 수 (명)</label>
+              <input
+                type="number"
+                min="1"
+                value={editTargetAttendees}
+                onChange={(e) => setEditTargetAttendees(Number(e.target.value))}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900 font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">목표 예산 (원)</label>
+              <input
+                type="number"
+                min="0"
+                step="100000"
+                value={editEstimatedBudget}
+                onChange={(e) => setEditEstimatedBudget(Number(e.target.value))}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900 font-mono tabular-nums"
+              />
+            </div>
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">인솔 단장 / 책임자</label>
-                  <input
-                    type="text"
-                    value={editLeaderName}
-                    onChange={(e) => setEditLeaderName(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">인솔자 연락처</label>
-                  <input
-                    type="text"
-                    value={editLeaderContact}
-                    onChange={(e) => setEditLeaderContact(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
-                  />
-                </div>
-              </div>
+          <div>
+            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">{mask('주제 말씀 / 성경 구절')}</label>
+            <input
+              type="text"
+              value={editTheme}
+              onChange={(e) => setEditTheme(e.target.value)}
+              placeholder={mask('예: 땅 끝까지 이르러 내 증인이 되리라 (행 1:8)')}
+              className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
+            />
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">목표 파견 팀원 수 (명)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={editTargetAttendees}
-                    onChange={(e) => setEditTargetAttendees(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">목표 예산 (원)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="100000"
-                    value={editEstimatedBudget}
-                    onChange={(e) => setEditEstimatedBudget(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[13px] font-bold text-[#555555] mb-1.5">{mask('주제 말씀 / 성경 구절')}</label>
-                <input
-                  type="text"
-                  value={editTheme}
-                  onChange={(e) => setEditTheme(e.target.value)}
-                  placeholder={mask('예: 땅 끝까지 이르러 내 증인이 되리라 (행 1:8)')}
-                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[13px] font-bold text-[#555555] mb-1.5">{mask('사역 비전 및 개요')}</label>
-                <textarea
-                  rows={3}
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                />
-              </div>
-
-              <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(false)}
-                  className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#555555] hover:text-[#111111] flex items-center justify-center transition cursor-pointer"
-                  title="취소"
-                  aria-label="취소"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-9 h-9 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer disabled:opacity-50"
-                  title="변경사항 저장"
-                  aria-label="변경사항 저장"
-                >
-                  <Save className="w-4 h-4" />
-                </button>
-              </div>
-            </form>
+          <div>
+            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">{mask('사역 비전 및 개요')}</label>
+            <textarea
+              rows={3}
+              value={editDescription}
+              onChange={(e) => setEditDescription(e.target.value)}
+              className="w-full p-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900 resize-none"
+            />
           </div>
         </div>
-      )}
+      </BaseModal>
 
       {/* Create Project Modal */}
-      {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="px-6 py-4 bg-[#F8F9FA] border-b border-[#E2E8F0] flex items-center justify-between shrink-0">
-              <h3 className="font-bold text-[20px] text-[#111111]">{mask('새 비전트립 프로젝트 등록')}</h3>
-              <button
-                type="button"
-                onClick={() => setIsCreateModalOpen(false)}
-                className="w-9 h-9 text-[#555555] hover:text-[#111111] hover:bg-[#FFE600] border border-transparent hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
-                title="닫기"
-                aria-label="닫기"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      <BaseModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        size="lg"
+        fixedBodyHeight="h-[min(480px,64dvh)]"
+        onSubmit={handleSaveCreate}
+        preventClose={isSubmitting}
+        icon={<Plus className="w-4 h-4" />}
+        title={mask('새 비전트립 프로젝트 등록')}
+        subtitle="신규 파견 일정과 사역지 기본 구성을 등록합니다"
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => setIsCreateModalOpen(false)}
+              disabled={isSubmitting}
+              icon={<X className="w-4 h-4" />}
+              label="취소"
+            />
+            <ModalIconActionButton
+              type="submit"
+              variant="primary"
+              disabled={isSubmitting}
+              icon={<Plus className="w-4 h-4" />}
+              label="프로젝트 등록"
+            />
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">프로젝트 명칭 *</label>
+            <input
+              type="text"
+              required
+              placeholder={mask('예: 2026 인도네시아 발리 케이웨이브 미션 선교센터 비전트립')}
+              value={createName}
+              onChange={(e) => setCreateName(e.target.value)}
+              className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">파견 국가 *</label>
+              <input
+                type="text"
+                required
+                placeholder="예: 인도네시아, 태국, 캄보디아, 일본 등"
+                value={createCountry}
+                onChange={(e) => setCreateCountry(e.target.value)}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
+              />
             </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">파견 부서 및 대상</label>
+              <input
+                type="text"
+                value={createTargetGroup}
+                onChange={(e) => setCreateTargetGroup(e.target.value)}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900"
+              />
+            </div>
+          </div>
 
-            <form onSubmit={handleSaveCreate} className="p-6 overflow-y-auto space-y-5 text-[15px]">
-              <div>
-                <label className="block text-[13px] font-bold text-[#555555] mb-1.5">프로젝트 명칭 *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder={mask('예: 2026 인도네시아 발리 케이웨이브 미션 선교센터 비전트립')}
-                  value={createName}
-                  onChange={(e) => setCreateName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                />
-              </div>
+          <div>
+            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">{mask('사역지 및 거점 센터')} *</label>
+            <input
+              type="text"
+              required
+              placeholder={mask('예: 발리 케이웨이브 미션 선교센터')}
+              value={createDestination}
+              onChange={(e) => setCreateDestination(e.target.value)}
+              className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
+            />
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">파견 국가 *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="예: 인도네시아, 태국, 캄보디아, 일본 등"
-                    value={createCountry}
-                    onChange={(e) => setCreateCountry(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">파견 부서 및 대상</label>
-                  <input
-                    type="text"
-                    value={createTargetGroup}
-                    onChange={(e) => setCreateTargetGroup(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                  />
-                </div>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">파견 시작일</label>
+              <input
+                type="date"
+                value={createStartDate}
+                onChange={(e) => setCreateStartDate(e.target.value)}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900 font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">파견 종료일</label>
+              <input
+                type="date"
+                value={createEndDate}
+                onChange={(e) => setCreateEndDate(e.target.value)}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 focus:outline-none focus:border-zinc-900 font-mono tabular-nums"
+              />
+            </div>
+          </div>
 
-              <div>
-                <label className="block text-[13px] font-bold text-[#555555] mb-1.5">{mask('사역지 및 거점 센터')} *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder={mask('예: 발리 케이웨이브 미션 선교센터')}
-                  value={createDestination}
-                  onChange={(e) => setCreateDestination(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                />
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">인솔 단장 / 책임자</label>
+              <input
+                type="text"
+                placeholder={mask('예: 김선우 목사')}
+                value={createLeaderName}
+                onChange={(e) => setCreateLeaderName(e.target.value)}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-800 mb-1.5">인솔자 연락처</label>
+              <input
+                type="text"
+                placeholder="010-0000-0000"
+                value={createLeaderContact}
+                onChange={(e) => setCreateLeaderContact(e.target.value)}
+                className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 font-mono tabular-nums"
+              />
+            </div>
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">파견 시작일</label>
-                  <input
-                    type="date"
-                    value={createStartDate}
-                    onChange={(e) => setCreateStartDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">파견 종료일</label>
-                  <input
-                    type="date"
-                    value={createEndDate}
-                    onChange={(e) => setCreateEndDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
-                  />
-                </div>
-              </div>
+          <div>
+            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">{mask('주제 말씀 / 성경 구절')}</label>
+            <input
+              type="text"
+              placeholder={mask('예: 일어나라 빛을 발하라 (사 60:1)')}
+              value={createTheme}
+              onChange={(e) => setCreateTheme(e.target.value)}
+              className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
+            />
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">인솔 단장 / 책임자</label>
-                  <input
-                    type="text"
-                    placeholder={mask('예: 김선우 목사')}
-                    value={createLeaderName}
-                    onChange={(e) => setCreateLeaderName(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-bold text-[#555555] mb-1.5">인솔자 연락처</label>
-                  <input
-                    type="text"
-                    placeholder="010-0000-0000"
-                    value={createLeaderContact}
-                    onChange={(e) => setCreateLeaderContact(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111] font-mono tabular-nums"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[13px] font-bold text-[#555555] mb-1.5">{mask('주제 말씀 / 성경 구절')}</label>
-                <input
-                  type="text"
-                  placeholder={mask('예: 일어나라 빛을 발하라 (사 60:1)')}
-                  value={createTheme}
-                  onChange={(e) => setCreateTheme(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] text-[15px] text-[#111111] focus:outline-hidden focus:border-[#111111]"
-                />
-              </div>
-
-              <div className="flex items-center gap-2.5 pt-1">
-                <input
-                  type="checkbox"
-                  id="create-copy-active-checkbox"
-                  checked={createCopyActive}
-                  onChange={(e) => setCreateCopyActive(e.target.checked)}
-                  className="accent-[#111111] cursor-pointer w-4 h-4"
-                />
-                <label htmlFor="create-copy-active-checkbox" className="text-[14px] font-medium text-[#555555] cursor-pointer">
-                  현재 활성 프로젝트의 기본 일정 및 템플릿 항목 복사
-                </label>
-              </div>
-
-              <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsCreateModalOpen(false)}
-                  className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#555555] hover:text-[#111111] flex items-center justify-center transition cursor-pointer"
-                  title="취소"
-                  aria-label="취소"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-9 h-9 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer disabled:opacity-50"
-                  title="프로젝트 등록"
-                  aria-label="프로젝트 등록"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              </div>
-            </form>
+          <div className="flex items-center gap-2.5 pt-1">
+            <input
+              type="checkbox"
+              id="create-copy-active-checkbox"
+              checked={createCopyActive}
+              onChange={(e) => setCreateCopyActive(e.target.checked)}
+              className="accent-zinc-900 cursor-pointer w-4 h-4"
+            />
+            <label htmlFor="create-copy-active-checkbox" className="text-xs font-medium text-zinc-700 cursor-pointer">
+              현재 활성 프로젝트의 기본 일정 및 템플릿 항목 복사
+            </label>
           </div>
         </div>
-      )}
+      </BaseModal>
 
       {/* Delete Confirmation Modal */}
-      {isDeleteModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] border-2 border-[#111111] w-full max-w-md overflow-hidden p-6 space-y-5">
-            <h3 className="font-bold text-[20px] text-[#E53E3E]">비전트립 프로젝트 삭제 확인</h3>
-            <p className="text-[15px] text-[#555555] leading-relaxed">
-              정말로 <strong className="text-[#111111]">'{project.name}'</strong> 프로젝트를 삭제하시겠습니까?
-              해당 프로젝트와 연계된 모든 사역 데이터가 삭제됩니다.
-            </p>
-            <div className="pt-2 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setIsDeleteModalOpen(false)}
-                className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#555555] hover:text-[#111111] flex items-center justify-center transition cursor-pointer"
-                title="취소"
-                aria-label="취소"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                disabled={isSubmitting}
-                className="w-9 h-9 bg-[#E53E3E] hover:bg-[#C53030] border border-[#111111] text-white flex items-center justify-center transition cursor-pointer disabled:opacity-50"
-                title="프로젝트 삭제 실행"
-                aria-label="프로젝트 삭제 실행"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <BaseModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        size="sm"
+        preventClose={isSubmitting}
+        icon={<Trash2 className="w-4 h-4 text-red-600" />}
+        title="비전트립 프로젝트 삭제 확인"
+        subtitle="이 작업은 되돌릴 수 없습니다"
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => setIsDeleteModalOpen(false)}
+              disabled={isSubmitting}
+              icon={<X className="w-4 h-4" />}
+              label="취소"
+            />
+            <ModalIconActionButton
+              variant="danger"
+              onClick={handleConfirmDelete}
+              disabled={isSubmitting}
+              icon={<Trash2 className="w-4 h-4" />}
+              label="프로젝트 삭제 실행"
+            />
+          </>
+        }
+      >
+        <p className="text-sm text-zinc-700 leading-relaxed">
+          정말로 <strong className="text-zinc-950">'{project.name}'</strong> 프로젝트를 삭제하시겠습니까?
+          해당 프로젝트와 연계된 모든 사역 데이터가 삭제됩니다.
+        </p>
+      </BaseModal>
     </div>
   );
 }

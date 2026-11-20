@@ -1,5 +1,5 @@
-import { ArrowRight, X, Check } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { ArrowRight, X, Check, AlertTriangle } from 'lucide-react';
+import { BaseModal, ModalIconActionButton } from './BaseModal';
 
 export interface UnsavedChangesModalProps {
   isOpen: boolean;
@@ -9,6 +9,7 @@ export interface UnsavedChangesModalProps {
   onStay: () => void;
   onDiscard: () => void;
   onSaveAndProceed?: () => Promise<void> | void;
+  zIndexClass?: string;
 }
 
 export function UnsavedChangesModal({
@@ -19,79 +20,53 @@ export function UnsavedChangesModal({
   onStay,
   onDiscard,
   onSaveAndProceed,
+  zIndexClass = 'z-[60]',
 }: UnsavedChangesModalProps) {
-  if (!isOpen) return null;
-
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.98, y: 6 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.98, y: 6 }}
-          transition={{ duration: 0.15, ease: 'easeOut' }}
-          className="bg-[#FFFFFF] max-w-md w-full p-6 border-2 border-[#111111] space-y-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="unsaved-modal-title"
-        >
-          <div className="space-y-2.5 border-b border-[#E2E8F0] pb-4">
-            <h3 id="unsaved-modal-title" className="text-[20px] font-extrabold text-[#111111] tracking-tight leading-snug">
-              {title}
-            </h3>
-            <p className="text-[15px] text-[#555555] leading-relaxed">
-              {message}
-            </p>
-          </div>
-
-          {targetName && (
-            <div className="bg-[#F8F9FA] px-4 py-3 border border-[#E2E8F0] text-[14px] flex items-center justify-between gap-2">
-              <span className="text-[#555555] font-medium">이동 대상:</span>
-              <span className="font-bold text-[#111111] truncate">{targetName}</span>
-            </div>
+    <BaseModal
+      isOpen={isOpen}
+      onClose={onStay}
+      size="sm"
+      zIndexClass={zIndexClass}
+      icon={<AlertTriangle className="w-4 h-4 text-zinc-900" />}
+      title={title}
+      closeLabel="편집 계속하기 (취소)"
+      footerHint="선택한 동작으로 계속 진행합니다."
+      footerActions={
+        <>
+          <ModalIconActionButton
+            variant="secondary"
+            onClick={onStay}
+            icon={<X className="w-4 h-4" />}
+            label="편집 계속하기 (취소)"
+          />
+          {onSaveAndProceed && (
+            <ModalIconActionButton
+              variant="primary"
+              onClick={onSaveAndProceed}
+              icon={<Check className="w-4 h-4" />}
+              label="저장 후 이동"
+            />
           )}
+          <ModalIconActionButton
+            variant="danger"
+            onClick={onDiscard}
+            icon={<ArrowRight className="w-4 h-4" />}
+            label="저장하지 않고 이동 (변경사항 취소)"
+          />
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <p className="text-[14px] text-zinc-600 leading-relaxed">{message}</p>
 
-          {/* Icon-Only Action Group per RULE[AGENTS_md] */}
-          <div className="pt-2 flex items-center justify-between">
-            <span className="text-[13px] text-[#555555]">
-              선택한 동작으로 계속 진행합니다.
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onStay}
-                className="p-2 text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
-                title="편집 계속하기 (취소)"
-                aria-label="편집 계속하기 (취소)"
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              {onSaveAndProceed && (
-                <button
-                  type="button"
-                  onClick={onSaveAndProceed}
-                  className="p-2 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center"
-                  title="저장 후 이동"
-                  aria-label="저장 후 이동"
-                >
-                  <Check className="w-4 h-4" />
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={onDiscard}
-                className="p-2 text-[#E53E3E] hover:bg-[#FEF2F2] bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#E53E3E] transition cursor-pointer flex items-center justify-center"
-                title="저장하지 않고 이동 (변경사항 취소)"
-                aria-label="저장하지 않고 이동 (변경사항 취소)"
-              >
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+        {targetName && (
+          <div className="bg-stone-100 border-l-4 border-zinc-900 rounded-r-xl px-4 py-3 text-[13px] flex items-center justify-between gap-2">
+            <span className="text-zinc-600 font-medium shrink-0">이동 대상:</span>
+            <span className="font-bold text-zinc-950 truncate">{targetName}</span>
           </div>
-        </motion.div>
+        )}
       </div>
-    </AnimatePresence>
+    </BaseModal>
   );
 }

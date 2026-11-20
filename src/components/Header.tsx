@@ -44,6 +44,7 @@ import {
 import { ProjectWithStats } from '../services/api';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useSecurityCamouflage, CamouflageText } from '../context/SecurityCamouflageContext';
+import { BaseModal, ModalIconActionButton } from './BaseModal';
 
 interface SearchableData {
   events: ScheduleEvent[];
@@ -1227,42 +1228,30 @@ export function Header({
       )}
 
       {/* iOS PWA Install Guide Modal */}
-      {showIOSGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-sm bg-[#FFFFFF] border-2 border-[#111111] p-6 text-[#111111]">
-            <div className="flex items-center justify-between pb-3.5 border-b-2 border-[#111111] mb-4">
-              <h3 className="text-[20px] font-bold text-[#111111] tracking-tight">
-                iOS 홈 화면에 앱 추가
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowIOSGuide(false)}
-                className="p-2 text-[#111111] hover:bg-[#F8F9FA] border border-[#E2E8F0] transition cursor-pointer flex items-center justify-center"
-                title="닫기"
-                aria-label="닫기"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-3 text-[15px] text-[#555555] leading-relaxed">
-              <p>인터넷이 불안정한 선교지에서도 홈 화면에서 네이티브 앱처럼 바로 실행할 수 있습니다.</p>
-              <div className="bg-[#F8F9FA] p-4 space-y-2 border border-[#E2E8F0] text-[#111111]">
-                <p>1. Safari 하단 툴바의 <strong>공유</strong> 버튼을 탭합니다.</p>
-                <p>2. 메뉴에서 <strong>홈 화면에 추가</strong>를 선택합니다.</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowIOSGuide(false)}
-              className="mt-6 w-full bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] py-3 text-[15px] font-bold text-[#111111] transition cursor-pointer flex items-center justify-center"
-              title="안내 창 닫기 확인"
-              aria-label="안내 창 닫기 확인"
-            >
-              <Check className="w-4 h-4" />
-            </button>
+      <BaseModal
+        isOpen={showIOSGuide}
+        onClose={() => setShowIOSGuide(false)}
+        size="sm"
+        icon={<Smartphone className="w-4 h-4" />}
+        title="iOS 홈 화면에 앱 추가"
+        subtitle="Safari 브라우저에서 간편하게 앱처럼 설치하세요"
+        footerActions={
+          <ModalIconActionButton
+            variant="primary"
+            onClick={() => setShowIOSGuide(false)}
+            icon={<Check className="w-4 h-4" />}
+            label="안내 창 닫기 확인"
+          />
+        }
+      >
+        <div className="space-y-3 text-sm text-zinc-600 leading-relaxed">
+          <p>인터넷이 불안정한 선교지에서도 홈 화면에서 네이티브 앱처럼 바로 실행할 수 있습니다.</p>
+          <div className="bg-stone-50 p-4 space-y-2 border border-zinc-200 rounded-xl text-zinc-900">
+            <p>1. Safari 하단 툴바의 <strong>공유</strong> 버튼을 탭합니다.</p>
+            <p>2. 메뉴에서 <strong>홈 화면에 추가</strong>를 선택합니다.</p>
           </div>
         </div>
-      )}
+      </BaseModal>
     </header>
   );
 }
