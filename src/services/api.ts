@@ -72,6 +72,29 @@ export interface DashboardSummary {
 }
 
 const TOKEN_STORAGE_KEY = 'kwave_auth_token';
+const ACTIVE_PROJECT_STORAGE_KEY = 'kwave_active_project_id';
+
+let currentRequestProjectId: string | null =
+  typeof window !== 'undefined' ? localStorage.getItem(ACTIVE_PROJECT_STORAGE_KEY) : null;
+
+export function getApiProjectId(): string | null {
+  if (currentRequestProjectId) return currentRequestProjectId;
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem(ACTIVE_PROJECT_STORAGE_KEY);
+  }
+  return null;
+}
+
+export function setApiProjectId(projectId: string | null): void {
+  currentRequestProjectId = projectId;
+  if (typeof window !== 'undefined') {
+    if (projectId) {
+      localStorage.setItem(ACTIVE_PROJECT_STORAGE_KEY, projectId);
+    } else {
+      localStorage.removeItem(ACTIVE_PROJECT_STORAGE_KEY);
+    }
+  }
+}
 
 export function getAuthToken(): string | null {
   if (typeof window !== 'undefined') {
@@ -92,9 +115,13 @@ export function setAuthToken(token: string | null): void {
 
 export async function authFetch(url: string, init?: RequestInit): Promise<Response> {
   const token = getAuthToken();
+  const projectId = getApiProjectId();
   const headers = new Headers(init?.headers || {});
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
+  }
+  if (projectId && !headers.has('X-Project-Id')) {
+    headers.set('X-Project-Id', projectId);
   }
   return fetch(url, { ...init, headers });
 }
@@ -932,12 +959,14 @@ export const api = {
   async updateUserPermissions(
     userId: string,
     role: UserRole,
-    permissions?: Partial<UserPermissions>
+    permissions?: Partial<UserPermissions>,
+    projectRoles?: Record<string, UserRole>,
+    managedProjectIds?: string[]
   ): Promise<{ success: boolean; message: string; user: UserAccount }> {
     const res = await authFetch(`/api/auth/users/${userId}/permissions`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role, permissions }),
+      body: JSON.stringify({ role, permissions, projectRoles, managedProjectIds }),
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));

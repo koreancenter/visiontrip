@@ -2,7 +2,7 @@ import express, { Request, Response } from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 
-import { authContext } from './server/middleware/authMiddleware';
+import { authContext, projectContext } from './server/middleware/authMiddleware';
 import systemRoutes from './server/routes/systemRoutes';
 import eventRoutes from './server/routes/eventRoutes';
 import attendeeRoutes from './server/routes/attendeeRoutes';
@@ -29,8 +29,9 @@ async function startServer() {
 
   app.use(express.json());
 
-  // Mount global authentication context middleware
+  // Mount global authentication & request-scoped project context middlewares
   app.use(authContext as express.RequestHandler);
+  app.use(projectContext as express.RequestHandler);
 
   // Mount API routers
   app.use('/api', systemRoutes);

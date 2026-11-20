@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import {
   ScheduleEvent,
   Attendee,
@@ -13,6 +14,7 @@ import {
   UserPermissions,
   UserRole,
 } from '../src/types';
+import { DEFAULT_ROLE_PERMISSIONS } from '../src/utils/permissions';
 import { hashPassword, verifyPassword } from './security';
 import {
   initialEvents,
@@ -28,68 +30,9 @@ import {
   initialMultiProjectEvents,
 } from './data/seed';
 
-export const DEFAULT_PERMISSIONS: Record<UserRole, UserPermissions> = {
-  SUPER_ADMIN: {
-    canManageProjects: true,
-    canManageSchedules: true,
-    canManageMembers: true,
-    canManageAccommodations: true,
-    canManageVehicles: true,
-    canManageVenues: true,
-    canManageVendors: true,
-    canManageTasks: true,
-    canManageDocuments: true,
-    canManageFinances: true,
-  },
-  PROJECT_ADMIN: {
-    canManageProjects: false,
-    canManageSchedules: true,
-    canManageMembers: true,
-    canManageAccommodations: true,
-    canManageVehicles: true,
-    canManageVenues: true,
-    canManageVendors: true,
-    canManageTasks: true,
-    canManageDocuments: true,
-    canManageFinances: false,
-  },
-  FINANCE_ADMIN: {
-    canManageProjects: false,
-    canManageSchedules: false,
-    canManageMembers: false,
-    canManageAccommodations: false,
-    canManageVehicles: false,
-    canManageVenues: false,
-    canManageVendors: false,
-    canManageTasks: true,
-    canManageDocuments: false,
-    canManageFinances: true,
-  },
-  LOGISTICS_ADMIN: {
-    canManageProjects: false,
-    canManageSchedules: false,
-    canManageMembers: false,
-    canManageAccommodations: true,
-    canManageVehicles: true,
-    canManageVenues: true,
-    canManageVendors: true,
-    canManageTasks: true,
-    canManageDocuments: true,
-    canManageFinances: false,
-  },
-  TEAM_MEMBER: {
-    canManageProjects: false,
-    canManageSchedules: false,
-    canManageMembers: false,
-    canManageAccommodations: false,
-    canManageVehicles: false,
-    canManageVenues: false,
-    canManageVendors: false,
-    canManageTasks: false,
-    canManageDocuments: false,
-    canManageFinances: false,
-  },
-};
+export const DEFAULT_PERMISSIONS: Record<UserRole, UserPermissions> = DEFAULT_ROLE_PERMISSIONS;
+
+export const projectContextStorage = new AsyncLocalStorage<{ projectId?: string }>();
 
 export function computeRunningBalances(items: BudgetItem[]): BudgetItem[] {
   const sorted = [...items].sort((a, b) => {
@@ -158,6 +101,8 @@ class EventOpsStore {
         organization: '비전교회 청년선교위원회',
         phone: '010-3812-4921',
         isSuperAdmin: true,
+        managedProjectIds: ['*'],
+        projectRoles: {},
         createdAt: '2026-07-01T00:00:00.000Z',
       },
       {
@@ -171,6 +116,10 @@ class EventOpsStore {
         organization: '비전교회 선교국',
         phone: '010-9012-7744',
         isSuperAdmin: false,
+        managedProjectIds: ['project-bali-2026'],
+        projectRoles: {
+          'project-bali-2026': 'LOGISTICS_ADMIN',
+        },
         createdAt: '2026-07-01T00:00:00.000Z',
       },
       {
@@ -184,6 +133,10 @@ class EventOpsStore {
         organization: '비전교회 청년부',
         phone: '010-9123-8821',
         isSuperAdmin: false,
+        managedProjectIds: ['project-bali-2026'],
+        projectRoles: {
+          'project-bali-2026': 'PROJECT_ADMIN',
+        },
         createdAt: '2026-07-01T00:00:00.000Z',
       },
       {
@@ -197,6 +150,10 @@ class EventOpsStore {
         organization: '비전교회 청년부',
         phone: '010-4490-8812',
         isSuperAdmin: false,
+        managedProjectIds: ['project-bali-2026'],
+        projectRoles: {
+          'project-bali-2026': 'FINANCE_ADMIN',
+        },
         createdAt: '2026-07-01T00:00:00.000Z',
       },
     ];
@@ -214,6 +171,8 @@ class EventOpsStore {
         organization: att.organization,
         phone: att.phone,
         isSuperAdmin: false,
+        managedProjectIds: [],
+        projectRoles: {},
         createdAt: '2026-07-01T00:00:00.000Z',
       });
     });
@@ -243,8 +202,12 @@ class EventOpsStore {
     };
   }
 
+  public getEffectiveProjectId(explicitProjectId?: string): string {
+    return explicitProjectId || projectContextStorage.getStore()?.projectId || this.activeProjectId;
+  }
+
   public getDataset(projectId?: string): ProjectDataset {
-    const id = projectId || this.activeProjectId;
+    const id = this.getEffectiveProjectId(projectId);
     if (!this.datasets[id]) {
       this.datasets[id] = createEmptyDataset();
     }
@@ -316,11 +279,11 @@ class EventOpsStore {
   }
 
   // Project Management API methods
-  public getActiveProject(): VisionTripProject {
-    const found = this.projects.find((p) => p.id === this.activeProjectId);
+  public getActiveProject(explicitProjectId?: string): VisionTripProject {
+    const targetId = this.getEffectiveProjectId(explicitProjectId);
+    const found = this.projects.find((p) => p.id === targetId);
     if (!found) {
       if (this.projects.length > 0) {
-        this.activeProjectId = this.projects[0].id;
         return this.projects[0];
       }
       const fallback: VisionTripProject = {
@@ -411,6 +374,18 @@ class EventOpsStore {
     this.projects = this.projects.filter((p) => p.id !== id);
     delete this.datasets[id];
 
+    // Remove deleted project from every user's per-project scope
+    this.users.forEach((user) => {
+      if (user.projectRoles && user.projectRoles[id]) {
+        const nextRoles = { ...user.projectRoles };
+        delete nextRoles[id];
+        user.projectRoles = nextRoles;
+      }
+      if (Array.isArray(user.managedProjectIds)) {
+        user.managedProjectIds = user.managedProjectIds.filter((pid) => pid !== id);
+      }
+    });
+
     if (this.activeProjectId === id) {
       this.activeProjectId = this.projects[0].id;
     }
@@ -477,7 +452,9 @@ class EventOpsStore {
   public updateUserPermissions(
     userId: string,
     role: UserRole,
-    permissions?: Partial<UserPermissions>
+    permissions?: Partial<UserPermissions>,
+    projectRoles?: Record<string, UserRole>,
+    managedProjectIds?: string[]
   ): UserAccount {
     const user = this.users.find((u) => u.id === userId);
     if (!user) {
@@ -486,14 +463,40 @@ class EventOpsStore {
 
     user.role = role;
     const base = DEFAULT_PERMISSIONS[role] || DEFAULT_PERMISSIONS.TEAM_MEMBER;
-    user.permissions = {
-      ...base,
-      ...(permissions || {}),
-    };
 
     if (role === 'SUPER_ADMIN') {
       user.isSuperAdmin = true;
       user.permissions = { ...DEFAULT_PERMISSIONS.SUPER_ADMIN };
+      user.managedProjectIds = ['*'];
+      user.projectRoles = projectRoles !== undefined ? { ...projectRoles } : user.projectRoles || {};
+      return user;
+    }
+
+    user.isSuperAdmin = false;
+    user.permissions = {
+      ...base,
+      ...(permissions || {}),
+      canManageProjects: false,
+    };
+
+    if (projectRoles !== undefined) {
+      const cleanedRoles: Record<string, UserRole> = {};
+      Object.entries(projectRoles).forEach(([pid, assignedRole]) => {
+        if (!pid || !assignedRole || assignedRole === 'TEAM_MEMBER') return;
+        cleanedRoles[pid] = assignedRole === 'SUPER_ADMIN' ? 'PROJECT_ADMIN' : assignedRole;
+      });
+      user.projectRoles = cleanedRoles;
+      user.managedProjectIds = Array.from(
+        new Set([...Object.keys(cleanedRoles), ...(managedProjectIds || [])])
+      );
+    } else if (managedProjectIds !== undefined) {
+      const validIds = Array.from(new Set(managedProjectIds.filter((pid) => pid && pid !== '*')));
+      user.managedProjectIds = validIds;
+      const syncedRoles: Record<string, UserRole> = {};
+      validIds.forEach((pid) => {
+        syncedRoles[pid] = (user.projectRoles && user.projectRoles[pid]) || role;
+      });
+      user.projectRoles = syncedRoles;
     }
 
     return user;

@@ -1103,13 +1103,40 @@ SOFTWARE.`}
                   ORGANIZATION & ENGINEERING
                 </span>
                 <h2 className="text-[26px] sm:text-[30px] font-extrabold text-[#111111] tracking-tight">
-                  {mask('케이웨이브 미션 (K-Wave Mission)')}
+                  {mask('케이웨이브 미션 사역지원팀 (K-Wave Mission)')}
                 </h2>
                 <p className="text-[16.5px] text-[#333333] leading-[1.85] break-keep max-w-3xl">
                   {mask(
                     '글로벌 K-Culture 워십 페스티벌, 현지 선교센터 구축 및 크리스천 테크 스타트업 솔루션 개발 사역을 감당하고 있습니다. 디지털 테크놀로지를 통해 열방의 다음 세대와 선교 현장을 신뢰성 있게 연결합니다.'
                   )}
                 </p>
+                <dl className="pt-4 border-t border-gray-300 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-[14.5px] text-[#333333]">
+                  <div className="flex gap-2">
+                    <dt className="font-bold text-[#111111] shrink-0">주소</dt>
+                    <dd>경기도 부천시 원미구 역곡로 19번길 108동 803호</dd>
+                  </div>
+                  <div className="flex gap-2 tabular-nums">
+                    <dt className="font-bold text-[#111111] shrink-0">비영리단체 고유번호</dt>
+                    <dd>141-82-83410</dd>
+                  </div>
+                  <div className="flex gap-2">
+                    <dt className="font-bold text-[#111111] shrink-0">카카오톡</dt>
+                    <dd className="font-mono font-bold text-[#111111]">kwavemission</dd>
+                  </div>
+                  <div className="flex gap-2">
+                    <dt className="font-bold text-[#111111] shrink-0">연대 운동</dt>
+                    <dd>
+                      <a
+                        href="https://nettodot.org"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-[#111111] hover:underline underline-offset-4"
+                      >
+                        Net-to-Dot Movement Member (nettodot.org)
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
               </section>
 
               <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -1121,7 +1148,7 @@ SOFTWARE.`}
                     Direct Support & Partnership
                   </h3>
                   <p className="text-[15.5px] text-[#444444] leading-[1.8]">
-                    {mask('도입 문의, 기능 제안, 버그 제보 및 선교 단체 맞춤 구축 상담은 공식 이메일로 언제든 연락해 주세요.')}
+                    {mask('도입 문의, 기능 제안, 버그 제보 및 선교 단체 맞춤 구축 상담은 공식 이메일 또는 카카오톡(kwavemission)으로 연락해 주세요.')}
                   </p>
                   <div className="pt-2">
                     <a

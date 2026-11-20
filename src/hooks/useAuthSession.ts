@@ -27,7 +27,13 @@ export interface UseAuthSessionReturn {
   handleLogin: (identifier: string, password?: string) => Promise<void>;
   handleFastSwitch: (userId: string) => Promise<void>;
   handleRegisterSuperAdmin: (data: Partial<UserAccount>) => Promise<void>;
-  handleUpdatePermissions: (userId: string, role: UserRole, permissions?: Partial<UserPermissions>) => Promise<void>;
+  handleUpdatePermissions: (
+    userId: string,
+    role: UserRole,
+    permissions?: Partial<UserPermissions>,
+    projectRoles?: Record<string, UserRole>,
+    managedProjectIds?: string[]
+  ) => Promise<void>;
   handleUpdateProfile: (updates: Partial<UserAccount>) => Promise<void>;
   handleResetPin: (userId: string) => Promise<void>;
   handleLogout: () => Promise<void>;
@@ -99,9 +105,15 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
   const handleUpdatePermissions = useCallback(async (
     userId: string,
     role: UserRole,
-    permissions?: Partial<UserPermissions>
+    permissions?: Partial<UserPermissions>,
+    projectRoles?: Record<string, UserRole>,
+    managedProjectIds?: string[]
   ) => {
-    await api.updateUserPermissions(userId, role, permissions);
+    const res = await api.updateUserPermissions(userId, role, permissions, projectRoles, managedProjectIds);
+    if (res?.user) {
+      setAllUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...res.user } : u)));
+      setCurrentUser((prev) => (prev && prev.id === userId ? { ...prev, ...res.user } : prev));
+    }
     if (onDataRefresh) await onDataRefresh();
   }, [onDataRefresh]);
 

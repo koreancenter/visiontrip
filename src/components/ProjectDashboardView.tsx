@@ -38,6 +38,7 @@ import { formatCurrency } from '../utils/format';
 import { useCamouflage } from '../context/CamouflageContext';
 import { EditorialCategoryBadge } from './EditorialCategoryBadge';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
+import { EffectiveProjectAccess, SHORT_ROLE_LABELS } from '../utils/permissions';
 
 interface ProjectDashboardViewProps {
   project: ProjectWithStats | VisionTripProject | null;
@@ -66,6 +67,7 @@ interface ProjectDashboardViewProps {
   isRefreshing?: boolean;
   triggerCreateModal?: boolean;
   onResetTriggerCreate?: () => void;
+  effectiveAccess?: EffectiveProjectAccess;
 }
 
 export function ProjectDashboardView({
@@ -88,21 +90,29 @@ export function ProjectDashboardView({
   isRefreshing = false,
   triggerCreateModal,
   onResetTriggerCreate,
+  effectiveAccess,
 }: ProjectDashboardViewProps) {
   const { mask } = useCamouflage();
+  const canManageProjects = Boolean(effectiveAccess?.permissions?.canManageProjects);
+  const canToggleTasks = effectiveAccess
+    ? effectiveAccess.permissions.canManageTasks
+    : false;
+
   // Modal states for editing and creating projects
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Automatically open create modal when triggered from header
+  // Automatically open create modal when triggered from header (only if permitted)
   useEffect(() => {
     if (triggerCreateModal) {
-      setIsCreateModalOpen(true);
+      if (canManageProjects) {
+        setIsCreateModalOpen(true);
+      }
       onResetTriggerCreate?.();
     }
-  }, [triggerCreateModal, onResetTriggerCreate]);
+  }, [triggerCreateModal, onResetTriggerCreate, canManageProjects]);
 
   // Edit form state
   const [editName, setEditName] = useState('');
@@ -309,15 +319,17 @@ export function ProjectDashboardView({
           <p className="text-[20px] font-bold text-[#111111]">{mask('선택된 비전트립 프로젝트가 없습니다')}</p>
           <p className="text-[15px] text-[#555555] leading-relaxed">{mask('상단 좌측 프로젝트 선택 메뉴에서 사역 프로젝트를 선택해 주세요.')}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsCreateModalOpen(true)}
-          className="w-10 h-10 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
-          title={mask('새 비전트립 프로젝트 추가')}
-          aria-label={mask('새 비전트립 프로젝트 추가')}
-        >
-          <Plus className="w-5 h-5" />
-        </button>
+        {canManageProjects && (
+          <button
+            type="button"
+            onClick={() => setIsCreateModalOpen(true)}
+            className="w-10 h-10 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
+            title={mask('새 비전트립 프로젝트 추가')}
+            aria-label={mask('새 비전트립 프로젝트 추가')}
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+        )}
       </div>
     );
   }
@@ -347,24 +359,28 @@ export function ProjectDashboardView({
 
             {/* Action Buttons: Strictly Icon-Only per RULE[AGENTS_md] */}
             <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto" aria-label="프로젝트 액션 버튼 그룹">
-              <button
-                type="button"
-                onClick={handleOpenEditModal}
-                className="w-9 h-9 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] transition cursor-pointer flex items-center justify-center"
-                title="프로젝트 기본 정보 수정"
-                aria-label="프로젝트 기본 정보 수정"
-              >
-                <Pencil className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onDuplicateProject(project.id)}
-                className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] transition cursor-pointer flex items-center justify-center"
-                title="프로젝트 복제"
-                aria-label="프로젝트 복제"
-              >
-                <Copy className="w-4 h-4" />
-              </button>
+              {canManageProjects && (
+                <button
+                  type="button"
+                  onClick={handleOpenEditModal}
+                  className="w-9 h-9 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] transition cursor-pointer flex items-center justify-center"
+                  title="프로젝트 기본 정보 수정"
+                  aria-label="프로젝트 기본 정보 수정"
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+              )}
+              {canManageProjects && (
+                <button
+                  type="button"
+                  onClick={() => onDuplicateProject(project.id)}
+                  className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] transition cursor-pointer flex items-center justify-center"
+                  title="프로젝트 복제"
+                  aria-label="프로젝트 복제"
+                >
+                  <Copy className="w-4 h-4" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => window.print()}
@@ -384,17 +400,35 @@ export function ProjectDashboardView({
               >
                 <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#111111]' : ''}`} />
               </button>
-              <button
-                type="button"
-                onClick={() => setIsDeleteModalOpen(true)}
-                className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#E53E3E] border border-[#E2E8F0] hover:border-[#111111] text-[#555555] hover:text-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
-                title="프로젝트 삭제"
-                aria-label="프로젝트 삭제"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              {canManageProjects && (
+                <button
+                  type="button"
+                  onClick={() => setIsDeleteModalOpen(true)}
+                  className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#E53E3E] border border-[#E2E8F0] hover:border-[#111111] text-[#555555] hover:text-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
+                  title="프로젝트 삭제"
+                  aria-label="프로젝트 삭제"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
+
+          {effectiveAccess && !effectiveAccess.isSuperAdmin && (
+            <div
+              className={`px-4 py-2.5 border text-[13.5px] font-medium flex flex-wrap items-center justify-between gap-2 ${
+                effectiveAccess.isReadOnlyForProject
+                  ? 'bg-[#F8F9FA] border-[#CBD5E1] text-[#555555]'
+                  : 'bg-[#FEFCE8] border-[#111111] text-[#111111]'
+              }`}
+            >
+              <span>
+                {effectiveAccess.isReadOnlyForProject
+                  ? `열람 전용 모드 (${SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]}) · 이 프로젝트에 대한 편집 권한이 지정되지 않았습니다.`
+                  : `이 프로젝트 담당 권한: ${SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]} · 프로젝트 신설·복제·삭제는 최고 관리자 전용입니다.`}
+              </span>
+            </div>
+          )}
 
           {/* Key Meta Specs - Flat Architectural Strip */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-y-4 gap-x-6 pt-5 pb-1 border-t border-[#E2E8F0]">
@@ -788,10 +822,23 @@ export function ProjectDashboardView({
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <button
                         type="button"
-                        onClick={() => onToggleTask(tsk.id)}
-                        className="w-5 h-5 border border-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] flex items-center justify-center text-[#111111] shrink-0 transition cursor-pointer"
-                        title={tsk.status === '완료' ? '미완료로 변경' : '과제 완료 처리'}
-                        aria-label={tsk.status === '완료' ? '미완료로 변경' : '과제 완료 처리'}
+                        onClick={() => canToggleTasks && onToggleTask(tsk.id)}
+                        disabled={!canToggleTasks}
+                        className="w-5 h-5 border border-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] flex items-center justify-center text-[#111111] shrink-0 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-[#FFFFFF]"
+                        title={
+                          !canToggleTasks
+                            ? '과제 완료 처리는 담당 관리자만 가능합니다'
+                            : tsk.status === '완료'
+                            ? '미완료로 변경'
+                            : '과제 완료 처리'
+                        }
+                        aria-label={
+                          !canToggleTasks
+                            ? '과제 완료 처리는 담당 관리자만 가능합니다'
+                            : tsk.status === '완료'
+                            ? '미완료로 변경'
+                            : '과제 완료 처리'
+                        }
                       >
                         {tsk.status === '완료' && <Check className="w-3.5 h-3.5 text-[#38A169]" />}
                       </button>

@@ -1,11 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
-import { store } from '../store';
+import { store, projectContextStorage } from '../store';
 import { verifyAuthToken } from '../security';
 import { UserAccount, UserPermissions } from '../../src/types';
+import { resolveEffectiveProjectAccess } from '../../src/utils/permissions';
 
 export interface AuthenticatedRequest extends Request {
   user?: UserAccount | null;
   userToken?: string | null;
+  projectId?: string;
 }
 
 /**
@@ -39,6 +41,24 @@ export function authContext(req: AuthenticatedRequest, _res: Response, next: Nex
 }
 
 /**
+ * Binds request-scoped target project ID via AsyncLocalStorage (`X-Project-Id` header or `?projectId=`).
+ * Eliminates cross-user/request interference from a single shared global `store.activeProjectId`.
+ */
+export function projectContext(req: AuthenticatedRequest, _res: Response, next: NextFunction) {
+  const headerPid = typeof req.headers['x-project-id'] === 'string' ? req.headers['x-project-id'].trim() : '';
+  const queryPid = typeof req.query.projectId === 'string' ? req.query.projectId.trim() : '';
+  const candidate = headerPid || queryPid;
+
+  const isValidCandidate = candidate && store.projects.some((p) => p.id === candidate);
+  const resolvedProjectId = isValidCandidate ? candidate : store.activeProjectId;
+
+  req.projectId = resolvedProjectId;
+  projectContextStorage.run({ projectId: resolvedProjectId }, () => {
+    next();
+  });
+}
+
+/**
  * Enforces valid authentication
  */
 export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction) {
@@ -52,11 +72,12 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
 }
 
 /**
- * Enforces role-based or specific user permission
+ * Enforces role-based and per-project scoped permission.
+ * - SUPER_ADMIN passes all project checks globally.
+ * - Non-Super-Admin must hold an effective role/permission on the target project.
  */
 export function requirePermission(permissionKey: keyof UserPermissions) {
   return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    // If not logged in, reject
     if (!req.user) {
       return res.status(401).json({
         error: '인증이 필요합니다. 로그인 후 다시 시도해 주세요.',
@@ -64,18 +85,37 @@ export function requirePermission(permissionKey: keyof UserPermissions) {
       });
     }
 
-    // Super Admin has master authority
-    if (req.user.isSuperAdmin || req.user.role === 'SUPER_ADMIN') {
+    const headerPid = typeof req.headers['x-project-id'] === 'string' ? req.headers['x-project-id'].trim() : '';
+    const paramProjectId =
+      req.path.startsWith('/projects/') && typeof req.params?.id === 'string' ? req.params.id : '';
+    const targetProjectId = paramProjectId || headerPid || req.projectId || store.activeProjectId;
+
+    const access = resolveEffectiveProjectAccess(req.user, targetProjectId);
+
+    if (access.isSuperAdmin) {
       return next();
     }
 
-    // Check specific permission
-    if (req.user.permissions && req.user.permissions[permissionKey] === true) {
+    if (access.permissions && access.permissions[permissionKey] === true) {
       return next();
+    }
+
+    if (permissionKey === 'canManageProjects') {
+      return res.status(403).json({
+        error: '프로젝트 생성·수정·복제·삭제는 최고 관리자(Super Admin)만 수행할 수 있습니다.',
+        code: 'FORBIDDEN',
+      });
+    }
+
+    if (!access.hasExplicitProjectScope) {
+      return res.status(403).json({
+        error: '선택한 프로젝트에 대한 관리자 권한이 없습니다. 담당 프로젝트가 아니거나 열람 전용입니다.',
+        code: 'FORBIDDEN_PROJECT_SCOPE',
+      });
     }
 
     return res.status(403).json({
-      error: `해당 작업을 수행할 권한(${permissionKey})이 없습니다. 관리자에게 문의하세요.`,
+      error: `해당 작업을 수행할 권한(${permissionKey})이 없습니다. 최고 관리자에게 문의하세요.`,
       code: 'FORBIDDEN',
     });
   };

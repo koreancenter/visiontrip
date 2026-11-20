@@ -140,17 +140,33 @@ router.get('/auth/users', (_req: AuthenticatedRequest, res: Response) => {
 // 6. PUT Update User Permissions (Super Admin only)
 router.put('/auth/users/:id/permissions', requireSuperAdmin, (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const { role, permissions }: { role: UserRole; permissions?: Partial<UserPermissions> } = req.body;
+  const {
+    role,
+    permissions,
+    projectRoles,
+    managedProjectIds,
+  }: {
+    role: UserRole;
+    permissions?: Partial<UserPermissions>;
+    projectRoles?: Record<string, UserRole>;
+    managedProjectIds?: string[];
+  } = req.body;
 
   if (!role) {
     return res.status(400).json({ error: '부여할 역할을 선택해 주세요.' });
   }
 
   try {
-    const updated = store.updateUserPermissions(id, role, permissions);
+    const updated = store.updateUserPermissions(
+      id,
+      role,
+      permissions,
+      projectRoles,
+      managedProjectIds
+    );
     res.json({
       success: true,
-      message: `'${updated.name}' 팀원의 권한이 성공적으로 수정되었습니다.`,
+      message: `'${updated.name}' 팀원의 권한 및 프로젝트 범위가 성공적으로 수정되었습니다.`,
       user: sanitizeUser(updated),
     });
   } catch (err: any) {

@@ -20,6 +20,7 @@ interface ProjectSelectorModalProps {
   onOpenCreateProject?: () => void;
   onNavigateToDashboard?: () => void;
   onNavigateToProjectsTab?: () => void;
+  canManageProjects?: boolean;
 }
 
 export function ProjectSelectorModal({
@@ -31,6 +32,7 @@ export function ProjectSelectorModal({
   onOpenCreateProject,
   onNavigateToDashboard,
   onNavigateToProjectsTab,
+  canManageProjects = false,
 }: ProjectSelectorModalProps) {
   const { mask } = useSecurityCamouflage();
   const [searchTerm, setSearchTerm] = useState('');
@@ -72,7 +74,7 @@ export function ProjectSelectorModal({
       subtitle="활성화할 비전트립 프로젝트를 선택하거나 신규 등록합니다"
       headerActions={
         <>
-          {onOpenCreateProject && (
+          {canManageProjects && onOpenCreateProject && (
             <ModalIconActionButton
               variant="primary"
               onClick={() => {
@@ -122,7 +124,7 @@ export function ProjectSelectorModal({
       }
       footerActions={
         <>
-          {onOpenCreateProject && (
+          {canManageProjects && onOpenCreateProject && (
             <ModalIconActionButton
               variant="primary"
               onClick={() => {

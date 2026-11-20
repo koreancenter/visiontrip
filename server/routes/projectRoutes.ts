@@ -1,12 +1,13 @@
-import { Router, Request, Response } from 'express';
+import { Router, Response } from 'express';
 import { store } from '../store';
 import { VisionTripProject } from '../../src/types';
-import { requirePermission, requireAuth } from '../middleware/authMiddleware';
+import { AuthenticatedRequest, requirePermission, requireAuth } from '../middleware/authMiddleware';
 
 const router = Router();
 
 // GET all projects with summary stats
-router.get('/projects', (_req: Request, res: Response) => {
+router.get('/projects', (req: AuthenticatedRequest, res: Response) => {
+  const currentProjectId = req.projectId || store.activeProjectId;
   const projectsWithStats = store.projects.map((project) => {
     const dataset = store.getDataset(project.id);
     const totalEvents = dataset.events.length;
@@ -22,7 +23,7 @@ router.get('/projects', (_req: Request, res: Response) => {
 
     return {
       ...project,
-      isActive: project.id === store.activeProjectId,
+      isActive: project.id === currentProjectId,
       stats: {
         totalEvents,
         totalAttendees,
@@ -37,13 +38,14 @@ router.get('/projects', (_req: Request, res: Response) => {
   });
 
   res.json({
-    activeProjectId: store.activeProjectId,
+    activeProjectId: currentProjectId,
     projects: projectsWithStats,
   });
 });
 
 // GET aggregated calendar view across ALL projects simultaneously
-router.get('/projects/calendar', (_req: Request, res: Response) => {
+router.get('/projects/calendar', (req: AuthenticatedRequest, res: Response) => {
+  const currentProjectId = req.projectId || store.activeProjectId;
   const calendarEntries = store.projects.map((project) => {
     const dataset = store.getDataset(project.id);
     const totalEvents = dataset.events.length;
@@ -60,7 +62,7 @@ router.get('/projects/calendar', (_req: Request, res: Response) => {
     return {
       project: {
         ...project,
-        isActive: project.id === store.activeProjectId,
+        isActive: project.id === currentProjectId,
         stats: {
           totalEvents,
           totalAttendees,
@@ -77,22 +79,23 @@ router.get('/projects/calendar', (_req: Request, res: Response) => {
   });
 
   res.json({
-    activeProjectId: store.activeProjectId,
+    activeProjectId: currentProjectId,
     projects: calendarEntries,
   });
 });
 
 // GET active project
-router.get('/projects/active', (_req: Request, res: Response) => {
-  const active = store.getActiveProject();
+router.get('/projects/active', (req: AuthenticatedRequest, res: Response) => {
+  const currentProjectId = req.projectId || store.activeProjectId;
+  const active = store.getActiveProject(currentProjectId);
   res.json({
-    activeProjectId: store.activeProjectId,
+    activeProjectId: active.id,
     project: active,
   });
 });
 
 // POST create new project (requires canManageProjects)
-router.post('/projects', requirePermission('canManageProjects'), (req: Request, res: Response) => {
+router.post('/projects', requirePermission('canManageProjects'), (req: AuthenticatedRequest, res: Response) => {
   const { projectData, copyFromActive, activateNow } = req.body;
   if (!projectData?.name) {
     return res.status(400).json({ error: '프로젝트 명칭은 필수 입력값입니다.' });
@@ -107,28 +110,28 @@ router.post('/projects', requirePermission('canManageProjects'), (req: Request, 
     success: true,
     message: '새로운 비전트립 프로젝트가 등록되었습니다.',
     project: created,
-    activeProjectId: store.activeProjectId,
+    activeProjectId: activateNow ? created.id : (req.projectId || store.activeProjectId),
   });
 });
 
-// POST activate project (requires auth)
-router.post('/projects/:id/activate', requireAuth, (req: Request, res: Response) => {
+// POST activate project (resolves target project for caller; avoids leaking to other concurrent users via X-Project-Id)
+router.post('/projects/:id/activate', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  try {
-    const activated = store.setActiveProject(id);
-    res.json({
-      success: true,
-      message: `'${activated.name}' 프로젝트가 활성화되었습니다.`,
-      activeProjectId: activated.id,
-      project: activated,
-    });
-  } catch (err: any) {
-    res.status(404).json({ error: err.message || '프로젝트를 찾을 수 없습니다.' });
+  const target = store.projects.find((p) => p.id === id);
+  if (!target) {
+    return res.status(404).json({ error: '프로젝트를 찾을 수 없습니다.' });
   }
+  store.getDataset(id);
+  res.json({
+    success: true,
+    message: `'${target.name}' 프로젝트가 활성화되었습니다.`,
+    activeProjectId: target.id,
+    project: target,
+  });
 });
 
 // PUT update project (requires canManageProjects)
-router.put('/projects/:id', requirePermission('canManageProjects'), (req: Request, res: Response) => {
+router.put('/projects/:id', requirePermission('canManageProjects'), (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
   try {
     const updated = store.updateProject(id, req.body);
@@ -143,7 +146,7 @@ router.put('/projects/:id', requirePermission('canManageProjects'), (req: Reques
 });
 
 // DELETE project (requires canManageProjects)
-router.delete('/projects/:id', requirePermission('canManageProjects'), (req: Request, res: Response) => {
+router.delete('/projects/:id', requirePermission('canManageProjects'), (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
   try {
     const result = store.deleteProject(id);
@@ -158,7 +161,7 @@ router.delete('/projects/:id', requirePermission('canManageProjects'), (req: Req
 });
 
 // POST duplicate project (requires canManageProjects)
-router.post('/projects/:id/duplicate', requirePermission('canManageProjects'), (req: Request, res: Response) => {
+router.post('/projects/:id/duplicate', requirePermission('canManageProjects'), (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
   const { customName } = req.body;
   try {

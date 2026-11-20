@@ -201,6 +201,8 @@ export interface UserAccount {
   organization: string;             // 소속 교회/부서
   phone: string;                    // 비상 연락처
   isSuperAdmin?: boolean;           // 최고 관리자 여부
+  managedProjectIds?: string[];     // 관리 권한이 부여된 프로젝트 ID 목록 (프로젝트별 관리자용)
+  projectRoles?: Record<string, UserRole>; // 프로젝트별 부여 역할 매핑 (예: { 'project-bali-2026': 'PROJECT_ADMIN' })
   createdAt: string;
 }
 

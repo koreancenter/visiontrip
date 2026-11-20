@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { api, DashboardSummary, ProjectWithStats } from '../services/api';
+import { api, DashboardSummary, ProjectWithStats, setApiProjectId } from '../services/api';
 import { offlineStorage } from '../services/offlineStorage';
 import { useOfflineSync } from './useOfflineSync';
 import {
@@ -74,6 +74,7 @@ export function useVisionTripData(
       if (calendarData && Array.isArray(calendarData.projects)) {
         setAllProjectsCalendar(calendarData.projects);
       }
+      setApiProjectId(activeId);
       setActiveProjectId(activeId);
       setEvents(Array.isArray(evts) ? evts : []);
       setSummary(sum);
@@ -231,7 +232,10 @@ export function useVisionTripData(
         if (!mounted) return;
         if (Array.isArray(cached.projects) && cached.projects.length > 0) {
           setProjects(cached.projects);
-          if (cached.activeProjectId) setActiveProjectId(cached.activeProjectId);
+          if (cached.activeProjectId) {
+            setApiProjectId(cached.activeProjectId);
+            setActiveProjectId(cached.activeProjectId);
+          }
           if (Array.isArray(cached.events)) setEvents(cached.events);
           if (Array.isArray(cached.documents)) setDocuments(cached.documents);
           if (Array.isArray(cached.attendees)) setAttendees(cached.attendees);
@@ -268,6 +272,7 @@ export function useVisionTripData(
   // Project Handlers
   const handleActivateProject = async (id: string) => {
     try {
+      setApiProjectId(id);
       setActiveProjectId(id);
       await offlineStorage.set(offlineStorage.KEYS.ACTIVE_PROJECT_ID, id);
       setProjects((prev) =>
@@ -287,8 +292,7 @@ export function useVisionTripData(
         return;
       }
       setServerStatus('connecting');
-      const res = await api.activateProject(id);
-      setActiveProjectId(res.activeProjectId);
+      await api.activateProject(id).catch(() => null);
       await loadData();
     } catch (err) {
       console.warn('Network unavailable, project activated locally:', err);
@@ -337,6 +341,7 @@ export function useVisionTripData(
     });
 
     if (activateNow) {
+      setApiProjectId(tempId);
       setActiveProjectId(tempId);
       await offlineStorage.set(offlineStorage.KEYS.ACTIVE_PROJECT_ID, tempId);
     }
@@ -345,6 +350,7 @@ export function useVisionTripData(
       if (!navigator.onLine) throw new Error('Offline');
       const res = await api.createProject({ projectData, copyFromActive, activateNow });
       if (activateNow) {
+        setApiProjectId(res.project.id);
         setActiveProjectId(res.project.id);
       }
       await loadData();
@@ -390,6 +396,7 @@ export function useVisionTripData(
     setProjects(remaining);
     await offlineStorage.set(offlineStorage.KEYS.PROJECTS, remaining);
     if (activeProjectId === id && fallbackId) {
+      setApiProjectId(fallbackId);
       setActiveProjectId(fallbackId);
       await offlineStorage.set(offlineStorage.KEYS.ACTIVE_PROJECT_ID, fallbackId);
     }
@@ -397,6 +404,7 @@ export function useVisionTripData(
     try {
       if (!navigator.onLine) throw new Error('Offline');
       const res = await api.deleteProject(id);
+      setApiProjectId(res.newActiveId);
       setActiveProjectId(res.newActiveId);
       await loadData();
     } catch (err) {

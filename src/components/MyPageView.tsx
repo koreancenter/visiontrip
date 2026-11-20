@@ -31,6 +31,7 @@ import { ViewHeader } from './ViewHeader';
 import { EditorialCategoryBadge } from './EditorialCategoryBadge';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
+import { isUserSuperAdmin } from '../utils/permissions';
 
 interface MyPageViewProps {
   currentUser: UserAccount;
@@ -45,6 +46,7 @@ interface MyPageViewProps {
   onLogout: () => void;
   onRefresh: () => Promise<void>;
   onOpenPermissionsManage?: () => void;
+  onOpenSuperAdminConsole?: () => void;
 }
 
 export function MyPageView({
@@ -60,6 +62,7 @@ export function MyPageView({
   onLogout,
   onRefresh,
   onOpenPermissionsManage,
+  onOpenSuperAdminConsole,
 }: MyPageViewProps) {
   const { mask } = useSecurityCamouflage();
   const [isEditing, setIsEditing] = useState(false);
@@ -170,13 +173,13 @@ export function MyPageView({
         }
         actions={
           <div className="flex items-center gap-1.5">
-            {currentUser.isSuperAdmin && onOpenPermissionsManage && (
+            {isUserSuperAdmin(currentUser) && (onOpenSuperAdminConsole || onOpenPermissionsManage) && (
               <button
                 type="button"
-                onClick={onOpenPermissionsManage}
+                onClick={onOpenSuperAdminConsole || onOpenPermissionsManage}
                 className="p-2.5 text-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
-                title="팀원 권한 부여 관리"
-                aria-label="팀원 권한 부여 관리"
+                title={onOpenSuperAdminConsole ? '최고 관리자 통합 콘솔 열기' : '팀원 권한 부여 관리'}
+                aria-label={onOpenSuperAdminConsole ? '최고 관리자 통합 콘솔 열기' : '팀원 권한 부여 관리'}
               >
                 <ShieldCheck className="w-4 h-4" />
               </button>

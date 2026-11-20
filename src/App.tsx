@@ -27,6 +27,26 @@ import { PermissionsManageModal } from './components/PermissionsManageModal';
 import { IntroScreen } from './components/IntroScreen';
 import { IntroPageId } from './components/SejongFooter';
 import { SejongLayout } from './components/SejongLayout';
+import { SuperAdminView } from './components/SuperAdminView';
+import {
+  resolveEffectiveProjectAccess,
+  SHORT_ROLE_LABELS,
+} from './utils/permissions';
+import { UserPermissions } from './types';
+
+const TAB_PERMISSION_REQUIREMENTS: Partial<
+  Record<MainTabType, { key: keyof UserPermissions; label: string }>
+> = {
+  schedule: { key: 'canManageSchedules', label: '사역 일정' },
+  documents: { key: 'canManageDocuments', label: '선교 문서·안전' },
+  attendees: { key: 'canManageMembers', label: '선교 팀원' },
+  accommodations: { key: 'canManageAccommodations', label: '숙소·선교관' },
+  vehicles: { key: 'canManageVehicles', label: '이동·수송 차량' },
+  venues: { key: 'canManageVenues', label: '선교지·사역지' },
+  vendors: { key: 'canManageVendors', label: '동역자·협력선교사' },
+  tasks: { key: 'canManageTasks', label: '준비 과제·물품' },
+  budget: { key: 'canManageFinances', label: '선교 재정' },
+};
 
 export default function App() {
   const { mask } = useSecurityCamouflage();
@@ -57,6 +77,12 @@ export default function App() {
   // Mission Trip Data & Optimistic Sync Hook
   const data = useVisionTripData(handleUserHydrated, auth.isMobileScreen);
 
+  // Project-scoped effective RBAC resolution for current user + active project
+  const effectiveAccess = useMemo(
+    () => resolveEffectiveProjectAccess(auth.currentUser, data.activeProjectId),
+    [auth.currentUser, data.activeProjectId]
+  );
+
   const handleTabChange = (targetTab: MainTabType) => {
     if (targetTab === currentTab) return;
     if (isDirty) {
@@ -67,13 +93,13 @@ export default function App() {
     }
   };
 
-
   const handleTriggerCreateProject = useCallback(() => {
+    if (!effectiveAccess.permissions.canManageProjects) return;
     if (currentTab !== 'dashboard') {
       setCurrentTab('dashboard');
     }
     setTriggerCreateProject(true);
-  }, [currentTab]);
+  }, [currentTab, effectiveAccess.permissions.canManageProjects]);
 
   const [showIntro, setShowIntro] = useState<boolean>(false);
   const [introPage, setIntroPage] = useState<IntroPageId>('overview');
@@ -206,6 +232,8 @@ export default function App() {
         isRefreshingData={data.loading}
         onTriggerCreateProject={handleTriggerCreateProject}
         onOpenIntro={handleOpenIntro}
+        effectiveAccess={effectiveAccess}
+        onOpenSuperAdminConsole={() => handleTabChange('permissions')}
         searchableData={{
           events: data.events || [],
           attendees: data.attendees || [],
@@ -249,6 +277,8 @@ export default function App() {
               ? '준비 과제·물품'
               : pendingTab === 'budget'
               ? mask('선교 재정')
+              : pendingTab === 'permissions'
+              ? '최고 관리자 콘솔'
               : '선택한 메뉴'
           }
           onStay={() => setPendingTab(null)}
@@ -276,7 +306,9 @@ export default function App() {
           projects={data.projects || []}
           activeProjectId={data.activeProjectId}
           onActivateProject={data.handleActivateProject}
+          canManageProjects={effectiveAccess.permissions.canManageProjects}
           onOpenCreateProject={() => {
+            if (!effectiveAccess.permissions.canManageProjects) return;
             auth.setIsProjectSelectorOpen(false);
             setCurrentTab('dashboard');
             setTriggerCreateProject(true);
@@ -314,8 +346,13 @@ export default function App() {
           isOpen={auth.isPermissionsModalOpen}
           onClose={() => auth.setIsPermissionsModalOpen(false)}
           users={auth.allUsers || []}
+          projects={data.projects || []}
           onUpdatePermissions={auth.handleUpdatePermissions}
           onResetPin={auth.handleResetPin}
+          onOpenFullConsole={() => {
+            auth.setIsPermissionsModalOpen(false);
+            handleTabChange('permissions');
+          }}
         />
       </>
     );
@@ -337,6 +374,31 @@ export default function App() {
           </div>
         ) : (
           <>
+            {(() => {
+              const req = TAB_PERMISSION_REQUIREMENTS[currentTab];
+              if (!req || effectiveAccess.isSuperAdmin) return null;
+              if (effectiveAccess.permissions[req.key]) return null;
+              return (
+                <div className="mb-6 px-4 py-3 bg-[#F8F9FA] border border-[#111111] flex flex-wrap items-center justify-between gap-3 text-[13.5px]">
+                  <span className="text-[#111111] font-medium">
+                    <strong>열람 전용 ({SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]})</strong> ·{' '}
+                    {effectiveAccess.isAuthenticated
+                      ? `현재 프로젝트에서 '${mask(req.label)}' 등록·수정 권한이 없습니다. (담당 프로젝트 관리자 또는 최고 관리자 권한 필요)`
+                      : '게스트 열람 모드입니다. 내용을 수정하려면 담당 관리자 계정으로 로그인해 주세요.'}
+                  </span>
+                  {!effectiveAccess.isAuthenticated && (
+                    <button
+                      type="button"
+                      onClick={() => auth.setIsLoginModalOpen(true)}
+                      className="px-3.5 py-1.5 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[12.5px] font-bold text-[#111111] transition cursor-pointer whitespace-nowrap"
+                    >
+                      관리자 로그인
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
+
             {currentTab === 'landing' && (
               <SejongLandingView
                 allProjectsCalendar={data.allProjectsCalendar || []}
@@ -347,6 +409,7 @@ export default function App() {
                 onNavigateTab={handleTabChange}
                 onTriggerCreateProject={handleTriggerCreateProject}
                 onOpenIntro={handleOpenIntro}
+                canManageProjects={effectiveAccess.permissions.canManageProjects}
               />
             )}
 
@@ -374,6 +437,7 @@ export default function App() {
                 isRefreshing={data.loading}
                 triggerCreateModal={triggerCreateProject}
                 onResetTriggerCreate={() => setTriggerCreateProject(false)}
+                effectiveAccess={effectiveAccess}
               />
             )}
 
@@ -391,6 +455,29 @@ export default function App() {
                 onLogout={auth.handleLogout}
                 onRefresh={data.loadData}
                 onOpenPermissionsManage={() => auth.setIsPermissionsModalOpen(true)}
+                onOpenSuperAdminConsole={() => handleTabChange('permissions')}
+              />
+            )}
+
+            {currentTab === 'permissions' && (
+              <SuperAdminView
+                currentUser={auth.currentUser}
+                users={auth.allUsers || []}
+                projects={data.projects || []}
+                activeProjectId={data.activeProjectId}
+                onActivateProject={data.handleActivateProject}
+                onNavigateTab={handleTabChange}
+                onTriggerCreateProject={handleTriggerCreateProject}
+                onDuplicateProject={data.handleDuplicateProject}
+                onDeleteProject={data.handleDeleteProject}
+                onUpdatePermissions={auth.handleUpdatePermissions}
+                onResetPin={auth.handleResetPin}
+                onFastSwitch={auth.handleFastSwitch}
+                onOpenSuperAdminRegister={() => auth.setIsSuperAdminModalOpen(true)}
+                onResetData={data.handleResetData}
+                isResetting={data.isResetting}
+                onRefresh={data.loadData}
+                onOpenLogin={() => auth.setIsLoginModalOpen(true)}
               />
             )}
 

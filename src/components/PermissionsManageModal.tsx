@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { X, Save, Search, Key, ShieldCheck, Check } from 'lucide-react';
-import { UserAccount, UserPermissions, UserRole } from '../types';
+import { useState, useEffect } from 'react';
+import { X, Save, Search, Key, ShieldCheck, Check, ExternalLink } from 'lucide-react';
+import { UserAccount, UserPermissions, UserRole, VisionTripProject } from '../types';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
+import { DEFAULT_ROLE_PERMISSIONS, PERMISSION_DEFINITIONS, isUserSuperAdmin } from '../utils/permissions';
 
 interface PermissionsManageModalProps {
   isOpen: boolean;
@@ -11,23 +12,30 @@ interface PermissionsManageModalProps {
     assignedEventsCount?: number;
     assignedTasksCount?: number;
   })[];
+  projects?: VisionTripProject[];
   onUpdatePermissions: (
     userId: string,
     role: UserRole,
-    permissions?: Partial<UserPermissions>
+    permissions?: Partial<UserPermissions>,
+    projectRoles?: Record<string, UserRole>,
+    managedProjectIds?: string[]
   ) => Promise<void>;
   onResetPin: (userId: string) => Promise<void>;
+  onOpenFullConsole?: () => void;
 }
 
 export function PermissionsManageModal({
   isOpen,
   onClose,
   users = [],
+  projects = [],
   onUpdatePermissions,
   onResetPin,
+  onOpenFullConsole,
 }: PermissionsManageModalProps) {
   const { mask } = useSecurityCamouflage();
   const safeUsers = Array.isArray(users) ? users : [];
+  const safeProjects = Array.isArray(projects) ? projects : [];
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUserId, setSelectedUserId] = useState<string>(safeUsers[0]?.id || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,102 +46,60 @@ export function PermissionsManageModal({
   const selectedUser = safeUsers.find((u) => u?.id === selectedUserId) || safeUsers[0];
   const [role, setRole] = useState<UserRole>(selectedUser?.role || 'TEAM_MEMBER');
   const [permissions, setPermissions] = useState<UserPermissions>(
-    selectedUser?.permissions || {
-      canManageProjects: false,
-      canManageSchedules: false,
-      canManageMembers: false,
-      canManageAccommodations: false,
-      canManageVehicles: false,
-      canManageVenues: false,
-      canManageVendors: false,
-      canManageTasks: false,
-      canManageDocuments: false,
-      canManageFinances: false,
-    }
+    selectedUser?.permissions || { ...DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER }
   );
+  const [projectRoles, setProjectRoles] = useState<Record<string, UserRole>>(
+    selectedUser?.projectRoles || {}
+  );
+
+  useEffect(() => {
+    if (selectedUser) {
+      setRole(selectedUser.role);
+      setPermissions({
+        ...DEFAULT_ROLE_PERMISSIONS[selectedUser.role],
+        ...(selectedUser.permissions || {}),
+      });
+      setProjectRoles({ ...(selectedUser.projectRoles || {}) });
+    }
+  }, [selectedUser]);
 
   const handleSelectUser = (u: UserAccount) => {
     setSelectedUserId(u.id);
     setRole(u.role);
-    setPermissions(u.permissions);
+    setPermissions({
+      ...DEFAULT_ROLE_PERMISSIONS[u.role],
+      ...(u.permissions || {}),
+    });
+    setProjectRoles({ ...(u.projectRoles || {}) });
     setMessage('');
   };
 
   const handleApplyRolePreset = (newRole: UserRole) => {
     setRole(newRole);
-    if (newRole === 'SUPER_ADMIN') {
-      setPermissions({
-        canManageProjects: true,
-        canManageSchedules: true,
-        canManageMembers: true,
-        canManageAccommodations: true,
-        canManageVehicles: true,
-        canManageVenues: true,
-        canManageVendors: true,
-        canManageTasks: true,
-        canManageDocuments: true,
-        canManageFinances: true,
-      });
-    } else if (newRole === 'PROJECT_ADMIN') {
-      setPermissions({
-        canManageProjects: false,
-        canManageSchedules: true,
-        canManageMembers: true,
-        canManageAccommodations: true,
-        canManageVehicles: true,
-        canManageVenues: true,
-        canManageVendors: true,
-        canManageTasks: true,
-        canManageDocuments: true,
-        canManageFinances: false,
-      });
-    } else if (newRole === 'FINANCE_ADMIN') {
-      setPermissions({
-        canManageProjects: false,
-        canManageSchedules: false,
-        canManageMembers: false,
-        canManageAccommodations: false,
-        canManageVehicles: false,
-        canManageVenues: false,
-        canManageVendors: false,
-        canManageTasks: false,
-        canManageDocuments: false,
-        canManageFinances: true,
-      });
-    } else if (newRole === 'LOGISTICS_ADMIN') {
-      setPermissions({
-        canManageProjects: false,
-        canManageSchedules: true,
-        canManageMembers: false,
-        canManageAccommodations: true,
-        canManageVehicles: true,
-        canManageVenues: true,
-        canManageVendors: true,
-        canManageTasks: true,
-        canManageDocuments: true,
-        canManageFinances: false,
-      });
-    } else {
-      setPermissions({
-        canManageProjects: false,
-        canManageSchedules: false,
-        canManageMembers: false,
-        canManageAccommodations: false,
-        canManageVehicles: false,
-        canManageVenues: false,
-        canManageVendors: false,
-        canManageTasks: false,
-        canManageDocuments: false,
-        canManageFinances: false,
-      });
-    }
+    setPermissions({ ...DEFAULT_ROLE_PERMISSIONS[newRole] });
   };
 
   const handleTogglePermission = (key: keyof UserPermissions) => {
+    if (key === 'canManageProjects' && role !== 'SUPER_ADMIN') {
+      setMessage('오류: 프로젝트 총괄 권한은 최고 관리자(SUPER_ADMIN) 역할에서만 허용됩니다.');
+      return;
+    }
     setPermissions((prev) => ({
       ...prev,
       [key]: !prev[key],
     }));
+  };
+
+  const handleProjectRoleChange = (projectId: string, assignedRole: UserRole | 'NONE') => {
+    setProjectRoles((prev) => {
+      const next = { ...prev };
+      if (assignedRole === 'NONE' || assignedRole === 'TEAM_MEMBER') {
+        delete next[projectId];
+      } else {
+        next[projectId] = assignedRole;
+      }
+      return next;
+    });
   };
 
   const handleSave = async () => {
@@ -141,8 +107,14 @@ export function PermissionsManageModal({
     try {
       setIsSubmitting(true);
       setMessage('');
-      await onUpdatePermissions(selectedUser.id, role, permissions);
-      setMessage(`'${selectedUser.name}' 팀원의 권한이 성공적으로 저장되었습니다.`);
+      const managedIds =
+        role === 'SUPER_ADMIN'
+          ? ['*']
+          : Object.entries(projectRoles)
+              .filter(([, r]) => r && r !== 'TEAM_MEMBER')
+              .map(([pid]) => pid);
+      await onUpdatePermissions(selectedUser.id, role, permissions, projectRoles, managedIds);
+      setMessage(`'${selectedUser.name}' 팀원의 권한 및 프로젝트 범위가 저장되었습니다.`);
     } catch (err: any) {
       setMessage(`오류: ${err.message}`);
     } finally {
@@ -184,16 +156,30 @@ export function PermissionsManageModal({
         disableBodyPadding
         preventClose={isSubmitting || isResettingPin}
         icon={<ShieldCheck className="w-4 h-4" />}
-        title="팀원 권한 및 접근 제어 관리"
-        subtitle="팀원별 역할 지정 및 탭별 세부 제어 권한(RBAC) 설정"
+        title="팀원 권한 및 프로젝트별 접근 범위 관리"
+        subtitle="기본 역할 지정, 프로젝트별 관리자(Project Admin) 매핑 및 세부 기능 권한 제어"
         bodyClassName="overflow-hidden"
+        headerActions={
+          onOpenFullConsole ? (
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => {
+                onClose();
+                onOpenFullConsole();
+              }}
+              icon={<ExternalLink className="w-4 h-4" />}
+              label="최고 관리자 전체 콘솔 페이지로 열기"
+              className="w-8 h-8"
+            />
+          ) : undefined
+        }
         footerHint={
           message ? (
             <span className={isErrorMsg ? 'text-red-600 font-semibold' : 'text-zinc-950 font-semibold'}>
               {message}
             </span>
           ) : (
-            '저장 시 팀원이 즉시 변경된 권한으로 동작합니다.'
+            '저장 시 프로젝트별 권한 범위에 따라 즉시 반영됩니다.'
           )
         }
         footerActions={
@@ -279,7 +265,7 @@ export function PermissionsManageModal({
             </div>
           </div>
 
-          {/* Right Column: Permission Editor */}
+          {/* Right Column: Permission & Project Scope Editor */}
           <div
             className="md:col-span-2 p-6 overflow-y-auto min-h-0 space-y-5 bg-white custom-scrollbar"
             style={{ scrollbarGutter: 'stable' }}
@@ -290,7 +276,7 @@ export function PermissionsManageModal({
                   <div className="min-w-0">
                     <h4 className="text-lg font-extrabold text-zinc-950 flex items-center gap-2 flex-wrap">
                       <span>{selectedUser.name}</span>
-                      {selectedUser.isSuperAdmin && (
+                      {isUserSuperAdmin(selectedUser) && (
                         <span className="px-2 py-0.5 text-[11px] font-bold bg-yellow-400 text-zinc-950 border border-zinc-900/15 rounded-md">
                           최고 관리자
                         </span>
@@ -311,20 +297,72 @@ export function PermissionsManageModal({
 
                 <div>
                   <label className="block text-xs font-semibold text-zinc-800 mb-1.5">
-                    {mask('사역 역할 지정 (프리셋)')}
+                    {mask('기본 시스템 역할 지정 (프리셋)')}
                   </label>
                   <select
                     value={role}
                     onChange={(e) => handleApplyRolePreset(e.target.value as UserRole)}
                     className="w-full h-10 px-3.5 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 font-semibold cursor-pointer focus:outline-none focus:border-zinc-900"
                   >
-                    <option value="SUPER_ADMIN">최고 관리자 (모든 권한 허용)</option>
-                    <option value="PROJECT_ADMIN">{mask('사역팀장 / 인솔단장 (일정·팀원·물품·공문 총괄)')}</option>
-                    <option value="FINANCE_ADMIN">{mask('회계 / 재정 담당자 (선교 재정 입출금 전담)')}</option>
-                    <option value="LOGISTICS_ADMIN">{mask('총무 / 물류 담당자 (숙소·차량·사역지·공문)')}</option>
-                    <option value="TEAM_MEMBER">{mask('일반 선교 팀원 (일정 열람 및 마이페이지)')}</option>
+                    <option value="SUPER_ADMIN">최고 관리자 (모든 프로젝트 생성/삭제 및 전역 권한)</option>
+                    <option value="PROJECT_ADMIN">{mask('프로젝트 관리자 / 사역팀장 (배정 프로젝트 총괄)')}</option>
+                    <option value="FINANCE_ADMIN">{mask('회계 / 재정 관리자 (배정 프로젝트 재정 입출금)')}</option>
+                    <option value="LOGISTICS_ADMIN">{mask('총무 / 물류 관리자 (배정 프로젝트 숙소·차량·사역지)')}</option>
+                    <option value="TEAM_MEMBER">{mask('일반 선교 팀원 (열람 및 마이페이지)')}</option>
                   </select>
                 </div>
+
+                {/* Per-Project Scope Assignment */}
+                {safeProjects.length > 0 && (
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-bold text-xs text-zinc-800">프로젝트별 관리 범위</span>
+                      <span className="text-xs text-zinc-500">
+                        {role === 'SUPER_ADMIN'
+                          ? '최고 관리자는 전체 프로젝트 자동 허용'
+                          : '미배정 프로젝트는 열람 전용으로 제한'}
+                      </span>
+                    </div>
+
+                    {role === 'SUPER_ADMIN' ? (
+                      <div className="px-3.5 py-2.5 bg-stone-50 border border-zinc-200 rounded-xl text-xs text-zinc-700 font-medium">
+                        최고 관리자 계정은 모든 비전트립 프로젝트에 대해 전역 제어 권한을 가집니다.
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {safeProjects.map((proj) => {
+                          const assigned = projectRoles[proj.id] || 'NONE';
+                          return (
+                            <div
+                              key={proj.id}
+                              className="px-3.5 py-2.5 border border-zinc-200 rounded-xl bg-stone-50/50 flex items-center justify-between gap-3"
+                            >
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-zinc-950 truncate">{mask(proj.name)}</p>
+                                <p className="text-[11px] text-zinc-500 font-mono">
+                                  {mask(proj.country)} · {proj.startDate}
+                                </p>
+                              </div>
+                              <select
+                                value={assigned}
+                                onChange={(e) =>
+                                  handleProjectRoleChange(proj.id, e.target.value as UserRole | 'NONE')
+                                }
+                                aria-label={`${proj.name} 역할 선택`}
+                                className="h-8 px-2.5 bg-white border border-zinc-300 rounded-lg text-xs font-semibold text-zinc-950 shrink-0 cursor-pointer"
+                              >
+                                <option value="NONE">미배정 (열람전용)</option>
+                                <option value="PROJECT_ADMIN">프로젝트 관리자</option>
+                                <option value="FINANCE_ADMIN">재정 관리자</option>
+                                <option value="LOGISTICS_ADMIN">물류 관리자</option>
+                              </select>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
@@ -333,33 +371,26 @@ export function PermissionsManageModal({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {[
-                      { key: 'canManageProjects', label: mask('비전트립 프로젝트 관리') },
-                      { key: 'canManageSchedules', label: mask('사역 일정 등록 및 편집') },
-                      { key: 'canManageMembers', label: mask('팀원 관리 및 정보 수정') },
-                      { key: 'canManageFinances', label: mask('선교 재정 수입/지출 관리') },
-                      { key: 'canManageAccommodations', label: mask('숙소 및 선교관 배정') },
-                      { key: 'canManageVehicles', label: mask('이동 차량 및 탑승자 관리') },
-                      { key: 'canManageVenues', label: mask('사역지 및 현지교회 관리') },
-                      { key: 'canManageVendors', label: mask('협력 선교사 및 동역자 관리') },
-                      { key: 'canManageTasks', label: mask('준비 과제 및 패킹 물품 관리') },
-                      { key: 'canManageDocuments', label: mask('선교 공문 작성 및 발송') },
-                    ].map((perm) => {
-                      const isChecked = Boolean(permissions[perm.key as keyof UserPermissions]);
+                    {PERMISSION_DEFINITIONS.map((perm) => {
+                      const isChecked = Boolean(permissions[perm.key]);
+                      const isLocked = perm.superAdminOnly && role !== 'SUPER_ADMIN';
                       return (
                         <label
                           key={perm.key}
-                          className={`px-3.5 py-2.5 min-h-[46px] border rounded-xl flex items-center justify-between transition cursor-pointer select-none ${
-                            isChecked
-                              ? 'bg-stone-50 border-zinc-900 text-zinc-950 font-semibold'
-                              : 'bg-white hover:bg-stone-50 border-zinc-200 text-zinc-600'
+                          className={`px-3.5 py-2.5 min-h-[46px] border rounded-xl flex items-center justify-between transition select-none ${
+                            isLocked
+                              ? 'bg-stone-50 border-zinc-200 text-zinc-400 cursor-not-allowed'
+                              : isChecked
+                              ? 'bg-stone-50 border-zinc-900 text-zinc-950 font-semibold cursor-pointer'
+                              : 'bg-white hover:bg-stone-50 border-zinc-200 text-zinc-600 cursor-pointer'
                           }`}
                         >
-                          <span className="text-xs sm:text-sm">{perm.label}</span>
+                          <span className="text-xs sm:text-sm">{mask(perm.label)}</span>
                           <input
                             type="checkbox"
                             checked={isChecked}
-                            onChange={() => handleTogglePermission(perm.key as keyof UserPermissions)}
+                            disabled={isLocked}
+                            onChange={() => handleTogglePermission(perm.key)}
                             className="w-4 h-4 accent-zinc-900"
                           />
                         </label>

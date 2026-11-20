@@ -37,6 +37,7 @@ interface SejongLandingViewProps {
   onNavigateTab: (tab: MainTabType) => void;
   onTriggerCreateProject: () => void;
   onOpenIntro: (page?: IntroPageId) => void;
+  canManageProjects?: boolean;
 }
 
 interface BriefingSlide {
@@ -57,6 +58,7 @@ export function SejongLandingView({
   onNavigateTab,
   onTriggerCreateProject,
   onOpenIntro,
+  canManageProjects = false,
 }: SejongLandingViewProps) {
   const { mask, isCamouflage, toggleCamouflage } = useSecurityCamouflage();
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -307,27 +309,40 @@ export function SejongLandingView({
               <article className="group flex flex-col justify-between bg-[#FFFFFF] hover:bg-[#F8F9FA] transition">
                 <button
                   type="button"
-                  onClick={onTriggerCreateProject}
+                  onClick={canManageProjects ? onTriggerCreateProject : () => onNavigateTab('dashboard')}
                   className="w-full text-left cursor-pointer flex-1 flex flex-col focus-visible:outline-2 focus-visible:outline-[#111111]"
                 >
                   <div className="relative w-full aspect-[4/5] bg-[#18181B] overflow-hidden">
                     {!failedImages['hero-create'] ? (
                       <img
                         src={SHOWCASE_IMAGES.outreach}
-                        alt={mask('신규 비전트립 프로젝트 등록')}
+                        alt={canManageProjects ? mask('신규 비전트립 프로젝트 등록') : mask('활성 프로젝트 대시보드 열기')}
                         referrerPolicy="no-referrer"
                         onError={() => setFailedImages((prev) => ({ ...prev, 'hero-create': true }))}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-b from-[#18181B] to-[#27272A] flex items-center justify-center">
-                        <Plus className="w-10 h-10 text-[#FFE600]" />
+                        {canManageProjects ? (
+                          <Plus className="w-10 h-10 text-[#FFE600]" />
+                        ) : (
+                          <ArrowRight className="w-10 h-10 text-[#FFE600]" />
+                        )}
                       </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-5">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFE600] text-[#111111] border border-[#111111] text-[13px] font-extrabold">
-                        <Plus className="w-4 h-4" />
-                        <span>{mask('새 프로젝트 추가')}</span>
+                        {canManageProjects ? (
+                          <>
+                            <Plus className="w-4 h-4" />
+                            <span>{mask('새 프로젝트 추가')}</span>
+                          </>
+                        ) : (
+                          <>
+                            <ArrowRight className="w-4 h-4" />
+                            <span>{mask('대시보드 열기')}</span>
+                          </>
+                        )}
                       </span>
                     </div>
                   </div>
@@ -335,16 +350,26 @@ export function SejongLandingView({
                   <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                     <div>
                       <p className="text-[13px] font-bold text-[#555555] mb-2">
-                        {mask('신규 사역 기획 · 다중 트립 관리')}
+                        {canManageProjects
+                          ? mask('신규 사역 기획 · 다중 트립 관리')
+                          : mask('통합 운영 현황 · 실시간 대시보드')}
                       </p>
                       <h2 className="text-[18px] font-extrabold tracking-tight text-[#111111] leading-snug break-keep group-hover:underline underline-offset-4">
-                        {mask('새로운 비전트립 프로젝트 개설하기')}
+                        {canManageProjects
+                          ? mask('새로운 비전트립 프로젝트 개설하기')
+                          : mask('활성 사역 프로젝트 운영 센터 보기')}
                       </h2>
                     </div>
 
                     <div className="mt-4 pt-3 border-t border-gray-200 text-[13px] text-[#555555]">
-                      <p className="font-semibold text-[#111111]">통합 캘린더 자동 연동</p>
-                      <p className="truncate">팀원·숙소·일정·예산 템플릿 즉시 생성</p>
+                      <p className="font-semibold text-[#111111]">
+                        {canManageProjects ? '통합 캘린더 자동 연동' : '일정·팀원·재정 통합 브리핑'}
+                      </p>
+                      <p className="truncate">
+                        {canManageProjects
+                          ? '팀원·숙소·일정·예산 템플릿 즉시 생성'
+                          : '프로젝트별 세부 운영 현황을 바로 확인하세요'}
+                      </p>
                     </div>
                   </div>
                 </button>

@@ -47,6 +47,11 @@ import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useSecurityCamouflage, CamouflageText } from '../context/SecurityCamouflageContext';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
 import { IntroPageId } from './SejongFooter';
+import {
+  EffectiveProjectAccess,
+  SHORT_ROLE_LABELS,
+  isUserSuperAdmin,
+} from '../utils/permissions';
 
 interface SearchableData {
   events: ScheduleEvent[];
@@ -92,6 +97,8 @@ interface HeaderProps {
   onTriggerCreateProject?: () => void;
   onOpenIntro?: (page?: IntroPageId) => void;
   searchableData?: SearchableData;
+  effectiveAccess?: EffectiveProjectAccess;
+  onOpenSuperAdminConsole?: () => void;
 }
 
 function getShortenedProjectTitle(name: string): string {
@@ -142,6 +149,8 @@ export function Header({
   onTriggerCreateProject,
   onOpenIntro,
   searchableData,
+  effectiveAccess,
+  onOpenSuperAdminConsole,
 }: HeaderProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const { isCamouflage, toggleCamouflage, mask, terms } = useSecurityCamouflage();
@@ -150,6 +159,16 @@ export function Header({
   const [isSystemMenuOpen, setIsSystemMenuOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
+
+  const isSuperAdmin = isUserSuperAdmin(currentUser);
+  const canManageProjects = effectiveAccess
+    ? effectiveAccess.permissions.canManageProjects
+    : isSuperAdmin;
+  const effectiveRoleLabel = effectiveAccess
+    ? SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]
+    : currentUser
+    ? SHORT_ROLE_LABELS[currentUser.role]
+    : SHORT_ROLE_LABELS.GUEST;
 
   // Global search state
   const [globalSearch, setGlobalSearch] = useState('');
@@ -539,11 +558,12 @@ export function Header({
                           <div className="min-w-0">
                             <p className="font-bold text-[15px] text-[#111111] truncate">{currentUser.name}</p>
                             <p className="text-[13px] text-[#555555] truncate">
-                              {currentUser.role || (currentUser.isSuperAdmin ? '최고 관리자' : '팀원')}
+                              {SHORT_ROLE_LABELS[currentUser.role]}
+                              {activeProject && !isSuperAdmin ? ` · 현 프로젝트: ${effectiveRoleLabel}` : ''}
                             </p>
                           </div>
                         </div>
-                        {currentUser.isSuperAdmin && (
+                        {isSuperAdmin && (
                           <span className="px-2 py-0.5 text-[13px] font-bold bg-[#FFE600] text-[#111111] border border-[#111111]">
                             ADMIN
                           </span>
@@ -567,7 +587,7 @@ export function Header({
                     )
                   )}
 
-                  {onTriggerCreateProject && (
+                  {canManageProjects && onTriggerCreateProject && (
                     <div className="px-2 py-1.5 border-b border-gray-200">
                       <button
                         type="button"
@@ -666,7 +686,22 @@ export function Header({
                         <span className="text-[13px] text-[#555555] font-mono hidden sm:inline">Alt+C</span>
                       </div>
                     </button>
-                    {currentUser?.isSuperAdmin && onOpenPermissionsManage && (
+                    {isSuperAdmin && (
+                      <button
+                        type="button"
+                        id="menu-super-admin-console-btn"
+                        onClick={() => {
+                          if (onOpenSuperAdminConsole) onOpenSuperAdminConsole();
+                          else onTabChange('permissions');
+                          setIsSystemMenuOpen(false);
+                        }}
+                        className="w-full px-3 py-2.5 text-left text-[15px] text-[#111111] hover:bg-[#FFE600] flex items-center gap-2.5 transition cursor-pointer font-bold"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-[#111111]" />
+                        <span>최고 관리자 콘솔</span>
+                      </button>
+                    )}
+                    {isSuperAdmin && onOpenPermissionsManage && (
                       <button
                         type="button"
                         id="menu-permissions-manage-btn"
@@ -677,10 +712,10 @@ export function Header({
                         className="w-full px-3 py-2.5 text-left text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                       >
                         <ShieldCheck className="w-4 h-4 text-[#555555]" />
-                        <span>팀원별 권한 관리</span>
+                        <span>팀원별 권한 빠른 설정</span>
                       </button>
                     )}
-                    {onOpenSuperAdminRegister && (
+                    {isSuperAdmin && onOpenSuperAdminRegister && (
                       <button
                         type="button"
                         id="menu-super-admin-reg-btn"
@@ -694,19 +729,21 @@ export function Header({
                         <span>최고 관리자 등록/설정</span>
                       </button>
                     )}
-                    <button
-                      type="button"
-                      id="menu-reset-data-btn"
-                      onClick={() => {
-                        setIsSystemMenuOpen(false);
-                        onResetData();
-                      }}
-                      disabled={isResetting}
-                      className="w-full px-3 py-2.5 text-left text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer disabled:opacity-30 font-medium"
-                    >
-                      <RotateCcw className={`w-4 h-4 text-[#555555] ${isResetting ? 'animate-spin' : ''}`} />
-                      <span>초기 샘플 데이터 복원</span>
-                    </button>
+                    {isSuperAdmin && (
+                      <button
+                        type="button"
+                        id="menu-reset-data-btn"
+                        onClick={() => {
+                          setIsSystemMenuOpen(false);
+                          onResetData();
+                        }}
+                        disabled={isResetting}
+                        className="w-full px-3 py-2.5 text-left text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer disabled:opacity-30 font-medium"
+                      >
+                        <RotateCcw className={`w-4 h-4 text-[#555555] ${isResetting ? 'animate-spin' : ''}`} />
+                        <span>초기 샘플 데이터 복원</span>
+                      </button>
+                    )}
                   </div>
 
                   {(onOpenLogin || onLogout) && (
@@ -964,7 +1001,11 @@ export function Header({
                       {currentUser?.name || terms.brandName}
                     </p>
                     <p className="text-[13px] text-[#555555] truncate">
-                      {currentUser?.role || (currentUser?.isSuperAdmin ? '최고 관리자' : '게스트 모드')}
+                      {currentUser
+                        ? activeProject && !isSuperAdmin
+                          ? `${SHORT_ROLE_LABELS[currentUser.role]} · 현 프로젝트: ${effectiveRoleLabel}`
+                          : SHORT_ROLE_LABELS[currentUser.role]
+                        : '게스트 모드 (열람전용)'}
                     </p>
                   </div>
                 </div>
@@ -1002,21 +1043,23 @@ export function Header({
                 </div>
               )}
 
-              <div className="p-4 border-b border-[#E2E8F0] bg-[#FFFFFF] flex items-center justify-between">
-                <span className="text-[15px] text-[#111111] font-bold">{mask('새 비전트립 프로젝트')}</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileDrawerOpen(false);
-                    onTriggerCreateProject?.();
-                  }}
-                  className="w-9 h-9 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
-                  title="새로 만들기"
-                  aria-label="새로 만들기"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              </div>
+              {canManageProjects && onTriggerCreateProject && (
+                <div className="p-4 border-b border-[#E2E8F0] bg-[#FFFFFF] flex items-center justify-between">
+                  <span className="text-[15px] text-[#111111] font-bold">{mask('새 비전트립 프로젝트')}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMobileDrawerOpen(false);
+                      onTriggerCreateProject();
+                    }}
+                    className="w-9 h-9 text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
+                    title="새로 만들기"
+                    aria-label="새로 만들기"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
 
               <div className="p-4 border-b border-[#E2E8F0]">
                 <div className="px-1 mb-2.5 text-[13px] font-bold text-[#555555] uppercase tracking-wider">
@@ -1137,7 +1180,22 @@ export function Header({
                     </button>
                   )}
 
-                  {currentUser?.isSuperAdmin && onOpenPermissionsManage && (
+                  {isSuperAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileDrawerOpen(false);
+                        if (onOpenSuperAdminConsole) onOpenSuperAdminConsole();
+                        else onTabChange('permissions');
+                      }}
+                      className="w-full px-3.5 py-2.5 text-[15px] text-[#111111] hover:bg-[#FFE600] flex items-center gap-2.5 transition cursor-pointer font-bold"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-[#111111]" />
+                      <span>최고 관리자 콘솔</span>
+                    </button>
+                  )}
+
+                  {isSuperAdmin && onOpenPermissionsManage && (
                     <button
                       type="button"
                       onClick={() => {
@@ -1147,11 +1205,11 @@ export function Header({
                       className="w-full px-3.5 py-2.5 text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                     >
                       <ShieldCheck className="w-4 h-4 text-[#555555]" />
-                      <span>팀원별 권한 관리</span>
+                      <span>팀원별 권한 빠른 설정</span>
                     </button>
                   )}
 
-                  {onOpenSuperAdminRegister && (
+                  {isSuperAdmin && onOpenSuperAdminRegister && (
                     <button
                       type="button"
                       onClick={() => {
@@ -1165,18 +1223,20 @@ export function Header({
                     </button>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      onResetData();
-                    }}
-                    disabled={isResetting}
-                    className="w-full px-3.5 py-2.5 text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer disabled:opacity-30 font-medium"
-                  >
-                    <RotateCcw className={`w-4 h-4 text-[#555555] ${isResetting ? 'animate-spin' : ''}`} />
-                    <span>초기 샘플 데이터 복원</span>
-                  </button>
+                  {isSuperAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileDrawerOpen(false);
+                        onResetData();
+                      }}
+                      disabled={isResetting}
+                      className="w-full px-3.5 py-2.5 text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer disabled:opacity-30 font-medium"
+                    >
+                      <RotateCcw className={`w-4 h-4 text-[#555555] ${isResetting ? 'animate-spin' : ''}`} />
+                      <span>초기 샘플 데이터 복원</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

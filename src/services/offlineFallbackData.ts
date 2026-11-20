@@ -11,7 +11,7 @@ import {
   initialBudget,
   initialMultiProjectEvents,
 } from '../../server/data/seed';
-import { MultiProjectCalendarEntry, UserAccount } from '../types';
+import { MultiProjectCalendarEntry, UserAccount, UserRole } from '../types';
 
 /**
  * Canonical Single-Source-of-Truth Re-Exports
@@ -36,6 +36,8 @@ export const fallbackCurrentUser: UserAccount = {
   organization: '비전교회 청년선교위원회',
   phone: '010-3812-4921',
   isSuperAdmin: true,
+  managedProjectIds: ['*'],
+  projectRoles: {},
   attendeeId: 'att-1',
   permissions: {
     canManageProjects: true,
@@ -62,10 +64,14 @@ export const fallbackUsers: UserAccount[] = [
     organization: '비전교회 선교국',
     phone: '010-9012-7744',
     isSuperAdmin: false,
+    managedProjectIds: ['project-bali-2026'],
+    projectRoles: {
+      'project-bali-2026': 'LOGISTICS_ADMIN',
+    },
     attendeeId: 'att-2',
     permissions: {
       canManageProjects: false,
-      canManageSchedules: false,
+      canManageSchedules: true,
       canManageMembers: false,
       canManageFinances: false,
       canManageAccommodations: true,
@@ -85,6 +91,10 @@ export const fallbackUsers: UserAccount[] = [
     organization: '비전교회 청년부',
     phone: '010-9123-8821',
     isSuperAdmin: false,
+    managedProjectIds: ['project-bali-2026'],
+    projectRoles: {
+      'project-bali-2026': 'PROJECT_ADMIN',
+    },
     attendeeId: 'att-3',
     permissions: {
       canManageProjects: false,
@@ -108,6 +118,10 @@ export const fallbackUsers: UserAccount[] = [
     organization: '비전교회 청년부',
     phone: '010-4490-8812',
     isSuperAdmin: false,
+    managedProjectIds: ['project-bali-2026'],
+    projectRoles: {
+      'project-bali-2026': 'FINANCE_ADMIN',
+    },
     attendeeId: 'att-4',
     permissions: {
       canManageProjects: false,
@@ -131,6 +145,8 @@ export const fallbackUsers: UserAccount[] = [
     organization: att.organization,
     phone: att.phone,
     isSuperAdmin: false,
+    managedProjectIds: [] as string[],
+    projectRoles: {} as Record<string, UserRole>,
     attendeeId: att.id,
     permissions: {
       canManageProjects: false,
