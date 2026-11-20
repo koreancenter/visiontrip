@@ -39,6 +39,7 @@ import { formatDateStr } from '../../utils/format';
 import { EditorialCategoryBadge } from '../EditorialCategoryBadge';
 import { useSecurityCamouflage } from '../../context/SecurityCamouflageContext';
 import { BaseModal, ModalIconActionButton } from '../BaseModal';
+import { SejongFooter, IntroPageId } from '../SejongFooter';
 
 interface MobileConciergeViewProps {
   currentUser: UserAccount | null;
@@ -60,7 +61,7 @@ interface MobileConciergeViewProps {
   isSyncing: boolean;
   pendingSyncCount: number;
   onManualSync: () => void;
-  onOpenIntro?: () => void;
+  onOpenIntro?: (page?: IntroPageId) => void;
 }
 
 type MobileTab = 'today' | 'logistics' | 'tasks' | 'emergency';
@@ -252,7 +253,7 @@ export function MobileConciergeView({
             {onOpenIntro && (
               <button
                 type="button"
-                onClick={onOpenIntro}
+                onClick={() => onOpenIntro('overview')}
                 className="w-8 h-8 rounded-md bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#CBD5E1] text-[#111111] transition flex items-center justify-center cursor-pointer"
                 title={mask('비전트립 ViTA 소개 및 이용 안내')}
                 aria-label={mask('비전트립 ViTA 소개 및 이용 안내')}
@@ -953,6 +954,12 @@ export function MobileConciergeView({
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {onOpenIntro && (
+          <div className="mt-8 -mx-4 pb-10">
+            <SejongFooter onNavigatePage={(page) => onOpenIntro(page)} />
           </div>
         )}
       </main>

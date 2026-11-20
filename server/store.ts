@@ -25,6 +25,7 @@ import {
   initialDocuments,
   initialBudget,
   initialProjects,
+  initialMultiProjectEvents,
 } from './data/seed';
 
 export const DEFAULT_PERMISSIONS: Record<UserRole, UserPermissions> = {
@@ -230,6 +231,14 @@ class EventOpsStore {
         tasks: JSON.parse(JSON.stringify(initialTasks)),
         documents: JSON.parse(JSON.stringify(initialDocuments)),
         budget: JSON.parse(JSON.stringify(initialBudget)),
+      },
+      'project-chiangmai-2026': {
+        ...createEmptyDataset(),
+        events: JSON.parse(JSON.stringify(initialMultiProjectEvents['project-chiangmai-2026'] || [])),
+      },
+      'project-cambodia-2027': {
+        ...createEmptyDataset(),
+        events: JSON.parse(JSON.stringify(initialMultiProjectEvents['project-cambodia-2027'] || [])),
       },
     };
   }

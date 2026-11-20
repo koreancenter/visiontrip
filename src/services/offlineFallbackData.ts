@@ -9,8 +9,9 @@ import {
   initialTasks,
   initialDocuments,
   initialBudget,
+  initialMultiProjectEvents,
 } from '../../server/data/seed';
-import { UserAccount } from '../types';
+import { MultiProjectCalendarEntry, UserAccount } from '../types';
 
 /**
  * Canonical Single-Source-of-Truth Re-Exports
@@ -173,3 +174,39 @@ export const fallbackSummary = {
     initialBudget.reduce((sum, b) => sum + (b.expense || 0), 0),
   totalBudgetEntries: initialBudget.length,
 };
+
+export const fallbackMultiProjectCalendar: MultiProjectCalendarEntry[] = initialProjects.map((project) => {
+  const projectEvents = initialMultiProjectEvents[project.id] || [];
+  return {
+    project: {
+      ...project,
+      isActive: project.id === 'project-bali-2026',
+      stats: {
+        totalEvents: projectEvents.length,
+        totalAttendees: project.id === 'project-bali-2026' ? initialAttendees.length : 0,
+        confirmedAttendees:
+          project.id === 'project-bali-2026'
+            ? initialAttendees.filter((a) => a.status === '참여확정' || a.status === '현지합류').length
+            : 0,
+        totalTasks: project.id === 'project-bali-2026' ? initialTasks.length : 0,
+        completedTasks:
+          project.id === 'project-bali-2026' ? initialTasks.filter((t) => t.status === '완료').length : 0,
+        totalBudgetIncome:
+          project.id === 'project-bali-2026'
+            ? initialBudget.reduce((sum, b) => sum + (b.income || 0), 0)
+            : 0,
+        totalBudgetExpense:
+          project.id === 'project-bali-2026'
+            ? initialBudget.reduce((sum, b) => sum + (b.expense || 0), 0)
+            : 0,
+        currentBudgetBalance:
+          project.id === 'project-bali-2026'
+            ? initialBudget.reduce((sum, b) => sum + (b.income || 0), 0) -
+              initialBudget.reduce((sum, b) => sum + (b.expense || 0), 0)
+            : 0,
+      },
+    },
+    events: projectEvents,
+  };
+});
+

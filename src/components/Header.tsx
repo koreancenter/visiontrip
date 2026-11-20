@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import {
+  Home,
   LayoutDashboard,
   Calendar,
   Users,
@@ -45,6 +46,7 @@ import { ProjectWithStats } from '../services/api';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useSecurityCamouflage, CamouflageText } from '../context/SecurityCamouflageContext';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
+import { IntroPageId } from './SejongFooter';
 
 interface SearchableData {
   events: ScheduleEvent[];
@@ -88,7 +90,7 @@ interface HeaderProps {
   onRefreshData?: () => Promise<void> | void;
   isRefreshingData?: boolean;
   onTriggerCreateProject?: () => void;
-  onOpenIntro?: () => void;
+  onOpenIntro?: (page?: IntroPageId) => void;
   searchableData?: SearchableData;
 }
 
@@ -101,6 +103,7 @@ function getShortenedProjectTitle(name: string): string {
 
 // Group 1: Core Ministry Tabs
 const CORE_TABS: { id: MainTabType; label: string; icon: typeof Calendar }[] = [
+  { id: 'landing', label: '홈', icon: Home },
   { id: 'dashboard', label: '대시보드', icon: LayoutDashboard },
   { id: 'schedule', label: '사역 일정', icon: Calendar },
   { id: 'attendees', label: '선교 팀원', icon: Users },
@@ -593,7 +596,7 @@ export function Header({
                         type="button"
                         id="menu-open-intro-btn"
                         onClick={() => {
-                          onOpenIntro();
+                          onOpenIntro('overview');
                           setIsSystemMenuOpen(false);
                         }}
                         className="w-full px-3 py-2.5 text-left text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
@@ -763,10 +766,10 @@ export function Header({
           {/* Brand Wordmark */}
           <button
             type="button"
-            onClick={() => onTabChange('dashboard')}
+            onClick={() => onTabChange('landing')}
             className="flex items-center gap-3 text-left group cursor-pointer focus:outline-hidden shrink-0"
-            title={`${terms.brandName} 대시보드로 이동`}
-            aria-label={`${terms.brandName} 대시보드로 이동`}
+            title={`${terms.brandName} 메인 홈으로 이동`}
+            aria-label={`${terms.brandName} 메인 홈으로 이동`}
           >
             <div className="w-10 h-10 bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-extrabold text-[16px] tracking-tight group-hover:bg-[#FFE600] group-hover:text-[#111111] border border-[#111111] transition">
               V
@@ -785,9 +788,9 @@ export function Header({
             </div>
           </button>
 
-          {/* Main Semantic Navigation (Desktop >= lg, spacious 16px bold items with gap-8) */}
+          {/* Main Semantic Navigation (Desktop >= lg, single-line bold items) */}
           <nav
-            className="hidden lg:flex items-center gap-4 xl:gap-8 overflow-visible"
+            className="hidden lg:flex items-center gap-2 xl:gap-5 overflow-visible"
             aria-label={mask('메인 사역 탭')}
           >
             {CORE_TABS.map((tab) => {
@@ -798,7 +801,7 @@ export function Header({
                   id={`tab-button-${tab.id}`}
                   type="button"
                   onClick={() => onTabChange(tab.id)}
-                  className={`py-2 px-3 text-[16px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`py-2 px-2.5 text-[15px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'bg-[#111111] text-[#FFFFFF]'
                       : 'text-[#111111] hover:text-[#555555] hover:bg-[#F8F9FA]'
@@ -814,7 +817,7 @@ export function Header({
               <button
                 type="button"
                 onClick={() => setIsLogisticsOpen((prev) => !prev)}
-                className={`py-2 px-3 text-[16px] font-bold transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                className={`py-2 px-2.5 text-[15px] font-bold transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                   isLogisticsActive
                     ? 'bg-[#5BC2E7] text-[#111111]'
                     : 'text-[#111111] hover:text-[#555555] hover:bg-[#F8F9FA]'

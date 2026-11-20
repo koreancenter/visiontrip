@@ -12,6 +12,7 @@ import {
   UserAccount,
   UserPermissions,
   UserRole,
+  MultiProjectCalendarEntry,
 } from '../types';
 import { offlineStorage } from './offlineStorage';
 import {
@@ -28,6 +29,7 @@ import {
   fallbackBudget,
   fallbackDocuments,
   fallbackSummary,
+  fallbackMultiProjectCalendar,
 } from './offlineFallbackData';
 
 export interface ProjectWithStats extends VisionTripProject {
@@ -646,6 +648,37 @@ export const api = {
           ? cached.projects
           : fallbackProjectsWithStats.projects;
       return { activeProjectId: activeId, projects: projsList };
+    }
+  },
+
+  async getAllProjectsCalendar(): Promise<{ activeProjectId: string; projects: MultiProjectCalendarEntry[] }> {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      const cached = await offlineStorage.get<MultiProjectCalendarEntry[]>(offlineStorage.KEYS.ALL_PROJECTS_CALENDAR);
+      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-bali-2026';
+      return {
+        activeProjectId: activeId,
+        projects: Array.isArray(cached) && cached.length > 0 ? cached : fallbackMultiProjectCalendar,
+      };
+    }
+
+    try {
+      const res = await authFetch('/api/projects/calendar');
+      if (!res.ok) throw new Error('Failed to fetch all projects calendar');
+      const data = await res.json();
+      const entries: MultiProjectCalendarEntry[] = Array.isArray(data?.projects)
+        ? data.projects
+        : fallbackMultiProjectCalendar;
+      const activeId = data?.activeProjectId || 'project-bali-2026';
+      offlineStorage.set(offlineStorage.KEYS.ALL_PROJECTS_CALENDAR, entries).catch(() => null);
+      return { activeProjectId: activeId, projects: entries };
+    } catch (err) {
+      console.warn('[API Offline Fallback] Using local storage for /api/projects/calendar:', err);
+      const cached = await offlineStorage.get<MultiProjectCalendarEntry[]>(offlineStorage.KEYS.ALL_PROJECTS_CALENDAR);
+      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-bali-2026';
+      return {
+        activeProjectId: activeId,
+        projects: Array.isArray(cached) && cached.length > 0 ? cached : fallbackMultiProjectCalendar,
+      };
     }
   },
 

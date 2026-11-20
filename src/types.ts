@@ -204,4 +204,21 @@ export interface UserAccount {
   createdAt: string;
 }
 
-export type MainTabType = 'dashboard' | 'schedule' | 'documents' | 'attendees' | 'accommodations' | 'vehicles' | 'venues' | 'vendors' | 'tasks' | 'budget' | 'mypage' | 'permissions';
+export interface MultiProjectCalendarEntry {
+  project: VisionTripProject & {
+    isActive?: boolean;
+    stats?: {
+      totalEvents: number;
+      totalAttendees: number;
+      confirmedAttendees: number;
+      totalTasks: number;
+      completedTasks: number;
+      totalBudgetIncome: number;
+      totalBudgetExpense: number;
+      currentBudgetBalance: number;
+    };
+  };
+  events: ScheduleEvent[];
+}
+
+export type MainTabType = 'landing' | 'dashboard' | 'schedule' | 'documents' | 'attendees' | 'accommodations' | 'vehicles' | 'venues' | 'vendors' | 'tasks' | 'budget' | 'mypage' | 'permissions';

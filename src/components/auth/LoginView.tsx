@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { UserAccount } from '../../types';
 import { useSecurityCamouflage } from '../../context/SecurityCamouflageContext';
+import { IntroPageId } from '../SejongFooter';
+import { SejongLayout } from '../SejongLayout';
 
 interface LoginViewProps {
   onLogin: (identifier: string, password?: string) => Promise<void>;
@@ -20,7 +22,7 @@ interface LoginViewProps {
   onContinueAsGuest: () => void;
   users: UserAccount[];
   isOnline: boolean;
-  onOpenIntro?: () => void;
+  onOpenIntro?: (page?: IntroPageId) => void;
 }
 
 export function LoginView({
@@ -91,10 +93,9 @@ export function LoginView({
     );
   }, [users, searchQuery]);
 
-  return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#111111] flex flex-col justify-between p-4 sm:p-8 md:p-10 font-sans antialiased selection:bg-[#5BC2E7] selection:text-[#111111]">
-      {/* Top Bar */}
-      <header className="flex items-center justify-between w-full max-w-4xl mx-auto pb-4 border-b-2 border-[#111111]">
+  const loginHeader = (
+    <header className="w-full px-4 sm:px-8 md:px-10 pt-4 sm:pt-8">
+      <div className="flex items-center justify-between w-full max-w-4xl mx-auto pb-4 border-b-2 border-[#111111]">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-extrabold text-sm tracking-tight">
             V
@@ -120,7 +121,7 @@ export function LoginView({
           {onOpenIntro && (
             <button
               type="button"
-              onClick={onOpenIntro}
+              onClick={() => onOpenIntro('overview')}
               className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#5BC2E7] border border-[#111111] text-[#111111] transition flex items-center justify-center cursor-pointer"
               title={mask('비전트립 ViTA 소개 및 이용 안내')}
               aria-label={mask('비전트립 ViTA 소개 및 이용 안내')}
@@ -149,10 +150,16 @@ export function LoginView({
             <UserPlus className="w-4 h-4" />
           </button>
         </div>
-      </header>
+      </div>
+    </header>
+  );
 
-      {/* Main Login Container */}
-      <main className="w-full max-w-md mx-auto my-auto py-8">
+  return (
+    <SejongLayout
+      contentWidth="narrow"
+      header={loginHeader}
+      onNavigateFooterPage={(page) => onOpenIntro?.(page)}
+    >
         <div className="text-center mb-8 space-y-3 py-4">
           <div className="inline-flex items-center justify-center w-12 h-12 bg-[#111111] text-[#FFFFFF] mb-2">
             <span className="font-extrabold text-xl">V</span>
@@ -351,13 +358,6 @@ export function LoginView({
             </button>
           </div>
         </div>
-      </main>
-
-      <footer className="text-center text-[13px] text-[#555555] max-w-md mx-auto pt-6">
-        <span>{mask('비전트립 사역 관리 센터')}</span>
-        <span aria-hidden="true" className="mx-2">·</span>
-        <span>Native Offline PWA</span>
-      </footer>
-    </div>
+    </SejongLayout>
   );
 }

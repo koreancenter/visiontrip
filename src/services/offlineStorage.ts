@@ -40,6 +40,7 @@ const STORAGE_KEYS = {
   TASKS: 'vt_tasks',
   BUDGET: 'vt_budget',
   SUMMARY: 'vt_summary',
+  ALL_PROJECTS_CALENDAR: 'vt_allProjectsCalendar',
   CURRENT_USER: 'vt_currentUser',
   ALL_USERS: 'vt_allUsers',
   MUTATIONS_QUEUE: 'vt_mutations_queue',

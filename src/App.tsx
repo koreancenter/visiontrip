@@ -5,6 +5,7 @@ import { useVisionTripData } from './hooks/useVisionTripData';
 import { useSecurityCamouflage } from './context/SecurityCamouflageContext';
 
 import { Header } from './components/Header';
+import { SejongLandingView } from './components/SejongLandingView';
 import { ProjectDashboardView } from './components/ProjectDashboardView';
 import { MyPageView } from './components/MyPageView';
 import { ScheduleView } from './components/ScheduleView';
@@ -24,10 +25,12 @@ import { LoginModal } from './components/LoginModal';
 import { SuperAdminRegisterModal } from './components/SuperAdminRegisterModal';
 import { PermissionsManageModal } from './components/PermissionsManageModal';
 import { IntroScreen } from './components/IntroScreen';
+import { IntroPageId } from './components/SejongFooter';
+import { SejongLayout } from './components/SejongLayout';
 
 export default function App() {
   const { mask } = useSecurityCamouflage();
-  const [currentTab, setCurrentTab] = useState<MainTabType>('dashboard');
+  const [currentTab, setCurrentTab] = useState<MainTabType>('landing');
 
   // Top-nav project action state
   const [triggerCreateProject, setTriggerCreateProject] = useState(false);
@@ -72,10 +75,16 @@ export default function App() {
     setTriggerCreateProject(true);
   }, [currentTab]);
 
-  const [showIntro, setShowIntro] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem('vita_intro_dismissed') !== 'true';
-  });
+  const [showIntro, setShowIntro] = useState<boolean>(false);
+  const [introPage, setIntroPage] = useState<IntroPageId>('overview');
+
+  const handleOpenIntro = useCallback((page?: IntroPageId) => {
+    setIntroPage(typeof page === 'string' ? page : 'overview');
+    setShowIntro(true);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
 
   const renderMainView = () => {
     // Dedicated Full-Screen Login Gate (when not logged in and not in guest preview mode)
@@ -89,7 +98,7 @@ export default function App() {
           onContinueAsGuest={() => auth.setIsGuestMode(true)}
           users={auth.allUsers || []}
           isOnline={data.offlineSync.isOnline}
-          onOpenIntro={() => setShowIntro(true)}
+          onOpenIntro={handleOpenIntro}
         />
 
         {/* Super Admin Registration Modal */}
@@ -127,7 +136,7 @@ export default function App() {
             isSyncing={data.offlineSync.isSyncing}
             pendingSyncCount={data.offlineSync.pendingCount}
             onManualSync={data.offlineSync.syncNow}
-            onOpenIntro={() => setShowIntro(true)}
+            onOpenIntro={handleOpenIntro}
           />
 
           {/* Team Member & Admin Login Modal */}
@@ -155,11 +164,9 @@ export default function App() {
       );
     }
 
-    // Desktop Crisp Editorial Light Main Layout
-    return (
-      <div className="min-h-screen bg-[#FFFFFF] text-[#111111] flex flex-col font-sans antialiased selection:bg-[#5BC2E7] selection:text-[#111111]">
-      {/* If viewed on a mobile device / screen with desktop mode active, provide quick 1-tap return banner */}
-      {auth.isMobileScreen && auth.viewModeOverride === 'desktop' && (
+    // Desktop Crisp Editorial Light Main Layout via Unified SejongLayout
+    const mobileReturnBanner =
+      auth.isMobileScreen && auth.viewModeOverride === 'desktop' ? (
         <div className="bg-[#F8F9FA] border-b-2 border-[#111111] px-4 py-2.5 flex items-center justify-between text-[14px] shrink-0 z-50">
           <span className="text-[#111111] font-medium truncate pr-2">
             모바일 화면에서 전체 관리자 모드를 표시 중입니다.
@@ -172,9 +179,9 @@ export default function App() {
             모바일 뷰 복귀
           </button>
         </div>
-      )}
+      ) : null;
 
-      {/* Top Application Header */}
+    const desktopHeader = (
       <Header
         currentTab={currentTab}
         onTabChange={handleTabChange}
@@ -198,7 +205,7 @@ export default function App() {
         onRefreshData={data.loadData}
         isRefreshingData={data.loading}
         onTriggerCreateProject={handleTriggerCreateProject}
-        onOpenIntro={() => setShowIntro(true)}
+        onOpenIntro={handleOpenIntro}
         searchableData={{
           events: data.events || [],
           attendees: data.attendees || [],
@@ -210,9 +217,117 @@ export default function App() {
           vendors: data.vendors || [],
         }}
       />
+    );
 
-      {/* Main Content View by Tab with generous editorial spacing */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    const desktopModals = (
+      <>
+        {/* Global Tab Switching Unsaved Changes Modal */}
+        <UnsavedChangesModal
+          isOpen={Boolean(pendingTab)}
+          targetName={
+            pendingTab === 'landing'
+              ? mask('메인 홈 · 통합 캘린더')
+              : pendingTab === 'dashboard'
+              ? mask('사역 대시보드')
+              : pendingTab === 'mypage'
+              ? '마이페이지'
+              : pendingTab === 'schedule'
+              ? mask('사역 일정')
+              : pendingTab === 'documents'
+              ? mask('선교 문서·안전')
+              : pendingTab === 'attendees'
+              ? mask('선교 팀원')
+              : pendingTab === 'accommodations'
+              ? mask('숙소·선교관')
+              : pendingTab === 'vehicles'
+              ? '이동·수송 차량'
+              : pendingTab === 'venues'
+              ? mask('선교지·사역지')
+              : pendingTab === 'vendors'
+              ? mask('동역자·협력선교사')
+              : pendingTab === 'tasks'
+              ? '준비 과제·물품'
+              : pendingTab === 'budget'
+              ? mask('선교 재정')
+              : '선택한 메뉴'
+          }
+          onStay={() => setPendingTab(null)}
+          onDiscard={() => {
+            setIsDirty(false);
+            saveFnRef.current = null;
+            if (pendingTab) setCurrentTab(pendingTab);
+            setPendingTab(null);
+          }}
+          onSaveAndProceed={async () => {
+            if (saveFnRef.current) {
+              await saveFnRef.current();
+            }
+            setIsDirty(false);
+            saveFnRef.current = null;
+            if (pendingTab) setCurrentTab(pendingTab);
+            setPendingTab(null);
+          }}
+        />
+
+        {/* Global Project Switcher Modal */}
+        <ProjectSelectorModal
+          isOpen={auth.isProjectSelectorOpen}
+          onClose={() => auth.setIsProjectSelectorOpen(false)}
+          projects={data.projects || []}
+          activeProjectId={data.activeProjectId}
+          onActivateProject={data.handleActivateProject}
+          onOpenCreateProject={() => {
+            auth.setIsProjectSelectorOpen(false);
+            setCurrentTab('dashboard');
+            setTriggerCreateProject(true);
+          }}
+          onNavigateToDashboard={() => {
+            auth.setIsProjectSelectorOpen(false);
+            setCurrentTab('dashboard');
+          }}
+        />
+
+        {/* Super Admin Registration Modal */}
+        <SuperAdminRegisterModal
+          isOpen={auth.isSuperAdminModalOpen}
+          onClose={() => auth.setIsSuperAdminModalOpen(false)}
+          onRegister={auth.handleRegisterSuperAdmin}
+          currentSuperAdmin={(auth.allUsers || []).find((u) => u?.isSuperAdmin || u?.role === 'SUPER_ADMIN')}
+        />
+
+        {/* Team Member & Admin Login Modal */}
+        <LoginModal
+          isOpen={auth.isLoginModalOpen}
+          onClose={() => auth.setIsLoginModalOpen(false)}
+          onLogin={auth.handleLogin}
+          onFastSwitch={auth.handleFastSwitch}
+          onOpenSuperAdminRegister={() => {
+            auth.setIsLoginModalOpen(false);
+            auth.setIsSuperAdminModalOpen(true);
+          }}
+          users={auth.allUsers || []}
+          currentUserId={auth.currentUser?.id}
+        />
+
+        {/* Super Admin Permissions Manage Modal */}
+        <PermissionsManageModal
+          isOpen={auth.isPermissionsModalOpen}
+          onClose={() => auth.setIsPermissionsModalOpen(false)}
+          users={auth.allUsers || []}
+          onUpdatePermissions={auth.handleUpdatePermissions}
+          onResetPin={auth.handleResetPin}
+        />
+      </>
+    );
+
+    return (
+      <SejongLayout
+        contentWidth={currentTab === 'landing' ? 'full' : 'wide'}
+        topBanner={mobileReturnBanner}
+        header={desktopHeader}
+        onNavigateFooterPage={handleOpenIntro}
+        modals={desktopModals}
+      >
         {data.loading ? (
           <div className="flex flex-col items-center justify-center py-24 text-[#555555] space-y-4">
             <div className="w-8 h-8 border-2 border-[#111111] border-t-transparent rounded-full animate-spin"></div>
@@ -222,6 +337,19 @@ export default function App() {
           </div>
         ) : (
           <>
+            {currentTab === 'landing' && (
+              <SejongLandingView
+                allProjectsCalendar={data.allProjectsCalendar || []}
+                projects={data.projects || []}
+                activeProject={(data.projects || []).find((p) => p?.id === data.activeProjectId) || null}
+                activeProjectId={data.activeProjectId}
+                onActivateProject={data.handleActivateProject}
+                onNavigateTab={handleTabChange}
+                onTriggerCreateProject={handleTriggerCreateProject}
+                onOpenIntro={handleOpenIntro}
+              />
+            )}
+
             {currentTab === 'dashboard' && (
               <ProjectDashboardView
                 project={(data.projects || []).find((p) => p?.id === data.activeProjectId) || null}
@@ -393,113 +521,21 @@ export default function App() {
             )}
           </>
         )}
-      </main>
-
-      {/* Global Tab Switching Unsaved Changes Modal */}
-      <UnsavedChangesModal
-        isOpen={Boolean(pendingTab)}
-        targetName={
-          pendingTab === 'dashboard'
-            ? mask('사역 대시보드')
-            : pendingTab === 'mypage'
-            ? '마이페이지'
-            : pendingTab === 'schedule'
-            ? mask('사역 일정')
-            : pendingTab === 'documents'
-            ? mask('선교 문서·안전')
-            : pendingTab === 'attendees'
-            ? mask('선교 팀원')
-            : pendingTab === 'accommodations'
-            ? mask('숙소·선교관')
-            : pendingTab === 'vehicles'
-            ? '이동·수송 차량'
-            : pendingTab === 'venues'
-            ? mask('선교지·사역지')
-            : pendingTab === 'vendors'
-            ? mask('동역자·협력선교사')
-            : pendingTab === 'tasks'
-            ? '준비 과제·물품'
-            : pendingTab === 'budget'
-            ? mask('선교 재정')
-            : '선택한 메뉴'
-        }
-        onStay={() => setPendingTab(null)}
-        onDiscard={() => {
-          setIsDirty(false);
-          saveFnRef.current = null;
-          if (pendingTab) setCurrentTab(pendingTab);
-          setPendingTab(null);
-        }}
-        onSaveAndProceed={async () => {
-          if (saveFnRef.current) {
-            await saveFnRef.current();
-          }
-          setIsDirty(false);
-          saveFnRef.current = null;
-          if (pendingTab) setCurrentTab(pendingTab);
-          setPendingTab(null);
-        }}
-      />
-
-      {/* Global Project Switcher Modal */}
-      <ProjectSelectorModal
-        isOpen={auth.isProjectSelectorOpen}
-        onClose={() => auth.setIsProjectSelectorOpen(false)}
-        projects={data.projects || []}
-        activeProjectId={data.activeProjectId}
-        onActivateProject={data.handleActivateProject}
-        onOpenCreateProject={() => {
-          auth.setIsProjectSelectorOpen(false);
-          setCurrentTab('dashboard');
-          setTriggerCreateProject(true);
-        }}
-        onNavigateToDashboard={() => {
-          auth.setIsProjectSelectorOpen(false);
-          setCurrentTab('dashboard');
-        }}
-      />
-
-      {/* Super Admin Registration Modal */}
-      <SuperAdminRegisterModal
-        isOpen={auth.isSuperAdminModalOpen}
-        onClose={() => auth.setIsSuperAdminModalOpen(false)}
-        onRegister={auth.handleRegisterSuperAdmin}
-        currentSuperAdmin={(auth.allUsers || []).find((u) => u?.isSuperAdmin || u?.role === 'SUPER_ADMIN')}
-      />
-
-      {/* Team Member & Admin Login Modal */}
-      <LoginModal
-        isOpen={auth.isLoginModalOpen}
-        onClose={() => auth.setIsLoginModalOpen(false)}
-        onLogin={auth.handleLogin}
-        onFastSwitch={auth.handleFastSwitch}
-        onOpenSuperAdminRegister={() => {
-          auth.setIsLoginModalOpen(false);
-          auth.setIsSuperAdminModalOpen(true);
-        }}
-        users={auth.allUsers || []}
-        currentUserId={auth.currentUser?.id}
-      />
-
-      {/* Super Admin Permissions Manage Modal */}
-      <PermissionsManageModal
-        isOpen={auth.isPermissionsModalOpen}
-        onClose={() => auth.setIsPermissionsModalOpen(false)}
-        users={auth.allUsers || []}
-        onUpdatePermissions={auth.handleUpdatePermissions}
-        onResetPin={auth.handleResetPin}
-      />
-    </div>
+      </SejongLayout>
     );
   };
 
   return (
     <>
-      {renderMainView()}
+      <div className={showIntro ? 'hidden' : 'contents'}>
+        {renderMainView()}
+      </div>
 
-      {/* Onboarding / App Info Modal */}
+      {/* Sejong-Style Full Single-Page Intro / Policy / Open Source Portal */}
       <IntroScreen
         isOpen={showIntro}
+        initialPage={introPage}
+        onPageChange={setIntroPage}
         onStartAsGuest={() => {
           auth.setIsGuestMode(true);
           setShowIntro(false);

@@ -15,13 +15,16 @@ import {
   BudgetItem,
   VisionTripProject,
   UserAccount,
+  MultiProjectCalendarEntry,
 } from '../types';
+import { fallbackMultiProjectCalendar } from '../services/offlineFallbackData';
 
 export function useVisionTripData(
   onUserHydrated?: (user: UserAccount | null, users: any[]) => void,
   isMobileScreen: boolean = false
 ) {
   const [projects, setProjects] = useState<ProjectWithStats[]>([]);
+  const [allProjectsCalendar, setAllProjectsCalendar] = useState<MultiProjectCalendarEntry[]>(fallbackMultiProjectCalendar);
   const [activeProjectId, setActiveProjectId] = useState<string>('project-bali-2026');
   const [events, setEvents] = useState<ScheduleEvent[]>([]);
   const [documents, setDocuments] = useState<OfficialDocument[]>([]);
@@ -46,9 +49,10 @@ export function useVisionTripData(
       if (showLoading) setLoading(true);
       setServerStatus('connecting');
 
-      // TIER 1: Core Essential Datasets (Projects, UserMe, Events, Summary)
-      const [projData, evts, sum, userMe, usersData] = await Promise.all([
+      // TIER 1: Core Essential Datasets (Projects, Multi-Project Calendar, UserMe, Events, Summary)
+      const [projData, calendarData, evts, sum, userMe, usersData] = await Promise.all([
         api.getProjects(),
+        api.getAllProjectsCalendar().catch(() => null),
         api.getEvents(),
         api.getSummary(),
         api.getCurrentUser().catch(() => null),
@@ -67,6 +71,9 @@ export function useVisionTripData(
         'project-bali-2026';
 
       setProjects(projsList);
+      if (calendarData && Array.isArray(calendarData.projects)) {
+        setAllProjectsCalendar(calendarData.projects);
+      }
       setActiveProjectId(activeId);
       setEvents(Array.isArray(evts) ? evts : []);
       setSummary(sum);
@@ -237,6 +244,12 @@ export function useVisionTripData(
           if (cached.summary) setSummary(cached.summary);
           if (onUserHydrated) {
             onUserHydrated(cached.currentUser || null, Array.isArray(cached.allUsers) ? cached.allUsers : []);
+          }
+          const cachedCal = await offlineStorage.get<MultiProjectCalendarEntry[]>(
+            offlineStorage.KEYS.ALL_PROJECTS_CALENDAR
+          );
+          if (mounted && Array.isArray(cachedCal) && cachedCal.length > 0) {
+            setAllProjectsCalendar(cachedCal);
           }
           setLoading(false);
         }
@@ -446,6 +459,7 @@ export function useVisionTripData(
           return next;
         });
         api.getSummary().then(setSummary).catch(console.error);
+        api.getAllProjectsCalendar().then((res) => setAllProjectsCalendar(res.projects)).catch(() => null);
         return updated;
       } catch (err) {
         console.warn('Network unavailable, queued event update to outbox:', err);
@@ -476,6 +490,7 @@ export function useVisionTripData(
           return next;
         });
         api.getSummary().then(setSummary).catch(console.error);
+        api.getAllProjectsCalendar().then((res) => setAllProjectsCalendar(res.projects)).catch(() => null);
         return created;
       } catch (err) {
         console.warn('Network unavailable, queued event creation to outbox:', err);
@@ -501,6 +516,7 @@ export function useVisionTripData(
       if (!navigator.onLine) throw new Error('Offline');
       await api.deleteEvent(id);
       api.getSummary().then(setSummary).catch(console.error);
+      api.getAllProjectsCalendar().then((res) => setAllProjectsCalendar(res.projects)).catch(() => null);
     } catch (err) {
       console.warn('Network unavailable, queued event deletion to outbox:', err);
       await offlineSync.enqueueAction({
@@ -1502,6 +1518,7 @@ export function useVisionTripData(
   return {
     // Datasets
     projects: Array.isArray(projects) ? projects : [],
+    allProjectsCalendar: Array.isArray(allProjectsCalendar) ? allProjectsCalendar : [],
     activeProjectId: activeProjectId || 'project-bali-2026',
     events: Array.isArray(events) ? events : [],
     documents: Array.isArray(documents) ? documents : [],

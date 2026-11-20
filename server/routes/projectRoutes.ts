@@ -42,6 +42,46 @@ router.get('/projects', (_req: Request, res: Response) => {
   });
 });
 
+// GET aggregated calendar view across ALL projects simultaneously
+router.get('/projects/calendar', (_req: Request, res: Response) => {
+  const calendarEntries = store.projects.map((project) => {
+    const dataset = store.getDataset(project.id);
+    const totalEvents = dataset.events.length;
+    const totalAttendees = dataset.attendees.length;
+    const confirmedAttendees = dataset.attendees.filter(
+      (a) => a.status === '참여확정' || a.status === '현지합류'
+    ).length;
+    const totalTasks = dataset.tasks.length;
+    const completedTasks = dataset.tasks.filter((t) => t.status === '완료').length;
+    const totalBudgetIncome = dataset.budget.reduce((sum, b) => sum + (Number(b.income) || 0), 0);
+    const totalBudgetExpense = dataset.budget.reduce((sum, b) => sum + (Number(b.expense) || 0), 0);
+    const currentBudgetBalance = totalBudgetIncome - totalBudgetExpense;
+
+    return {
+      project: {
+        ...project,
+        isActive: project.id === store.activeProjectId,
+        stats: {
+          totalEvents,
+          totalAttendees,
+          confirmedAttendees,
+          totalTasks,
+          completedTasks,
+          totalBudgetIncome,
+          totalBudgetExpense,
+          currentBudgetBalance,
+        },
+      },
+      events: dataset.events,
+    };
+  });
+
+  res.json({
+    activeProjectId: store.activeProjectId,
+    projects: calendarEntries,
+  });
+});
+
 // GET active project
 router.get('/projects/active', (_req: Request, res: Response) => {
   const active = store.getActiveProject();
