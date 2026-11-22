@@ -27,6 +27,8 @@ export interface SejongLayoutProps {
   contentWidth?: SejongContentWidth;
   /** Optional custom footer override; defaults to SejongFooter when `onNavigateFooterPage` is supplied */
   footer?: ReactNode;
+  /** Footer display density preset ('full' on public portal, 'compact' inside workspace/login) */
+  footerVariant?: 'full' | 'compact';
   /** Handler for SejongFooter navigation links */
   onNavigateFooterPage?: (page: IntroPageId) => void;
   /** Currently highlighted page ID in SejongFooter */
@@ -52,6 +54,7 @@ export function SejongLayout({
   children,
   contentWidth = 'wide',
   footer,
+  footerVariant = 'full',
   onNavigateFooterPage,
   activeFooterPage = null,
   modals,
@@ -64,7 +67,13 @@ export function SejongLayout({
     footer !== undefined
       ? footer
       : onNavigateFooterPage
-      ? <SejongFooter onNavigatePage={onNavigateFooterPage} activePage={activeFooterPage} />
+      ? (
+        <SejongFooter
+          onNavigatePage={onNavigateFooterPage}
+          activePage={activeFooterPage}
+          variant={footerVariant}
+        />
+      )
       : null;
 
   return (

@@ -55,6 +55,40 @@ router.post('/auth/register-super-admin', (req: AuthenticatedRequest, res: Respo
   });
 });
 
+// 2B. POST Register Local Account (TEAM_MEMBER or PROJECT_ADMIN)
+router.post('/auth/register-local', (req: AuthenticatedRequest, res: Response) => {
+  const { name, email, password, organization, phone, role } = req.body || {};
+
+  if (!name || !email) {
+    return res.status(400).json({ error: '성명과 이메일은 필수 입력 항목입니다.' });
+  }
+  if (!password || String(password).trim().length < 4) {
+    return res.status(400).json({ error: '비밀번호 또는 PIN은 4자리 이상 입력해 주세요.' });
+  }
+
+  try {
+    const created = store.registerLocalAccount({
+      name: String(name).trim(),
+      email: String(email).trim(),
+      password: String(password).trim(),
+      organization: organization ? String(organization).trim() : undefined,
+      phone: phone ? String(phone).trim() : undefined,
+      role,
+    });
+
+    const token = generateAuthToken(created);
+
+    res.status(201).json({
+      success: true,
+      message: `'${created.name}' 로컬 계정이 생성되었습니다.`,
+      token,
+      user: sanitizeUser(created),
+    });
+  } catch (err: any) {
+    res.status(409).json({ error: err.message || '로컬 계정 생성에 실패했습니다.' });
+  }
+});
+
 // 3. POST Login
 router.post('/auth/login', (req: AuthenticatedRequest, res: Response) => {
   const { identifier, password } = req.body;

@@ -44,6 +44,7 @@ const STORAGE_KEYS = {
   ALL_PROJECTS_CALENDAR: 'vt_allProjectsCalendar',
   CURRENT_USER: 'vt_currentUser',
   ALL_USERS: 'vt_allUsers',
+  LOCAL_ACCOUNTS: 'vt_local_accounts',
   MUTATIONS_QUEUE: 'vt_mutations_queue',
   LAST_SYNC: 'vt_last_sync_timestamp',
 };

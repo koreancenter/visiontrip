@@ -14,6 +14,7 @@ import {
   UserRole,
   MultiProjectCalendarEntry,
 } from '../types';
+import { DEFAULT_ROLE_PERMISSIONS } from '../utils/permissions';
 import { offlineStorage } from './offlineStorage';
 import {
   fallbackProjects,
@@ -155,7 +156,66 @@ async function safeFetchJson<T>(
   }
 }
 
+export interface BootstrapPayload {
+  mode: 'mobile' | 'desktop';
+  activeProjectId: string;
+  projects: ProjectWithStats[];
+  allProjectsCalendar?: MultiProjectCalendarEntry[];
+  events: ScheduleEvent[];
+  summary: DashboardSummary;
+  currentUser: UserAccount | null;
+  users: (UserAccount & {
+    attendee: Attendee | null;
+    assignedEventsCount: number;
+    assignedTasksCount: number;
+  })[];
+  tasks: Task[];
+  attendees: Attendee[];
+  accommodations: Accommodation[];
+  vehicles: Vehicle[];
+  venues: Venue[];
+  vendors: Vendor[];
+  documents?: OfficialDocument[];
+  budget?: BudgetItem[];
+}
+
+export type BootstrapResult =
+  | { notModified: true; etag: string | null }
+  | { notModified: false; etag: string | null; data: BootstrapPayload };
+
 export const api = {
+  // Single Bootstrap & Conditional ETag Delta Sync
+  async getBootstrap(params?: {
+    mode?: 'mobile' | 'desktop';
+    etag?: string | null;
+  }): Promise<BootstrapResult> {
+    const mode = params?.mode === 'mobile' ? 'mobile' : 'desktop';
+    const headers: Record<string, string> = {};
+    if (params?.etag) {
+      headers['If-None-Match'] = params.etag;
+    }
+
+    const res = await authFetch(`/api/bootstrap?mode=${mode}`, { headers });
+    if (res.status === 304) {
+      return {
+        notModified: true,
+        etag: res.headers.get('ETag') || params?.etag || null,
+      };
+    }
+    if (!res.ok) {
+      throw new Error(`Bootstrap failed (${res.status})`);
+    }
+    const data: BootstrapPayload = await res.json();
+    if (!data.currentUser && getAuthToken()) {
+      setAuthToken(null);
+    }
+    return {
+      notModified: false,
+      etag: res.headers.get('ETag') || null,
+      data,
+    };
+  },
+
   // Summary
   async getSummary(): Promise<DashboardSummary> {
     return safeFetchJson<DashboardSummary>(
@@ -847,6 +907,147 @@ export const api = {
     return result;
   },
 
+  async getLocalAccounts(): Promise<Array<UserAccount & { localSecretHash?: string }>> {
+    const raw = await offlineStorage.get<any>(offlineStorage.KEYS.LOCAL_ACCOUNTS);
+    return Array.isArray(raw) ? raw : [];
+  },
+
+  async removeLocalAccount(userId: string): Promise<void> {
+    const existing = await this.getLocalAccounts();
+    const filtered = existing.filter((u) => u.id !== userId);
+    await offlineStorage.set(offlineStorage.KEYS.LOCAL_ACCOUNTS, filtered);
+  },
+
+  async registerLocalAccount(data: {
+    name: string;
+    email: string;
+    password: string;
+    organization?: string;
+    phone?: string;
+    role?: 'TEAM_MEMBER' | 'PROJECT_ADMIN';
+  }): Promise<{ success: boolean; message: string; user: UserAccount }> {
+    const cleanName = data.name.trim();
+    const cleanEmail = data.email.trim().toLowerCase();
+    const rawPassword = data.password.trim();
+
+    if (!cleanName || !cleanEmail) {
+      throw new Error('성명과 이메일은 필수 입력 항목입니다.');
+    }
+    if (rawPassword.length < 4) {
+      throw new Error('비밀번호 또는 PIN은 4자리 이상 입력해 주세요.');
+    }
+
+    const computeLocalHash = async (secret: string): Promise<string> => {
+      try {
+        if (typeof crypto !== 'undefined' && crypto.subtle) {
+          const buf = await crypto.subtle.digest(
+            'SHA-256',
+            new TextEncoder().encode(`vita-local:${secret}`)
+          );
+          return Array.from(new Uint8Array(buf))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+        }
+      } catch {
+        // fallback below
+      }
+      let h = 2166136261;
+      for (let i = 0; i < secret.length; i++) {
+        h ^= secret.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return `fnv-${(h >>> 0).toString(16)}`;
+    };
+
+    const localSecretHash = await computeLocalHash(rawPassword);
+
+    const persistLocalRecord = async (user: UserAccount) => {
+      const prevLocal = await this.getLocalAccounts();
+      const nextLocal = [
+        { ...user, localSecretHash },
+        ...prevLocal.filter((u) => u.email.toLowerCase() !== user.email.toLowerCase()),
+      ];
+      await offlineStorage.set(offlineStorage.KEYS.LOCAL_ACCOUNTS, nextLocal);
+      await offlineStorage.set(offlineStorage.KEYS.CURRENT_USER, user);
+
+      const rawUsers = await offlineStorage.get<any>(offlineStorage.KEYS.ALL_USERS);
+      const prevUsers: UserAccount[] = Array.isArray(rawUsers) ? rawUsers : [];
+      const nextUsers = [
+        user,
+        ...prevUsers.filter((u) => u.id !== user.id && u.email.toLowerCase() !== user.email.toLowerCase()),
+      ];
+      await offlineStorage.set(offlineStorage.KEYS.ALL_USERS, nextUsers);
+    };
+
+    try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        throw new Error('Offline');
+      }
+
+      const res = await authFetch('/api/auth/register-local', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          password: rawPassword,
+          organization: data.organization?.trim() || undefined,
+          phone: data.phone?.trim() || undefined,
+          role: data.role || 'TEAM_MEMBER',
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        const regErr: any = new Error(err.error || '로컬 계정 생성에 실패했습니다.');
+        regErr.isServerResponse = true;
+        throw regErr;
+      }
+
+      const result = await res.json();
+      if (result.token) {
+        setAuthToken(result.token);
+      }
+      if (result.user) {
+        await persistLocalRecord(result.user);
+      }
+      return result;
+    } catch (err: any) {
+      if (err?.isServerResponse) {
+        throw err;
+      }
+
+      // Offline / local-only creation fallback
+      const existingLocal = await this.getLocalAccounts();
+      if (existingLocal.some((u) => u.email.toLowerCase() === cleanEmail)) {
+        throw new Error('이 기기에 이미 동일한 이메일의 로컬 계정이 있습니다.');
+      }
+
+      const role: UserRole = data.role === 'PROJECT_ADMIN' ? 'PROJECT_ADMIN' : 'TEAM_MEMBER';
+      const activePid = getApiProjectId() || 'project-bali-2026';
+      const offlineUser: UserAccount = {
+        id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        email: cleanEmail,
+        name: cleanName,
+        role,
+        permissions: { ...(DEFAULT_ROLE_PERMISSIONS[role] || DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER) },
+        organization: data.organization?.trim() || '로컬 워크스페이스 팀',
+        phone: data.phone?.trim() || '',
+        isSuperAdmin: false,
+        managedProjectIds: role === 'PROJECT_ADMIN' ? [activePid] : [],
+        projectRoles: role === 'PROJECT_ADMIN' ? { [activePid]: 'PROJECT_ADMIN' } : {},
+        createdAt: new Date().toISOString(),
+      };
+
+      await persistLocalRecord(offlineUser);
+      return {
+        success: true,
+        message: `'${offlineUser.name}' 로컬 계정이 이 기기에 생성되었습니다 (오프라인).`,
+        user: offlineUser,
+      };
+    }
+  },
+
   async login(identifier: string, password?: string): Promise<{ success: boolean; message: string; user: UserAccount; linkedAttendee: Attendee | null }> {
     try {
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -873,7 +1074,46 @@ export const api = {
       if (err?.isServerResponse) {
         throw err;
       }
-      // Offline fallback login check
+      // Offline fallback login check (local device accounts first, then cached users)
+      const normalized = identifier.trim().toLowerCase();
+      const localAccounts = await this.getLocalAccounts();
+      const localMatched = localAccounts.find(
+        (u) =>
+          u.email.toLowerCase() === normalized ||
+          u.name.toLowerCase() === normalized ||
+          u.id === identifier.trim()
+      );
+      if (localMatched) {
+        const { localSecretHash, ...cleanUser } = localMatched;
+        if (localSecretHash && password) {
+          let matches = false;
+          try {
+            if (typeof crypto !== 'undefined' && crypto.subtle) {
+              const buf = await crypto.subtle.digest(
+                'SHA-256',
+                new TextEncoder().encode(`vita-local:${password.trim()}`)
+              );
+              const hex = Array.from(new Uint8Array(buf))
+                .map((b) => b.toString(16).padStart(2, '0'))
+                .join('');
+              matches = hex === localSecretHash;
+            }
+          } catch {
+            matches = true;
+          }
+          if (!matches) {
+            throw new Error('로컬 계정의 비밀번호 또는 PIN이 일치하지 않습니다.');
+          }
+        }
+        await offlineStorage.set(offlineStorage.KEYS.CURRENT_USER, cleanUser);
+        return {
+          success: true,
+          message: '이 기기의 로컬 계정으로 로그인되었습니다.',
+          user: cleanUser,
+          linkedAttendee: null,
+        };
+      }
+
       const rawUsers = await offlineStorage.get<any>(offlineStorage.KEYS.ALL_USERS);
       const cached: UserAccount[] = Array.isArray(rawUsers) ? rawUsers : fallbackUsers;
       const matched = cached.find((u) =>

@@ -28,6 +28,9 @@ import {
   Compass,
   Shield,
   Search,
+  Moon,
+  Sun,
+  Zap,
 } from 'lucide-react';
 import {
   MainTabType,
@@ -45,6 +48,7 @@ import {
 import { ProjectWithStats } from '../services/api';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useSecurityCamouflage, CamouflageText } from '../context/SecurityCamouflageContext';
+import { useFieldPower } from '../context/FieldPowerContext';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
 import { IntroPageId } from './SejongFooter';
 import {
@@ -148,6 +152,15 @@ export function Header({
 }: HeaderProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const { isCamouflage, toggleCamouflage, mask, terms } = useSecurityCamouflage();
+  const {
+    effectiveType,
+    isSlowNetwork,
+    dataSaverPreference,
+    isDataSaverActive,
+    cycleDataSaverPreference,
+    isOledDark,
+    toggleOledDark,
+  } = useFieldPower();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const [isLogisticsOpen, setIsLogisticsOpen] = useState(false);
   const [isSystemMenuOpen, setIsSystemMenuOpen] = useState(false);
@@ -512,6 +525,30 @@ export function Header({
               <Shield className="w-3.5 h-3.5" />
             </button>
 
+            <button
+              type="button"
+              id="header-oled-toggle-btn"
+              onClick={toggleOledDark}
+              className={`w-7 h-7 transition cursor-pointer flex items-center justify-center border ${
+                isOledDark
+                  ? 'bg-[#FFE600] text-[#111111] border-[#111111]'
+                  : 'bg-[#FFFFFF] text-[#111111] border-gray-200 hover:border-[#111111] hover:bg-[#F8F9FA]'
+              }`}
+              title={
+                isOledDark
+                  ? 'OLED 트루 블랙 배터리 절약 켜짐 (클릭하여 일반 라이트 모드로 복귀)'
+                  : 'OLED 트루 블랙 배터리 절약 켜기'
+              }
+              aria-label={
+                isOledDark
+                  ? 'OLED 배터리 절약 모드 끄기'
+                  : 'OLED 배터리 절약 모드 켜기'
+              }
+              aria-pressed={isOledDark}
+            >
+              {isOledDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            </button>
+
             {onManualSync && (
               <button
                 type="button"
@@ -729,6 +766,58 @@ export function Header({
                         <span className="text-[13px] text-[#555555] font-mono hidden sm:inline">Alt+C</span>
                       </div>
                     </button>
+                    <button
+                      type="button"
+                      id="menu-oled-toggle-btn"
+                      onClick={toggleOledDark}
+                      aria-pressed={isOledDark}
+                      className="w-full px-3 py-2.5 text-left text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center justify-between transition cursor-pointer font-medium"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Moon className={`w-4 h-4 ${isOledDark ? 'text-[#111111]' : 'text-[#555555]'}`} />
+                        <span>OLED 배터리 절약</span>
+                      </div>
+                      <span
+                        className={`text-[13px] px-2 py-0.5 font-bold border ${
+                          isOledDark
+                            ? 'bg-[#FFE600] text-[#111111] border-[#111111]'
+                            : 'bg-[#F8F9FA] text-[#555555] border-gray-200'
+                        }`}
+                      >
+                        {isOledDark ? 'ON' : 'OFF'}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      id="menu-datasaver-cycle-btn"
+                      onClick={cycleDataSaverPreference}
+                      className="w-full px-3 py-2.5 text-left text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center justify-between transition cursor-pointer font-medium"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Zap className={`w-4 h-4 shrink-0 ${isDataSaverActive ? 'text-[#DD6B20]' : 'text-[#555555]'}`} />
+                        <span className="truncate">
+                          데이터 절약
+                          {isSlowNetwork && effectiveType !== 'unknown'
+                            ? ` (${effectiveType.toUpperCase()})`
+                            : ''}
+                        </span>
+                      </div>
+                      <span
+                        className={`text-[13px] px-2 py-0.5 font-bold border shrink-0 ${
+                          isDataSaverActive
+                            ? 'bg-[#FFE600] text-[#111111] border-[#111111]'
+                            : 'bg-[#F8F9FA] text-[#555555] border-gray-200'
+                        }`}
+                      >
+                        {dataSaverPreference === 'auto'
+                          ? isDataSaverActive
+                            ? '자동(ON)'
+                            : '자동'
+                          : dataSaverPreference === 'on'
+                          ? '항상 ON'
+                          : '항상 OFF'}
+                      </span>
+                    </button>
                     {isSuperAdmin && !navCoreTabs.some((t) => t.id === 'permissions') && (
                       <button
                         type="button"
@@ -820,7 +909,7 @@ export function Header({
                           className="w-full px-3 py-2.5 text-left text-[15px] text-[#E53E3E] hover:bg-[#FEF2F2] flex items-center gap-2.5 transition cursor-pointer font-semibold"
                         >
                           <LogOut className="w-4 h-4" />
-                          <span>{isDemoMode ? '포털로 나가기' : '로그아웃'}</span>
+                          <span>{isDemoMode ? '데모 종료 (로그오프)' : '로그오프'}</span>
                         </button>
                       )}
                     </div>
@@ -1200,6 +1289,54 @@ export function Header({
                       {isCamouflage ? 'ON' : 'OFF'}
                     </span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={toggleOledDark}
+                    aria-pressed={isOledDark}
+                    className="w-full px-3.5 py-2.5 text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center justify-between transition cursor-pointer font-medium"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Moon className={`w-4 h-4 ${isOledDark ? 'text-[#111111]' : 'text-[#555555]'}`} />
+                      <span>OLED 배터리 절약</span>
+                    </div>
+                    <span
+                      className={`text-[13px] px-2 py-0.5 font-bold border ${
+                        isOledDark
+                          ? 'bg-[#FFE600] text-[#111111] border-[#111111]'
+                          : 'bg-[#F8F9FA] text-[#555555] border-[#E2E8F0]'
+                      }`}
+                    >
+                      {isOledDark ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={cycleDataSaverPreference}
+                    className="w-full px-3.5 py-2.5 text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center justify-between transition cursor-pointer font-medium"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Zap className={`w-4 h-4 ${isDataSaverActive ? 'text-[#DD6B20]' : 'text-[#555555]'}`} />
+                      <span>
+                        데이터 절약
+                        {effectiveType !== 'unknown' ? ` (${effectiveType.toUpperCase()})` : ''}
+                      </span>
+                    </div>
+                    <span
+                      className={`text-[13px] px-2 py-0.5 font-bold border ${
+                        isDataSaverActive
+                          ? 'bg-[#FFE600] text-[#111111] border-[#111111]'
+                          : 'bg-[#F8F9FA] text-[#555555] border-[#E2E8F0]'
+                      }`}
+                    >
+                      {dataSaverPreference === 'auto'
+                        ? isDataSaverActive
+                          ? '자동(ON)'
+                          : '자동'
+                        : dataSaverPreference === 'on'
+                        ? '항상 ON'
+                        : '항상 OFF'}
+                    </span>
+                  </button>
                   {onSwitchToMobileMode && (
                     <button
                       type="button"
@@ -1348,7 +1485,7 @@ export function Header({
                     }}
                     className="flex-1 py-2.5 text-[15px] font-bold text-[#E53E3E] hover:bg-[#FEF2F2] border border-[#E2E8F0] text-center transition cursor-pointer"
                   >
-                    {isDemoMode ? '포털로 나가기' : '로그아웃'}
+                    {isDemoMode ? '데모 종료' : '로그오프'}
                   </button>
                 )}
               </div>

@@ -42,109 +42,97 @@ export function useVisionTripData(
   const [serverStatus, setServerStatus] = useState<'connected' | 'connecting' | 'error'>('connecting');
 
   const tabFetchTimestampRef = useRef<Record<string, number>>({});
+  const bootstrapEtagRef = useRef<string | null>(null);
 
-  // 2-Tier Decoupled Resilient Data Loader
+  // Single-Request Bootstrap & ETag Conditional Delta Sync Loader
   const loadData = useCallback(async (showLoading = true) => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setServerStatus('error');
+      setLoading(false);
+      return;
+    }
+
     try {
       if (showLoading) setLoading(true);
       setServerStatus('connecting');
 
-      // TIER 1: Core Essential Datasets (Projects, Multi-Project Calendar, UserMe, Events, Summary)
-      const [projData, calendarData, evts, sum, userMe, usersData] = await Promise.all([
-        api.getProjects(),
-        api.getAllProjectsCalendar().catch(() => null),
-        api.getEvents(),
-        api.getSummary(),
-        api.getCurrentUser().catch(() => null),
-        api.getUsers().catch(() => ({ users: [] })),
-      ]);
+      const result = await api.getBootstrap({
+        mode: isMobileScreen ? 'mobile' : 'desktop',
+        etag: bootstrapEtagRef.current,
+      });
 
-      const projsList: ProjectWithStats[] = Array.isArray(projData?.projects)
-        ? projData.projects
-        : Array.isArray(projData)
-          ? (projData as any)
-          : [];
+      if (result.notModified || !('data' in result)) {
+        setServerStatus('connected');
+        setLoading(false);
+        return;
+      }
+
+      bootstrapEtagRef.current = result.etag;
+      const boot = result.data;
+
+      const projsList = Array.isArray(boot.projects) ? boot.projects : [];
       const activeId =
-        projData?.activeProjectId ||
+        boot.activeProjectId ||
         projsList.find((p) => p.isActive)?.id ||
         projsList[0]?.id ||
         'project-bali-2026';
 
+      const safeEvents = Array.isArray(boot.events) ? boot.events : [];
+      const safeUsers = Array.isArray(boot.users) ? boot.users : [];
+      const safeTasks = Array.isArray(boot.tasks) ? boot.tasks : [];
+      const safeAttendees = Array.isArray(boot.attendees) ? boot.attendees : [];
+      const safeAccommodations = Array.isArray(boot.accommodations) ? boot.accommodations : [];
+      const safeVehicles = Array.isArray(boot.vehicles) ? boot.vehicles : [];
+      const safeVenues = Array.isArray(boot.venues) ? boot.venues : [];
+      const safeVendors = Array.isArray(boot.vendors) ? boot.vendors : [];
+      const safeCalendar = Array.isArray(boot.allProjectsCalendar) ? boot.allProjectsCalendar : undefined;
+      const safeDocs = Array.isArray(boot.documents) ? boot.documents : undefined;
+      const safeBudget = Array.isArray(boot.budget) ? boot.budget : undefined;
+
       setProjects(projsList);
-      if (calendarData && Array.isArray(calendarData.projects)) {
-        setAllProjectsCalendar(calendarData.projects);
+      if (safeCalendar) {
+        setAllProjectsCalendar(safeCalendar);
       }
       setApiProjectId(activeId);
       setActiveProjectId(activeId);
-      setEvents(Array.isArray(evts) ? evts : []);
-      setSummary(sum);
+      setEvents(safeEvents);
+      setSummary(boot.summary);
+      setTasks(safeTasks);
+      setAttendees(safeAttendees);
+      setAccommodations(safeAccommodations);
+      setVehicles(safeVehicles);
+      setVenues(safeVenues);
+      setVendors(safeVendors);
+      if (safeDocs) setDocuments(safeDocs);
+      if (safeBudget) setBudget(safeBudget);
+
       if (onUserHydrated) {
-        onUserHydrated(userMe?.user || null, Array.isArray(usersData?.users) ? usersData.users : []);
+        onUserHydrated(boot.currentUser || null, safeUsers);
       }
 
       setServerStatus('connected');
       setLoading(false);
 
-      // Save Tier 1 to offline storage
+      // Persist unified snapshot to IndexedDB without duplicating writes
       await offlineStorage.saveAllData({
         projects: projsList,
         activeProjectId: activeId,
-        events: Array.isArray(evts) ? evts : [],
-        summary: sum,
-        currentUser: userMe?.user,
-        allUsers: Array.isArray(usersData?.users) ? usersData.users : [],
+        events: safeEvents,
+        summary: boot.summary,
+        currentUser: boot.currentUser || undefined,
+        allUsers: safeUsers,
+        tasks: safeTasks,
+        attendees: safeAttendees,
+        accommodations: safeAccommodations,
+        vehicles: safeVehicles,
+        venues: safeVenues,
+        vendors: safeVendors,
+        ...(safeDocs ? { documents: safeDocs } : {}),
+        ...(safeBudget ? { budget: safeBudget } : {}),
       });
-
-      // TIER 2: Secondary Domains (Non-blocking background fetch)
-      const secondaryFetches = [
-        api.getTasks().then((tsks) => {
-          const list = Array.isArray(tsks) ? tsks : [];
-          setTasks(list);
-          offlineStorage.set(offlineStorage.KEYS.TASKS, list);
-        }),
-        api.getAttendees().then((atts) => {
-          const list = Array.isArray(atts) ? atts : [];
-          setAttendees(list);
-          offlineStorage.set(offlineStorage.KEYS.ATTENDEES, list);
-        }),
-        api.getAccommodations().then((accs) => {
-          const list = Array.isArray(accs) ? accs : [];
-          setAccommodations(list);
-          offlineStorage.set(offlineStorage.KEYS.ACCOMMODATIONS, list);
-        }),
-        api.getVehicles().then((vehs) => {
-          const list = Array.isArray(vehs) ? vehs : [];
-          setVehicles(list);
-          offlineStorage.set(offlineStorage.KEYS.VEHICLES, list);
-        }),
-        api.getVenues().then((vens) => {
-          const list = Array.isArray(vens) ? vens : [];
-          setVenues(list);
-          offlineStorage.set(offlineStorage.KEYS.VENUES, list);
-        }),
-        api.getVendors().then((vnds) => {
-          const list = Array.isArray(vnds) ? vnds : [];
-          setVendors(list);
-          offlineStorage.set(offlineStorage.KEYS.VENDORS, list);
-        }),
-      ];
-
-      if (!isMobileScreen) {
-        secondaryFetches.push(
-          api.getDocuments().then((docs) => {
-            const list = Array.isArray(docs) ? docs : [];
-            setDocuments(list);
-            offlineStorage.set(offlineStorage.KEYS.DOCUMENTS, list);
-          }),
-          api.getBudget().then((bgts) => {
-            const list = Array.isArray(bgts) ? bgts : [];
-            setBudget(list);
-            offlineStorage.set(offlineStorage.KEYS.BUDGET, list);
-          })
-        );
+      if (safeCalendar) {
+        offlineStorage.set(offlineStorage.KEYS.ALL_PROJECTS_CALENDAR, safeCalendar).catch(() => null);
       }
-
-      await Promise.allSettled(secondaryFetches);
     } catch (err) {
       console.warn('[Offline Mode] Operating with local cached data:', err);
       setServerStatus('error');

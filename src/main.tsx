@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { CamouflageProvider } from './context/CamouflageContext';
+import { FieldPowerProvider } from './context/FieldPowerContext';
 import './index.css';
 
 // PWA Service Worker management
@@ -37,8 +38,10 @@ if ('serviceWorker' in navigator) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <CamouflageProvider>
-      <App />
-    </CamouflageProvider>
+    <FieldPowerProvider>
+      <CamouflageProvider>
+        <App />
+      </CamouflageProvider>
+    </FieldPowerProvider>
   </StrictMode>,
 );

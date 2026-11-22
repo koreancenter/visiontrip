@@ -4,6 +4,7 @@ import {
   UserAccount,
   UserPermissions,
   AppStage,
+  PortalStep,
   DemoPersonaRole,
 } from './types';
 import { useAuthSession } from './hooks/useAuthSession';
@@ -97,7 +98,9 @@ export default function App() {
   // Layer 1 (Public Developer Product & Policy Portal) vs Layer 2 (Auth -> 3-Role App Workspace)
   const [appStage, setAppStage] = useState<AppStage>('portal');
   const [portalPage, setPortalPage] = useState<IntroPageId>('overview');
+  const [portalStep, setPortalStep] = useState<PortalStep>('welcome');
   const [portalReturnStage, setPortalReturnStage] = useState<AppStage | null>(null);
+  const [justLoggedOut, setJustLoggedOut] = useState(false);
   const [currentTab, setCurrentTab] = useState<MainTabType>('dashboard');
 
   // Top-nav project action state
@@ -167,11 +170,12 @@ export default function App() {
   }, [currentTab, effectiveAccess.permissions.canManageProjects]);
 
   const handleOpenIntro = useCallback(
-    (page?: IntroPageId) => {
+    (page?: IntroPageId, step: PortalStep = 'welcome') => {
       if (appStage !== 'portal') {
         setPortalReturnStage(appStage);
       }
       setPortalPage(typeof page === 'string' ? page : 'overview');
+      setPortalStep(step);
       setAppStage('portal');
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -195,6 +199,7 @@ export default function App() {
 
   const handleStartDemo = useCallback(
     (role: DemoPersonaRole = 'PROJECT_ADMIN') => {
+      setJustLoggedOut(false);
       auth.enterDemoMode(role);
       const defaultTab = getDefaultTabForRole(role);
       setCurrentTab(defaultTab);
@@ -221,6 +226,29 @@ export default function App() {
   const handleLoginAndRoute = useCallback(
     async (identifier: string, password?: string): Promise<UserAccount> => {
       const user = await auth.handleLogin(identifier, password);
+      setJustLoggedOut(false);
+      hasAppliedInitialRoleRouteRef.current = true;
+      const defaultTab = getDefaultTabForRole(user.role);
+      setCurrentTab(defaultTab);
+      data.fetchTabData(defaultTab);
+      setPortalReturnStage(null);
+      setAppStage('app');
+      return user;
+    },
+    [auth, data]
+  );
+
+  const handleRegisterLocalAndRoute = useCallback(
+    async (formData: {
+      name: string;
+      email: string;
+      password: string;
+      organization?: string;
+      phone?: string;
+      role?: 'TEAM_MEMBER' | 'PROJECT_ADMIN';
+    }): Promise<UserAccount> => {
+      const user = await auth.handleRegisterLocalAccount(formData);
+      setJustLoggedOut(false);
       hasAppliedInitialRoleRouteRef.current = true;
       const defaultTab = getDefaultTabForRole(user.role);
       setCurrentTab(defaultTab);
@@ -235,6 +263,7 @@ export default function App() {
   const handleFastSwitchAndRoute = useCallback(
     async (userId: string): Promise<void> => {
       const user = await auth.handleFastSwitch(userId);
+      setJustLoggedOut(false);
       const defaultTab = getDefaultTabForRole(user.role);
       setCurrentTab(defaultTab);
       data.fetchTabData(defaultTab);
@@ -247,6 +276,7 @@ export default function App() {
   const handleRegisterSuperAdminAndRoute = useCallback(
     async (formData: Partial<UserAccount>): Promise<void> => {
       const user = await auth.handleRegisterSuperAdmin(formData);
+      setJustLoggedOut(false);
       hasAppliedInitialRoleRouteRef.current = true;
       const defaultTab = getDefaultTabForRole(user.role);
       setCurrentTab(defaultTab);
@@ -261,8 +291,8 @@ export default function App() {
     await auth.handleLogout();
     hasAppliedInitialRoleRouteRef.current = false;
     setPortalReturnStage(null);
-    setPortalPage('overview');
-    setAppStage('portal');
+    setJustLoggedOut(true);
+    setAppStage('login');
   }, [auth]);
 
   const superAdminModals = (
@@ -293,7 +323,9 @@ export default function App() {
           <IntroScreen
             isOpen={true}
             initialPage={portalPage}
+            initialStep={portalStep}
             onPageChange={setPortalPage}
+            onStepChange={setPortalStep}
             onStartDemo={handleStartDemo}
             onStartAsGuest={() => handleStartDemo('PROJECT_ADMIN')}
             onStartWithPin={() => {
@@ -306,6 +338,7 @@ export default function App() {
             }}
             onOpenLogin={() => {
               setPortalReturnStage(null);
+              setJustLoggedOut(false);
               setAppStage('login');
             }}
             onOpenSuperAdminRegister={() => auth.setIsSuperAdminModalOpen(true)}
@@ -320,20 +353,33 @@ export default function App() {
     );
   }
 
-  // STAGE 2: Dedicated Full-Screen Authentication Gate
+  // STAGE 2: Dedicated Full-Screen Authentication Gate (로컬 계정 만들기 / 로그인 / 로그오프)
   if (appStage === 'login' || (!sessionUser && !isDemoSession)) {
     return (
       <>
         <Suspense fallback={stageFallback}>
           <LoginView
             onLogin={handleLoginAndRoute}
+            onRegisterLocalAccount={handleRegisterLocalAndRoute}
             onOpenSuperAdminRegister={() => auth.setIsSuperAdminModalOpen(true)}
-            onEnterDemo={() => handleStartDemo('PROJECT_ADMIN')}
+            onEnterDemo={() => handleOpenIntro('overview', 'demo')}
             onBackToPortal={() => {
               setPortalReturnStage(null);
               setPortalPage('overview');
+              setPortalStep('welcome');
               setAppStage('portal');
             }}
+            onBackToDemoGuide={() => {
+              setPortalReturnStage(null);
+              setPortalPage('overview');
+              setPortalStep('demo');
+              setAppStage('portal');
+            }}
+            onLogout={handleLogoutAndReturnToPortal}
+            onReturnToWorkspace={sessionUser ? () => setAppStage('app') : undefined}
+            currentUser={auth.currentUser}
+            isDemoSession={isDemoSession}
+            justLoggedOut={justLoggedOut}
             isOnline={data.offlineSync.isOnline}
             onOpenIntro={handleOpenIntro}
           />
@@ -352,7 +398,7 @@ export default function App() {
             demoRole={auth.demoRole}
             onSwitchRole={handleSwitchDemoRole}
             onOpenLogin={() => auth.setIsLoginModalOpen(true)}
-            onBackToPortal={() => handleOpenIntro('overview')}
+            onBackToPortal={() => handleOpenIntro('overview', 'demo')}
           />
         )}
 
@@ -434,7 +480,7 @@ export default function App() {
             demoRole={auth.demoRole}
             onSwitchRole={handleSwitchDemoRole}
             onOpenLogin={() => auth.setIsLoginModalOpen(true)}
-            onBackToPortal={() => handleOpenIntro('overview')}
+            onBackToPortal={() => handleOpenIntro('overview', 'demo')}
           />
         )}
         {mobileReturnBanner}
@@ -589,6 +635,7 @@ export default function App() {
       contentWidth={currentTab === 'landing' ? 'full' : 'wide'}
       topBanner={combinedTopBanner}
       header={desktopHeader}
+      footerVariant="compact"
       onNavigateFooterPage={handleOpenIntro}
       modals={desktopModals}
     >

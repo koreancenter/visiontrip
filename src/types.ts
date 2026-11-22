@@ -227,5 +227,7 @@ export type MainTabType = 'landing' | 'dashboard' | 'schedule' | 'documents' | '
 
 export type AppStage = 'portal' | 'login' | 'app';
 
+export type PortalStep = 'welcome' | 'demo';
+
 export type DemoPersonaRole = 'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'TEAM_MEMBER';
 

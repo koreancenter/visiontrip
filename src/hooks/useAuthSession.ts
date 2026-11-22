@@ -32,6 +32,14 @@ export interface UseAuthSessionReturn {
   setIsProjectSelectorOpen: (val: boolean) => void;
   // Handlers
   handleLogin: (identifier: string, password?: string) => Promise<UserAccount>;
+  handleRegisterLocalAccount: (data: {
+    name: string;
+    email: string;
+    password: string;
+    organization?: string;
+    phone?: string;
+    role?: 'TEAM_MEMBER' | 'PROJECT_ADMIN';
+  }) => Promise<UserAccount>;
   handleFastSwitch: (userId: string) => Promise<UserAccount>;
   handleRegisterSuperAdmin: (data: Partial<UserAccount>) => Promise<UserAccount>;
   handleUpdatePermissions: (
@@ -136,6 +144,26 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
     return res.user;
   }, [isMobileScreen, onDataRefresh]);
 
+  const handleRegisterLocalAccount = useCallback(async (data: {
+    name: string;
+    email: string;
+    password: string;
+    organization?: string;
+    phone?: string;
+    role?: 'TEAM_MEMBER' | 'PROJECT_ADMIN';
+  }) => {
+    const res = await api.registerLocalAccount(data);
+    setCurrentUser(res.user);
+    setAllUsers((prev) => [
+      res.user,
+      ...(prev || []).filter((u) => u.id !== res.user.id && u.email !== res.user.email),
+    ]);
+    setIsDemoMode(false);
+    setViewModeOverride(isMobileScreen ? null : 'desktop');
+    if (onDataRefresh) await onDataRefresh();
+    return res.user;
+  }, [isMobileScreen, onDataRefresh]);
+
   const handleUpdatePermissions = useCallback(async (
     userId: string,
     role: UserRole,
@@ -201,6 +229,7 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
     isProjectSelectorOpen,
     setIsProjectSelectorOpen,
     handleLogin,
+    handleRegisterLocalAccount,
     handleFastSwitch,
     handleRegisterSuperAdmin,
     handleUpdatePermissions,

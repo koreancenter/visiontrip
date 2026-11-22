@@ -9,7 +9,7 @@ import {
   Car,
   MapPin,
   CheckSquare,
-  Compass,
+  Wallet,
   FileText,
   ArrowRight,
   Shield,
@@ -17,6 +17,7 @@ import {
 import { MainTabType, MultiProjectCalendarEntry, VisionTripProject } from '../types';
 import { ProjectWithStats } from '../services/api';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
+import { useFieldPower } from '../context/FieldPowerContext';
 import { SejongMultiProjectCalendar } from './SejongMultiProjectCalendar';
 import { IntroPageId } from './SejongFooter';
 import {
@@ -52,7 +53,6 @@ interface BriefingSlide {
 export function SejongLandingView({
   allProjectsCalendar,
   projects,
-  activeProject,
   activeProjectId,
   onActivateProject,
   onNavigateTab,
@@ -61,11 +61,9 @@ export function SejongLandingView({
   canManageProjects = false,
 }: SejongLandingViewProps) {
   const { mask, isCamouflage, toggleCamouflage } = useSecurityCamouflage();
+  const { isDataSaverActive: saveDataMode } = useFieldPower();
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [briefingIndex, setBriefingIndex] = useState(0);
-  const saveDataMode =
-    typeof navigator !== 'undefined' &&
-    Boolean((navigator as any).connection?.saveData);
 
   // Normalize entries so even if calendar endpoint hasn't loaded yet, projects list still works
   const normalizedEntries = useMemo<MultiProjectCalendarEntry[]>(() => {
@@ -119,12 +117,6 @@ export function SejongLandingView({
       .slice(0, 5);
   }, [normalizedEntries]);
 
-  // Active project stats for 4-column operational highlight strip
-  const activeEntry = useMemo(
-    () => normalizedEntries.find((e) => e.project.id === activeProjectId) || normalizedEntries[0],
-    [normalizedEntries, activeProjectId]
-  );
-
   // Briefing carousel slides (Column 3 in bottom editorial row)
   const briefings: BriefingSlide[] = useMemo(
     () => [
@@ -161,75 +153,13 @@ export function SejongLandingView({
 
   const activeBriefing = briefings[briefingIndex % briefings.length];
 
-  const operationalHighlights = useMemo(() => {
-    const stats = activeEntry?.project?.stats;
-    return [
-      {
-        id: 'op-schedule',
-        kicker: '01 · 타임라인',
-        title: mask('사역 일정 및 QT 브리핑'),
-        meta: `${stats?.totalEvents ?? activeEntry?.events?.length ?? 0}건 등록`,
-        image: SHOWCASE_IMAGES.bali,
-        tab: 'schedule' as MainTabType,
-      },
-      {
-        id: 'op-attendees',
-        kicker: '02 · 인원 현황',
-        title: mask('선교 팀원 및 역할 배정'),
-        meta: `확정 ${stats?.confirmedAttendees ?? 0}명 / 목표 ${activeEntry?.project?.targetAttendeesCount ?? 15}명`,
-        image: SHOWCASE_IMAGES.outreach,
-        tab: 'attendees' as MainTabType,
-      },
-      {
-        id: 'op-logistics',
-        kicker: '03 · 숙소·수송',
-        title: mask('숙소 객실 및 차량 배차'),
-        meta: '현장 지원 통합 관리',
-        image: SHOWCASE_IMAGES.chiangmai,
-        tab: 'accommodations' as MainTabType,
-      },
-      {
-        id: 'op-docs',
-        kicker: '04 · 공문·과제',
-        title: mask('파견 공문 및 체크리스트'),
-        meta: `과제 완료 ${stats?.completedTasks ?? 0}/${stats?.totalTasks ?? 0}건`,
-        image: SHOWCASE_IMAGES.cambodia,
-        tab: 'documents' as MainTabType,
-      },
-    ];
-  }, [activeEntry, mask]);
-
-  const serviceSplitCards = [
-    {
-      id: 'split-schedule',
-      title: mask('사역 일정 · 타임라인'),
-      subtitle: mask('일별 큐티, 현지 사역지, 담당 팀원 통합 스케줄'),
-      image: SHOWCASE_IMAGES.bali,
-      tab: 'schedule' as MainTabType,
-    },
-    {
-      id: 'split-logistics',
-      title: mask('현장 물류 · 숙소 · 차량'),
-      subtitle: mask('선교센터 객실 배정부터 공항 픽업 배차까지'),
-      image: SHOWCASE_IMAGES.briefing,
-      tab: 'venues' as MainTabType,
-    },
-    {
-      id: 'split-finance',
-      title: mask('선교 공문 · 재정 투명 관리'),
-      subtitle: mask('파견확인서·협조공문 발송 및 실시간 수입·지출 결산'),
-      image: SHOWCASE_IMAGES.outreach,
-      tab: 'budget' as MainTabType,
-    },
-  ];
-
   const quickStripLinks = [
-    { id: 'q-intro', label: mask('소개·가이드'), icon: Compass, action: () => onOpenIntro('overview') },
     { id: 'q-attendees', label: mask('팀원 명단'), icon: Users, action: () => onNavigateTab('attendees') },
     { id: 'q-acc', label: mask('숙소 배정'), icon: Bed, action: () => onNavigateTab('accommodations') },
     { id: 'q-veh', label: mask('차량 배차'), icon: Car, action: () => onNavigateTab('vehicles') },
     { id: 'q-venue', label: mask('사역지 안내'), icon: MapPin, action: () => onNavigateTab('venues') },
     { id: 'q-task', label: mask('준비 과제'), icon: CheckSquare, action: () => onNavigateTab('tasks') },
+    { id: 'q-budget', label: mask('선교 재정'), icon: Wallet, action: () => onNavigateTab('budget') },
   ];
 
   return (
@@ -398,110 +328,8 @@ export function SejongLandingView({
         </div>
       </div>
 
-      {/* SECTION 3: 4-Column Operational Highlights Strip */}
-      <section aria-label={mask('현재 활성 프로젝트 운영 하이라이트')} className="bg-[#FFFFFF] py-12 sm:py-16 border-b border-gray-200">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
-            <div>
-              <p className="text-[13px] font-bold text-[#555555] uppercase tracking-wider mb-1">
-                {mask('ACTIVE WORKSPACE HIGHLIGHTS')}
-              </p>
-              <h2 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#111111]">
-                {activeProject ? mask(activeProject.name) : mask('비전트립 통합 운영 센터')}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigateTab('dashboard')}
-              className="px-4 py-2 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-[#111111] text-[14px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap"
-            >
-              <span>대시보드 바로가기</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-            {operationalHighlights.map((item) => {
-              const isFailed = failedImages[item.id];
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNavigateTab(item.tab)}
-                  className="group text-left bg-[#FFFFFF] border border-gray-200 hover:border-[#111111] transition cursor-pointer flex flex-col"
-                >
-                  <div className="w-full aspect-[4/3] bg-[#18181B] overflow-hidden">
-                    {!isFailed && !saveDataMode ? (
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        onError={() => setFailedImages((prev) => ({ ...prev, [item.id]: true }))}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-[#18181B] flex items-center justify-center text-[#FFE600] font-bold text-[14px]">
-                        {item.kicker}
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-4 space-y-1.5">
-                    <p className="text-[12.5px] font-bold text-[#555555]">{item.kicker}</p>
-                    <h3 className="text-[17px] font-extrabold text-[#111111] group-hover:underline underline-offset-4">
-                      {item.title}
-                    </h3>
-                    <p className="text-[13.5px] font-semibold text-[#555555] tabular-nums">{item.meta}</p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: 3-Column Dark-Scrimmed Service Split Banners (Hidden on < md to prevent mobile menu duplication) */}
-      <section aria-label={mask('핵심 운영 서비스 바로가기')} className="hidden md:block bg-[#FFFFFF] py-12 sm:py-16">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {serviceSplitCards.map((card) => {
-              const isFailed = failedImages[card.id];
-              return (
-                <button
-                  key={card.id}
-                  type="button"
-                  onClick={() => onNavigateTab(card.tab)}
-                  className="group relative h-52 sm:h-60 bg-[#18181B] overflow-hidden text-left cursor-pointer border border-[#111111] focus-visible:outline-2 focus-visible:outline-[#111111]"
-                >
-                  {!isFailed && !saveDataMode && (
-                    <img
-                      src={card.image}
-                      alt={card.title}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      onError={() => setFailedImages((prev) => ({ ...prev, [card.id]: true }))}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/30 p-6 flex flex-col justify-end">
-                    <h3 className="text-[20px] font-extrabold text-[#FFFFFF] tracking-tight leading-snug">
-                      {card.title}
-                    </h3>
-                    <p className="text-[14px] text-white/85 mt-1.5 leading-relaxed line-clamp-2">
-                      {card.subtitle}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 5: 6-Item Quick Action Icon Strip */}
-      <section aria-label={mask('빠른 기능 메뉴')} className="bg-[#F7F8FA] border-y border-gray-200 py-8">
+      {/* SECTION 3: 6-Item Quick Operational Action Strip */}
+      <section aria-label={mask('빠른 기능 메뉴')} className="bg-[#FFFFFF] border-b border-gray-200 py-7">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-4">
             {quickStripLinks.map((item) => {

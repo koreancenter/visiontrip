@@ -449,6 +449,68 @@ class EventOpsStore {
     return newSuper;
   }
 
+  public registerLocalAccount(data: {
+    name: string;
+    email: string;
+    password: string;
+    organization?: string;
+    phone?: string;
+    role?: UserRole;
+  }): UserAccount {
+    const cleanName = String(data.name || '').trim();
+    const cleanEmail = String(data.email || '').trim().toLowerCase();
+    const rawPassword = String(data.password || '').trim();
+
+    if (!cleanName || !cleanEmail) {
+      throw new Error('성명과 이메일은 필수 입력 항목입니다.');
+    }
+    if (rawPassword.length < 4) {
+      throw new Error('비밀번호 또는 PIN은 4자리 이상이어야 합니다.');
+    }
+
+    const existingByEmail = this.users.find(
+      (u) => u.email.trim().toLowerCase() === cleanEmail
+    );
+    if (existingByEmail) {
+      throw new Error('이미 등록된 이메일 주소입니다. 로그인 탭을 이용해 주세요.');
+    }
+
+    // Never allow self-elevating to SUPER_ADMIN when a super admin already exists
+    const requestedRole = data.role || 'TEAM_MEMBER';
+    const hasSuperAdmin = Boolean(this.getSuperAdmin());
+    const safeRole: UserRole =
+      requestedRole === 'SUPER_ADMIN' && !hasSuperAdmin
+        ? 'SUPER_ADMIN'
+        : requestedRole === 'PROJECT_ADMIN'
+        ? 'PROJECT_ADMIN'
+        : 'TEAM_MEMBER';
+
+    const activePid = this.activeProjectId || this.projects[0]?.id || 'project-bali-2026';
+    const newUser: UserAccount = {
+      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      email: cleanEmail,
+      name: cleanName,
+      password: hashPassword(rawPassword),
+      role: safeRole,
+      permissions: { ...(DEFAULT_PERMISSIONS[safeRole] || DEFAULT_PERMISSIONS.TEAM_MEMBER) },
+      organization: String(data.organization || '').trim() || '로컬 워크스페이스 팀',
+      phone: String(data.phone || '').trim() || '',
+      isSuperAdmin: safeRole === 'SUPER_ADMIN',
+      managedProjectIds:
+        safeRole === 'SUPER_ADMIN'
+          ? ['*']
+          : safeRole === 'PROJECT_ADMIN'
+          ? [activePid]
+          : [],
+      projectRoles:
+        safeRole === 'PROJECT_ADMIN' ? { [activePid]: 'PROJECT_ADMIN' } : {},
+      createdAt: new Date().toISOString(),
+    };
+
+    this.users.push(newUser);
+    return newUser;
+  }
+
   public updateUserPermissions(
     userId: string,
     role: UserRole,

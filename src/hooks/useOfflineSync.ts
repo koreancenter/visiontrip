@@ -7,9 +7,12 @@ export interface OfflineSyncState {
   isSyncing: boolean;
   pendingCount: number;
   lastSyncTime: number | null;
-  syncNow: () => Promise<void>;
+  syncNow: (force?: boolean) => Promise<void>;
   enqueueAction: (mutation: Omit<QueuedMutation, 'id' | 'timestamp' | 'retryCount'>) => Promise<void>;
 }
+
+const ONLINE_DEBOUNCE_MS = 1800;
+const AUTO_SYNC_COOLDOWN_MS = 5000;
 
 export function useOfflineSync(onDataSyncSuccess?: () => Promise<void> | void): OfflineSyncState {
   const [isOnline, setIsOnline] = useState<boolean>(() => {
@@ -20,6 +23,9 @@ export function useOfflineSync(onDataSyncSuccess?: () => Promise<void> | void): 
   const [lastSyncTime, setLastSyncTime] = useState<number | null>(null);
 
   const syncingRef = useRef(false);
+  const lastAutoSyncAtRef = useRef<number>(0);
+  const onlineDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deferredVisibilitySyncRef = useRef<boolean>(false);
 
   // Refresh pending count
   const refreshPendingCount = useCallback(async () => {
@@ -32,21 +38,38 @@ export function useOfflineSync(onDataSyncSuccess?: () => Promise<void> | void): 
   }, []);
 
   // Sync all queued mutations to server
-  const syncNow = useCallback(async () => {
+  const syncNow = useCallback(async (force: boolean = false) => {
     if (syncingRef.current) return;
     if (!navigator.onLine) {
       console.log('[OfflineSync] Cannot sync while offline');
       return;
     }
 
+    const now = Date.now();
+    if (!force && now - lastAutoSyncAtRef.current < AUTO_SYNC_COOLDOWN_MS) {
+      return;
+    }
+
+    // Defer heavy background refresh when tab/app is hidden unless user triggered manually
+    if (!force && typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      const queue = await offlineStorage.getQueuedMutations();
+      if (queue.length === 0) {
+        deferredVisibilitySyncRef.current = true;
+        return;
+      }
+    }
+
     try {
       syncingRef.current = true;
+      lastAutoSyncAtRef.current = now;
       setIsSyncing(true);
 
       const queue = await offlineStorage.getQueuedMutations();
       if (queue.length === 0) {
-        setIsSyncing(false);
-        syncingRef.current = false;
+        if (force && onDataSyncSuccess) {
+          await onDataSyncSuccess();
+          setLastSyncTime(Date.now());
+        }
         return;
       }
 
@@ -111,36 +134,71 @@ export function useOfflineSync(onDataSyncSuccess?: () => Promise<void> | void): 
       });
       await refreshPendingCount();
 
-      // If we are currently online, try to trigger sync immediately
+      // If we are currently online, schedule debounced sync
       if (navigator.onLine) {
-        syncNow();
+        if (onlineDebounceTimerRef.current) {
+          clearTimeout(onlineDebounceTimerRef.current);
+        }
+        onlineDebounceTimerRef.current = setTimeout(() => {
+          onlineDebounceTimerRef.current = null;
+          syncNow(false);
+        }, 600);
       }
     },
     [refreshPendingCount, syncNow]
   );
 
-  // Network event listeners
+  // Network event listeners with anti-flapping debounce & visibility recovery
   useEffect(() => {
     const handleOnline = () => {
-      console.log('[OfflineSync] Network status: ONLINE');
       setIsOnline(true);
-      syncNow();
+      if (onlineDebounceTimerRef.current) {
+        clearTimeout(onlineDebounceTimerRef.current);
+      }
+      onlineDebounceTimerRef.current = setTimeout(() => {
+        onlineDebounceTimerRef.current = null;
+        if (navigator.onLine) {
+          console.log('[OfflineSync] Network stabilized: ONLINE -> syncing');
+          syncNow(false);
+        }
+      }, ONLINE_DEBOUNCE_MS);
     };
 
     const handleOffline = () => {
       console.log('[OfflineSync] Network status: OFFLINE');
       setIsOnline(false);
+      if (onlineDebounceTimerRef.current) {
+        clearTimeout(onlineDebounceTimerRef.current);
+        onlineDebounceTimerRef.current = null;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (
+        typeof document !== 'undefined' &&
+        document.visibilityState === 'visible' &&
+        deferredVisibilitySyncRef.current &&
+        navigator.onLine
+      ) {
+        deferredVisibilitySyncRef.current = false;
+        syncNow(false);
+      }
     };
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     // Initial check
     refreshPendingCount();
 
     return () => {
+      if (onlineDebounceTimerRef.current) {
+        clearTimeout(onlineDebounceTimerRef.current);
+      }
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [syncNow, refreshPendingCount]);
 
@@ -149,7 +207,7 @@ export function useOfflineSync(onDataSyncSuccess?: () => Promise<void> | void): 
     isSyncing,
     pendingCount,
     lastSyncTime,
-    syncNow,
+    syncNow: (force?: boolean) => syncNow(force ?? true),
     enqueueAction,
   };
 }

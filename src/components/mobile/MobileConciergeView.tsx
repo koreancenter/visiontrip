@@ -6,7 +6,6 @@ import {
   CheckSquare,
   Phone,
   MapPin,
-  Clock,
   CheckCircle2,
   Circle,
   Plus,
@@ -25,8 +24,12 @@ import {
   Menu,
   Check,
   ChevronDown,
+  Moon,
+  Sun,
+  Zap,
 } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
+import { useFieldPower } from '../../context/FieldPowerContext';
 import {
   ScheduleEvent,
   Task,
@@ -100,9 +103,20 @@ export function MobileConciergeView({
   isDemoMode = false,
 }: MobileConciergeViewProps) {
   const { isCamouflage, toggleCamouflage, mask, terms } = useSecurityCamouflage();
+  const {
+    effectiveType,
+    isSlowNetwork,
+    dataSaverPreference,
+    isDataSaverActive,
+    cycleDataSaverPreference,
+    isOledDark,
+    toggleOledDark,
+  } = useFieldPower();
   const [activeTab, setActiveTab] = useState<MobileTab>('today');
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
+  const [showAllRoommates, setShowAllRoommates] = useState(false);
+  const [showAllCoPassengers, setShowAllCoPassengers] = useState(false);
   const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
   const [isMoreSheetOpen, setIsMoreSheetOpen] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -208,6 +222,18 @@ export function MobileConciergeView({
       return t.assignee.includes(userName);
     });
   }, [tasks, currentUser, linkedAttendee]);
+
+  const pendingTaskCount = useMemo(
+    () => myTasks.filter((t) => t && t.status !== '완료').length,
+    [myTasks]
+  );
+
+  // Active or upcoming spotlight event for 1-second scan on Today tab
+  const spotlightEvent = useMemo(() => {
+    if (!dayEvents || dayEvents.length === 0) return null;
+    const nextPending = dayEvents.find((e) => e.status !== '완료');
+    return nextPending || dayEvents[0];
+  }, [dayEvents]);
 
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard?.writeText(text);
@@ -354,13 +380,13 @@ export function MobileConciergeView({
         </div>
       )}
 
-      {/* Main Tab Content */}
-      <main className="flex-1 px-4 py-6 max-w-lg mx-auto w-full space-y-8">
+      {/* Main Tab Content (Compact Mobile Spacing for Fast Field Scanning) */}
+      <main className="flex-1 px-3.5 sm:px-4 py-4 sm:py-6 max-w-lg mx-auto w-full space-y-5">
         {/* ==================== 1. TODAY TAB ==================== */}
         {activeTab === 'today' && (
-          <div className="space-y-8">
-            {/* Horizontal Day Scroller Carousel */}
-            <div className="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-none">
+          <div className="space-y-4">
+            {/* Compact Horizontal Day Scroller Carousel */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
               {uniqueDates.map((dateStr, idx) => {
                 const isSelected = selectedDate === dateStr;
                 const d = new Date(dateStr);
@@ -371,7 +397,7 @@ export function MobileConciergeView({
                     key={dateStr}
                     type="button"
                     onClick={() => setSelectedDate(dateStr)}
-                    className={`flex flex-col items-center justify-center min-w-[68px] min-h-[72px] py-2.5 px-3 rounded-md border transition cursor-pointer ${
+                    className={`flex flex-col items-center justify-center min-w-[60px] min-h-[58px] py-1.5 px-2.5 rounded-md border transition cursor-pointer ${
                       isSelected
                         ? 'bg-[#111111] border-[#111111] text-[#FFFFFF]'
                         : 'bg-[#F8F9FA] border-[#CBD5E1] text-[#111111] hover:border-[#111111]'
@@ -379,11 +405,11 @@ export function MobileConciergeView({
                     title={mask(`${dateStr} (${dayName}요일) 사역 일정 보기`)}
                     aria-label={mask(`${dateStr} (${dayName}요일) 사역 일정 보기`)}
                   >
-                    <span className={`text-[13px] font-bold ${isSelected ? 'text-[#5BC2E7]' : 'text-[#555555]'}`}>
+                    <span className={`text-[11.5px] font-bold ${isSelected ? 'text-[#5BC2E7]' : 'text-[#555555]'}`}>
                       {idx + 1}일차
                     </span>
-                    <span className="text-[15px] font-extrabold font-mono tabular-nums">{monthDay}</span>
-                    <span className={`text-[13px] font-semibold ${isSelected ? 'text-[#E2E8F0]' : 'text-[#555555]'}`}>
+                    <span className="text-[14px] font-extrabold font-mono tabular-nums">{monthDay}</span>
+                    <span className={`text-[11.5px] font-semibold ${isSelected ? 'text-[#E2E8F0]' : 'text-[#555555]'}`}>
                       {dayName}
                     </span>
                   </button>
@@ -391,20 +417,73 @@ export function MobileConciergeView({
               })}
             </div>
 
-            {/* QT / Prayer Topic Card */}
+            {/* NOW / NEXT 1-Second Spotlight Banner */}
+            {spotlightEvent && (
+              <div className="p-4 rounded-lg bg-[#FFFBEB] border border-[#111111] border-t-2 border-t-[#111111] flex items-center justify-between gap-3">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-center gap-2 text-[12px] font-extrabold text-[#111111] font-mono tabular-nums">
+                    <span className="px-1.5 py-0.5 bg-[#FFE600] border border-[#111111] text-[#111111] text-[11px] leading-none">
+                      {spotlightEvent.status === '진행중'
+                        ? 'NOW'
+                        : spotlightEvent.status === '완료'
+                        ? 'DONE'
+                        : 'NEXT'}
+                    </span>
+                    <span>
+                      {spotlightEvent.startTime || '00:00'}–{spotlightEvent.endTime || '00:00'}
+                    </span>
+                  </div>
+                  <p className="text-[15px] font-extrabold text-[#111111] truncate">
+                    {mask(spotlightEvent.title)}
+                  </p>
+                  {spotlightEvent.location && (
+                    <p className="text-[12.5px] font-medium text-[#555555] flex items-center gap-1 truncate">
+                      <MapPin className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{mask(spotlightEvent.location)}</span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {spotlightEvent.location && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(spotlightEvent.location, '장소')}
+                      className="w-11 h-11 rounded-md bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
+                      title="다음 일정 장소 복사"
+                      aria-label="다음 일정 장소 복사"
+                    >
+                      <Copy className="w-4 h-4" />
+                    </button>
+                  )}
+                  {spotlightEvent.contact && (
+                    <a
+                      href={`tel:${spotlightEvent.contact}`}
+                      className="w-11 h-11 rounded-md bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] flex items-center justify-center transition"
+                      title="담당자 전화 걸기"
+                      aria-label="담당자 전화 걸기"
+                    >
+                      <Phone className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Compact QT / Prayer Topic Card */}
             {(dayQtAndPrayer.passage || dayQtAndPrayer.prayer) && (
-              <div className="p-6 rounded-lg bg-[#F8F9FA] border border-[#E2E8F0] border-t-2 border-t-[#111111] space-y-3">
-                <div className="flex items-center gap-2 text-[13px] text-[#111111] font-extrabold uppercase tracking-wider">
-                  <BookOpen className="w-4 h-4 text-[#3182CE]" />
+              <div className="p-4 rounded-lg bg-[#F8F9FA] border border-[#E2E8F0] border-t-2 border-t-[#111111] space-y-2">
+                <div className="flex items-center gap-1.5 text-[12px] text-[#111111] font-extrabold uppercase tracking-wider">
+                  <BookOpen className="w-3.5 h-3.5 text-[#3182CE]" />
                   <span>{mask('오늘의 말씀 & 중보기도')}</span>
                 </div>
                 {dayQtAndPrayer.passage && (
-                  <p className="text-[15px] text-[#111111] font-serif leading-relaxed font-medium">
+                  <p className="text-[14px] text-[#111111] font-serif leading-relaxed font-medium">
                     {mask(dayQtAndPrayer.passage)}
                   </p>
                 )}
                 {dayQtAndPrayer.prayer && (
-                  <div className="pt-3 border-t border-[#E2E8F0] text-[14px] text-[#333333] leading-relaxed">
+                  <div className="pt-2 border-t border-[#E2E8F0] text-[13px] text-[#333333] leading-relaxed">
                     <span className="text-[#111111] font-extrabold mr-1.5">{mask('중보:')}</span>
                     {mask(dayQtAndPrayer.prayer)}
                   </div>
@@ -412,15 +491,17 @@ export function MobileConciergeView({
               </div>
             )}
 
-            {/* Timeline Events List */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between text-[15px] text-[#555555] px-0.5 pb-2 border-b-2 border-[#111111]">
-                <span className="text-[20px] font-bold text-[#111111]">{terms.scheduleTab}</span>
-                <span className="font-mono tabular-nums text-[13px] font-bold text-[#111111]">{dayEvents.length}건</span>
+            {/* High-Density Timeline Events List */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between text-[14px] text-[#555555] px-0.5 pb-1.5 border-b-2 border-[#111111]">
+                <span className="text-[18px] font-extrabold text-[#111111]">{terms.scheduleTab}</span>
+                <span className="font-mono tabular-nums text-[12.5px] font-bold text-[#111111]">
+                  {dayEvents.length}건
+                </span>
               </div>
 
               {dayEvents.length === 0 ? (
-                <div className="py-12 text-center rounded-lg bg-[#F8F9FA] border border-[#E2E8F0] text-[#555555] text-[15px] font-medium">
+                <div className="py-10 text-center rounded-lg bg-[#F8F9FA] border border-[#E2E8F0] text-[#555555] text-[14.5px] font-medium">
                   {mask('등록된 사역 일정이 없습니다.')}
                 </div>
               ) : (
@@ -437,86 +518,91 @@ export function MobileConciergeView({
                           : 'bg-[#FFFFFF] border-[#E2E8F0] border-t-[#111111]'
                       }`}
                     >
-                      <div
-                        className="p-6 cursor-pointer min-h-[54px]"
+                      <button
+                        type="button"
                         onClick={() => setExpandedEventId(isExpanded ? null : evt.id)}
+                        aria-expanded={isExpanded}
+                        className="w-full text-left p-3.5 sm:p-4 cursor-pointer min-h-[52px] flex items-start gap-3"
                       >
-                        {/* Time & Category Metadata */}
-                        <div className="flex items-center justify-between gap-2 text-[13px] text-[#555555] mb-2.5">
-                          <div className="flex items-center gap-2 text-[#111111] font-mono tabular-nums font-extrabold">
-                            <Clock className="w-4 h-4 text-[#555555]" />
-                            <span>
-                              {evt.startTime || '00:00'} - {evt.endTime || '00:00'}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5 text-[13px] font-semibold">
-                            <EditorialCategoryBadge category={evt.category} />
-                            <span className="text-[#CBD5E1]" aria-hidden="true">|</span>
-                            <span className={isDone ? 'text-[#38A169] font-bold' : 'text-[#555555]'}>
+                        {/* Left Compact Time Rail */}
+                        <div className="w-[50px] shrink-0 font-mono tabular-nums pt-0.5">
+                          <p className="text-[13.5px] font-extrabold text-[#111111] leading-none">
+                            {evt.startTime || '00:00'}
+                          </p>
+                          <p className="text-[11.5px] text-[#555555] mt-1 leading-none">
+                            {evt.endTime || '00:00'}
+                          </p>
+                        </div>
+
+                        {/* Right Title, Badge & Metadata */}
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="text-[15px] font-extrabold text-[#111111] leading-snug truncate">
+                              {mask(evt.title)}
+                            </h3>
+                            <span
+                              className={`text-[11.5px] font-bold shrink-0 ${
+                                isDone ? 'text-[#38A169]' : 'text-[#555555]'
+                              }`}
+                            >
                               {evt.status}
                             </span>
                           </div>
-                        </div>
 
-                        {/* Title */}
-                        <h3 className="text-[16px] font-extrabold text-[#111111] mb-2 leading-snug">
-                          {mask(evt.title)}
-                        </h3>
-
-                        {/* Location & Staff */}
-                        <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#555555]">
-                          {evt.location && (
-                            <span className="flex items-center gap-1 truncate font-medium">
-                              <MapPin className="w-3.5 h-3.5 text-[#555555] shrink-0" />
-                              <span className="truncate">{mask(evt.location)}</span>
-                            </span>
-                          )}
-                          {evt.assignedStaff && (
-                            <>
-                              <span aria-hidden="true" className="text-[#CBD5E1]">|</span>
-                              <span className="text-[#111111] font-semibold truncate">
-                                담당: {evt.assignedStaff}
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-[#555555]">
+                            <EditorialCategoryBadge category={evt.category} />
+                            {evt.location && (
+                              <span className="flex items-center gap-1 truncate font-medium max-w-[180px]">
+                                <MapPin className="w-3 h-3 text-[#555555] shrink-0" />
+                                <span className="truncate">{mask(evt.location)}</span>
                               </span>
-                            </>
-                          )}
+                            )}
+                            {evt.assignedStaff && (
+                              <span className="text-[#111111] font-semibold truncate">
+                                · {evt.assignedStaff}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                      </div>
+                      </button>
 
                       {/* Expanded Memo Details */}
                       {isExpanded && (
-                        <div className="px-6 pb-6 pt-4 border-t border-[#E2E8F0] bg-[#F8F9FA] space-y-3">
+                        <div className="px-4 pb-4 pt-3 border-t border-[#E2E8F0] bg-[#F8F9FA] space-y-2.5">
                           {evt.memo ? (
-                            <div className="text-[15px] text-[#111111] whitespace-pre-wrap leading-relaxed font-sans">
+                            <div className="text-[14px] text-[#111111] whitespace-pre-wrap leading-relaxed font-sans">
                               {mask(evt.memo)}
                             </div>
                           ) : (
-                            <p className="text-[14px] text-[#555555]">상세 메모가 없습니다.</p>
+                            <p className="text-[13.5px] text-[#555555]">상세 메모가 없습니다.</p>
                           )}
 
                           {/* Quick Icon-Only Actions (44x44px hitboxes) */}
-                          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
-                            {evt.location && (
-                              <button
-                                type="button"
-                                onClick={() => handleCopy(evt.location, '장소')}
-                                className="w-11 h-11 rounded-md bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] hover:border-[#111111] transition flex items-center justify-center cursor-pointer"
-                                title="장소 주소 복사"
-                                aria-label="장소 주소 복사"
-                              >
-                                <Copy className="w-4 h-4" />
-                              </button>
-                            )}
-                            {evt.contact && (
-                              <a
-                                href={`tel:${evt.contact}`}
-                                className="w-11 h-11 rounded-md bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] transition flex items-center justify-center"
-                                title={`담당자 전화 걸기: ${evt.contact}`}
-                                aria-label={`담당자 전화 걸기: ${evt.contact}`}
-                              >
-                                <Phone className="w-4 h-4" />
-                              </a>
-                            )}
-                          </div>
+                          {(evt.location || evt.contact) && (
+                            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+                              {evt.location && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopy(evt.location, '장소')}
+                                  className="w-11 h-11 rounded-md bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] hover:border-[#111111] transition flex items-center justify-center cursor-pointer"
+                                  title="장소 주소 복사"
+                                  aria-label="장소 주소 복사"
+                                >
+                                  <Copy className="w-4 h-4" />
+                                </button>
+                              )}
+                              {evt.contact && (
+                                <a
+                                  href={`tel:${evt.contact}`}
+                                  className="w-11 h-11 rounded-md bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] transition flex items-center justify-center"
+                                  title={`담당자 전화 걸기: ${evt.contact}`}
+                                  aria-label={`담당자 전화 걸기: ${evt.contact}`}
+                                >
+                                  <Phone className="w-4 h-4" />
+                                </a>
+                              )}
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -529,23 +615,23 @@ export function MobileConciergeView({
 
         {/* ==================== 2. LOGISTICS TAB (내 배정) ==================== */}
         {activeTab === 'logistics' && (
-          <div className="space-y-8">
-            {/* User ID Card Strip */}
-            <div className="p-6 rounded-lg bg-[#F8F9FA] border border-[#E2E8F0] border-t-2 border-t-[#111111] flex items-center justify-between">
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-full bg-[#111111] text-[#FFFFFF] font-extrabold text-[15px] flex items-center justify-center shrink-0">
+          <div className="space-y-4">
+            {/* Compact User ID Strip */}
+            <div className="p-4 rounded-lg bg-[#F8F9FA] border border-[#E2E8F0] border-t-2 border-t-[#111111] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-full bg-[#111111] text-[#FFFFFF] font-extrabold text-[14px] flex items-center justify-center shrink-0">
                   {(currentUser?.name || linkedAttendee?.name || '팀').slice(0, 1)}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-[20px] font-bold text-[#111111]">
+                    <h2 className="text-[17px] font-extrabold text-[#111111] truncate">
                       {currentUser?.name || linkedAttendee?.name || '방문자'}
                     </h2>
-                    <span className="text-[13px] font-bold text-[#111111] bg-[#5BC2E7] px-2 py-0.5 rounded-sm">
+                    <span className="text-[12px] font-bold text-[#111111] bg-[#5BC2E7] px-2 py-0.5 rounded-sm shrink-0">
                       {mask(linkedAttendee?.role || currentUser?.role || '팀원')}
                     </span>
                   </div>
-                  <p className="text-[13px] font-medium text-[#555555] mt-0.5">
+                  <p className="text-[12.5px] font-medium text-[#555555] truncate mt-0.5">
                     {mask(linkedAttendee?.organization || activeProject?.name || '비전트립 선교팀')}
                   </p>
                 </div>
@@ -555,7 +641,7 @@ export function MobileConciergeView({
                 <button
                   type="button"
                   onClick={onOpenLogin}
-                  className="w-11 h-11 rounded-md bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] transition flex items-center justify-center cursor-pointer"
+                  className="w-11 h-11 rounded-md bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] transition flex items-center justify-center cursor-pointer shrink-0"
                   title="팀원 로그인"
                   aria-label="팀원 로그인"
                 >
@@ -564,27 +650,98 @@ export function MobileConciergeView({
               )}
             </div>
 
-            {/* Accommodation Card */}
-            <div className="rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] border-t-2 border-t-[#111111] p-6 space-y-4">
+            {/* Top 2-Column Quick Summary Tiles (Zero-Scroll Room Number + Driver Direct Call) */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="p-3.5 rounded-lg bg-[#FFFFFF] border border-[#111111] flex flex-col justify-between gap-2.5 min-h-[108px]">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[11.5px] font-extrabold text-[#555555] flex items-center gap-1">
+                    <Bed className="w-3.5 h-3.5 text-[#111111]" />
+                    <span>내 숙소</span>
+                  </span>
+                  {linkedAttendee?.roomNumber && (
+                    <span className="text-[12px] font-extrabold font-mono px-1.5 py-0.5 bg-[#FFE600] border border-[#111111] text-[#111111]">
+                      {linkedAttendee.roomNumber}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-end justify-between gap-1.5">
+                  <p className="text-[14px] font-extrabold text-[#111111] leading-snug line-clamp-2">
+                    {myAccommodation ? mask(myAccommodation.name) : '미배정'}
+                  </p>
+                  {myAccommodation?.address && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(myAccommodation.address, '숙소 주소')}
+                      className="w-11 h-11 rounded-md bg-[#F8F9FA] hover:bg-[#FFE600] border border-[#CBD5E1] hover:border-[#111111] text-[#111111] flex items-center justify-center shrink-0 cursor-pointer transition"
+                      title="숙소 주소 빠른 복사"
+                      aria-label="숙소 주소 빠른 복사"
+                    >
+                      <Copy className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-lg bg-[#FFFFFF] border border-[#111111] flex flex-col justify-between gap-2.5 min-h-[108px]">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[11.5px] font-extrabold text-[#555555] flex items-center gap-1">
+                    <Car className="w-3.5 h-3.5 text-[#111111]" />
+                    <span>탑승 차량</span>
+                  </span>
+                  {myVehicle?.licensePlate && (
+                    <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 bg-[#F8F9FA] border border-[#CBD5E1] text-[#111111] truncate max-w-[78px]">
+                      {myVehicle.licensePlate}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-end justify-between gap-1.5">
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-extrabold text-[#111111] leading-snug truncate">
+                      {myVehicle ? mask(myVehicle.name) : '미배정'}
+                    </p>
+                    {myVehicle?.driverName && (
+                      <p className="text-[12px] font-medium text-[#555555] truncate">
+                        {myVehicle.driverName} 기사
+                      </p>
+                    )}
+                  </div>
+                  {myVehicle?.driverContact && (
+                    <a
+                      href={`tel:${myVehicle.driverContact}`}
+                      className="w-11 h-11 rounded-md bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] flex items-center justify-center shrink-0 transition"
+                      title="운전 기사님 바로 전화"
+                      aria-label="운전 기사님 바로 전화"
+                    >
+                      <Phone className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Accommodation Card (With Collapsible Roommates Roster) */}
+            <div className="rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] border-t-2 border-t-[#111111] p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-[#111111] text-[13px] font-extrabold uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-[#111111] text-[12.5px] font-extrabold uppercase tracking-wider">
                   <Bed className="w-4 h-4 text-[#111111]" />
-                  <span>배정 숙소 & 방 번호</span>
+                  <span>숙소 상세 및 룸메이트</span>
                 </div>
                 {linkedAttendee?.roomNumber && (
-                  <span className="text-[13px] font-extrabold text-[#111111] px-2.5 py-0.5 rounded-sm bg-[#FFE600] border border-[#111111] font-mono">
+                  <span className="text-[12.5px] font-extrabold text-[#111111] px-2 py-0.5 rounded-sm bg-[#FFE600] border border-[#111111] font-mono">
                     {linkedAttendee.roomNumber}
                   </span>
                 )}
               </div>
 
               {myAccommodation ? (
-                <div className="space-y-3">
-                  <h3 className="text-[20px] font-bold text-[#111111]">
-                    {mask(myAccommodation.name)}
-                  </h3>
-                  <div className="flex items-center justify-between text-[14px] text-[#555555]">
-                    <span className="truncate pr-2 font-medium">{myAccommodation.address}</span>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 text-[13.5px] text-[#555555]">
+                    <div className="min-w-0">
+                      <h3 className="text-[16px] font-bold text-[#111111] truncate">
+                        {mask(myAccommodation.name)}
+                      </h3>
+                      <p className="text-[13px] truncate font-medium">{myAccommodation.address}</p>
+                    </div>
                     <button
                       type="button"
                       onClick={() => handleCopy(myAccommodation.address, '숙소 주소')}
@@ -596,78 +753,93 @@ export function MobileConciergeView({
                     </button>
                   </div>
 
-                  {/* Roommates list */}
-                  <div className="pt-4 border-t border-[#E2E8F0]">
-                    <span className="text-[13px] text-[#555555] block mb-2.5 font-bold">
-                      룸메이트 ({roommates.length}명)
-                    </span>
-                    {roommates.length === 0 ? (
-                      <p className="text-[14px] text-[#555555]">배정된 룸메이트가 없습니다.</p>
-                    ) : (
-                      <div className="space-y-2">
-                        {roommates.map((rm) => (
-                          <div
-                            key={rm.id}
-                            className="flex items-center justify-between min-h-[52px] py-2 px-3.5 rounded-md bg-[#F8F9FA] border border-[#E2E8F0] text-[15px]"
-                          >
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-[#111111]">{rm.name}</span>
-                              <span className="text-[13px] font-medium text-[#555555]">{mask(rm.role)}</span>
+                  {/* Collapsible Roommates list */}
+                  <div className="pt-2.5 border-t border-[#E2E8F0]">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllRoommates((prev) => !prev)}
+                      aria-expanded={showAllRoommates}
+                      className="w-full min-h-[36px] flex items-center justify-between text-[13px] font-bold text-[#111111] cursor-pointer"
+                    >
+                      <span>룸메이트 ({roommates.length}명)</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#555555] transition-transform ${
+                          showAllRoommates ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {showAllRoommates && (
+                      <div className="mt-2 space-y-1.5">
+                        {roommates.length === 0 ? (
+                          <p className="text-[13.5px] text-[#555555]">배정된 룸메이트가 없습니다.</p>
+                        ) : (
+                          roommates.map((rm) => (
+                            <div
+                              key={rm.id}
+                              className="flex items-center justify-between min-h-[48px] py-1.5 px-3 rounded-md bg-[#F8F9FA] border border-[#E2E8F0] text-[14px]"
+                            >
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-[#111111]">{rm.name}</span>
+                                <span className="text-[12.5px] font-medium text-[#555555]">{mask(rm.role)}</span>
+                              </div>
+                              {rm.phone && (
+                                <a
+                                  href={`tel:${rm.phone}`}
+                                  className="w-11 h-11 rounded-md bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] hover:bg-[#FFE600] hover:border-[#111111] flex items-center justify-center transition"
+                                  title={`${rm.name} 통화`}
+                                  aria-label={`${rm.name} 통화`}
+                                >
+                                  <Phone className="w-4 h-4" />
+                                </a>
+                              )}
                             </div>
-                            {rm.phone && (
-                              <a
-                                href={`tel:${rm.phone}`}
-                                className="w-11 h-11 rounded-md bg-[#FFFFFF] border border-[#CBD5E1] text-[#111111] hover:bg-[#FFE600] hover:border-[#111111] flex items-center justify-center transition"
-                                title={`${rm.name} 통화`}
-                                aria-label={`${rm.name} 통화`}
-                              >
-                                <Phone className="w-4 h-4" />
-                              </a>
-                            )}
-                          </div>
-                        ))}
+                          ))
+                        )}
                       </div>
                     )}
                   </div>
                 </div>
               ) : (
-                <p className="text-[15px] text-[#555555]">배정된 숙소 정보가 없습니다.</p>
+                <p className="text-[14px] text-[#555555]">배정된 숙소 정보가 없습니다.</p>
               )}
             </div>
 
-            {/* Vehicle Card */}
-            <div className="rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] border-t-2 border-t-[#111111] p-6 space-y-4">
+            {/* Vehicle Card (With Collapsible Co-Passengers Roster) */}
+            <div className="rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] border-t-2 border-t-[#111111] p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-[#111111] text-[13px] font-extrabold uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-[#111111] text-[12.5px] font-extrabold uppercase tracking-wider">
                   <Car className="w-4 h-4 text-[#111111]" />
-                  <span>배정 탑승 차량</span>
+                  <span>차량 상세 및 동승 팀원</span>
                 </div>
                 {myVehicle?.licensePlate && (
-                  <span className="text-[13px] font-mono font-bold text-[#111111] bg-[#F8F9FA] border border-[#CBD5E1] px-2.5 py-0.5 rounded-sm">
+                  <span className="text-[12px] font-mono font-bold text-[#111111] bg-[#F8F9FA] border border-[#CBD5E1] px-2 py-0.5 rounded-sm">
                     {myVehicle.licensePlate}
                   </span>
                 )}
               </div>
 
               {myVehicle ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <div>
-                    <h3 className="text-[20px] font-bold text-[#111111]">
+                    <h3 className="text-[16px] font-bold text-[#111111]">
                       {mask(myVehicle.name)} ({mask(myVehicle.model)})
                     </h3>
-                    <div className="text-[13px] text-[#555555] font-medium mt-1">
+                    <div className="text-[12.5px] text-[#555555] font-medium mt-0.5">
                       <span>{mask(myVehicle.type)}</span>
                       <span aria-hidden="true" className="mx-1.5 text-[#CBD5E1]">|</span>
-                      <span className="font-mono tabular-nums font-bold text-[#111111]">정원 {myVehicle.capacity}인승</span>
+                      <span className="font-mono tabular-nums font-bold text-[#111111]">
+                        정원 {myVehicle.capacity}인승
+                      </span>
                     </div>
                   </div>
 
                   {/* Driver Contact & WhatsApp */}
                   {myVehicle.driverName && (
-                    <div className="flex items-center justify-between min-h-[54px] p-4 rounded-md bg-[#F8F9FA] border border-[#E2E8F0]">
+                    <div className="flex items-center justify-between min-h-[52px] p-3 rounded-md bg-[#F8F9FA] border border-[#E2E8F0]">
                       <div>
-                        <span className="text-[13px] font-bold text-[#555555] block">운전 기사</span>
-                        <span className="text-[15px] font-extrabold text-[#111111]">
+                        <span className="text-[12px] font-bold text-[#555555] block">운전 기사</span>
+                        <span className="text-[14.5px] font-extrabold text-[#111111]">
                           {myVehicle.driverName}
                         </span>
                       </div>
@@ -698,25 +870,42 @@ export function MobileConciergeView({
                     </div>
                   )}
 
-                  {/* Co-passengers list */}
-                  <div className="pt-3 border-t border-[#E2E8F0]">
-                    <span className="text-[13px] text-[#555555] block mb-2.5 font-bold">
-                      동승 팀원 ({coPassengers.length}명)
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {coPassengers.map((cp) => (
-                        <span
-                          key={cp.id}
-                          className="text-[13px] px-3 py-1 rounded-sm bg-[#F8F9FA] text-[#111111] font-semibold border border-[#CBD5E1]"
-                        >
-                          {cp.name}
-                        </span>
-                      ))}
-                    </div>
+                  {/* Collapsible Co-passengers list */}
+                  <div className="pt-2.5 border-t border-[#E2E8F0]">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllCoPassengers((prev) => !prev)}
+                      aria-expanded={showAllCoPassengers}
+                      className="w-full min-h-[36px] flex items-center justify-between text-[13px] font-bold text-[#111111] cursor-pointer"
+                    >
+                      <span>동승 팀원 ({coPassengers.length}명)</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#555555] transition-transform ${
+                          showAllCoPassengers ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {showAllCoPassengers && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {coPassengers.length === 0 ? (
+                          <p className="text-[13.5px] text-[#555555]">배정된 동승 팀원이 없습니다.</p>
+                        ) : (
+                          coPassengers.map((cp) => (
+                            <span
+                              key={cp.id}
+                              className="text-[12.5px] px-2.5 py-1 rounded-sm bg-[#F8F9FA] text-[#111111] font-semibold border border-[#CBD5E1]"
+                            >
+                              {cp.name}
+                            </span>
+                          ))
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (
-                <p className="text-[15px] text-[#555555]">배정된 차량 정보가 없습니다.</p>
+                <p className="text-[14px] text-[#555555]">배정된 차량 정보가 없습니다.</p>
               )}
             </div>
           </div>
@@ -724,11 +913,11 @@ export function MobileConciergeView({
 
         {/* ==================== 3. TASKS TAB (내 과제 & 체크리스트) ==================== */}
         {activeTab === 'tasks' && (
-          <div className="space-y-8">
-            <div className="flex items-center justify-between pb-3 border-b-2 border-[#111111]">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between pb-2.5 border-b-2 border-[#111111]">
               <div>
-                <h2 className="text-[20px] font-bold text-[#111111]">준비 과제 & 물품</h2>
-                <span className="text-[13px] font-bold text-[#555555] font-mono tabular-nums">
+                <h2 className="text-[18px] font-extrabold text-[#111111]">준비 과제 & 물품</h2>
+                <span className="text-[12.5px] font-bold text-[#555555] font-mono tabular-nums">
                   완료 {myTasks.filter((t) => t.status === '완료').length} / {myTasks.length}건
                 </span>
               </div>
@@ -1045,11 +1234,85 @@ export function MobileConciergeView({
                     </span>
                   </>
                 )}
+                {isDataSaverActive && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-bold text-[#111111]">
+                      데이터 절약{isSlowNetwork && dataSaverPreference === 'auto' ? ` (${effectiveType})` : ''}
+                    </span>
+                  </>
+                )}
+                {isOledDark && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-bold text-[#111111]">OLED 절전</span>
+                  </>
+                )}
               </div>
             </div>
 
             {/* Scrollable Body */}
             <div className="p-4 space-y-5 overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+              {/* Top 3-Column 1-Tap Field Controls */}
+              <section className="space-y-2">
+                <h2 className="text-[12px] font-extrabold text-[#555555] uppercase tracking-wider">
+                  현장 모드 빠른 전환
+                </h2>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleCamouflage}
+                    aria-pressed={isCamouflage}
+                    className={`min-h-[60px] p-2 rounded-lg border flex flex-col items-center justify-center gap-1 text-[12px] font-bold transition cursor-pointer ${
+                      isCamouflage
+                        ? 'bg-[#FFE600] border-[#111111] text-[#111111]'
+                        : 'bg-[#F8F9FA] border-[#CBD5E1] hover:border-[#111111] text-[#111111]'
+                    }`}
+                  >
+                    <Shield className="w-4 h-4" />
+                    <span>보안 마스킹</span>
+                    <span className="text-[11px] font-mono">{isCamouflage ? 'ON' : 'OFF'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={toggleOledDark}
+                    aria-pressed={isOledDark}
+                    className={`min-h-[60px] p-2 rounded-lg border flex flex-col items-center justify-center gap-1 text-[12px] font-bold transition cursor-pointer ${
+                      isOledDark
+                        ? 'bg-[#FFE600] border-[#111111] text-[#111111]'
+                        : 'bg-[#F8F9FA] border-[#CBD5E1] hover:border-[#111111] text-[#111111]'
+                    }`}
+                  >
+                    {isOledDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                    <span>OLED 절전</span>
+                    <span className="text-[11px] font-mono">{isOledDark ? 'ON' : 'OFF'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={cycleDataSaverPreference}
+                    className={`min-h-[60px] p-2 rounded-lg border flex flex-col items-center justify-center gap-1 text-[12px] font-bold transition cursor-pointer ${
+                      isDataSaverActive
+                        ? 'bg-[#FFE600] border-[#111111] text-[#111111]'
+                        : 'bg-[#F8F9FA] border-[#CBD5E1] hover:border-[#111111] text-[#111111]'
+                    }`}
+                  >
+                    <Zap className="w-4 h-4" />
+                    <span>데이터 절약</span>
+                    <span className="text-[11px] font-mono">
+                      {dataSaverPreference === 'auto'
+                        ? isDataSaverActive
+                          ? '자동(ON)'
+                          : '자동'
+                        : dataSaverPreference === 'on'
+                        ? '항상 ON'
+                        : '항상 OFF'}
+                    </span>
+                  </button>
+                </div>
+              </section>
+
               {/* Project Switcher */}
               {projects.length > 0 && onActivateProject && (
                 <section className="space-y-2">
@@ -1089,30 +1352,12 @@ export function MobileConciergeView({
                 </section>
               )}
 
-              {/* Quick Field Controls */}
+              {/* App Install & Mode Switch */}
               <section className="space-y-2">
                 <h2 className="text-[12px] font-extrabold text-[#555555] uppercase tracking-wider">
-                  현장 제어 및 모드 전환
+                  앱 환경 전환
                 </h2>
                 <div className="space-y-1.5">
-                  <button
-                    type="button"
-                    onClick={toggleCamouflage}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border flex items-center justify-between text-[14px] font-bold transition cursor-pointer ${
-                      isCamouflage
-                        ? 'bg-[#FFE600] border-[#111111] text-[#111111]'
-                        : 'bg-[#FFFFFF] border-[#CBD5E1] hover:border-[#111111] text-[#111111]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Shield className="w-4 h-4" />
-                      <span>보안 마스킹 모드 (Alt+C)</span>
-                    </span>
-                    <span className="text-[12px] px-2 py-0.5 rounded border border-[#111111] bg-[#FFFFFF]">
-                      {isCamouflage ? 'ON' : 'OFF'}
-                    </span>
-                  </button>
-
                   {!isInstalled && (isInstallable || isIOS) && (
                     <button
                       type="button"
@@ -1203,7 +1448,7 @@ export function MobileConciergeView({
                     className="min-h-[44px] px-4 py-2.5 rounded-lg border border-[#CBD5E1] hover:border-[#111111] bg-[#FFFFFF] text-[#111111] text-[14px] font-bold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" />
-                    <span>나가기</span>
+                    <span>로그오프</span>
                   </button>
                 )}
               </section>
@@ -1245,19 +1490,32 @@ export function MobileConciergeView({
             <Bed className="w-5 h-5" />
           </button>
 
-          {/* Tab 3: Tasks */}
+          {/* Tab 3: Tasks (With Pending Count Badge, Strictly Icon-Only) */}
           <button
             type="button"
             onClick={() => setActiveTab('tasks')}
-            className={`w-12 h-11 rounded-md flex items-center justify-center transition cursor-pointer ${
+            className={`relative w-12 h-11 rounded-md flex items-center justify-center transition cursor-pointer ${
               activeTab === 'tasks'
                 ? 'bg-[#111111] text-[#FFFFFF]'
                 : 'text-[#555555] hover:text-[#111111] hover:bg-[#F8F9FA]'
             }`}
-            title="준비 과제 및 물품 체크리스트"
-            aria-label="준비 과제 및 물품 체크리스트"
+            title={
+              pendingTaskCount > 0
+                ? `준비 과제 및 물품 체크리스트 (미완료 ${pendingTaskCount}건)`
+                : '준비 과제 및 물품 체크리스트'
+            }
+            aria-label={
+              pendingTaskCount > 0
+                ? `준비 과제 및 물품 체크리스트 미완료 ${pendingTaskCount}건`
+                : '준비 과제 및 물품 체크리스트'
+            }
           >
             <CheckSquare className="w-5 h-5" />
+            {pendingTaskCount > 0 && (
+              <span className="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#FFE600] text-[#111111] border border-[#111111] text-[10px] font-extrabold flex items-center justify-center leading-none tabular-nums">
+                {pendingTaskCount > 9 ? '9+' : pendingTaskCount}
+              </span>
+            )}
           </button>
 
           {/* Tab 4: Emergency */}

@@ -231,8 +231,8 @@ export function MyPageView({
               type="button"
               onClick={onLogout}
               className="p-2.5 text-[#E53E3E] bg-[#FFFFFF] hover:bg-[#FEF2F2] border border-[#E2E8F0] hover:border-[#E53E3E] transition cursor-pointer flex items-center justify-center"
-              title={isDemoMode ? '데모 체험 종료 및 포털로 돌아가기' : '로그아웃'}
-              aria-label={isDemoMode ? '데모 체험 종료 및 포털로 돌아가기' : '로그아웃'}
+              title={isDemoMode ? '데모 체험 종료 및 로그인 화면으로' : '로그오프'}
+              aria-label={isDemoMode ? '데모 체험 종료 및 로그인 화면으로' : '로그오프'}
             >
               <LogOut className="w-4 h-4" />
             </button>

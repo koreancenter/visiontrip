@@ -155,6 +155,175 @@ input, select, textarea {
   }
 }
 
+/* ==========================================================================
+   OLED Field Battery-Saver Mode (True Black #000000 Canvas for AMOLED Screens)
+   ========================================================================== */
+html.oled-battery-saver {
+  color-scheme: dark;
+  background-color: #000000;
+  color: #F8FAFC;
+}
+
+html.oled-battery-saver body {
+  background-color: #000000;
+  color: #F8FAFC;
+}
+
+html.oled-battery-saver .bg-\[\#FFFFFF\],
+html.oled-battery-saver .bg-white {
+  background-color: #000000 !important;
+}
+
+html.oled-battery-saver .bg-\[\#F8F9FA\],
+html.oled-battery-saver .bg-\[\#F7F8FA\],
+html.oled-battery-saver .bg-gray-50,
+html.oled-battery-saver .bg-stone-50 {
+  background-color: #09090B !important;
+}
+
+html.oled-battery-saver .bg-\[\#FFFBEB\] {
+  background-color: #161300 !important;
+}
+
+html.oled-battery-saver .bg-\[\#EBF8FF\] {
+  background-color: #071626 !important;
+}
+
+html.oled-battery-saver .bg-\[\#FEF2F2\] {
+  background-color: #240A0A !important;
+}
+
+html.oled-battery-saver .hover\:bg-\[\#F8F9FA\]:hover,
+html.oled-battery-saver .hover\:bg-\[\#FFFFFF\]:hover {
+  background-color: #141417 !important;
+}
+
+html.oled-battery-saver .text-\[\#111111\],
+html.oled-battery-saver .text-\[\#222222\],
+html.oled-battery-saver .text-zinc-950,
+html.oled-battery-saver .text-zinc-900 {
+  color: #F8FAFC !important;
+}
+
+html.oled-battery-saver .text-\[\#333333\],
+html.oled-battery-saver .text-\[\#444444\] {
+  color: #D4D4D8 !important;
+}
+
+html.oled-battery-saver .text-\[\#555555\],
+html.oled-battery-saver .text-zinc-800,
+html.oled-battery-saver .text-zinc-600 {
+  color: #A1A1AA !important;
+}
+
+html.oled-battery-saver .border-\[\#111111\],
+html.oled-battery-saver .border-t-\[\#111111\],
+html.oled-battery-saver .border-b-\[\#111111\],
+html.oled-battery-saver .border-b-2.border-\[\#111111\] {
+  border-color: #52525B !important;
+}
+
+html.oled-battery-saver .border-\[\#E2E8F0\],
+html.oled-battery-saver .border-\[\#CBD5E1\],
+html.oled-battery-saver .border-gray-200,
+html.oled-battery-saver .border-gray-300,
+html.oled-battery-saver .border-zinc-200,
+html.oled-battery-saver .border-zinc-300 {
+  border-color: #262626 !important;
+}
+
+html.oled-battery-saver .divide-gray-200 > :not(:last-child),
+html.oled-battery-saver .divide-\[\#E2E8F0\] > :not(:last-child) {
+  border-color: #262626 !important;
+}
+
+html.oled-battery-saver .bg-\[\#FFE600\],
+html.oled-battery-saver .bg-\[\#111111\] {
+  background-color: #FFE600 !important;
+  color: #000000 !important;
+  border-color: #FFE600 !important;
+}
+
+html.oled-battery-saver .bg-\[\#FFE600\] *,
+html.oled-battery-saver .bg-\[\#111111\] * {
+  color: #000000 !important;
+}
+
+html.oled-battery-saver .hover\:bg-\[\#FFE600\]:hover,
+html.oled-battery-saver .hover\:bg-\[\#F5DC00\]:hover {
+  background-color: #FFE600 !important;
+  color: #000000 !important;
+  border-color: #FFE600 !important;
+}
+
+html.oled-battery-saver .hover\:bg-\[\#FFE600\]:hover *,
+html.oled-battery-saver .hover\:bg-\[\#F5DC00\]:hover * {
+  color: #000000 !important;
+}
+
+html.oled-battery-saver .bg-\[\#5BC2E7\],
+html.oled-battery-saver .bg-\[\#5BC2E7\] *,
+html.oled-battery-saver .hover\:bg-\[\#5BC2E7\]:hover,
+html.oled-battery-saver .hover\:bg-\[\#5BC2E7\]:hover * {
+  color: #000000 !important;
+}
+
+html.oled-battery-saver input,
+html.oled-battery-saver select,
+html.oled-battery-saver textarea {
+  background-color: #09090B !important;
+  color: #F8FAFC !important;
+  border-color: #333333 !important;
+}
+
+html.oled-battery-saver input::placeholder,
+html.oled-battery-saver textarea::placeholder {
+  color: #71717A !important;
+}
+
+html.oled-battery-saver input:focus,
+html.oled-battery-saver select:focus,
+html.oled-battery-saver textarea:focus {
+  border-color: #FFE600 !important;
+  box-shadow: none !important;
+}
+
+html.oled-battery-saver .ProseMirror,
+html.oled-battery-saver .ProseMirror p,
+html.oled-battery-saver .ProseMirror ul,
+html.oled-battery-saver .ProseMirror ol,
+html.oled-battery-saver .ProseMirror h1,
+html.oled-battery-saver .ProseMirror h2,
+html.oled-battery-saver .ProseMirror h3 {
+  color: #F8FAFC !important;
+}
+
+html.oled-battery-saver .ProseMirror blockquote,
+html.oled-battery-saver .ProseMirror code,
+html.oled-battery-saver .ProseMirror pre {
+  background: #09090B !important;
+  border-color: #262626 !important;
+  color: #E4E4E7 !important;
+}
+
+html.oled-battery-saver * {
+  scrollbar-color: #3F3F46 #000000;
+}
+
+html.oled-battery-saver ::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+html.oled-battery-saver ::-webkit-scrollbar-thumb {
+  background-color: #333333;
+}
+
+html.oled-battery-saver *,
+html.oled-battery-saver *::before,
+html.oled-battery-saver *::after {
+  box-shadow: none !important;
+}
+
 input::placeholder, textarea::placeholder {
   color: #555555;
   opacity: 0.72;
