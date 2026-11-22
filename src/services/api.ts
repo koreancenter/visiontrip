@@ -859,7 +859,9 @@ export const api = {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || '로그인에 실패했습니다.');
+        const authErr: any = new Error(err.error || '로그인에 실패했습니다.');
+        authErr.isServerResponse = true;
+        throw authErr;
       }
       const data = await res.json();
       if (data.token) {
@@ -868,6 +870,9 @@ export const api = {
       offlineStorage.set(offlineStorage.KEYS.CURRENT_USER, data.user).catch(() => null);
       return data;
     } catch (err: any) {
+      if (err?.isServerResponse) {
+        throw err;
+      }
       // Offline fallback login check
       const rawUsers = await offlineStorage.get<any>(offlineStorage.KEYS.ALL_USERS);
       const cached: UserAccount[] = Array.isArray(rawUsers) ? rawUsers : fallbackUsers;

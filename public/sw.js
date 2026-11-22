@@ -1,4 +1,4 @@
-const CACHE_NAME = 'visiontrip-pwa-v5';
+const CACHE_NAME = 'visiontrip-pwa-v6';
 
 const STATIC_PRECACHE = [
   '/',
@@ -39,9 +39,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // NEVER cache API, Vite modules, dev dependencies, or HMR requests
+  // NEVER cache API, Vite dev modules, HMR requests, or large workspace attachment media
   if (
     url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/assets/aistudio/') ||
     url.pathname.startsWith('/node_modules/') ||
     url.pathname.startsWith('/src/') ||
     url.pathname.startsWith('/@') ||

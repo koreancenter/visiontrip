@@ -63,6 +63,9 @@ export function SejongLandingView({
   const { mask, isCamouflage, toggleCamouflage } = useSecurityCamouflage();
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [briefingIndex, setBriefingIndex] = useState(0);
+  const saveDataMode =
+    typeof navigator !== 'undefined' &&
+    Boolean((navigator as any).connection?.saveData);
 
   // Normalize entries so even if calendar endpoint hasn't loaded yet, projects list still works
   const normalizedEntries = useMemo<MultiProjectCalendarEntry[]>(() => {
@@ -253,10 +256,12 @@ export function SejongLandingView({
                     className="w-full text-left cursor-pointer flex-1 flex flex-col focus-visible:outline-2 focus-visible:outline-[#111111]"
                   >
                     <div className="relative w-full aspect-[4/5] bg-[#18181B] overflow-hidden">
-                      {!isFailed ? (
+                      {!isFailed && !saveDataMode ? (
                         <img
                           src={imgSrc}
                           alt={mask(project.name)}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           onError={() => setFailedImages((prev) => ({ ...prev, [`hero-${project.id}`]: true }))}
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -313,10 +318,12 @@ export function SejongLandingView({
                   className="w-full text-left cursor-pointer flex-1 flex flex-col focus-visible:outline-2 focus-visible:outline-[#111111]"
                 >
                   <div className="relative w-full aspect-[4/5] bg-[#18181B] overflow-hidden">
-                    {!failedImages['hero-create'] ? (
+                    {!failedImages['hero-create'] && !saveDataMode ? (
                       <img
                         src={SHOWCASE_IMAGES.outreach}
                         alt={canManageProjects ? mask('신규 비전트립 프로젝트 등록') : mask('활성 프로젝트 대시보드 열기')}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         onError={() => setFailedImages((prev) => ({ ...prev, 'hero-create': true }))}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -413,7 +420,7 @@ export function SejongLandingView({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {operationalHighlights.map((item) => {
               const isFailed = failedImages[item.id];
               return (
@@ -424,10 +431,12 @@ export function SejongLandingView({
                   className="group text-left bg-[#FFFFFF] border border-gray-200 hover:border-[#111111] transition cursor-pointer flex flex-col"
                 >
                   <div className="w-full aspect-[4/3] bg-[#18181B] overflow-hidden">
-                    {!isFailed ? (
+                    {!isFailed && !saveDataMode ? (
                       <img
                         src={item.image}
                         alt={item.title}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         onError={() => setFailedImages((prev) => ({ ...prev, [item.id]: true }))}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -452,8 +461,8 @@ export function SejongLandingView({
         </div>
       </section>
 
-      {/* SECTION 4: 3-Column Dark-Scrimmed Service Split Banners */}
-      <section aria-label={mask('핵심 운영 서비스 바로가기')} className="bg-[#FFFFFF] py-12 sm:py-16">
+      {/* SECTION 4: 3-Column Dark-Scrimmed Service Split Banners (Hidden on < md to prevent mobile menu duplication) */}
+      <section aria-label={mask('핵심 운영 서비스 바로가기')} className="hidden md:block bg-[#FFFFFF] py-12 sm:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {serviceSplitCards.map((card) => {
@@ -465,10 +474,12 @@ export function SejongLandingView({
                   onClick={() => onNavigateTab(card.tab)}
                   className="group relative h-52 sm:h-60 bg-[#18181B] overflow-hidden text-left cursor-pointer border border-[#111111] focus-visible:outline-2 focus-visible:outline-[#111111]"
                 >
-                  {!isFailed && (
+                  {!isFailed && !saveDataMode && (
                     <img
                       src={card.image}
                       alt={card.title}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       onError={() => setFailedImages((prev) => ({ ...prev, [card.id]: true }))}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"

@@ -24,6 +24,7 @@ export interface QueuedMutation {
   body?: any;
   entityType: string;
   entityId?: string;
+  projectId?: string;
   retryCount?: number;
 }
 
@@ -47,7 +48,7 @@ const STORAGE_KEYS = {
   LAST_SYNC: 'vt_last_sync_timestamp',
 };
 
-// Safe fallback to localStorage if IndexedDB is blocked
+// Primary IndexedDB read with one-time migration fallback from legacy localStorage
 async function safeGet<T>(key: string): Promise<T | null> {
   try {
     const val = await get<T>(key);
@@ -58,15 +59,37 @@ async function safeGet<T>(key: string): Promise<T | null> {
 
   try {
     const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as T;
+    // Migrate legacy localStorage entry into IndexedDB asynchronously
+    set(key, parsed)
+      .then(() => {
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          // ignore
+        }
+      })
+      .catch(() => null);
+    return parsed;
   } catch {
     return null;
   }
 }
 
+// Write to IndexedDB only; fall back to synchronous localStorage only if IDB fails
 async function safeSet<T>(key: string, value: T): Promise<void> {
   try {
     await set(key, value);
+    // Remove any legacy duplicate localStorage copy to free quota and avoid stale fallback
+    try {
+      if (localStorage.getItem(key) !== null) {
+        localStorage.removeItem(key);
+      }
+    } catch {
+      // ignore
+    }
+    return;
   } catch (err) {
     console.warn(`[OfflineStorage] idb set failed for ${key}, falling back to localStorage`, err);
   }

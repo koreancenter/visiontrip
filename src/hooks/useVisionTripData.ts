@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { api, DashboardSummary, ProjectWithStats, setApiProjectId } from '../services/api';
+import { api, DashboardSummary, ProjectWithStats, setApiProjectId, getAuthToken } from '../services/api';
 import { offlineStorage } from '../services/offlineStorage';
 import { useOfflineSync } from './useOfflineSync';
 import {
@@ -247,7 +247,11 @@ export function useVisionTripData(
           if (Array.isArray(cached.budget)) setBudget(cached.budget);
           if (cached.summary) setSummary(cached.summary);
           if (onUserHydrated) {
-            onUserHydrated(cached.currentUser || null, Array.isArray(cached.allUsers) ? cached.allUsers : []);
+            const canHydrateCachedUser = !navigator.onLine || Boolean(getAuthToken());
+            onUserHydrated(
+              canHydrateCachedUser ? cached.currentUser || null : null,
+              Array.isArray(cached.allUsers) ? cached.allUsers : []
+            );
           }
           const cachedCal = await offlineStorage.get<MultiProjectCalendarEntry[]>(
             offlineStorage.KEYS.ALL_PROJECTS_CALENDAR

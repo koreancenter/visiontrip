@@ -140,6 +140,21 @@ input, select, textarea {
   font-size: 15px;
 }
 
+@media (max-width: 767px) {
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 input::placeholder, textarea::placeholder {
   color: #555555;
   opacity: 0.72;

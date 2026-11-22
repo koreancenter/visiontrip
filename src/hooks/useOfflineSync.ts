@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { offlineStorage, QueuedMutation } from '../services/offlineStorage';
+import { authFetch, getApiProjectId } from '../services/api';
 
 export interface OfflineSyncState {
   isOnline: boolean;
@@ -53,17 +54,26 @@ export function useOfflineSync(onDataSyncSuccess?: () => Promise<void> | void): 
 
       for (const item of queue) {
         try {
-          const res = await fetch(item.endpoint, {
+          const headers: Record<string, string> = {
+            'Content-Type': 'application/json',
+            'X-Offline-Replay': 'true',
+          };
+          if (item.projectId) {
+            headers['X-Project-Id'] = item.projectId;
+          }
+
+          const res = await authFetch(item.endpoint, {
             method: item.method,
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Offline-Replay': 'true',
-            },
+            headers,
             body: item.body ? JSON.stringify(item.body) : undefined,
           });
 
           if (res.ok) {
             await offlineStorage.removeMutation(item.id);
+          } else if (res.status === 401 || res.status === 403) {
+            // Preserve mutation in queue until user re-authenticates or permissions update
+            console.warn(`[OfflineSync] Auth/permission required for mutation ${item.id} (${res.status})`);
+            break;
           } else if (res.status === 404 || res.status === 400) {
             // Unrecoverable client error, discard mutation to avoid permanent queue blocking
             console.warn(`[OfflineSync] Discarding invalid mutation ${item.id} (${res.status})`);
@@ -94,7 +104,11 @@ export function useOfflineSync(onDataSyncSuccess?: () => Promise<void> | void): 
   // Enqueue an action when offline or when network request fails
   const enqueueAction = useCallback(
     async (mutation: Omit<QueuedMutation, 'id' | 'timestamp' | 'retryCount'>) => {
-      await offlineStorage.enqueueMutation(mutation);
+      const capturedProjectId = mutation.projectId ?? getApiProjectId() ?? undefined;
+      await offlineStorage.enqueueMutation({
+        ...mutation,
+        projectId: capturedProjectId,
+      });
       await refreshPendingCount();
 
       // If we are currently online, try to trigger sync immediately

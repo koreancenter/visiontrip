@@ -13,11 +13,12 @@ import { BaseModal, ModalIconActionButton } from './BaseModal';
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onLogin: (identifier: string, password?: string) => Promise<void>;
-  onFastSwitch: (userId: string) => Promise<void>;
+  onLogin: (identifier: string, password?: string) => Promise<UserAccount | void>;
+  onFastSwitch: (userId: string) => Promise<UserAccount | void>;
   onOpenSuperAdminRegister: () => void;
   users: UserAccount[];
   currentUserId?: string;
+  isDemoMode?: boolean;
 }
 
 export function LoginModal({
@@ -28,6 +29,7 @@ export function LoginModal({
   onOpenSuperAdminRegister,
   users,
   currentUserId,
+  isDemoMode = false,
 }: LoginModalProps) {
   const { mask } = useSecurityCamouflage();
   const [identifier, setIdentifier] = useState('');
@@ -35,6 +37,13 @@ export function LoginModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [quickSearch, setQuickSearch] = useState('');
+
+  const isCallerSuperAdmin =
+    !isDemoMode &&
+    Boolean(currentUserId) &&
+    users.find((u) => u.id === currentUserId)?.role === 'SUPER_ADMIN';
+
+  const showQuickDirectory = Boolean(isDemoMode || isCallerSuperAdmin);
 
   useEffect(() => {
     if (isOpen) {
@@ -62,9 +71,6 @@ export function LoginModal({
   };
 
   const handleQuickSwitch = async (targetUser: UserAccount) => {
-    const isCallerSuperAdmin =
-      users.find((u) => u.id === currentUserId)?.role === 'SUPER_ADMIN';
-
     if (isCallerSuperAdmin) {
       try {
         setIsSubmitting(true);
@@ -113,11 +119,21 @@ export function LoginModal({
     <BaseModal
       isOpen={isOpen}
       onClose={onClose}
-      size="lg"
-      fixedBodyHeight="h-[min(460px,64dvh)]"
+      size={showQuickDirectory ? 'lg' : 'md'}
+      fixedBodyHeight={showQuickDirectory ? 'h-[min(460px,64dvh)]' : undefined}
       icon={<LogIn className="w-4 h-4 text-zinc-900" />}
-      title={mask('비전트립 로그인 & 계정 전환')}
-      subtitle="최고 관리자 또는 팀원 계정으로 전환합니다"
+      title={
+        showQuickDirectory
+          ? mask('비전트립 로그인 & 계정 전환')
+          : mask('비전트립 계정 로그인')
+      }
+      subtitle={
+        isCallerSuperAdmin
+          ? '최고 관리자 권한으로 계정을 전환하거나 새로 로그인합니다'
+          : isDemoMode
+          ? '실제 계정으로 로그인하거나 데모 체험용 계정을 선택합니다'
+          : '성명 또는 이메일과 비밀번호/PIN으로 로그인합니다'
+      }
       preventClose={isSubmitting}
       closeOnBackdrop={!isSubmitting}
       closeOnEsc={!isSubmitting}
@@ -205,98 +221,102 @@ export function LoginModal({
           </div>
         </form>
 
-        {/* Quick Member / Role Selector */}
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="font-bold text-[14px] text-zinc-950">
-              등록된 팀원 & 관리자 빠른 선택
-            </span>
-            <div className="relative w-full sm:w-52">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
-              <input
-                type="text"
-                placeholder="팀원 검색..."
-                value={quickSearch}
-                onChange={(e) => setQuickSearch(e.target.value)}
-                className="w-full h-10 pl-9 pr-3 rounded-xl bg-white border border-zinc-300 text-[13px] text-zinc-950"
-              />
+        {/* Quick Member / Role Selector — Only exposed in Demo Sandbox or for authenticated SUPER_ADMIN */}
+        {showQuickDirectory && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="font-bold text-[14px] text-zinc-950">
+                {isCallerSuperAdmin
+                  ? '등록된 팀원 & 관리자 빠른 전환'
+                  : '데모 체험용 팀원 & 관리자 빠른 선택'}
+              </span>
+              <div className="relative w-full sm:w-52">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+                <input
+                  type="text"
+                  placeholder="팀원 검색..."
+                  value={quickSearch}
+                  onChange={(e) => setQuickSearch(e.target.value)}
+                  className="w-full h-10 pl-9 pr-3 rounded-xl bg-white border border-zinc-300 text-[13px] text-zinc-950"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {filteredUsers.map((user) => {
+                const isCurrent = user.id === currentUserId;
+                return (
+                  <div
+                    key={user.id}
+                    className={`p-3 rounded-xl min-h-[54px] border transition flex items-center justify-between gap-2 ${
+                      isCurrent
+                        ? 'bg-zinc-900 text-white border-zinc-900'
+                        : 'bg-white hover:bg-stone-50 border-zinc-200 text-zinc-950'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span
+                          className={`font-bold text-[14px] truncate ${
+                            isCurrent ? 'text-white' : 'text-zinc-950'
+                          }`}
+                        >
+                          {user.name}
+                        </span>
+                        <span
+                          className={`text-[12px] font-semibold ${
+                            isCurrent ? 'text-yellow-400' : 'text-zinc-500'
+                          }`}
+                        >
+                          ·{' '}
+                          {user.role === 'SUPER_ADMIN'
+                            ? '최고관리자'
+                            : user.role === 'PROJECT_ADMIN'
+                            ? mask('사역팀장')
+                            : user.role === 'FINANCE_ADMIN'
+                            ? '회계담당'
+                            : user.role === 'LOGISTICS_ADMIN'
+                            ? '총무/물류'
+                            : '일반팀원'}
+                        </span>
+                      </div>
+                      <div
+                        className={`text-[12px] truncate mt-0.5 ${
+                          isCurrent ? 'text-zinc-300' : 'text-zinc-500'
+                        }`}
+                      >
+                        {mask(user.organization)}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleQuickSwitch(user)}
+                      disabled={isCurrent || isSubmitting}
+                      className={`w-8 h-8 rounded-lg transition cursor-pointer flex items-center justify-center shrink-0 border ${
+                        isCurrent
+                          ? 'bg-yellow-400 text-zinc-950 border-yellow-400 cursor-default'
+                          : 'bg-white text-zinc-900 hover:bg-yellow-400 border-zinc-300 hover:border-zinc-900/20'
+                      }`}
+                      title={
+                        isCurrent
+                          ? '현재 로그인된 사용자'
+                          : `${user.name} 계정으로 즉시 전환`
+                      }
+                      aria-label={
+                        isCurrent
+                          ? '현재 로그인된 사용자'
+                          : `${user.name} 계정으로 즉시 전환`
+                      }
+                    >
+                      <UserCheck className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {filteredUsers.map((user) => {
-              const isCurrent = user.id === currentUserId;
-              return (
-                <div
-                  key={user.id}
-                  className={`p-3 rounded-xl min-h-[54px] border transition flex items-center justify-between gap-2 ${
-                    isCurrent
-                      ? 'bg-zinc-900 text-white border-zinc-900'
-                      : 'bg-white hover:bg-stone-50 border-zinc-200 text-zinc-950'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span
-                        className={`font-bold text-[14px] truncate ${
-                          isCurrent ? 'text-white' : 'text-zinc-950'
-                        }`}
-                      >
-                        {user.name}
-                      </span>
-                      <span
-                        className={`text-[12px] font-semibold ${
-                          isCurrent ? 'text-yellow-400' : 'text-zinc-500'
-                        }`}
-                      >
-                        ·{' '}
-                        {user.role === 'SUPER_ADMIN'
-                          ? '최고관리자'
-                          : user.role === 'PROJECT_ADMIN'
-                          ? mask('사역팀장')
-                          : user.role === 'FINANCE_ADMIN'
-                          ? '회계담당'
-                          : user.role === 'LOGISTICS_ADMIN'
-                          ? '총무/물류'
-                          : '일반팀원'}
-                      </span>
-                    </div>
-                    <div
-                      className={`text-[12px] truncate mt-0.5 ${
-                        isCurrent ? 'text-zinc-300' : 'text-zinc-500'
-                      }`}
-                    >
-                      {mask(user.organization)}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleQuickSwitch(user)}
-                    disabled={isCurrent || isSubmitting}
-                    className={`w-8 h-8 rounded-lg transition cursor-pointer flex items-center justify-center shrink-0 border ${
-                      isCurrent
-                        ? 'bg-yellow-400 text-zinc-950 border-yellow-400 cursor-default'
-                        : 'bg-white text-zinc-900 hover:bg-yellow-400 border-zinc-300 hover:border-zinc-900/20'
-                    }`}
-                    title={
-                      isCurrent
-                        ? '현재 로그인된 사용자'
-                        : `${user.name} 계정으로 즉시 전환`
-                    }
-                    aria-label={
-                      isCurrent
-                        ? '현재 로그인된 사용자'
-                        : `${user.name} 계정으로 즉시 전환`
-                    }
-                  >
-                    <UserCheck className="w-4 h-4" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        )}
       </div>
     </BaseModal>
   );

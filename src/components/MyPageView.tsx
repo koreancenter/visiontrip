@@ -18,6 +18,8 @@ import {
   BookOpen,
   X,
   Save,
+  Smartphone,
+  ArrowRight,
 } from 'lucide-react';
 import {
   UserAccount,
@@ -26,6 +28,8 @@ import {
   Accommodation,
   Vehicle,
   Attendee,
+  VisionTripProject,
+  MainTabType,
 } from '../types';
 import { ViewHeader } from './ViewHeader';
 import { EditorialCategoryBadge } from './EditorialCategoryBadge';
@@ -36,6 +40,7 @@ import { isUserSuperAdmin } from '../utils/permissions';
 interface MyPageViewProps {
   currentUser: UserAccount;
   linkedAttendee?: Attendee | null;
+  activeProject?: VisionTripProject | null;
   events: ScheduleEvent[];
   tasks: Task[];
   accommodations: Accommodation[];
@@ -47,11 +52,15 @@ interface MyPageViewProps {
   onRefresh: () => Promise<void>;
   onOpenPermissionsManage?: () => void;
   onOpenSuperAdminConsole?: () => void;
+  onNavigateTab?: (tab: MainTabType) => void;
+  onSwitchToMobileMode?: () => void;
+  isDemoMode?: boolean;
 }
 
 export function MyPageView({
   currentUser,
   linkedAttendee = null,
+  activeProject = null,
   events = [],
   tasks = [],
   accommodations = [],
@@ -63,6 +72,9 @@ export function MyPageView({
   onRefresh,
   onOpenPermissionsManage,
   onOpenSuperAdminConsole,
+  onNavigateTab,
+  onSwitchToMobileMode,
+  isDemoMode = false,
 }: MyPageViewProps) {
   const { mask } = useSecurityCamouflage();
   const [isEditing, setIsEditing] = useState(false);
@@ -184,15 +196,28 @@ export function MyPageView({
                 <ShieldCheck className="w-4 h-4" />
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              className="p-2.5 text-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
-              title="개인 프로필 및 비상연락처 수정"
-              aria-label="개인 프로필 및 비상연락처 수정"
-            >
-              <Pencil className="w-4 h-4" />
-            </button>
+            {onSwitchToMobileMode && (
+              <button
+                type="button"
+                onClick={onSwitchToMobileMode}
+                className="p-2.5 text-[#111111] bg-[#FFFFFF] hover:bg-[#5BC2E7] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
+                title="모바일 현장 컨시어지 뷰로 전환"
+                aria-label="모바일 현장 컨시어지 뷰로 전환"
+              >
+                <Smartphone className="w-4 h-4" />
+              </button>
+            )}
+            {!isDemoMode && (
+              <button
+                type="button"
+                onClick={() => setIsEditing(true)}
+                className="p-2.5 text-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
+                title="개인 프로필 및 비상연락처 수정"
+                aria-label="개인 프로필 및 비상연락처 수정"
+              >
+                <Pencil className="w-4 h-4" />
+              </button>
+            )}
             <button
               type="button"
               onClick={onRefresh}
@@ -206,14 +231,73 @@ export function MyPageView({
               type="button"
               onClick={onLogout}
               className="p-2.5 text-[#E53E3E] bg-[#FFFFFF] hover:bg-[#FEF2F2] border border-[#E2E8F0] hover:border-[#E53E3E] transition cursor-pointer flex items-center justify-center"
-              title="로그아웃"
-              aria-label="로그아웃"
+              title={isDemoMode ? '데모 체험 종료 및 포털로 돌아가기' : '로그아웃'}
+              aria-label={isDemoMode ? '데모 체험 종료 및 포털로 돌아가기' : '로그아웃'}
             >
               <LogOut className="w-4 h-4" />
             </button>
           </div>
         }
       />
+
+      {/* Active Project Briefing Strip for Member Landing */}
+      {activeProject && (
+        <section
+          aria-label="참여 중인 비전트립 요약"
+          className="bg-[#F8F9FA] border-t-2 border-t-[#111111] border border-[#E2E8F0] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+        >
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-[#555555]">
+              <span className="text-[#111111]">{mask('참여 중인 프로젝트')}</span>
+              <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
+              <span className="text-[#111111]">{mask(activeProject.country || activeProject.destination)}</span>
+              <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
+              <span className="font-mono tabular-nums">{activeProject.startDate} ~ {activeProject.endDate}</span>
+            </div>
+            <h2 className="text-[20px] sm:text-[22px] font-extrabold text-[#111111] tracking-tight truncate">
+              {mask(activeProject.name)}
+            </h2>
+            {activeProject.leaderName && (
+              <p className="text-[13.5px] text-[#555555]">
+                {mask('인솔 담당')}: <strong className="text-[#111111]">{activeProject.leaderName}</strong>
+                {activeProject.leaderContact ? ` (${activeProject.leaderContact})` : ''}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {onNavigateTab && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('schedule')}
+                  className="px-4 py-2 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <span>{mask('전체 사역 일정')}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('landing')}
+                  className="px-4 py-2 bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111] border border-[#111111] text-[13.5px] font-bold transition cursor-pointer whitespace-nowrap"
+                >
+                  {mask('통합 캘린더')}
+                </button>
+              </>
+            )}
+            {onSwitchToMobileMode && (
+              <button
+                type="button"
+                onClick={onSwitchToMobileMode}
+                className="px-4 py-2 bg-[#FFFFFF] hover:bg-[#5BC2E7] text-[#111111] border border-[#E2E8F0] hover:border-[#111111] text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+                <span>모바일 컨시어지 뷰</span>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Main Profile Info Card */}
       <div className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border border-[#E2E8F0] p-6">

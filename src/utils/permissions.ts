@@ -301,3 +301,101 @@ export function resolveEffectiveProjectAccess(
     managedProjectIds,
   };
 }
+
+export function getDefaultTabForRole(role?: UserRole | 'GUEST' | null): 'permissions' | 'dashboard' | 'mypage' | 'landing' {
+  if (role === 'SUPER_ADMIN') return 'permissions';
+  if (role === 'PROJECT_ADMIN' || role === 'FINANCE_ADMIN' || role === 'LOGISTICS_ADMIN') {
+    return 'dashboard';
+  }
+  if (role === 'TEAM_MEMBER') return 'mypage';
+  return 'dashboard';
+}
+
+export interface DemoPersonaSpec {
+  role: 'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'TEAM_MEMBER';
+  label: string;
+  shortLabel: string;
+  subtitle: string;
+  targetTab: 'permissions' | 'dashboard' | 'mypage';
+  fallbackUser: UserAccount;
+}
+
+export const DEMO_PERSONAS: Record<'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'TEAM_MEMBER', DemoPersonaSpec> = {
+  SUPER_ADMIN: {
+    role: 'SUPER_ADMIN',
+    label: '최고 관리자 (선교사 · 목회자)',
+    shortLabel: '최고 관리자',
+    subtitle: '전체 비전트립 프로젝트 총괄 · 관리자 임명 및 RBAC 권한 제어',
+    targetTab: 'permissions',
+    fallbackUser: {
+      id: 'user-super-admin',
+      email: 'admin@visionchurch.kr',
+      name: '이진우 목사',
+      role: 'SUPER_ADMIN',
+      permissions: { ...DEFAULT_ROLE_PERMISSIONS.SUPER_ADMIN },
+      attendeeId: 'att-1',
+      organization: '비전교회 청년선교위원회',
+      phone: '010-3812-4921',
+      isSuperAdmin: true,
+      managedProjectIds: ['*'],
+      projectRoles: {},
+      createdAt: '2026-07-01T00:00:00.000Z',
+    },
+  },
+  PROJECT_ADMIN: {
+    role: 'PROJECT_ADMIN',
+    label: '프로젝트 관리자 (사역팀장)',
+    shortLabel: '프로젝트 관리자',
+    subtitle: '배정된 프로젝트의 일정·팀원·숙소·차량·문서 운영 실무',
+    targetTab: 'dashboard',
+    fallbackUser: {
+      id: 'user-att-3',
+      email: 'hekim99@gmail.com',
+      name: '김하은',
+      role: 'PROJECT_ADMIN',
+      permissions: { ...DEFAULT_ROLE_PERMISSIONS.PROJECT_ADMIN },
+      attendeeId: 'att-3',
+      organization: '비전교회 청년부',
+      phone: '010-9123-8821',
+      isSuperAdmin: false,
+      managedProjectIds: ['project-bali-2026'],
+      projectRoles: {
+        'project-bali-2026': 'PROJECT_ADMIN',
+      },
+      createdAt: '2026-07-01T00:00:00.000Z',
+    },
+  },
+  TEAM_MEMBER: {
+    role: 'TEAM_MEMBER',
+    label: '참여 멤버 (선교 팀원)',
+    shortLabel: '참여 멤버',
+    subtitle: '배정 사역 일정, 숙소·차량 안내 및 개인 준비 과제 확인',
+    targetTab: 'mypage',
+    fallbackUser: {
+      id: 'user-att-5',
+      email: 'sypark@naver.com',
+      name: '박소연',
+      role: 'TEAM_MEMBER',
+      permissions: { ...DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER },
+      attendeeId: 'att-5',
+      organization: '비전교회 교육선교부',
+      phone: '010-8831-2311',
+      isSuperAdmin: false,
+      managedProjectIds: [],
+      projectRoles: {},
+      createdAt: '2026-07-01T00:00:00.000Z',
+    },
+  },
+};
+
+export function resolveDemoUserAccount(
+  role: 'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'TEAM_MEMBER',
+  users: UserAccount[] = []
+): UserAccount {
+  const spec = DEMO_PERSONAS[role];
+  const matched =
+    users.find((u) => u && u.id === spec.fallbackUser.id) ||
+    users.find((u) => u && u.role === role);
+  return matched || spec.fallbackUser;
+}
+

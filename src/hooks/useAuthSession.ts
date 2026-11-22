@@ -1,13 +1,20 @@
-import { useState, useEffect, useCallback } from 'react';
-import { UserAccount, UserRole, UserPermissions } from '../types';
-import { api } from '../services/api';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { UserAccount, UserRole, UserPermissions, DemoPersonaRole } from '../types';
+import { api, setAuthToken } from '../services/api';
 import { offlineStorage } from '../services/offlineStorage';
+import { resolveDemoUserAccount } from '../utils/permissions';
 
 export interface UseAuthSessionReturn {
   currentUser: UserAccount | null;
+  activeSessionUser: UserAccount | null;
   setCurrentUser: React.Dispatch<React.SetStateAction<UserAccount | null>>;
   allUsers: any[];
   setAllUsers: React.Dispatch<React.SetStateAction<any[]>>;
+  isDemoMode: boolean;
+  demoRole: DemoPersonaRole;
+  enterDemoMode: (role?: DemoPersonaRole) => void;
+  switchDemoRole: (role: DemoPersonaRole) => void;
+  exitDemoMode: () => void;
   isGuestMode: boolean;
   setIsGuestMode: (val: boolean) => void;
   isMobileScreen: boolean;
@@ -24,9 +31,9 @@ export interface UseAuthSessionReturn {
   isProjectSelectorOpen: boolean;
   setIsProjectSelectorOpen: (val: boolean) => void;
   // Handlers
-  handleLogin: (identifier: string, password?: string) => Promise<void>;
-  handleFastSwitch: (userId: string) => Promise<void>;
-  handleRegisterSuperAdmin: (data: Partial<UserAccount>) => Promise<void>;
+  handleLogin: (identifier: string, password?: string) => Promise<UserAccount>;
+  handleFastSwitch: (userId: string) => Promise<UserAccount>;
+  handleRegisterSuperAdmin: (data: Partial<UserAccount>) => Promise<UserAccount>;
   handleUpdatePermissions: (
     userId: string,
     role: UserRole,
@@ -42,7 +49,8 @@ export interface UseAuthSessionReturn {
 export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseAuthSessionReturn {
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [allUsers, setAllUsers] = useState<any[]>([]);
-  const [isGuestMode, setIsGuestMode] = useState(false);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [demoRole, setDemoRole] = useState<DemoPersonaRole>('PROJECT_ADMIN');
 
   // Modals
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
@@ -71,36 +79,62 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
     viewModeOverride === 'mobile' ||
     (viewModeOverride !== 'desktop' && isMobileScreen);
 
+  const activeSessionUser = useMemo<UserAccount | null>(() => {
+    if (currentUser) return currentUser;
+    if (isDemoMode) {
+      return resolveDemoUserAccount(demoRole, allUsers || []);
+    }
+    return null;
+  }, [currentUser, isDemoMode, demoRole, allUsers]);
+
+  const enterDemoMode = useCallback((role: DemoPersonaRole = 'PROJECT_ADMIN') => {
+    setDemoRole(role);
+    setIsDemoMode(true);
+    setViewModeOverride(null);
+  }, []);
+
+  const switchDemoRole = useCallback((role: DemoPersonaRole) => {
+    setDemoRole(role);
+    setIsDemoMode(true);
+    setViewModeOverride(null);
+  }, []);
+
+  const exitDemoMode = useCallback(() => {
+    setIsDemoMode(false);
+    setViewModeOverride(null);
+  }, []);
+
+  const setIsGuestMode = useCallback((val: boolean) => {
+    setIsDemoMode(val);
+    if (!val) setViewModeOverride(null);
+  }, []);
+
   const handleLogin = useCallback(async (identifier: string, password?: string) => {
     const res = await api.login(identifier, password);
     setCurrentUser(res.user);
-    setIsGuestMode(false);
-    if (res.user.role === 'TEAM_MEMBER') {
-      setViewModeOverride('mobile');
-    } else if (!isMobileScreen) {
-      setViewModeOverride('desktop');
-    }
+    setIsDemoMode(false);
+    setViewModeOverride(isMobileScreen ? null : 'desktop');
     if (onDataRefresh) await onDataRefresh();
+    return res.user;
   }, [isMobileScreen, onDataRefresh]);
 
   const handleFastSwitch = useCallback(async (userId: string) => {
     const res = await api.switchUser(userId);
     setCurrentUser(res.user);
-    setIsGuestMode(false);
-    if (res.user.role === 'TEAM_MEMBER') {
-      setViewModeOverride('mobile');
-    } else if (!isMobileScreen) {
-      setViewModeOverride('desktop');
-    }
+    setIsDemoMode(false);
+    setViewModeOverride(isMobileScreen ? null : 'desktop');
     if (onDataRefresh) await onDataRefresh();
+    return res.user;
   }, [isMobileScreen, onDataRefresh]);
 
   const handleRegisterSuperAdmin = useCallback(async (data: Partial<UserAccount>) => {
     const res = await api.registerSuperAdmin(data);
     setCurrentUser(res.user);
-    setIsGuestMode(false);
+    setIsDemoMode(false);
+    setViewModeOverride(isMobileScreen ? null : 'desktop');
     if (onDataRefresh) await onDataRefresh();
-  }, [onDataRefresh]);
+    return res.user;
+  }, [isMobileScreen, onDataRefresh]);
 
   const handleUpdatePermissions = useCallback(async (
     userId: string,
@@ -133,8 +167,9 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
     try {
       await api.logout().catch(() => null);
     } finally {
+      setAuthToken(null);
       setCurrentUser(null);
-      setIsGuestMode(false);
+      setIsDemoMode(false);
       setViewModeOverride(null);
       await offlineStorage.delete(offlineStorage.KEYS.CURRENT_USER);
     }
@@ -142,10 +177,16 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
 
   return {
     currentUser,
+    activeSessionUser,
     setCurrentUser,
     allUsers,
     setAllUsers,
-    isGuestMode,
+    isDemoMode,
+    demoRole,
+    enterDemoMode,
+    switchDemoRole,
+    exitDemoMode,
+    isGuestMode: isDemoMode,
     setIsGuestMode,
     isMobileScreen,
     viewModeOverride,

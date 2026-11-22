@@ -224,3 +224,8 @@ export interface MultiProjectCalendarEntry {
 }
 
 export type MainTabType = 'landing' | 'dashboard' | 'schedule' | 'documents' | 'attendees' | 'accommodations' | 'vehicles' | 'venues' | 'vendors' | 'tasks' | 'budget' | 'mypage' | 'permissions';
+
+export type AppStage = 'portal' | 'login' | 'app';
+
+export type DemoPersonaRole = 'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'TEAM_MEMBER';
+

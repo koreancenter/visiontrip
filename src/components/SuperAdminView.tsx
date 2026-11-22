@@ -65,6 +65,7 @@ interface SuperAdminViewProps {
   isResetting?: boolean;
   onRefresh: () => Promise<void>;
   onOpenLogin: () => void;
+  isDemoMode?: boolean;
 }
 
 type ConsoleSection = 'projects' | 'users' | 'security';
@@ -87,6 +88,7 @@ export function SuperAdminView({
   isResetting = false,
   onRefresh,
   onOpenLogin,
+  isDemoMode = false,
 }: SuperAdminViewProps) {
   const { mask } = useSecurityCamouflage();
   const isSuperAdmin = isUserSuperAdmin(currentUser);
@@ -193,8 +195,18 @@ export function SuperAdminView({
     setStatusMessage(null);
   };
 
+  const blockIfDemoMode = (actionLabel: string): boolean => {
+    if (!isDemoMode) return false;
+    setStatusMessage({
+      type: 'error',
+      text: `데모 체험 모드에서는 '${actionLabel}' 변경이 서버에 저장되지 않습니다. 실제 최고 관리자 계정으로 로그인해 주세요.`,
+    });
+    return true;
+  };
+
   const handleSaveUserPermissions = async () => {
     if (!selectedUser) return;
+    if (blockIfDemoMode('권한 및 프로젝트 범위 저장')) return;
     try {
       setIsSaving(true);
       setStatusMessage(null);
@@ -229,6 +241,10 @@ export function SuperAdminView({
 
   const handleConfirmResetPin = async () => {
     if (!pinResetTarget) return;
+    if (blockIfDemoMode('PIN 초기화')) {
+      setPinResetTarget(null);
+      return;
+    }
     try {
       setIsActionRunning(true);
       await onResetPin(pinResetTarget.id);
@@ -249,6 +265,10 @@ export function SuperAdminView({
 
   const handleConfirmDeleteProject = async () => {
     if (!deleteProjectTarget) return;
+    if (blockIfDemoMode('프로젝트 삭제')) {
+      setDeleteProjectTarget(null);
+      return;
+    }
     try {
       setIsActionRunning(true);
       await onDeleteProject(deleteProjectTarget.id);
@@ -340,6 +360,21 @@ export function SuperAdminView({
           </div>
         }
       />
+
+      {isDemoMode && (
+        <div className="p-4 bg-[#FFFBEB] border border-[#111111] flex flex-wrap items-center justify-between gap-3 text-[13.5px]">
+          <span className="text-[#111111] font-medium">
+            <strong>데모 체험 모드 (최고 관리자 미리보기)</strong> · 전체 프로젝트 구조와 RBAC 권한 설정 UI를 자유롭게 탐색할 수 있습니다. 실제 저장·삭제·초기화는 실제 로그인 후 동작합니다.
+          </span>
+          <button
+            type="button"
+            onClick={onOpenLogin}
+            className="px-3.5 py-1.5 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] text-[12.5px] font-bold transition cursor-pointer whitespace-nowrap"
+          >
+            실제 최고 관리자 로그인
+          </button>
+        </div>
+      )}
 
       {/* 4-Column Executive KPI Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" aria-label="시스템 총괄 지표">
@@ -549,7 +584,10 @@ export function SuperAdminView({
 
                       <button
                         type="button"
-                        onClick={() => onDuplicateProject(project.id)}
+                        onClick={() => {
+                          if (blockIfDemoMode('프로젝트 복제')) return;
+                          onDuplicateProject(project.id);
+                        }}
                         className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer"
                         title="프로젝트 복제"
                         aria-label="프로젝트 복제"
@@ -686,7 +724,16 @@ export function SuperAdminView({
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
-                      onClick={() => onFastSwitch(selectedUser.id)}
+                      onClick={() => {
+                        if (isDemoMode) {
+                          setStatusMessage({
+                            type: 'error',
+                            text: '데모 체험 중에는 상단 검은색 역할 전환 바에서 최고 관리자·프로젝트 관리자·참여 멤버 화면을 전환할 수 있습니다.',
+                          });
+                          return;
+                        }
+                        onFastSwitch(selectedUser.id);
+                      }}
                       disabled={selectedUser.id === currentUser?.id}
                       className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] text-[#111111] flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                       title={`${selectedUser.name} 계정으로 즉시 전환하여 화면 검증`}
@@ -908,7 +955,10 @@ export function SuperAdminView({
             <div className="pt-2">
               <button
                 type="button"
-                onClick={onResetData}
+                onClick={() => {
+                  if (blockIfDemoMode('초기 샘플 데이터 복원')) return;
+                  onResetData();
+                }}
                 disabled={isResetting}
                 className="px-5 py-2.5 bg-[#FFFFFF] hover:bg-[#E53E3E] text-[#E53E3E] hover:text-[#FFFFFF] border border-[#E53E3E] text-[14px] font-bold transition cursor-pointer inline-flex items-center gap-2 disabled:opacity-40 whitespace-nowrap"
               >

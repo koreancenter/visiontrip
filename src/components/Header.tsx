@@ -99,6 +99,8 @@ interface HeaderProps {
   searchableData?: SearchableData;
   effectiveAccess?: EffectiveProjectAccess;
   onOpenSuperAdminConsole?: () => void;
+  isDemoMode?: boolean;
+  onEnterLoginFromDemo?: () => void;
 }
 
 function getShortenedProjectTitle(name: string): string {
@@ -107,16 +109,6 @@ function getShortenedProjectTitle(name: string): string {
   const halfLen = Math.ceil(clean.length / 2);
   return `${clean.slice(0, halfLen).trim()}...`;
 }
-
-// Group 1: Core Ministry Tabs
-const CORE_TABS: { id: MainTabType; label: string; icon: typeof Calendar }[] = [
-  { id: 'landing', label: '홈', icon: Home },
-  { id: 'dashboard', label: '대시보드', icon: LayoutDashboard },
-  { id: 'schedule', label: '사역 일정', icon: Calendar },
-  { id: 'attendees', label: '선교 팀원', icon: Users },
-  { id: 'budget', label: '선교 재정', icon: FileSpreadsheet },
-  { id: 'documents', label: '선교 문서·안전', icon: FileText },
-];
 
 // Group 2: Field Logistics Tabs (현장 지원)
 const LOGISTICS_TABS: { id: MainTabType; label: string; icon: typeof Bed }[] = [
@@ -151,6 +143,8 @@ export function Header({
   searchableData,
   effectiveAccess,
   onOpenSuperAdminConsole,
+  isDemoMode = false,
+  onEnterLoginFromDemo,
 }: HeaderProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const { isCamouflage, toggleCamouflage, mask, terms } = useSecurityCamouflage();
@@ -161,14 +155,48 @@ export function Header({
   const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
 
   const isSuperAdmin = isUserSuperAdmin(currentUser);
+  const effectiveRole = effectiveAccess
+    ? effectiveAccess.effectiveRole
+    : currentUser?.role || 'GUEST';
+  const isTeamMemberOnly =
+    Boolean(currentUser) && effectiveRole === 'TEAM_MEMBER' && !isSuperAdmin;
+
   const canManageProjects = effectiveAccess
     ? effectiveAccess.permissions.canManageProjects
     : isSuperAdmin;
-  const effectiveRoleLabel = effectiveAccess
-    ? SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]
-    : currentUser
-    ? SHORT_ROLE_LABELS[currentUser.role]
-    : SHORT_ROLE_LABELS.GUEST;
+  const effectiveRoleLabel = SHORT_ROLE_LABELS[effectiveRole];
+
+  const navCoreTabs = useMemo<{ id: MainTabType; label: string; icon: typeof Calendar }[]>(() => {
+    if (isSuperAdmin) {
+      return [
+        { id: 'permissions', label: '총괄 콘솔', icon: ShieldCheck },
+        { id: 'dashboard', label: '대시보드', icon: LayoutDashboard },
+        { id: 'landing', label: '홈', icon: Home },
+        { id: 'schedule', label: '사역 일정', icon: Calendar },
+        { id: 'attendees', label: '선교 팀원', icon: Users },
+        { id: 'budget', label: '선교 재정', icon: FileSpreadsheet },
+        { id: 'documents', label: '선교 문서·안전', icon: FileText },
+      ];
+    }
+    if (isTeamMemberOnly) {
+      return [
+        { id: 'mypage', label: '내 트립', icon: User },
+        { id: 'landing', label: '홈', icon: Home },
+        { id: 'schedule', label: '사역 일정', icon: Calendar },
+        { id: 'attendees', label: '선교 팀원', icon: Users },
+        { id: 'documents', label: '선교 문서·안전', icon: FileText },
+      ];
+    }
+    return [
+      { id: 'landing', label: '홈', icon: Home },
+      { id: 'dashboard', label: '대시보드', icon: LayoutDashboard },
+      { id: 'mypage', label: '내 트립', icon: User },
+      { id: 'schedule', label: '사역 일정', icon: Calendar },
+      { id: 'attendees', label: '선교 팀원', icon: Users },
+      { id: 'budget', label: '선교 재정', icon: FileSpreadsheet },
+      { id: 'documents', label: '선교 문서·안전', icon: FileText },
+    ];
+  }, [isSuperAdmin, isTeamMemberOnly]);
 
   // Global search state
   const [globalSearch, setGlobalSearch] = useState('');
@@ -417,7 +445,7 @@ export function Header({
                               if (onActivateProject && proj.id !== activeProject.id) {
                                 await onActivateProject(proj.id);
                               }
-                              onTabChange('dashboard');
+                              onTabChange(isTeamMemberOnly ? 'mypage' : 'dashboard');
                               setIsProjectDropdownOpen(false);
                             }}
                             className={`w-full text-left px-3 py-2.5 transition cursor-pointer flex items-center justify-between gap-2 border-l-4 ${
@@ -558,6 +586,7 @@ export function Header({
                           <div className="min-w-0">
                             <p className="font-bold text-[15px] text-[#111111] truncate">{currentUser.name}</p>
                             <p className="text-[13px] text-[#555555] truncate">
+                              {isDemoMode ? '데모 체험 · ' : ''}
                               {SHORT_ROLE_LABELS[currentUser.role]}
                               {activeProject && !isSuperAdmin ? ` · 현 프로젝트: ${effectiveRoleLabel}` : ''}
                             </p>
@@ -587,7 +616,7 @@ export function Header({
                     )
                   )}
 
-                  {canManageProjects && onTriggerCreateProject && (
+                  {canManageProjects && !isDemoMode && onTriggerCreateProject && (
                     <div className="px-2 py-1.5 border-b border-gray-200">
                       <button
                         type="button"
@@ -611,6 +640,20 @@ export function Header({
                     <div className="px-3 py-1.5 text-[13px] font-bold text-[#555555] uppercase tracking-wider">
                       사역 도구
                     </div>
+                    {currentUser && !navCoreTabs.some((t) => t.id === 'mypage') && (
+                      <button
+                        type="button"
+                        id="menu-mypage-btn"
+                        onClick={() => {
+                          onTabChange('mypage');
+                          setIsSystemMenuOpen(false);
+                        }}
+                        className="w-full px-3 py-2.5 text-left text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
+                      >
+                        <User className="w-4 h-4 text-[#111111]" />
+                        <span>내 트립 (마이페이지)</span>
+                      </button>
+                    )}
                     {onOpenIntro && (
                       <button
                         type="button"
@@ -622,7 +665,7 @@ export function Header({
                         className="w-full px-3 py-2.5 text-left text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                       >
                         <Compass className="w-4 h-4 text-[#3182CE]" />
-                        <span>비전트립 ViTA 소개 및 안내</span>
+                        <span>제품 소개 · 정책 포털</span>
                       </button>
                     )}
                     {onSwitchToMobileMode && (
@@ -686,7 +729,7 @@ export function Header({
                         <span className="text-[13px] text-[#555555] font-mono hidden sm:inline">Alt+C</span>
                       </div>
                     </button>
-                    {isSuperAdmin && (
+                    {isSuperAdmin && !navCoreTabs.some((t) => t.id === 'permissions') && (
                       <button
                         type="button"
                         id="menu-super-admin-console-btn"
@@ -729,7 +772,7 @@ export function Header({
                         <span>최고 관리자 등록/설정</span>
                       </button>
                     )}
-                    {isSuperAdmin && (
+                    {isSuperAdmin && !isDemoMode && (
                       <button
                         type="button"
                         id="menu-reset-data-btn"
@@ -746,20 +789,24 @@ export function Header({
                     )}
                   </div>
 
-                  {(onOpenLogin || onLogout) && (
+                  {(onOpenLogin || onEnterLoginFromDemo || onLogout) && (
                     <div className="px-2 py-2 border-t border-gray-200">
-                      {onOpenLogin && (
+                      {(isDemoMode ? onEnterLoginFromDemo || onOpenLogin : isSuperAdmin && onOpenLogin) && (
                         <button
                           type="button"
                           id="menu-switch-login-btn"
                           onClick={() => {
-                            onOpenLogin();
+                            if (isDemoMode && onEnterLoginFromDemo) {
+                              onEnterLoginFromDemo();
+                            } else if (onOpenLogin) {
+                              onOpenLogin();
+                            }
                             setIsSystemMenuOpen(false);
                           }}
                           className="w-full px-3 py-2.5 text-left text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
                         >
                           <LogIn className="w-4 h-4 text-[#555555]" />
-                          <span>계정 전환</span>
+                          <span>{isDemoMode ? '실제 계정 로그인' : '계정 전환'}</span>
                         </button>
                       )}
                       {onLogout && (
@@ -773,7 +820,7 @@ export function Header({
                           className="w-full px-3 py-2.5 text-left text-[15px] text-[#E53E3E] hover:bg-[#FEF2F2] flex items-center gap-2.5 transition cursor-pointer font-semibold"
                         >
                           <LogOut className="w-4 h-4" />
-                          <span>로그아웃</span>
+                          <span>{isDemoMode ? '포털로 나가기' : '로그아웃'}</span>
                         </button>
                       )}
                     </div>
@@ -827,10 +874,10 @@ export function Header({
 
           {/* Main Semantic Navigation (Desktop >= lg, single-line bold items) */}
           <nav
-            className="hidden lg:flex items-center gap-2 xl:gap-5 overflow-visible"
+            className="hidden lg:flex items-center gap-1.5 xl:gap-3.5 overflow-visible"
             aria-label={mask('메인 사역 탭')}
           >
-            {CORE_TABS.map((tab) => {
+            {navCoreTabs.map((tab) => {
               const isActive = currentTab === tab.id;
               return (
                 <button
@@ -838,7 +885,7 @@ export function Header({
                   id={`tab-button-${tab.id}`}
                   type="button"
                   onClick={() => onTabChange(tab.id)}
-                  className={`py-2 px-2.5 text-[15px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`py-2 px-2.5 text-[14.5px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'bg-[#111111] text-[#FFFFFF]'
                       : 'text-[#111111] hover:text-[#555555] hover:bg-[#F8F9FA]'
@@ -891,10 +938,10 @@ export function Header({
                           onTabChange(tab.id);
                           setIsLogisticsOpen(false);
                         }}
-                        className={`w-full px-4 py-3 text-left text-[15px] flex items-center justify-between transition cursor-pointer border-l-4 ${
+                        className={`w-full px-4 py-3 text-left text-[15px] flex items-center justify-between transition cursor-pointer ${
                           isActive
-                            ? 'border-l-[#111111] bg-[#F8F9FA] text-[#111111] font-bold'
-                            : 'border-l-transparent text-[#111111] hover:bg-[#F8F9FA] font-medium'
+                            ? 'bg-[#F8F9FA] text-[#111111] font-bold'
+                            : 'text-[#111111] hover:bg-[#F8F9FA] font-medium'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
@@ -911,7 +958,7 @@ export function Header({
           </nav>
 
           {/* Right: Clean Wired Global Search Bar */}
-          <div className="relative w-48 sm:w-64 lg:w-72 shrink-0" ref={searchBoxRef}>
+          <div className="relative w-36 xs:w-44 sm:w-64 lg:w-72 shrink-0" ref={searchBoxRef}>
             <div className="flex items-center gap-2 px-3.5 py-2 bg-[#F8F9FA] focus-within:bg-[#FFFFFF] border border-gray-200 focus-within:border-[#111111] transition">
               <Search className="w-4 h-4 text-[#555555] shrink-0" />
               <input
@@ -962,7 +1009,7 @@ export function Header({
                       key={match.id}
                       type="button"
                       onClick={() => handleSelectSearchMatch(match)}
-                      className="w-full px-4 py-3 text-left hover:bg-[#F8F9FA] transition cursor-pointer flex items-start justify-between gap-3 border-l-4 border-l-transparent hover:border-l-[#111111]"
+                      className="w-full px-4 py-3 text-left hover:bg-[#F8F9FA] transition cursor-pointer flex items-start justify-between gap-3"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="text-[15px] font-bold text-[#111111] truncate">{match.title}</p>
@@ -1002,10 +1049,12 @@ export function Header({
                     </p>
                     <p className="text-[13px] text-[#555555] truncate">
                       {currentUser
-                        ? activeProject && !isSuperAdmin
-                          ? `${SHORT_ROLE_LABELS[currentUser.role]} · 현 프로젝트: ${effectiveRoleLabel}`
-                          : SHORT_ROLE_LABELS[currentUser.role]
-                        : '게스트 모드 (열람전용)'}
+                        ? `${isDemoMode ? '데모 체험 · ' : ''}${
+                            activeProject && !isSuperAdmin
+                              ? `${SHORT_ROLE_LABELS[currentUser.role]} · 현 프로젝트: ${effectiveRoleLabel}`
+                              : SHORT_ROLE_LABELS[currentUser.role]
+                          }`
+                        : '데모 체험 모드'}
                     </p>
                   </div>
                 </div>
@@ -1027,7 +1076,7 @@ export function Header({
                     type="button"
                     onClick={() => {
                       setIsMobileDrawerOpen(false);
-                      onTabChange('dashboard');
+                      onTabChange(isTeamMemberOnly ? 'mypage' : 'dashboard');
                       if (onOpenProjectSelector) onOpenProjectSelector();
                     }}
                     className="w-full text-left p-3 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#111111] flex items-center justify-between text-[15px] transition cursor-pointer"
@@ -1043,7 +1092,7 @@ export function Header({
                 </div>
               )}
 
-              {canManageProjects && onTriggerCreateProject && (
+              {canManageProjects && !isDemoMode && onTriggerCreateProject && (
                 <div className="p-4 border-b border-[#E2E8F0] bg-[#FFFFFF] flex items-center justify-between">
                   <span className="text-[15px] text-[#111111] font-bold">{mask('새 비전트립 프로젝트')}</span>
                   <button
@@ -1066,7 +1115,7 @@ export function Header({
                   {mask('주요 사역 메뉴')}
                 </div>
                 <div className="space-y-1">
-                  {CORE_TABS.map((tab) => {
+                  {navCoreTabs.map((tab) => {
                     const isActive = currentTab === tab.id;
                     const Icon = tab.icon;
                     return (
@@ -1180,7 +1229,7 @@ export function Header({
                     </button>
                   )}
 
-                  {isSuperAdmin && (
+                  {isSuperAdmin && !navCoreTabs.some((t) => t.id === 'permissions') && (
                     <button
                       type="button"
                       onClick={() => {
@@ -1223,7 +1272,21 @@ export function Header({
                     </button>
                   )}
 
-                  {isSuperAdmin && (
+                  {onOpenIntro && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileDrawerOpen(false);
+                        onOpenIntro('overview');
+                      }}
+                      className="w-full px-3.5 py-2.5 text-[15px] text-[#111111] hover:bg-[#F8F9FA] flex items-center gap-2.5 transition cursor-pointer font-medium"
+                    >
+                      <Compass className="w-4 h-4 text-[#3182CE]" />
+                      <span>제품 소개 · 정책 포털</span>
+                    </button>
+                  )}
+
+                  {isSuperAdmin && !isDemoMode && (
                     <button
                       type="button"
                       onClick={() => {
@@ -1260,16 +1323,20 @@ export function Header({
               </div>
 
               <div className="flex items-center gap-2 pt-2 border-t border-[#E2E8F0]">
-                {onOpenLogin && (
+                {(isDemoMode ? onEnterLoginFromDemo || onOpenLogin : isSuperAdmin && onOpenLogin) && (
                   <button
                     type="button"
                     onClick={() => {
                       setIsMobileDrawerOpen(false);
-                      onOpenLogin();
+                      if (isDemoMode && onEnterLoginFromDemo) {
+                        onEnterLoginFromDemo();
+                      } else if (onOpenLogin) {
+                        onOpenLogin();
+                      }
                     }}
                     className="flex-1 py-2.5 bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#111111] text-[15px] font-bold text-[#111111] text-center transition cursor-pointer"
                   >
-                    계정 전환
+                    {isDemoMode ? '실제 로그인' : '계정 전환'}
                   </button>
                 )}
                 {onLogout && (
@@ -1281,7 +1348,7 @@ export function Header({
                     }}
                     className="flex-1 py-2.5 text-[15px] font-bold text-[#E53E3E] hover:bg-[#FEF2F2] border border-[#E2E8F0] text-center transition cursor-pointer"
                   >
-                    로그아웃
+                    {isDemoMode ? '포털로 나가기' : '로그아웃'}
                   </button>
                 )}
               </div>
