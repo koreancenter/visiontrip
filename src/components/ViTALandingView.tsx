@@ -18,8 +18,8 @@ import { MainTabType, MultiProjectCalendarEntry, VisionTripProject } from '../ty
 import { ProjectWithStats } from '../services/api';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 import { useFieldPower } from '../context/FieldPowerContext';
-import { SejongMultiProjectCalendar } from './SejongMultiProjectCalendar';
-import { IntroPageId } from './SejongFooter';
+import { ViTAMultiProjectCalendar } from './ViTAMultiProjectCalendar';
+import { IntroPageId } from './ViTAFooter';
 import {
   SHOWCASE_IMAGES,
   getProjectShowcaseImage,
@@ -29,7 +29,7 @@ import {
   computeDDay,
 } from '../utils/projectShowcase';
 
-interface SejongLandingViewProps {
+interface ViTALandingViewProps {
   allProjectsCalendar: MultiProjectCalendarEntry[];
   projects: ProjectWithStats[];
   activeProject: ProjectWithStats | VisionTripProject | null;
@@ -50,7 +50,7 @@ interface BriefingSlide {
   action: () => void;
 }
 
-export function SejongLandingView({
+export function ViTALandingView({
   allProjectsCalendar,
   projects,
   activeProjectId,
@@ -59,7 +59,7 @@ export function SejongLandingView({
   onTriggerCreateProject,
   onOpenIntro,
   canManageProjects = false,
-}: SejongLandingViewProps) {
+}: ViTALandingViewProps) {
   const { mask, isCamouflage, toggleCamouflage } = useSecurityCamouflage();
   const { isDataSaverActive: saveDataMode } = useFieldPower();
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -164,7 +164,7 @@ export function SejongLandingView({
 
   return (
     <div className="w-full bg-[#FFFFFF]">
-      {/* SECTION 1: Top 4-Column Featured Showcase Strip (Sejong 4-Poster Row Benchmark) */}
+      {/* SECTION 1: Top 4-Column Featured Showcase Strip */}
       <section aria-label={mask('주요 비전트립 프로젝트 쇼케이스')} className="w-full border-b border-gray-300 bg-[#FFFFFF]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-x border-gray-200 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
@@ -316,10 +316,10 @@ export function SejongLandingView({
         </div>
       </section>
 
-      {/* SECTION 2: Primary Feature — Multi-Project Sejong Calendar */}
+      {/* SECTION 2: Primary Feature — Multi-Project ViTA Calendar */}
       <div className="bg-[#F7F8FA] py-12 sm:py-16 border-b border-gray-300">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-          <SejongMultiProjectCalendar
+          <ViTAMultiProjectCalendar
             entries={normalizedEntries}
             activeProjectId={activeProjectId}
             onSelectProjectAndNavigate={handleSelectProjectAndNavigate}
@@ -354,7 +354,7 @@ export function SejongLandingView({
         </div>
       </section>
 
-      {/* SECTION 6: 3-Column Editorial Feed Row (최근 사역 일정 | D-Day 오픈 | 알림존) */}
+      {/* SECTION 4: 3-Column Editorial Feed Row (최근 사역 일정 | D-Day 오픈 | 알림존) */}
       <section aria-label={mask('통합 소식 및 카운트다운')} className="bg-[#FFFFFF] py-12 sm:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

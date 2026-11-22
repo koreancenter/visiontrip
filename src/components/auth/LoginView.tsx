@@ -18,8 +18,8 @@ import {
 } from 'lucide-react';
 import { useSecurityCamouflage } from '../../context/SecurityCamouflageContext';
 import { useFieldPower } from '../../context/FieldPowerContext';
-import { IntroPageId } from '../SejongFooter';
-import { SejongLayout } from '../SejongLayout';
+import { IntroPageId } from '../ViTAFooter';
+import { ViTALayout } from '../ViTALayout';
 import { UserAccount } from '../../types';
 import { api } from '../../services/api';
 
@@ -225,7 +225,7 @@ export function LoginView({
   );
 
   return (
-    <SejongLayout
+    <ViTALayout
       contentWidth="narrow"
       header={loginHeader}
       footerVariant="compact"
@@ -622,6 +622,6 @@ export function LoginView({
           </div>
         </div>
       </div>
-    </SejongLayout>
+    </ViTALayout>
   );
 }

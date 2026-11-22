@@ -193,7 +193,7 @@ export function getMatchesForDate(
 }
 
 /**
- * Picks the best initial YYYY-MM-DD focus date for the Sejong Calendar:
+ * Picks the best initial YYYY-MM-DD focus date for the ViTA Calendar:
  * 1. Today if today has any active project or event.
  * 2. A date in the active project's month that overlaps with events/trip window.
  * 3. First available project startDate or event date.

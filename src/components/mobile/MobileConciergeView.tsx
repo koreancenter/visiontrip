@@ -45,7 +45,7 @@ import { formatDateStr } from '../../utils/format';
 import { EditorialCategoryBadge } from '../EditorialCategoryBadge';
 import { useSecurityCamouflage } from '../../context/SecurityCamouflageContext';
 import { BaseModal, ModalIconActionButton } from '../BaseModal';
-import { IntroPageId } from '../SejongFooter';
+import { IntroPageId } from '../ViTAFooter';
 
 interface MobileConciergeViewProps {
   currentUser: UserAccount | null;

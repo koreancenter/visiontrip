@@ -50,7 +50,7 @@ import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useSecurityCamouflage, CamouflageText } from '../context/SecurityCamouflageContext';
 import { useFieldPower } from '../context/FieldPowerContext';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
-import { IntroPageId } from './SejongFooter';
+import { IntroPageId } from './ViTAFooter';
 import {
   EffectiveProjectAccess,
   SHORT_ROLE_LABELS,

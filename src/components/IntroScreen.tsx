@@ -24,8 +24,8 @@ import {
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 import { useFieldPower } from '../context/FieldPowerContext';
-import { IntroPageId } from './SejongFooter';
-import { SejongLayout, SejongPageHero } from './SejongLayout';
+import { IntroPageId } from './ViTAFooter';
+import { ViTALayout, ViTAPageHero } from './ViTALayout';
 import { DemoPersonaRole, PortalStep } from '../types';
 
 interface IntroScreenProps {
@@ -443,7 +443,7 @@ export function IntroScreen({
   };
 
   return (
-    <SejongLayout
+    <ViTALayout
       contentWidth="editorial"
       onNavigateFooterPage={navigateToPage}
       activeFooterPage={activePage}
@@ -472,7 +472,7 @@ export function IntroScreen({
               </button>
             )}
           </div>
-          <SejongPageHero
+          <ViTAPageHero
             kicker={`${mask(currentPageDef.categoryLabel)} · ${terms.brandSub}`}
             title={mask(currentPageDef.pageTitle)}
             subtitle={mask(currentPageDef.pageSubtitle)}
@@ -611,7 +611,7 @@ export function IntroScreen({
                         }`}
                       >
                         <Compass className="w-4 h-4" />
-                        <span>다음: 데모 설명 및 체험</span>
+                        <span>데모 설명 및 체험</span>
                         <ArrowRight className="w-4 h-4" />
                       </button>
 
@@ -620,7 +620,7 @@ export function IntroScreen({
                         onClick={onOpenLogin}
                         className="h-11 sm:h-12 px-4 sm:px-5 bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#111111] text-[#111111] text-[14px] sm:text-[14.5px] font-bold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                       >
-                        <span>건너뛰기 · 계정 로그인</span>
+                        <span>계정 로그인</span>
                         <SkipForward className="w-4 h-4" />
                       </button>
                     </div>
@@ -1520,6 +1520,6 @@ SOFTWARE.`}
           </section>
         </div>
       )}
-    </SejongLayout>
+    </ViTALayout>
   );
 }

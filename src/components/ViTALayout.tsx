@@ -1,16 +1,16 @@
 import { ReactNode } from 'react';
-import { SejongFooter, IntroPageId } from './SejongFooter';
+import { ViTAFooter, IntroPageId } from './ViTAFooter';
 
-export type SejongContentWidth = 'wide' | 'editorial' | 'narrow' | 'full';
+export type ViTAContentWidth = 'wide' | 'editorial' | 'narrow' | 'full';
 
-export const SEJONG_CONTENT_WIDTH_CLASSES: Record<SejongContentWidth, string> = {
+export const VITA_CONTENT_WIDTH_CLASSES: Record<ViTAContentWidth, string> = {
   wide: 'max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8',
   editorial: 'max-w-[1160px] w-full mx-auto px-6 sm:px-10 lg:px-12 pb-20 sm:pb-24',
   narrow: 'max-w-md w-full mx-auto my-auto py-8 px-4 sm:px-0',
   full: 'w-full',
 };
 
-export interface SejongLayoutProps {
+export interface ViTALayoutProps {
   /** Optional full-bleed top utility bar or status banner rendered above header */
   topBanner?: ReactNode;
   /** Top navigation bar / header slot */
@@ -24,14 +24,14 @@ export interface SejongLayoutProps {
    * - `'narrow'`: `max-w-md` centered gate/form layout
    * - `'full'`: Full-bleed container
    */
-  contentWidth?: SejongContentWidth;
-  /** Optional custom footer override; defaults to SejongFooter when `onNavigateFooterPage` is supplied */
+  contentWidth?: ViTAContentWidth;
+  /** Optional custom footer override; defaults to ViTAFooter when `onNavigateFooterPage` is supplied */
   footer?: ReactNode;
   /** Footer display density preset ('full' on public portal, 'compact' inside workspace/login) */
   footerVariant?: 'full' | 'compact';
-  /** Handler for SejongFooter navigation links */
+  /** Handler for ViTAFooter navigation links */
   onNavigateFooterPage?: (page: IntroPageId) => void;
-  /** Currently highlighted page ID in SejongFooter */
+  /** Currently highlighted page ID in ViTAFooter */
   activeFooterPage?: IntroPageId | null;
   /** Optional global modals / portals slot */
   modals?: ReactNode;
@@ -42,13 +42,13 @@ export interface SejongLayoutProps {
 }
 
 /**
- * Unified Sejong Cultural Center-inspired High-Contrast Editorial Layout Shell.
+ * Unified ViTA High-Contrast Editorial Layout Shell.
  *
  * Enforces consistent global canvas background (`#FFFFFF`), jet-black typography (`#111111`),
  * crisp editorial scale (`15px` base, `1.65` line-height, `-0.015em` tracking),
  * outer container margins, and black institutional footer framing across all views.
  */
-export function SejongLayout({
+export function ViTALayout({
   topBanner,
   header,
   children,
@@ -60,15 +60,15 @@ export function SejongLayout({
   modals,
   shellClassName = '',
   mainClassName = '',
-}: SejongLayoutProps) {
-  const containerClasses = SEJONG_CONTENT_WIDTH_CLASSES[contentWidth];
+}: ViTALayoutProps) {
+  const containerClasses = VITA_CONTENT_WIDTH_CLASSES[contentWidth];
 
   const resolvedFooter =
     footer !== undefined
       ? footer
       : onNavigateFooterPage
       ? (
-        <SejongFooter
+        <ViTAFooter
           onNavigatePage={onNavigateFooterPage}
           activePage={activeFooterPage}
           variant={footerVariant}
@@ -93,16 +93,16 @@ export function SejongLayout({
   );
 }
 
-export interface SejongPageHeroProps {
+export interface ViTAPageHeroProps {
   kicker?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
 }
 
 /**
- * Standardized Sejong-style centered document hero header with 2px solid #111111 architectural rule.
+ * Standardized ViTA centered document hero header with 2px solid #111111 architectural rule.
  */
-export function SejongPageHero({ kicker, title, subtitle }: SejongPageHeroProps) {
+export function ViTAPageHero({ kicker, title, subtitle }: ViTAPageHeroProps) {
   return (
     <div className="py-12 sm:py-16 border-b-2 border-[#111111] text-center">
       {kicker && (

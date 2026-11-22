@@ -12,7 +12,7 @@ export interface ViewHeaderProps {
 }
 
 /**
- * Crisp Editorial Light ViewHeader (Sejong Center Style).
+ * Crisp Editorial Light ViewHeader (ViTA Editorial Style).
  * High-contrast 2px top structural rule, crisp #111111 typography,
  * readable #555555 secondary metadata, and generous spacing.
  */

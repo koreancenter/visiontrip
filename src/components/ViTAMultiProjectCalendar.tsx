@@ -22,7 +22,7 @@ import {
   DayProjectMatch,
 } from '../utils/projectShowcase';
 
-interface SejongMultiProjectCalendarProps {
+interface ViTAMultiProjectCalendarProps {
   entries: MultiProjectCalendarEntry[];
   activeProjectId: string;
   onSelectProjectAndNavigate: (projectId: string, tab: MainTabType) => Promise<void> | void;
@@ -31,12 +31,12 @@ interface SejongMultiProjectCalendarProps {
 
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const;
 
-export function SejongMultiProjectCalendar({
+export function ViTAMultiProjectCalendar({
   entries,
   activeProjectId,
   onSelectProjectAndNavigate,
   onNavigateTab,
-}: SejongMultiProjectCalendarProps) {
+}: ViTAMultiProjectCalendarProps) {
   const { mask } = useSecurityCamouflage();
 
   const todayStr = useMemo(() => {
@@ -177,7 +177,7 @@ export function SejongMultiProjectCalendar({
   const displayedCards = listScope === 'day' ? selectedDayMatches : monthWideMatches;
 
   return (
-    <section aria-labelledby="sejong-calendar-heading" className="w-full">
+    <section aria-labelledby="vita-calendar-heading" className="w-full">
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-4 border-b border-gray-300">
         <div>
@@ -185,7 +185,7 @@ export function SejongMultiProjectCalendar({
             {mask('MULTI-PROJECT MISSION CALENDAR')}
           </p>
           <h2
-            id="sejong-calendar-heading"
+            id="vita-calendar-heading"
             className="text-[24px] sm:text-[30px] font-extrabold tracking-tight text-[#111111] leading-tight"
           >
             {mask('통합 비전트립 캘린더 · 다중 프로젝트 일정')}
@@ -244,9 +244,9 @@ export function SejongMultiProjectCalendar({
         </div>
       </div>
 
-      {/* Main 2-Column Sejong Calendar Grid */}
+      {/* Main 2-Column ViTA Calendar Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-[410px_1fr] gap-8 items-start">
-        {/* LEFT COLUMN: Monthly Calendar Grid + Floating Sejong Popover */}
+        {/* LEFT COLUMN: Monthly Calendar Grid + Floating Date Popover */}
         <div className="bg-[#FFFFFF] border border-gray-300 p-5 sm:p-6">
           {/* Month Header Bar (< YYYY. MM > and +) */}
           <div className="flex items-center justify-between mb-5">
@@ -382,7 +382,7 @@ export function SejongMultiProjectCalendar({
             })}
           </div>
 
-          {/* Sejong-style Attached Date Detail Popover Box */}
+          {/* ViTA Attached Date Detail Popover Box */}
           {isPopoverOpen && (
             <div
               className="mt-4 bg-[#FFFFFF] border-2 border-[#111111] p-4 shadow-[0_10px_28px_rgba(0,0,0,0.08)]"

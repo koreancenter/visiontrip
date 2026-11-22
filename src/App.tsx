@@ -18,8 +18,8 @@ import { ProjectSelectorModal } from './components/ProjectSelectorModal';
 import { LoginModal } from './components/LoginModal';
 import { SuperAdminRegisterModal } from './components/SuperAdminRegisterModal';
 import { PermissionsManageModal } from './components/PermissionsManageModal';
-import { IntroPageId } from './components/SejongFooter';
-import { SejongLayout } from './components/SejongLayout';
+import { IntroPageId } from './components/ViTAFooter';
+import { ViTALayout } from './components/ViTALayout';
 
 // Route & Stage Code Splitting (Mobile 3G/4G bundle size & battery optimization)
 const IntroScreen = lazy(() =>
@@ -28,8 +28,8 @@ const IntroScreen = lazy(() =>
 const LoginView = lazy(() =>
   import('./components/auth/LoginView').then((m) => ({ default: m.LoginView }))
 );
-const SejongLandingView = lazy(() =>
-  import('./components/SejongLandingView').then((m) => ({ default: m.SejongLandingView }))
+const ViTALandingView = lazy(() =>
+  import('./components/ViTALandingView').then((m) => ({ default: m.ViTALandingView }))
 );
 const ProjectDashboardView = lazy(() =>
   import('./components/ProjectDashboardView').then((m) => ({ default: m.ProjectDashboardView }))
@@ -631,7 +631,7 @@ export default function App() {
   );
 
   return (
-    <SejongLayout
+    <ViTALayout
       contentWidth={currentTab === 'landing' ? 'full' : 'wide'}
       topBanner={combinedTopBanner}
       header={desktopHeader}
@@ -674,7 +674,7 @@ export default function App() {
           })()}
 
           {currentTab === 'landing' && (
-            <SejongLandingView
+            <ViTALandingView
               allProjectsCalendar={data.allProjectsCalendar || []}
               projects={data.projects || []}
               activeProject={activeProject}
@@ -894,6 +894,6 @@ export default function App() {
           )}
         </Suspense>
       )}
-    </SejongLayout>
+    </ViTALayout>
   );
 }

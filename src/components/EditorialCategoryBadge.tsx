@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Crisp Editorial Light Event / Category Badge (Sejong Center Style)
+ * Crisp Editorial Light Event / Category Badge (ViTA Editorial Style)
  * Renders a crisp 20px x 20px solid-color circular badge with single/short letter code
  * in Red (#E53E3E), Blue (#3182CE), Green (#38A169), or Orange (#DD6B20).
  */

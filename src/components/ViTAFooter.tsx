@@ -51,17 +51,17 @@ const RELATED_SITES: readonly RelatedSiteItem[] = [
   { label: 'AI 일정관리', domain: 'vibecalendar.goguma.app', url: 'https://vibecalendar.goguma.app' },
 ];
 
-interface SejongFooterProps {
+interface ViTAFooterProps {
   onNavigatePage: (page: IntroPageId) => void;
   activePage?: IntroPageId | null;
   variant?: 'full' | 'compact';
 }
 
-export function SejongFooter({
+export function ViTAFooter({
   onNavigatePage,
   activePage = null,
   variant = 'full',
-}: SejongFooterProps) {
+}: ViTAFooterProps) {
   const { mask } = useSecurityCamouflage();
   const [selectedSiteUrl, setSelectedSiteUrl] = useState<string>('');
   const selectRef = useRef<HTMLSelectElement>(null);
@@ -135,7 +135,7 @@ export function SejongFooter({
       aria-label="사이트 정책 및 단체 안내 푸터"
       className="w-full bg-[#FFFFFF] text-[#111111] mt-auto no-print border-t border-gray-200"
     >
-      {/* TIER 1: Sejong-Style Black Policy Navigation Strip */}
+      {/* TIER 1: ViTA Black Policy Navigation Strip */}
       <div className="w-full bg-[#000000] text-[#FFFFFF] border-b border-gray-800">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
           <nav
@@ -165,51 +165,21 @@ export function SejongFooter({
         </div>
       </div>
 
-      {/* TIER 2: Sejong-Style Institutional White Info + Related Sites Family Selector */}
+      {/* TIER 2: ViTA Institutional White Info + Related Sites Family Selector */}
       <div className="w-full bg-[#FFFFFF] text-[#111111]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
-            {/* Left: Architectural Mark + Organization Details */}
-            <div className="flex items-start gap-5">
-              {/* Architectural Pillar Emblem (Hidden on small mobile to preserve vertical space) */}
-              <div
-                className="hidden sm:flex w-11 h-11 shrink-0 flex-col justify-between py-0.5 select-none"
-                aria-hidden="true"
-              >
-                <div className="w-full h-1.5 bg-[#111111]" />
-                <div className="flex items-stretch justify-between px-1 h-7">
-                  <div className="flex gap-1">
-                    <span className="w-[3px] h-full bg-[#111111]" />
-                    <span className="w-[3px] h-full bg-[#111111]" />
-                  </div>
-                  <div className="flex gap-1">
-                    <span className="w-[3px] h-full bg-[#111111]" />
-                    <span className="w-[3px] h-full bg-[#111111]" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-1 text-[13px] sm:text-[13.5px] text-[#333333] leading-relaxed min-w-0">
-                <p className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                  <strong className="font-extrabold text-[#111111]">
-                    {mask('케이웨이브 미션 사역지원팀')}
-                  </strong>
-                  <span className="text-[#555555]">경기도 부천시 원미구 역곡로 19번길 108동 803호</span>
-                </p>
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 tabular-nums">
-                  <span>고유번호 : 141-82-83410</span>
-                  <span aria-hidden="true" className="text-gray-300">|</span>
-                  <span>
-                    카카오톡 : <strong className="font-bold text-[#111111]">kwavemission</strong>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleLinkClick('developer')}
-                    className="px-2 py-0.5 border border-gray-300 hover:border-[#111111] text-[12px] font-bold text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] transition cursor-pointer"
-                  >
-                    단체정보 확인
-                  </button>
-                </div>
+            {/* Left: Compact Organization Details */}
+            <div className="space-y-1 text-[13px] sm:text-[13.5px] text-[#333333] leading-relaxed min-w-0">
+              <p className="font-extrabold text-[#111111]">
+                {mask('케이웨이브 미션 사역지원팀')}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 tabular-nums">
+                <span>고유번호 : 141-82-83410</span>
+                <span aria-hidden="true" className="text-gray-300">|</span>
+                <span>
+                  카카오톡 : <strong className="font-bold text-[#111111]">kwavemission</strong>
+                </span>
               </div>
             </div>
 
