@@ -77,7 +77,7 @@ export function ViTAFooter({
     return (
       <footer
         aria-label="워크스페이스 정책 및 저작권 푸터"
-        className="w-full bg-[#111110] text-[#F7F4ED] mt-auto no-print border-t border-[#F7F4ED]/16"
+        className="w-full bg-[#130C0B] text-[#F7F4ED] mt-auto no-print border-t border-[#F7F4ED]/16"
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4.5 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <nav
@@ -112,7 +112,7 @@ export function ViTAFooter({
             <button
               type="button"
               onClick={handleScrollTop}
-              className="w-8 h-8 rounded-[4px] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/45 bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
+              className="w-8 h-8 rounded-[4px] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/45 bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
               title="페이지 최상단으로 이동"
               aria-label="페이지 최상단으로 이동"
             >
@@ -127,10 +127,10 @@ export function ViTAFooter({
   return (
     <footer
       aria-label="사이트 정책 및 단체 안내 푸터"
-      className="w-full bg-[#191816] text-[#F7F4ED] mt-auto no-print border-t border-[#F7F4ED]/16"
+      className="w-full bg-[#211715] text-[#F7F4ED] mt-auto no-print border-t border-[#F7F4ED]/16"
     >
       {/* TIER 1: Deep Sumi Policy Navigation Strip */}
-      <div className="w-full bg-[#111110] text-[#F7F4ED] border-b border-[#F7F4ED]/16">
+      <div className="w-full bg-[#130C0B] text-[#F7F4ED] border-b border-[#F7F4ED]/16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
           <nav
             aria-label="하단 정책 및 안내 메뉴"
@@ -160,7 +160,7 @@ export function ViTAFooter({
       </div>
 
       {/* TIER 2: Lifted Charcoal Institutional Colophon + Related Sites Selector */}
-      <div className="w-full bg-[#191816] text-[#F7F4ED]">
+      <div className="w-full bg-[#211715] text-[#F7F4ED]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
             {/* Left: Compact Organization Details */}
@@ -199,7 +199,7 @@ export function ViTAFooter({
                   href="https://nettodot.org"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hidden md:flex h-10 px-3.5 rounded-[4px] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/45 bg-[#292724] hover:bg-[#33302C] transition items-center gap-2 shrink-0"
+                  className="hidden md:flex h-10 px-3.5 rounded-[4px] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/45 bg-[#302422] hover:bg-[#3B2D2A] transition items-center gap-2 shrink-0"
                   title="Net-to-Dot Movement (nettodot.org) 새 창으로 열기"
                 >
                   <span className="grid grid-cols-3 gap-[2px]" aria-hidden="true">
@@ -217,13 +217,13 @@ export function ViTAFooter({
                 </a>
 
                 {/* Related Sites Dropdown + Move Action */}
-                <div className="flex items-stretch h-10 rounded-[4px] border border-[#F7F4ED]/20 focus-within:border-[#E2C38B] bg-[#292724] overflow-hidden flex-1 sm:flex-initial min-w-0">
+                <div className="flex items-stretch h-10 rounded-[4px] border border-[#F7F4ED]/20 focus-within:border-[#E2C38B] bg-[#302422] overflow-hidden flex-1 sm:flex-initial min-w-0">
                   <select
                     ref={selectRef}
                     value={selectedSiteUrl}
                     onChange={(e) => setSelectedSiteUrl(e.target.value)}
                     aria-label="관련 사이트 선택"
-                    className="h-full pl-3 pr-5 text-[13px] font-medium text-[#F7F4ED] bg-[#292724] border-none focus:outline-hidden cursor-pointer flex-1 sm:w-[152px] min-w-0"
+                    className="h-full pl-3 pr-5 text-[13px] font-medium text-[#F7F4ED] bg-[#302422] border-none focus:outline-hidden cursor-pointer flex-1 sm:w-[152px] min-w-0"
                   >
                     <option value="">관련 사이트</option>
                     {RELATED_SITES.map((site) => (
@@ -238,7 +238,7 @@ export function ViTAFooter({
                       href={selectedSiteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3.5 h-full border-l border-[#F7F4ED]/16 bg-[#292724] hover:bg-[#33302C] text-[13px] font-semibold text-[#F7F4ED] flex items-center justify-center transition whitespace-nowrap"
+                      className="px-3.5 h-full border-l border-[#F7F4ED]/16 bg-[#302422] hover:bg-[#3B2D2A] text-[13px] font-semibold text-[#F7F4ED] flex items-center justify-center transition whitespace-nowrap"
                     >
                       이동
                     </a>
@@ -246,7 +246,7 @@ export function ViTAFooter({
                     <button
                       type="button"
                       onClick={() => selectRef.current?.focus()}
-                      className="px-3.5 h-full border-l border-[#F7F4ED]/16 bg-[#292724] hover:bg-[#33302C] text-[13px] font-semibold text-[#C7C1B5] hover:text-[#F7F4ED] flex items-center justify-center transition cursor-pointer whitespace-nowrap"
+                      className="px-3.5 h-full border-l border-[#F7F4ED]/16 bg-[#302422] hover:bg-[#3B2D2A] text-[13px] font-semibold text-[#C7C1B5] hover:text-[#F7F4ED] flex items-center justify-center transition cursor-pointer whitespace-nowrap"
                     >
                       이동
                     </button>
@@ -257,7 +257,7 @@ export function ViTAFooter({
                 <button
                   type="button"
                   onClick={handleScrollTop}
-                  className="w-10 h-10 rounded-[4px] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/45 bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
+                  className="w-10 h-10 rounded-[4px] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/45 bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
                   title="페이지 최상단으로 이동"
                   aria-label="페이지 최상단으로 이동"
                 >

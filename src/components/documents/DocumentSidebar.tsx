@@ -59,12 +59,12 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
 
   return (
     <div
-      className={`w-full lg:w-[360px] lg:shrink-0 bg-[#1F1E1C] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden ${
+      className={`w-full lg:w-[360px] lg:shrink-0 bg-[#261C1A] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden ${
         mobileShowDetail ? 'hidden lg:flex' : 'flex'
       }`}
     >
       {/* List Toolbar: Search & Filters */}
-      <div className="p-4 border-b border-[#F7F4ED]/14 bg-[#191816] space-y-3">
+      <div className="p-4 border-b border-[#F7F4ED]/14 bg-[#211715] space-y-3">
         {/* Search Input & Quick New Button */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
@@ -74,13 +74,13 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
               placeholder="문서번호, 공문 제목, 수신처 검색..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] focus:outline-none focus:border-[#E2C38B]"
+              className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] focus:outline-none focus:border-[#E2C38B]"
             />
           </div>
           <button
             type="button"
             onClick={onOpenCreate}
-            className="w-10 h-10 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] border border-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
+            className="w-10 h-10 rounded-[4px] text-[#1A1110] bg-[#F7F4ED] hover:bg-[#FFFFFF] border border-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
             title="새 공문 작성"
             aria-label="새 공문 작성"
           >
@@ -90,35 +90,35 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
 
         {/* Filters Row */}
         <div className="grid grid-cols-2 gap-2 text-[13px]">
-          <div className="flex items-center gap-1.5 bg-[#292724] px-2.5 py-2 rounded-[4px] border border-[#F7F4ED]/16">
+          <div className="flex items-center gap-1.5 bg-[#302422] px-2.5 py-2 rounded-[4px] border border-[#F7F4ED]/16">
             <Filter className="w-3.5 h-3.5 text-[#948E82] shrink-0" />
             <select
               value={categoryFilter}
               onChange={(e) => onCategoryFilterChange(e.target.value)}
               className="w-full bg-transparent border-0 text-[13px] font-medium text-[#F7F4ED] focus:outline-none cursor-pointer"
             >
-              <option value="전체" className="bg-[#1F1E1C]">분류: 전체</option>
-              <option value="파견확인서" className="bg-[#1F1E1C]">{mask('파견확인서')}</option>
-              <option value="선교협조공문" className="bg-[#1F1E1C]">{mask('선교협조공문')}</option>
-              <option value="부모동의서" className="bg-[#1F1E1C]">부모동의서</option>
-              <option value="여행자보험" className="bg-[#1F1E1C]">여행자보험</option>
-              <option value="비자/입국서류" className="bg-[#1F1E1C]">비자/입국서류</option>
-              <option value="기타" className="bg-[#1F1E1C]">기타</option>
+              <option value="전체" className="bg-[#261C1A]">분류: 전체</option>
+              <option value="파견확인서" className="bg-[#261C1A]">{mask('파견확인서')}</option>
+              <option value="선교협조공문" className="bg-[#261C1A]">{mask('선교협조공문')}</option>
+              <option value="부모동의서" className="bg-[#261C1A]">부모동의서</option>
+              <option value="여행자보험" className="bg-[#261C1A]">여행자보험</option>
+              <option value="비자/입국서류" className="bg-[#261C1A]">비자/입국서류</option>
+              <option value="기타" className="bg-[#261C1A]">기타</option>
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#292724] px-2.5 py-2 rounded-[4px] border border-[#F7F4ED]/16">
+          <div className="flex items-center gap-1.5 bg-[#302422] px-2.5 py-2 rounded-[4px] border border-[#F7F4ED]/16">
             <Filter className="w-3.5 h-3.5 text-[#948E82] shrink-0" />
             <select
               value={statusFilter}
               onChange={(e) => onStatusFilterChange(e.target.value)}
               className="w-full bg-transparent border-0 text-[13px] font-medium text-[#F7F4ED] focus:outline-none cursor-pointer"
             >
-              <option value="전체" className="bg-[#1F1E1C]">상태: 전체</option>
-              <option value="초안" className="bg-[#1F1E1C]">초안</option>
-              <option value="결재완료" className="bg-[#1F1E1C]">결재완료</option>
-              <option value="발송완료" className="bg-[#1F1E1C]">발송완료</option>
-              <option value="회신완료" className="bg-[#1F1E1C]">회신완료</option>
+              <option value="전체" className="bg-[#261C1A]">상태: 전체</option>
+              <option value="초안" className="bg-[#261C1A]">초안</option>
+              <option value="결재완료" className="bg-[#261C1A]">결재완료</option>
+              <option value="발송완료" className="bg-[#261C1A]">발송완료</option>
+              <option value="회신완료" className="bg-[#261C1A]">회신완료</option>
             </select>
           </div>
         </div>
@@ -133,7 +133,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
             <button
               type="button"
               onClick={onOpenCreate}
-              className="w-9 h-9 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] border border-[#F7F4ED] transition cursor-pointer inline-flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] text-[#1A1110] bg-[#F7F4ED] hover:bg-[#FFFFFF] border border-[#F7F4ED] transition cursor-pointer inline-flex items-center justify-center"
               title="새 공문 작성"
               aria-label="새 공문 작성"
             >
@@ -150,8 +150,8 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                 onClick={() => onSelectDoc(doc)}
                 className={`w-full min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center border-l-4 ${
                   isSelected
-                    ? 'border-l-[#E2C38B] bg-[#292724] text-[#F7F4ED]'
-                    : 'border-l-transparent bg-[#1F1E1C] hover:bg-[#292724]/60 text-[#F7F4ED]'
+                    ? 'border-l-[#E2C38B] bg-[#302422] text-[#F7F4ED]'
+                    : 'border-l-transparent bg-[#261C1A] hover:bg-[#302422]/60 text-[#F7F4ED]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2.5 w-full">

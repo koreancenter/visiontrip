@@ -44,7 +44,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
   if (!document) {
     return (
-      <div className="p-12 text-center text-[#948E82] w-full bg-[#1F1E1C] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80">
+      <div className="p-12 text-center text-[#948E82] w-full bg-[#261C1A] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80">
         <FileText className="w-12 h-12 mx-auto mb-3 text-[#948E82]/50" />
         <p className="text-[15px] font-bold text-[#F7F4ED]">선택된 공문이 없습니다. 좌측에서 공문을 선택해 주세요.</p>
       </div>
@@ -52,14 +52,14 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   }
 
   return (
-    <div className="flex-1 min-w-0 bg-[#1F1E1C] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden">
+    <div className="flex-1 min-w-0 bg-[#261C1A] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden">
       {/* Detail Action Header Bar */}
-      <div className="p-4 sm:px-6 border-b border-[#F7F4ED]/14 bg-[#191816] flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="p-4 sm:px-6 border-b border-[#F7F4ED]/14 bg-[#211715] flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
             type="button"
             onClick={onBackToList}
-            className="lg:hidden p-2 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/18 transition cursor-pointer shrink-0"
+            className="lg:hidden p-2 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/18 transition cursor-pointer shrink-0"
             title="목록으로 돌아가기"
             aria-label="목록으로 돌아가기"
           >
@@ -81,7 +81,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           <button
             type="button"
             onClick={onPrint}
-            className="w-8 h-8 rounded-[4px] text-[#C7C1B5] hover:text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] transition cursor-pointer flex items-center justify-center border border-[#F7F4ED]/18"
+            className="w-8 h-8 rounded-[4px] text-[#C7C1B5] hover:text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] transition cursor-pointer flex items-center justify-center border border-[#F7F4ED]/18"
             title="공문 정식 인쇄 / PDF 저장"
             aria-label="공문 정식 인쇄 / PDF 저장"
           >
@@ -91,7 +91,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           <button
             type="button"
             onClick={onOpenEmailModal}
-            className="w-8 h-8 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center border border-[#F7F4ED]"
+            className="w-8 h-8 rounded-[4px] text-[#1A1110] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center border border-[#F7F4ED]"
             title="공문 다이렉트 이메일 발송"
             aria-label="공문 다이렉트 이메일 발송"
           >
@@ -104,7 +104,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             className={`w-8 h-8 rounded-[4px] transition cursor-pointer flex items-center justify-center border ${
               copiedKakao
                 ? 'bg-[#172720] text-[#6EE7B7] border-[#6EE7B7]/40'
-                : 'text-[#C7C1B5] hover:text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border-[#F7F4ED]/18'
+                : 'text-[#C7C1B5] hover:text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border-[#F7F4ED]/18'
             }`}
             title={copiedKakao ? '카카오톡 공유 텍스트 복사됨!' : '카카오톡 공유 텍스트 복사'}
             aria-label="카카오톡 공유 텍스트 복사"
@@ -116,7 +116,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             <button
               type="button"
               onClick={onSendWhatsApp}
-              className="w-8 h-8 rounded-[4px] text-[#C7C1B5] hover:text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] transition cursor-pointer flex items-center justify-center border border-[#F7F4ED]/18"
+              className="w-8 h-8 rounded-[4px] text-[#C7C1B5] hover:text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] transition cursor-pointer flex items-center justify-center border border-[#F7F4ED]/18"
               title={`WhatsApp으로 공문 전달 (${document.recipientPhone})`}
               aria-label="WhatsApp으로 공문 전달"
             >
@@ -136,7 +136,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
       </div>
 
       {/* Printable Sheet Canvas Area */}
-      <div className="p-6 max-h-[calc(100vh-250px)] overflow-y-auto custom-scrollbar bg-[#141413] flex-1">
+      <div className="p-6 max-h-[calc(100vh-250px)] overflow-y-auto custom-scrollbar bg-[#1A1110] flex-1">
         {/* Notice feedback */}
         {saveNotice && (
           <div className="mb-4 px-4 py-3 bg-[#2B2519] border border-[#E2C38B]/60 text-[#F7F4ED] text-[14px] font-bold rounded-[4px] flex items-center gap-2">
@@ -146,7 +146,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
         )}
 
         {/* Paper Sheet Preview */}
-        <div id="printable-official-document" className="bg-[#191816] rounded-[6px] border border-[#F7F4ED]/16 border-t-4 border-t-[#E2C38B]/80 p-6 sm:p-10 relative">
+        <div id="printable-official-document" className="bg-[#211715] rounded-[6px] border border-[#F7F4ED]/16 border-t-4 border-t-[#E2C38B]/80 p-6 sm:p-10 relative">
           {/* Header: Organization Letterhead */}
           <div className="border-b-2 border-[#E2C38B]/50 pb-5 mb-6 text-center space-y-2">
             <div className="flex items-center justify-center gap-1.5 text-[#948E82] text-[13px] tracking-wider uppercase font-bold">
@@ -162,7 +162,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           </div>
 
           {/* Metadata Table */}
-          <div className="border-t-2 border-b-2 border-[#F7F4ED]/25 py-4 text-[15px] text-[#C7C1B5] space-y-2.5 font-sans mb-6 bg-[#292724]/60 px-5 rounded-[4px]">
+          <div className="border-t-2 border-b-2 border-[#F7F4ED]/25 py-4 text-[15px] text-[#C7C1B5] space-y-2.5 font-sans mb-6 bg-[#302422]/60 px-5 rounded-[4px]">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <span className="font-extrabold text-[#948E82] w-24 inline-block">문서번호 :</span>
@@ -236,7 +236,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           </div>
 
           {/* Email Dispatch Audit Log & Status History */}
-          <div className="mt-8 pt-4 border-t border-dashed border-[#F7F4ED]/18 text-[13px] text-[#948E82] flex flex-wrap items-center justify-between gap-2 bg-[#292724]/60 p-4 rounded-[4px]">
+          <div className="mt-8 pt-4 border-t border-dashed border-[#F7F4ED]/18 text-[13px] text-[#948E82] flex flex-wrap items-center justify-between gap-2 bg-[#302422]/60 p-4 rounded-[4px]">
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-[#F7F4ED]">발송 현황:</span>
               <span className="font-semibold text-[#C7C1B5]">

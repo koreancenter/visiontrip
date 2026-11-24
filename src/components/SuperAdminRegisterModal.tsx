@@ -113,7 +113,7 @@ export function SuperAdminRegisterModal({
           </div>
         )}
 
-        <div className="bg-[#292724] border-l-4 border-[#E2C38B] rounded-r-xl px-4 py-3 text-[#C7C1B5] leading-relaxed text-[13px]">
+        <div className="bg-[#302422] border-l-4 border-[#E2C38B] rounded-r-xl px-4 py-3 text-[#C7C1B5] leading-relaxed text-[13px]">
           최고 관리자는 프로젝트 신규 생성·삭제, 팀원별 세부 접근 권한(재정, 숙소, 차량, 일정 등) 부여 및 시스템 설정을 총괄합니다.
         </div>
 
@@ -126,7 +126,7 @@ export function SuperAdminRegisterModal({
             placeholder="예: 김선임 팀장"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full h-10 px-3.5 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none text-[14px]"
+            className="w-full h-10 px-3.5 rounded-xl bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none text-[14px]"
             required
           />
         </div>
@@ -140,7 +140,7 @@ export function SuperAdminRegisterModal({
             placeholder="admin@kwavemission.org"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full h-10 px-3.5 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none text-[14px]"
+            className="w-full h-10 px-3.5 rounded-xl bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none text-[14px]"
             required
           />
         </div>
@@ -156,7 +156,7 @@ export function SuperAdminRegisterModal({
             placeholder={currentSuperAdmin ? '기존 번호 유지 시 비워두세요' : '1234'}
             value={pin}
             onChange={(e) => setPin(e.target.value)}
-            className="w-full h-10 px-3.5 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none text-[14px]"
+            className="w-full h-10 px-3.5 rounded-xl bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none text-[14px]"
           />
         </div>
 
@@ -169,7 +169,7 @@ export function SuperAdminRegisterModal({
             placeholder={mask('비전교회 청년선교위원회')}
             value={organization}
             onChange={(e) => setOrganization(e.target.value)}
-            className="w-full h-10 px-3.5 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none text-[14px]"
+            className="w-full h-10 px-3.5 rounded-xl bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none text-[14px]"
           />
         </div>
 
@@ -182,7 +182,7 @@ export function SuperAdminRegisterModal({
             placeholder="010-3812-4921"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="w-full h-10 px-3.5 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none text-[14px] font-mono tabular-nums"
+            className="w-full h-10 px-3.5 rounded-xl bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none text-[14px] font-mono tabular-nums"
           />
         </div>
       </div>

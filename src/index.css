@@ -7,10 +7,10 @@
 }
 
 /* ==========================================================================
-   Luminous Sumi & Champagne Editorial Design System (Permanent Unified Theme)
-   - Primary Canvas: Deep Warm Sumi (#141413)
-   - Primary Surface: Lifted Charcoal Card (#1F1E1C)
-   - Elevated / Interactive Surface: (#292724), Hover: (#33302C)
+   Light Black (#1A1110) & Champagne Editorial Design System
+   - Primary Canvas: Light Black (#1A1110)
+   - Primary Surface: Lifted Licorice Card (#261C1A)
+   - Elevated / Interactive Surface: (#302422), Hover: (#3B2D2A)
    - Translucent Hairline Borders: rgba(247, 244, 237, 0.16) & 0.32
    - Primary Text: Warm Alabaster (#F7F4ED)
    - Secondary Body Text: Bright Warm Stone (#C7C1B5)
@@ -20,10 +20,10 @@
    ========================================================================== */
 
 :root {
-  --bg-canvas: #141413;
-  --bg-surface: #1F1E1C;
-  --bg-elevated: #292724;
-  --bg-hover: #33302C;
+  --bg-canvas: #1A1110;
+  --bg-surface: #261C1A;
+  --bg-elevated: #302422;
+  --bg-hover: #3B2D2A;
   --border-subtle: rgba(247, 244, 237, 0.16);
   --border-strong: rgba(247, 244, 237, 0.32);
 
@@ -38,11 +38,11 @@
   --status-amber: #FCD34D;
 
   /* Alias & backward-compatibility tokens */
-  --lux-canvas: #141413;
-  --lux-surface: #1F1E1C;
-  --lux-surface-elevated: #292724;
-  --lux-surface-hover: #33302C;
-  --lux-surface-sub: #171614;
+  --lux-canvas: #1A1110;
+  --lux-surface: #261C1A;
+  --lux-surface-elevated: #302422;
+  --lux-surface-hover: #3B2D2A;
+  --lux-surface-sub: #1E1413;
   --lux-border: rgba(247, 244, 237, 0.16);
   --lux-hairline: rgba(247, 244, 237, 0.16);
   --lux-rule: rgba(247, 244, 237, 0.32);
@@ -55,11 +55,11 @@
   --lux-gold: #E2C38B;
   --lux-champagne: #E2C38B;
 
-  --sumi-canvas: #141413;
-  --sumi-panel: #1F1E1C;
-  --sumi-card: #1F1E1C;
-  --sumi-elevated: #292724;
-  --sumi-hover: #33302C;
+  --sumi-canvas: #1A1110;
+  --sumi-panel: #261C1A;
+  --sumi-card: #261C1A;
+  --sumi-elevated: #302422;
+  --sumi-hover: #3B2D2A;
   --sumi-border: rgba(247, 244, 237, 0.16);
   --sumi-hairline: rgba(247, 244, 237, 0.16);
 
@@ -71,11 +71,11 @@
   color-scheme: dark;
 }
 
-/* Preserve clean layout gutter with Deep Warm Sumi canvas */
+/* Preserve clean layout gutter with Light Black canvas */
 html {
   scrollbar-gutter: stable;
   overflow-y: scroll;
-  background-color: #141413;
+  background-color: #1A1110;
   color: #F7F4ED;
 }
 
@@ -83,7 +83,7 @@ body {
   font-family: "Plus Jakarta Sans", "Pretendard Variable", Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #141413;
+  background-color: #1A1110;
   color: #F7F4ED;
   letter-spacing: -0.015em;
   font-size: 15px;
@@ -152,20 +152,20 @@ body {
 }
 
 .bg-hanji-paper {
-  background-color: #1F1E1C;
+  background-color: #261C1A;
 }
 
 .bg-hanji-canvas {
-  background-color: #141413;
+  background-color: #1A1110;
 }
 
 .bg-hanji-tint {
-  background-color: #292724;
+  background-color: #302422;
 }
 
-/* Global Form Controls: Elevated Charcoal Inputs & Champagne Focus */
+/* Global Form Controls: Elevated Licorice Inputs & Champagne Focus */
 input, select, textarea {
-  background-color: #292724;
+  background-color: #302422;
   color: #F7F4ED;
   border: 1px solid rgba(247, 244, 237, 0.2);
   font-size: 15px;
@@ -203,7 +203,7 @@ input:focus, select:focus, textarea:focus {
    ========================================================================== */
 .bg-\[\#FFFFFF\],
 .bg-white {
-  background-color: #1F1E1C !important;
+  background-color: #261C1A !important;
 }
 
 .bg-\[\#F8F9FA\],
@@ -212,7 +212,7 @@ input:focus, select:focus, textarea:focus {
 .bg-stone-50,
 .bg-zinc-50,
 .bg-slate-50 {
-  background-color: #292724 !important;
+  background-color: #302422 !important;
 }
 
 .bg-\[\#FFFBEB\],
@@ -241,7 +241,7 @@ input:focus, select:focus, textarea:focus {
 .hover\:bg-gray-50:hover,
 .hover\:bg-stone-50:hover,
 .hover\:bg-\[\#F1F5F9\]:hover {
-  background-color: #33302C !important;
+  background-color: #3B2D2A !important;
 }
 
 .text-\[\#111111\],
@@ -323,55 +323,41 @@ input:focus, select:focus, textarea:focus {
 .bg-\[\#FFE600\],
 .bg-\[\#111111\] {
   background-color: #F7F4ED !important;
-  color: #141413 !important;
+  color: #1A1110 !important;
   border-color: #F7F4ED !important;
 }
 
 .bg-\[\#FFE600\] *,
 .bg-\[\#111111\] > *,
 .bg-\[\#111111\] > * > svg {
-  color: #141413 !important;
+  color: #1A1110 !important;
 }
 
 .hover\:bg-\[\#FFE600\]:hover,
 .hover\:bg-\[\#F5DC00\]:hover {
   background-color: #FFFFFF !important;
-  color: #141413 !important;
+  color: #1A1110 !important;
   border-color: #FFFFFF !important;
 }
 
 .hover\:bg-\[\#FFE600\]:hover *,
 .hover\:bg-\[\#F5DC00\]:hover * {
-  color: #141413 !important;
+  color: #1A1110 !important;
 }
 
 .bg-\[\#5BC2E7\],
 .hover\:bg-\[\#5BC2E7\]:hover {
   background-color: #E2C38B !important;
-  color: #141413 !important;
+  color: #1A1110 !important;
   border-color: #E2C38B !important;
 }
 
 .bg-\[\#5BC2E7\] *,
 .hover\:bg-\[\#5BC2E7\]:hover * {
-  color: #141413 !important;
+  color: #1A1110 !important;
 }
 
-/* Optional Ultra-Low-Power OLED Pitch-Black Canvas (#0A0A09) without breaking contrast */
-html.oled-battery-saver {
-  --bg-canvas: #0A0A09;
-  --lux-canvas: #0A0A09;
-  --sumi-canvas: #0A0A09;
-  background-color: #0A0A09;
-}
-
-html.oled-battery-saver body,
-html.oled-battery-saver .bg-\[\#141413\],
-html.oled-battery-saver .surface-canvas {
-  background-color: #0A0A09 !important;
-}
-
-/* TipTap / ProseMirror Luminous Sumi Editorial Styling */
+/* TipTap / ProseMirror Light Black Editorial Styling */
 .ProseMirror {
   color: #F7F4ED !important;
   font-size: 16px;
@@ -388,7 +374,7 @@ html.oled-battery-saver .surface-canvas {
 .ProseMirror p { margin-bottom: 0.65rem; color: #F7F4ED !important; }
 .ProseMirror ul, .ProseMirror ol { padding-left: 1.25rem; margin-bottom: 0.5rem; color: #F7F4ED !important; }
 .ProseMirror blockquote {
-  background: #292724 !important;
+  background: #302422 !important;
   border-top: 1px solid rgba(247, 244, 237, 0.16) !important;
   border-bottom: 1px solid rgba(247, 244, 237, 0.16) !important;
   padding: 0.6rem 0.85rem;
@@ -396,14 +382,14 @@ html.oled-battery-saver .surface-canvas {
   margin: 0.6rem 0;
 }
 .ProseMirror code {
-  background: #292724 !important;
+  background: #302422 !important;
   border: 1px solid rgba(247, 244, 237, 0.16) !important;
   color: #F7F4ED !important;
   padding: 0.1rem 0.3rem;
   font-size: 0.85em;
 }
 .ProseMirror pre {
-  background: #1F1E1C !important;
+  background: #261C1A !important;
   border: 1px solid rgba(247, 244, 237, 0.16) !important;
   color: #F7F4ED !important;
   padding: 0.75rem;
@@ -415,7 +401,7 @@ html.oled-battery-saver .surface-canvas {
 }
 
 /* ==========================================================================
-   Refined Luminous Sumi Scrollbar
+   Refined Light Black Scrollbar
    ========================================================================== */
 ::-webkit-scrollbar {
   width: 6px;
@@ -423,11 +409,11 @@ html.oled-battery-saver .surface-canvas {
 }
 
 ::-webkit-scrollbar-track {
-  background: #141413;
+  background: #1A1110;
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #33302C;
+  background-color: #3B2D2A;
   border-radius: 0px;
 }
 
@@ -451,11 +437,11 @@ html.oled-battery-saver .surface-canvas {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #33302C #141413;
+  scrollbar-color: #3B2D2A #1A1110;
 }
 
 *:hover {
-  scrollbar-color: #948E82 #141413;
+  scrollbar-color: #948E82 #1A1110;
 }
 
 .custom-scrollbar {
@@ -469,11 +455,11 @@ html.oled-battery-saver .surface-canvas {
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #141413;
+  background: #1A1110;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #33302C;
+  background-color: #3B2D2A;
 }
 
 .custom-scrollbar:hover::-webkit-scrollbar-thumb {

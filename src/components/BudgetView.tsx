@@ -150,7 +150,7 @@ export function BudgetView({
             <button
               id="budget-export-csv-btn"
               onClick={handleExportCSV}
-              className="w-9 h-9 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] text-[#1A1110] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
               title="엑셀(CSV) 다운로드"
               aria-label="엑셀(CSV) 다운로드"
             >
@@ -163,7 +163,7 @@ export function BudgetView({
                 setImportInitialText('');
                 setIsImportModalOpen(true);
               }}
-              className="w-9 h-9 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/22 transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/22 transition cursor-pointer flex items-center justify-center"
               title="데이터 가져오기"
               aria-label="데이터 가져오기"
             >
@@ -173,7 +173,7 @@ export function BudgetView({
             <button
               id="budget-print-btn"
               onClick={() => window.print()}
-              className="w-9 h-9 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/22 transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/22 transition cursor-pointer flex items-center justify-center"
               title="장부 인쇄"
               aria-label="장부 인쇄"
             >
@@ -192,7 +192,7 @@ export function BudgetView({
       />
 
       {/* Spreadsheet / Ledger Container */}
-      <div className="bg-[#1F1E1C] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 rounded-[6px] overflow-hidden">
+      <div className="bg-[#261C1A] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 rounded-[6px] overflow-hidden">
         {/* 1. Visual KPI Stats & Mobile-Optimized Collapsible Analytics */}
         <BudgetStats
           budget={budget}

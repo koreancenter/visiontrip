@@ -44,7 +44,7 @@ export interface ViTALayoutProps {
 /**
  * Unified ViTA Luminous Sumi & Champagne Editorial Layout Shell.
  *
- * Enforces Deep Warm Sumi canvas (`#141413`) with subtle top-center ambient gallery light sheen,
+ * Enforces Deep Warm Sumi canvas (`#1A1110`) with subtle top-center ambient gallery light sheen,
  * Warm Alabaster typography (`#F7F4ED`), Bright Warm Stone secondary text (`#C7C1B5`),
  * and translucent architectural framing across all views.
  */
@@ -82,7 +82,7 @@ export function ViTALayout({
         backgroundImage:
           'radial-gradient(ellipse 75% 42% at 50% 0%, rgba(247, 244, 237, 0.05), transparent)',
       }}
-      className={`relative min-h-screen bg-[#141413] text-[#F7F4ED] flex flex-col font-sans antialiased text-[15px] leading-[1.7] tracking-[-0.012em] selection:bg-[#E2C38B]/30 selection:text-[#F7F4ED] ${shellClassName}`}
+      className={`relative min-h-screen bg-[#1A1110] text-[#F7F4ED] flex flex-col font-sans antialiased text-[15px] leading-[1.7] tracking-[-0.012em] selection:bg-[#E2C38B]/30 selection:text-[#F7F4ED] ${shellClassName}`}
     >
       {topBanner}
       {header}
@@ -93,6 +93,32 @@ export function ViTALayout({
 
       {resolvedFooter}
       {modals}
+    </div>
+  );
+}
+
+export interface ViTABrandMarkProps {
+  brandName: string;
+  brandSub: string;
+}
+
+/**
+ * Unified ViTA brand lockup used consistently across all portal, auth, and workspace headers.
+ */
+export function ViTABrandMark({ brandName, brandSub }: ViTABrandMarkProps) {
+  return (
+    <div className="flex items-center gap-3 text-left min-w-0">
+      <div className="w-8 h-8 rounded-[4px] bg-[#F7F4ED] text-[#1A1110] group-hover:bg-[#E2C38B] group-hover:text-[#1A1110] flex items-center justify-center font-serif lining-nums font-bold text-sm tracking-tight transition shrink-0">
+        V
+      </div>
+      <div className="min-w-0">
+        <span className="text-[15px] font-bold tracking-tight text-[#F7F4ED] block leading-tight truncate">
+          {brandName}
+        </span>
+        <span className="text-[12.5px] text-[#C7C1B5] tracking-wider uppercase font-serif italic block leading-tight truncate">
+          {brandSub}
+        </span>
+      </div>
     </div>
   );
 }

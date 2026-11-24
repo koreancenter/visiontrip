@@ -100,7 +100,7 @@ export function ProjectSelectorModal({
         </>
       }
       subHeader={
-        <div className="px-6 py-3 border-b border-[#F7F4ED]/14 bg-[#191816]">
+        <div className="px-6 py-3 border-b border-[#F7F4ED]/14 bg-[#211715]">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#948E82]" />
             <input
@@ -108,7 +108,7 @@ export function ProjectSelectorModal({
               placeholder={mask('프로젝트명, 사역지 검색...')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-10 pl-9 pr-3 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none"
+              className="w-full h-10 pl-9 pr-3 rounded-xl bg-[#302422] border border-[#F7F4ED]/18 text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none"
             />
           </div>
         </div>
@@ -159,13 +159,13 @@ export function ProjectSelectorModal({
                 className={`p-4 rounded-xl min-h-[56px] border transition cursor-pointer flex items-center justify-between gap-3 ${
                   isActive
                     ? 'bg-[#2B2519] text-[#F7F4ED] border-[#E2C38B]'
-                    : 'bg-[#191816] hover:bg-[#292724] border-[#F7F4ED]/14 text-[#F7F4ED]'
+                    : 'bg-[#211715] hover:bg-[#302422] border-[#F7F4ED]/14 text-[#F7F4ED]'
                 }`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     {isActive && (
-                      <span className="px-2 py-0.5 rounded-md bg-[#E2C38B] text-[#141413] text-[11px] font-bold">
+                      <span className="px-2 py-0.5 rounded-md bg-[#E2C38B] text-[#1A1110] text-[11px] font-bold">
                         현재 활성
                       </span>
                     )}
@@ -216,7 +216,7 @@ export function ProjectSelectorModal({
                 <div className="shrink-0">
                   {isActive ? (
                     <span
-                      className="w-8 h-8 rounded-lg bg-[#E2C38B] text-[#141413] flex items-center justify-center border border-[#E2C38B]"
+                      className="w-8 h-8 rounded-lg bg-[#E2C38B] text-[#1A1110] flex items-center justify-center border border-[#E2C38B]"
                       title="현재 활성 프로젝트"
                       aria-label="현재 활성 프로젝트"
                     >
@@ -230,7 +230,7 @@ export function ProjectSelectorModal({
                         handleSelect(project.id);
                       }}
                       disabled={isActivatingId === project.id}
-                      className="w-8 h-8 rounded-lg text-[#F7F4ED] bg-[#292724] hover:bg-[#F7F4ED] hover:text-[#141413] border border-[#F7F4ED]/20 transition cursor-pointer flex items-center justify-center disabled:opacity-50"
+                      className="w-8 h-8 rounded-lg text-[#F7F4ED] bg-[#302422] hover:bg-[#F7F4ED] hover:text-[#1A1110] border border-[#F7F4ED]/20 transition cursor-pointer flex items-center justify-center disabled:opacity-50"
                       title="이 프로젝트 대시보드 열기"
                       aria-label="이 프로젝트 대시보드 열기"
                     >

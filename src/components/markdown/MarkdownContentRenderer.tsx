@@ -22,7 +22,7 @@ export function renderInlineMarkdown(text: string): ReactNode {
       return (
         <code
           key={i}
-          className="px-1.5 py-0.5 bg-[#292724] text-[#E2C38B] font-mono text-[13px] border border-[#F7F4ED]/16 rounded-[3px] mx-0.5"
+          className="px-1.5 py-0.5 bg-[#302422] text-[#E2C38B] font-mono text-[13px] border border-[#F7F4ED]/16 rounded-[3px] mx-0.5"
         >
           {part.slice(1, -1)}
         </code>
@@ -99,7 +99,7 @@ export const MarkdownContentRenderer: React.FC<MarkdownContentRendererProps> = (
         {showEditHint && (
           <p className="mt-2.5 text-[13px] text-[#C7C1B5]">
             상단의{' '}
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#292724] border border-[#F7F4ED]/20 text-[#F7F4ED] rounded-[4px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#302422] border border-[#F7F4ED]/20 text-[#F7F4ED] rounded-[4px] font-bold">
               <Pencil className="w-3 h-3" /> 수정
             </span>{' '}
             버튼을 눌러 마크다운 형식으로 작성해 보세요.
@@ -135,7 +135,7 @@ export const MarkdownContentRenderer: React.FC<MarkdownContentRendererProps> = (
             <div
               key={idx}
               onClick={() => onToggleCheckItem?.(idx)}
-              className="flex items-center gap-2.5 text-[15px] text-[#F7F4ED] py-2 px-2 -mx-2 rounded-[4px] hover:bg-[#292724]/60 cursor-pointer transition select-none group"
+              className="flex items-center gap-2.5 text-[15px] text-[#F7F4ED] py-2 px-2 -mx-2 rounded-[4px] hover:bg-[#302422]/60 cursor-pointer transition select-none group"
               title="클릭하여 완료 상태 변경"
             >
               <button
@@ -143,8 +143,8 @@ export const MarkdownContentRenderer: React.FC<MarkdownContentRendererProps> = (
                 aria-label={isChecked ? '완료 취소' : '완료 체크'}
                 className={`w-4 h-4 rounded-[3px] border flex items-center justify-center shrink-0 transition ${
                   isChecked
-                    ? 'bg-[#E2C38B] border-[#E2C38B] text-[#141413]'
-                    : 'border-[#F7F4ED]/30 bg-[#191816] group-hover:border-[#E2C38B]'
+                    ? 'bg-[#E2C38B] border-[#E2C38B] text-[#1A1110]'
+                    : 'border-[#F7F4ED]/30 bg-[#211715] group-hover:border-[#E2C38B]'
                 }`}
               >
                 {isChecked && <Check className="w-3 h-3 stroke-[2.5]" />}
@@ -164,7 +164,7 @@ export const MarkdownContentRenderer: React.FC<MarkdownContentRendererProps> = (
         }
         if (line.startsWith('> ')) {
           return (
-            <blockquote key={idx} className="border-t border-b border-[#F7F4ED]/14 px-4 py-3 text-[#C7C1B5] italic text-[15px] leading-relaxed my-2.5 bg-[#292724]/60 rounded-[4px]">
+            <blockquote key={idx} className="border-t border-b border-[#F7F4ED]/14 px-4 py-3 text-[#C7C1B5] italic text-[15px] leading-relaxed my-2.5 bg-[#302422]/60 rounded-[4px]">
               {renderInlineMarkdown(line.replace('> ', ''))}
             </blockquote>
           );

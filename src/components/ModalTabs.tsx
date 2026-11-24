@@ -79,12 +79,12 @@ export function ModalTabs<T extends string = string>({
   if (variant === 'segmented') {
     return (
       <div
-        className={`shrink-0 border-b border-[#F7F4ED]/14 bg-[#191816] px-6 py-2.5 flex items-center justify-between gap-3 ${className}`}
+        className={`shrink-0 border-b border-[#F7F4ED]/14 bg-[#211715] px-6 py-2.5 flex items-center justify-between gap-3 ${className}`}
       >
         <div
           role="tablist"
           aria-label={ariaLabel}
-          className="inline-flex items-center gap-1 p-1 bg-[#141413] border border-[#F7F4ED]/16 rounded-xl overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="inline-flex items-center gap-1 p-1 bg-[#1A1110] border border-[#F7F4ED]/16 rounded-xl overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map((tab, index) => {
             const isActive = tab.id === activeTab;
@@ -112,8 +112,8 @@ export function ModalTabs<T extends string = string>({
                 onKeyDown={(e) => handleKeyDown(e, index)}
                 className={`relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[#E2C38B]/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
                   isActive
-                    ? 'bg-[#F7F4ED] text-[#141413] shadow-none'
-                    : 'bg-transparent text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#292724]'
+                    ? 'bg-[#F7F4ED] text-[#1A1110] shadow-none'
+                    : 'bg-transparent text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#302422]'
                 }`}
               >
                 {tab.icon && <span className="shrink-0 flex items-center">{tab.icon}</span>}
@@ -122,8 +122,8 @@ export function ModalTabs<T extends string = string>({
                   <span
                     className={`font-mono tabular-nums text-[11px] leading-none px-1.5 py-0.5 rounded-md ${
                       isActive
-                        ? 'bg-[#E2C38B] text-[#141413]'
-                        : 'bg-[#292724] text-[#C7C1B5]'
+                        ? 'bg-[#E2C38B] text-[#1A1110]'
+                        : 'bg-[#302422] text-[#C7C1B5]'
                     }`}
                   >
                     {tab.badge}
@@ -140,7 +140,7 @@ export function ModalTabs<T extends string = string>({
 
   return (
     <div
-      className={`shrink-0 border-b border-[#F7F4ED]/14 bg-[#191816] px-6 flex items-center justify-between gap-4 ${className}`}
+      className={`shrink-0 border-b border-[#F7F4ED]/14 bg-[#211715] px-6 flex items-center justify-between gap-4 ${className}`}
     >
       <div
         role="tablist"
@@ -183,8 +183,8 @@ export function ModalTabs<T extends string = string>({
                 <span
                   className={`font-mono tabular-nums text-[11px] leading-none px-1.5 py-0.5 rounded-md ${
                     isActive
-                      ? 'bg-[#E2C38B] text-[#141413]'
-                      : 'bg-[#292724] text-[#C7C1B5]'
+                      ? 'bg-[#E2C38B] text-[#1A1110]'
+                      : 'bg-[#302422] text-[#C7C1B5]'
                   }`}
                 >
                   {tab.badge}

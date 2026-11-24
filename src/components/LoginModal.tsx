@@ -163,7 +163,7 @@ export function LoginModal({
         {/* Direct Input Form */}
         <form
           onSubmit={handleSubmit}
-          className="p-4 rounded-xl bg-[#191816] border border-[#F7F4ED]/14 space-y-3.5"
+          className="p-4 rounded-xl bg-[#211715] border border-[#F7F4ED]/14 space-y-3.5"
         >
           <div className="font-bold text-[#F7F4ED] flex items-center justify-between text-[14px]">
             <span>계정 직접 로그인</span>
@@ -189,7 +189,7 @@ export function LoginModal({
                 placeholder="이메일 또는 성명 (예: 이진우)"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#302422] border border-[#F7F4ED]/18 text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none"
               />
             </div>
             <div>
@@ -202,7 +202,7 @@ export function LoginModal({
                   placeholder="비밀번호 또는 PIN (기본: 1234)"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none"
+                  className="w-full h-10 px-3.5 rounded-xl bg-[#302422] border border-[#F7F4ED]/18 text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none"
                 />
                 <ModalIconActionButton
                   type="submit"
@@ -237,7 +237,7 @@ export function LoginModal({
                   placeholder="팀원 검색..."
                   value={quickSearch}
                   onChange={(e) => setQuickSearch(e.target.value)}
-                  className="w-full h-10 pl-9 pr-3 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[13px] text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none"
+                  className="w-full h-10 pl-9 pr-3 rounded-xl bg-[#302422] border border-[#F7F4ED]/18 text-[13px] text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none"
                 />
               </div>
             </div>
@@ -251,7 +251,7 @@ export function LoginModal({
                     className={`p-3 rounded-xl min-h-[54px] border transition flex items-center justify-between gap-2 ${
                       isCurrent
                         ? 'bg-[#2B2519] text-[#F7F4ED] border-[#E2C38B]'
-                        : 'bg-[#191816] hover:bg-[#292724] border-[#F7F4ED]/14 text-[#F7F4ED]'
+                        : 'bg-[#211715] hover:bg-[#302422] border-[#F7F4ED]/14 text-[#F7F4ED]'
                     }`}
                   >
                     <div className="min-w-0">
@@ -291,8 +291,8 @@ export function LoginModal({
                       disabled={isCurrent || isSubmitting}
                       className={`w-8 h-8 rounded-lg transition cursor-pointer flex items-center justify-center shrink-0 border ${
                         isCurrent
-                          ? 'bg-[#E2C38B] text-[#141413] border-[#E2C38B] cursor-default'
-                          : 'bg-[#292724] text-[#F7F4ED] hover:bg-[#F7F4ED] hover:text-[#141413] border-[#F7F4ED]/20'
+                          ? 'bg-[#E2C38B] text-[#1A1110] border-[#E2C38B] cursor-default'
+                          : 'bg-[#302422] text-[#F7F4ED] hover:bg-[#F7F4ED] hover:text-[#1A1110] border-[#F7F4ED]/20'
                       }`}
                       title={
                         isCurrent

@@ -88,7 +88,7 @@ export const DocumentEmailModal: React.FC<DocumentEmailModalProps> = ({
           <div className="flex items-center justify-between w-full gap-3">
             <a
               href={mailtoHref}
-              className="w-9 h-9 bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/20 rounded-lg transition inline-flex items-center justify-center shrink-0"
+              className="w-9 h-9 bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] border border-[#F7F4ED]/20 rounded-lg transition inline-flex items-center justify-center shrink-0"
               title="기본 메일 앱으로 열기(mailto)"
               aria-label="기본 메일 앱으로 열기(mailto)"
             >
@@ -142,14 +142,14 @@ export const DocumentEmailModal: React.FC<DocumentEmailModalProps> = ({
                   onChange={(e) => {
                     if (e.target.value) handleQuickFillEmail(e.target.value);
                   }}
-                  className="h-8 bg-[#292724] text-[#F7F4ED] border border-[#F7F4ED]/18 focus:border-[#E2C38B] rounded-lg px-2 text-xs font-medium cursor-pointer focus:outline-none"
+                  className="h-8 bg-[#302422] text-[#F7F4ED] border border-[#F7F4ED]/18 focus:border-[#E2C38B] rounded-lg px-2 text-xs font-medium cursor-pointer focus:outline-none"
                   defaultValue=""
                 >
-                  <option value="" disabled className="bg-[#1F1E1C]">
+                  <option value="" disabled className="bg-[#261C1A]">
                     명단 선택
                   </option>
                   {attendees.map((a) => (
-                    <option key={a.id} value={a.email} className="bg-[#1F1E1C]">
+                    <option key={a.id} value={a.email} className="bg-[#261C1A]">
                       {a.name} ({mask(a.position)} - {a.email})
                     </option>
                   ))}
@@ -161,7 +161,7 @@ export const DocumentEmailModal: React.FC<DocumentEmailModalProps> = ({
               value={emailForm.toEmail}
               onChange={(e) => setEmailForm({ ...emailForm, toEmail: e.target.value })}
               placeholder="예: head-oia@ugm.ac.id, pastor@jktchurch.org"
-              className="w-full h-10 px-3.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-xl focus:outline-none focus:border-[#E2C38B] text-[#F7F4ED] placeholder:text-[#948E82] text-sm font-mono"
+              className="w-full h-10 px-3.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-xl focus:outline-none focus:border-[#E2C38B] text-[#F7F4ED] placeholder:text-[#948E82] text-sm font-mono"
             />
           </div>
 
@@ -175,7 +175,7 @@ export const DocumentEmailModal: React.FC<DocumentEmailModalProps> = ({
               value={emailForm.ccEmail}
               onChange={(e) => setEmailForm({ ...emailForm, ccEmail: e.target.value })}
               placeholder="참조할 담당자 이메일 (쉼표 구분)"
-              className="w-full h-10 px-3.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-xl focus:outline-none focus:border-[#E2C38B] text-[#F7F4ED] placeholder:text-[#948E82] text-sm font-mono"
+              className="w-full h-10 px-3.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-xl focus:outline-none focus:border-[#E2C38B] text-[#F7F4ED] placeholder:text-[#948E82] text-sm font-mono"
             />
           </div>
 
@@ -186,7 +186,7 @@ export const DocumentEmailModal: React.FC<DocumentEmailModalProps> = ({
               type="text"
               value={emailForm.subject}
               onChange={(e) => setEmailForm({ ...emailForm, subject: e.target.value })}
-              className="w-full h-10 px-3.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-xl focus:outline-none focus:border-[#E2C38B] text-[#F7F4ED] placeholder:text-[#948E82] text-sm font-bold"
+              className="w-full h-10 px-3.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-xl focus:outline-none focus:border-[#E2C38B] text-[#F7F4ED] placeholder:text-[#948E82] text-sm font-bold"
             />
           </div>
 
@@ -199,12 +199,12 @@ export const DocumentEmailModal: React.FC<DocumentEmailModalProps> = ({
               rows={4}
               value={emailForm.customMessage}
               onChange={(e) => setEmailForm({ ...emailForm, customMessage: e.target.value })}
-              className="w-full p-3.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-xl focus:outline-none focus:border-[#E2C38B] text-[#F7F4ED] placeholder:text-[#948E82] text-sm leading-relaxed resize-none"
+              className="w-full p-3.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-xl focus:outline-none focus:border-[#E2C38B] text-[#F7F4ED] placeholder:text-[#948E82] text-sm leading-relaxed resize-none"
             />
           </div>
 
           {/* Attachment options */}
-          <div className="p-4 bg-[#191816] rounded-xl border border-[#F7F4ED]/14 space-y-2">
+          <div className="p-4 bg-[#211715] rounded-xl border border-[#F7F4ED]/14 space-y-2">
             <span className="font-bold text-[#E2C38B] block text-xs">
               시스템 자동 연계 첨부 파일:
             </span>

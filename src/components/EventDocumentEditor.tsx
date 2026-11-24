@@ -198,7 +198,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
     <div
       ref={containerRef}
       id="event-document-editor-container"
-      className="flex flex-col h-full bg-[#1F1E1C] text-[#F7F4ED] overflow-hidden"
+      className="flex flex-col h-full bg-[#261C1A] text-[#F7F4ED] overflow-hidden"
     >
       <div className="flex-1 p-6 overflow-hidden flex flex-col space-y-5 min-h-0">
         {isEditing ? (
@@ -235,7 +235,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                     <button
                       type="button"
                       onClick={onSelectNewEvent}
-                      className="w-8 h-8 text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 hover:border-[#E2C38B]/60 rounded-[4px] transition cursor-pointer flex items-center justify-center"
+                      className="w-8 h-8 text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 hover:border-[#E2C38B]/60 rounded-[4px] transition cursor-pointer flex items-center justify-center"
                       title="새 일정 등록"
                       aria-label="새 일정 등록"
                     >
@@ -247,14 +247,14 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
             </div>
 
             {/* Quick DateTime Adjuster Bar */}
-            <div className="shrink-0 flex items-center gap-3 flex-wrap bg-[#292724] px-4 py-3 border border-[#F7F4ED]/16 rounded-[6px] text-[14px]">
+            <div className="shrink-0 flex items-center gap-3 flex-wrap bg-[#302422] px-4 py-3 border border-[#F7F4ED]/16 rounded-[6px] text-[14px]">
               <div className="flex items-center gap-2 text-[#C7C1B5]">
                 <Calendar className="w-4 h-4 text-[#E2C38B]" />
                 <input
                   type="date"
                   value={parsedData.date || selectedDate}
                   onChange={(e) => handleDateChange(e.target.value)}
-                  className="bg-[#191816] text-[#F7F4ED] text-[13px] font-bold border border-[#F7F4ED]/20 rounded-[4px] focus:border-[#E2C38B] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
+                  className="bg-[#211715] text-[#F7F4ED] text-[13px] font-bold border border-[#F7F4ED]/20 rounded-[4px] focus:border-[#E2C38B] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
                 />
               </div>
 
@@ -264,14 +264,14 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                   type="time"
                   value={parsedData.startTime || '10:00'}
                   onChange={(e) => handleTimeChange(e.target.value, parsedData.endTime || '')}
-                  className="bg-[#191816] text-[#F7F4ED] text-[13px] font-bold border border-[#F7F4ED]/20 rounded-[4px] focus:border-[#E2C38B] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
+                  className="bg-[#211715] text-[#F7F4ED] text-[13px] font-bold border border-[#F7F4ED]/20 rounded-[4px] focus:border-[#E2C38B] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
                 />
                 <span className="text-[#948E82] font-bold">~</span>
                 <input
                   type="time"
                   value={parsedData.endTime || '11:00'}
                   onChange={(e) => handleTimeChange(parsedData.startTime || '', e.target.value)}
-                  className="bg-[#191816] text-[#F7F4ED] text-[13px] font-bold border border-[#F7F4ED]/20 rounded-[4px] focus:border-[#E2C38B] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
+                  className="bg-[#211715] text-[#F7F4ED] text-[13px] font-bold border border-[#F7F4ED]/20 rounded-[4px] focus:border-[#E2C38B] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
                 />
               </div>
 

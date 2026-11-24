@@ -189,7 +189,7 @@ export function MyPageView({
               <button
                 type="button"
                 onClick={onOpenSuperAdminConsole || onOpenPermissionsManage}
-                className="p-2.5 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
+                className="p-2.5 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
                 title={onOpenSuperAdminConsole ? '최고 관리자 통합 콘솔 열기' : '팀원 권한 부여 관리'}
                 aria-label={onOpenSuperAdminConsole ? '최고 관리자 통합 콘솔 열기' : '팀원 권한 부여 관리'}
               >
@@ -200,7 +200,7 @@ export function MyPageView({
               <button
                 type="button"
                 onClick={onSwitchToMobileMode}
-                className="p-2.5 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
+                className="p-2.5 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
                 title="모바일 현장 컨시어지 뷰로 전환"
                 aria-label="모바일 현장 컨시어지 뷰로 전환"
               >
@@ -211,7 +211,7 @@ export function MyPageView({
               <button
                 type="button"
                 onClick={() => setIsEditing(true)}
-                className="p-2.5 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
+                className="p-2.5 rounded-[4px] text-[#1A1110] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
                 title="개인 프로필 및 비상연락처 수정"
                 aria-label="개인 프로필 및 비상연락처 수정"
               >
@@ -221,7 +221,7 @@ export function MyPageView({
             <button
               type="button"
               onClick={onRefresh}
-              className="p-2.5 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
+              className="p-2.5 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
               title="마이페이지 새로고침"
               aria-label="마이페이지 새로고침"
             >
@@ -244,7 +244,7 @@ export function MyPageView({
       {activeProject && (
         <section
           aria-label="참여 중인 비전트립 요약"
-          className="bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+          className="bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
         >
           <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-[#C7C1B5]">
@@ -271,7 +271,7 @@ export function MyPageView({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('schedule')}
-                  className="px-4 py-2 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="px-4 py-2 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <span>{mask('전체 사역 일정')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -279,7 +279,7 @@ export function MyPageView({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('landing')}
-                  className="px-4 py-2 rounded-[4px] bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 text-[13.5px] font-bold transition cursor-pointer whitespace-nowrap"
+                  className="px-4 py-2 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 text-[13.5px] font-bold transition cursor-pointer whitespace-nowrap"
                 >
                   {mask('통합 캘린더')}
                 </button>
@@ -289,7 +289,7 @@ export function MyPageView({
               <button
                 type="button"
                 onClick={onSwitchToMobileMode}
-                className="px-4 py-2 rounded-[4px] bg-[#292724] hover:bg-[#33302C] text-[#E2C38B] border border-[#E2C38B]/40 hover:border-[#E2C38B] text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="px-4 py-2 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] text-[#E2C38B] border border-[#E2C38B]/40 hover:border-[#E2C38B] text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Smartphone className="w-3.5 h-3.5" />
                 <span>모바일 컨시어지 뷰</span>
@@ -300,7 +300,7 @@ export function MyPageView({
       )}
 
       {/* Main Profile Info Card */}
-      <div className="bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6">
+      <div className="bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-full bg-[#E2C38B]/18 border border-[#E2C38B]/45 text-[#E2C38B] font-extrabold text-xl flex items-center justify-center">
@@ -337,7 +337,7 @@ export function MyPageView({
           <button
             type="button"
             onClick={() => setIsEditing(true)}
-            className="p-2.5 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
+            className="p-2.5 rounded-[4px] text-[#1A1110] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
             title="프로필 수정"
             aria-label="프로필 수정"
           >
@@ -347,7 +347,7 @@ export function MyPageView({
 
         {/* Detailed Profile Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-6 border-t border-[#F7F4ED]/14 text-[15px]">
-          <div className="p-4 bg-[#292724] border border-[#F7F4ED]/14 rounded-[4px]">
+          <div className="p-4 bg-[#302422] border border-[#F7F4ED]/14 rounded-[4px]">
             <span className="text-[13px] text-[#948E82] flex items-center gap-1.5 font-medium">
               <Phone className="w-3.5 h-3.5 text-[#E2C38B]" /> 연락처
             </span>
@@ -356,7 +356,7 @@ export function MyPageView({
             </span>
           </div>
 
-          <div className="p-4 bg-[#292724] border border-[#F7F4ED]/14 rounded-[4px]">
+          <div className="p-4 bg-[#302422] border border-[#F7F4ED]/14 rounded-[4px]">
             <span className="text-[13px] text-[#948E82] flex items-center gap-1.5 font-medium">
               <Mail className="w-3.5 h-3.5 text-[#E2C38B]" /> 이메일
             </span>
@@ -365,7 +365,7 @@ export function MyPageView({
             </span>
           </div>
 
-          <div className="p-4 bg-[#292724] border border-[#F7F4ED]/14 rounded-[4px]">
+          <div className="p-4 bg-[#302422] border border-[#F7F4ED]/14 rounded-[4px]">
             <span className="text-[13px] text-[#948E82] flex items-center gap-1.5 font-medium">
               <HeartPulse className="w-3.5 h-3.5 text-[#FCA5A5]" /> 국내 비상연락망
             </span>
@@ -374,7 +374,7 @@ export function MyPageView({
             </span>
           </div>
 
-          <div className="p-4 bg-[#292724] border border-[#F7F4ED]/14 rounded-[4px]">
+          <div className="p-4 bg-[#302422] border border-[#F7F4ED]/14 rounded-[4px]">
             <span className="text-[13px] text-[#948E82] block font-medium">식단 / 특이사항</span>
             <span className="font-bold text-[#F7F4ED] mt-1.5 block truncate text-[15px]">
               {linkedAttendee?.dietaryReq || '특이사항 없음'}
@@ -383,7 +383,7 @@ export function MyPageView({
         </div>
 
         {linkedAttendee?.notes && (
-          <div className="mt-5 p-4 bg-[#292724] border border-[#F7F4ED]/14 rounded-[4px] text-[15px] text-[#C7C1B5] leading-relaxed">
+          <div className="mt-5 p-4 bg-[#302422] border border-[#F7F4ED]/14 rounded-[4px] text-[15px] text-[#C7C1B5] leading-relaxed">
             <strong className="font-bold text-[#E2C38B] mr-2">{mask('개인 사역 및 기도제목:')}</strong>
             <span>{mask(linkedAttendee.notes)}</span>
           </div>
@@ -397,8 +397,8 @@ export function MyPageView({
           onClick={() => setActiveTab('all')}
           className={`p-3 rounded-[4px] transition cursor-pointer flex items-center justify-center border ${
             activeTab === 'all'
-              ? 'bg-[#F7F4ED] text-[#141413] border-[#F7F4ED]'
-              : 'bg-[#292724] text-[#C7C1B5] border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 hover:text-[#F7F4ED]'
+              ? 'bg-[#F7F4ED] text-[#1A1110] border-[#F7F4ED]'
+              : 'bg-[#302422] text-[#C7C1B5] border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 hover:text-[#F7F4ED]'
           }`}
           title="전체 보기"
           aria-label="전체 보기"
@@ -410,8 +410,8 @@ export function MyPageView({
           onClick={() => setActiveTab('schedule')}
           className={`p-3 rounded-[4px] transition cursor-pointer flex items-center justify-center border ${
             activeTab === 'schedule'
-              ? 'bg-[#F7F4ED] text-[#141413] border-[#F7F4ED]'
-              : 'bg-[#292724] text-[#C7C1B5] border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 hover:text-[#F7F4ED]'
+              ? 'bg-[#F7F4ED] text-[#1A1110] border-[#F7F4ED]'
+              : 'bg-[#302422] text-[#C7C1B5] border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 hover:text-[#F7F4ED]'
           }`}
           title={mask('나의 사역 일정 필터')}
           aria-label={mask('나의 사역 일정 필터')}
@@ -423,8 +423,8 @@ export function MyPageView({
           onClick={() => setActiveTab('tasks')}
           className={`p-3 rounded-[4px] transition cursor-pointer flex items-center justify-center border ${
             activeTab === 'tasks'
-              ? 'bg-[#F7F4ED] text-[#141413] border-[#F7F4ED]'
-              : 'bg-[#292724] text-[#C7C1B5] border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 hover:text-[#F7F4ED]'
+              ? 'bg-[#F7F4ED] text-[#1A1110] border-[#F7F4ED]'
+              : 'bg-[#302422] text-[#C7C1B5] border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 hover:text-[#F7F4ED]'
           }`}
           title="나의 과제 필터"
           aria-label="나의 과제 필터"
@@ -436,8 +436,8 @@ export function MyPageView({
           onClick={() => setActiveTab('lodging')}
           className={`p-3 rounded-[4px] transition cursor-pointer flex items-center justify-center border ${
             activeTab === 'lodging'
-              ? 'bg-[#F7F4ED] text-[#141413] border-[#F7F4ED]'
-              : 'bg-[#292724] text-[#C7C1B5] border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 hover:text-[#F7F4ED]'
+              ? 'bg-[#F7F4ED] text-[#1A1110] border-[#F7F4ED]'
+              : 'bg-[#302422] text-[#C7C1B5] border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 hover:text-[#F7F4ED]'
           }`}
           title="숙소 정보 필터"
           aria-label="숙소 정보 필터"
@@ -449,8 +449,8 @@ export function MyPageView({
           onClick={() => setActiveTab('vehicle')}
           className={`p-3 rounded-[4px] transition cursor-pointer flex items-center justify-center border ${
             activeTab === 'vehicle'
-              ? 'bg-[#F7F4ED] text-[#141413] border-[#F7F4ED]'
-              : 'bg-[#292724] text-[#C7C1B5] border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 hover:text-[#F7F4ED]'
+              ? 'bg-[#F7F4ED] text-[#1A1110] border-[#F7F4ED]'
+              : 'bg-[#302422] text-[#C7C1B5] border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 hover:text-[#F7F4ED]'
           }`}
           title="수송 차량 필터"
           aria-label="수송 차량 필터"
@@ -463,7 +463,7 @@ export function MyPageView({
       {(activeTab === 'all' || activeTab === 'schedule' || activeTab === 'tasks') && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {(activeTab === 'all' || activeTab === 'schedule') && (
-            <div className="bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 flex flex-col justify-between">
+            <div className="bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-[#F7F4ED]/14 mb-5">
                   <div className="flex items-center gap-2.5">
@@ -482,7 +482,7 @@ export function MyPageView({
                 ) : (
                   <div className="divide-y divide-[#F7F4ED]/12 max-h-96 overflow-y-auto pr-1 custom-scrollbar">
                     {myEvents.map((evt) => (
-                      <div key={evt.id} className="py-4 first:pt-0 hover:bg-[#292724]/60 px-2 rounded-[4px] transition min-h-[52px]">
+                      <div key={evt.id} className="py-4 first:pt-0 hover:bg-[#302422]/60 px-2 rounded-[4px] transition min-h-[52px]">
                         <div className="flex items-center justify-between gap-2 text-[13px]">
                           <div className="flex items-center gap-2.5">
                             <EditorialCategoryBadge category={evt.category} />
@@ -498,7 +498,7 @@ export function MyPageView({
                           <span>{mask(evt.location)}</span>
                         </div>
                         {evt.qtPassage && (
-                          <div className="mt-2.5 text-[14px] text-[#E2C38B] bg-[#292724] px-3 py-2 border border-[#F7F4ED]/14 rounded-[4px] leading-relaxed">
+                          <div className="mt-2.5 text-[14px] text-[#E2C38B] bg-[#302422] px-3 py-2 border border-[#F7F4ED]/14 rounded-[4px] leading-relaxed">
                             {mask('묵상 본문')}: {mask(evt.qtPassage)}
                           </div>
                         )}
@@ -511,7 +511,7 @@ export function MyPageView({
           )}
 
           {(activeTab === 'all' || activeTab === 'tasks') && (
-            <div className="bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 flex flex-col justify-between">
+            <div className="bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-[#F7F4ED]/14 mb-5">
                   <div className="flex items-center gap-2.5">
@@ -556,7 +556,7 @@ export function MyPageView({
                             >
                               {mask(t.title)}
                             </span>
-                            <span className="text-[12.5px] font-mono font-bold text-[#E2C38B] border border-[#E2C38B]/40 rounded-[4px] px-2 py-0.5 bg-[#292724]">
+                            <span className="text-[12.5px] font-mono font-bold text-[#E2C38B] border border-[#E2C38B]/40 rounded-[4px] px-2 py-0.5 bg-[#302422]">
                               {t.priority}
                             </span>
                           </div>
@@ -584,7 +584,7 @@ export function MyPageView({
       {(activeTab === 'all' || activeTab === 'lodging' || activeTab === 'vehicle') && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {(activeTab === 'all' || activeTab === 'lodging') && (
-            <div className="bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6">
+            <div className="bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6">
               <div className="flex items-center justify-between pb-4 border-b border-[#F7F4ED]/14 mb-5">
                 <div className="flex items-center gap-2.5">
                   <Bed className="w-5 h-5 text-[#E2C38B]" />
@@ -594,7 +594,7 @@ export function MyPageView({
 
               {myAccommodation ? (
                 <div className="space-y-5 text-[15px]">
-                  <div className="p-5 bg-[#292724] border border-[#F7F4ED]/14 rounded-[4px]">
+                  <div className="p-5 bg-[#302422] border border-[#F7F4ED]/14 rounded-[4px]">
                     <div className="font-bold text-[#F7F4ED] text-[18px]">{mask(myAccommodation.name)}</div>
                     <div className="flex items-center gap-2 text-[#C7C1B5] mt-2 text-[14px]">
                       <span>호실: <strong className="text-[#E2C38B]">{myAccommodation.roomNumber}</strong></span>
@@ -615,7 +615,7 @@ export function MyPageView({
                         {roommates.map((r) => (
                           <span
                             key={r.id}
-                            className="px-3 py-1.5 bg-[#292724] text-[#F7F4ED] font-semibold text-[13px] border border-[#F7F4ED]/16 rounded-[4px]"
+                            className="px-3 py-1.5 bg-[#302422] text-[#F7F4ED] font-semibold text-[13px] border border-[#F7F4ED]/16 rounded-[4px]"
                           >
                             {r.name} ({mask(r.role)})
                           </span>
@@ -633,7 +633,7 @@ export function MyPageView({
           )}
 
           {(activeTab === 'all' || activeTab === 'vehicle') && (
-            <div className="bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6">
+            <div className="bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6">
               <div className="flex items-center justify-between pb-4 border-b border-[#F7F4ED]/14 mb-5">
                 <div className="flex items-center gap-2.5">
                   <Car className="w-5 h-5 text-[#E2C38B]" />
@@ -643,7 +643,7 @@ export function MyPageView({
 
               {myVehicle ? (
                 <div className="space-y-5 text-[15px]">
-                  <div className="p-5 bg-[#292724] border border-[#F7F4ED]/14 rounded-[4px]">
+                  <div className="p-5 bg-[#302422] border border-[#F7F4ED]/14 rounded-[4px]">
                     <div className="font-bold text-[#F7F4ED] text-[18px]">{mask(myVehicle.name)}</div>
                     <div className="flex items-center gap-2 text-[#C7C1B5] mt-2 text-[14px]">
                       <span>차종: <strong className="text-[#F7F4ED]">{myVehicle.model}</strong></span>
@@ -663,7 +663,7 @@ export function MyPageView({
                       {fellowPassengers.map((p) => (
                         <span
                           key={p.id}
-                          className="px-3 py-1.5 bg-[#292724] text-[#F7F4ED] font-semibold text-[13px] border border-[#F7F4ED]/16 rounded-[4px]"
+                          className="px-3 py-1.5 bg-[#302422] text-[#F7F4ED] font-semibold text-[13px] border border-[#F7F4ED]/16 rounded-[4px]"
                         >
                           {p.name}
                         </span>
@@ -717,7 +717,7 @@ export function MyPageView({
               type="text"
               value={editPhone}
               onChange={(e) => setEditPhone(e.target.value)}
-              className="w-full h-10 px-3.5 bg-[#292724] border border-[#F7F4ED]/20 rounded-[6px] text-[#F7F4ED] placeholder:text-[#948E82] text-sm focus:outline-none focus:border-[#E2C38B]"
+              className="w-full h-10 px-3.5 bg-[#302422] border border-[#F7F4ED]/20 rounded-[6px] text-[#F7F4ED] placeholder:text-[#948E82] text-sm focus:outline-none focus:border-[#E2C38B]"
             />
           </div>
 
@@ -730,7 +730,7 @@ export function MyPageView({
               placeholder="변경할 비밀번호 (미변경 시 비워둠)"
               value={editPassword}
               onChange={(e) => setEditPassword(e.target.value)}
-              className="w-full h-10 px-3.5 bg-[#292724] border border-[#F7F4ED]/20 rounded-[6px] text-[#F7F4ED] placeholder:text-[#948E82] text-sm focus:outline-none focus:border-[#E2C38B]"
+              className="w-full h-10 px-3.5 bg-[#302422] border border-[#F7F4ED]/20 rounded-[6px] text-[#F7F4ED] placeholder:text-[#948E82] text-sm focus:outline-none focus:border-[#E2C38B]"
             />
           </div>
         </div>

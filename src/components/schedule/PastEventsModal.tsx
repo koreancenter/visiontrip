@@ -95,19 +95,19 @@ export function PastEventsModal({
       <div className="space-y-5">
         {/* Summary Metric Cards */}
         <div className="grid grid-cols-3 gap-3">
-          <div className="bg-[#292724] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B] rounded-xl p-4 text-center">
+          <div className="bg-[#302422] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B] rounded-xl p-4 text-center">
             <span className="text-xs text-[#C7C1B5] font-bold">지난 전체 일정</span>
             <div className="mt-1 text-xl font-extrabold font-mono tabular-nums text-[#F7F4ED]">
               {pastEvents.length}건
             </div>
           </div>
-          <div className="bg-[#292724] border border-[#F7F4ED]/14 border-t-2 border-t-[#FCA5A5] rounded-xl p-4 text-center">
+          <div className="bg-[#302422] border border-[#F7F4ED]/14 border-t-2 border-t-[#FCA5A5] rounded-xl p-4 text-center">
             <span className="text-xs text-[#C7C1B5] font-bold">미완료 지난일정</span>
             <div className="mt-1 text-xl font-extrabold font-mono tabular-nums text-[#FCA5A5]">
               {pastUncompletedEvents.length}건
             </div>
           </div>
-          <div className="bg-[#292724] border border-[#F7F4ED]/14 border-t-2 border-t-[#93C5FD] rounded-xl p-4 text-center">
+          <div className="bg-[#302422] border border-[#F7F4ED]/14 border-t-2 border-t-[#93C5FD] rounded-xl p-4 text-center">
             <span className="text-xs text-[#C7C1B5] font-bold">현재 보관된 일정</span>
             <div className="mt-1 text-xl font-extrabold font-mono tabular-nums text-[#93C5FD]">
               {archivedEvents.length}건
@@ -116,7 +116,7 @@ export function PastEventsModal({
         </div>
 
         {/* Action 1: 일괄 완료 처리 */}
-        <div className="border border-[#F7F4ED]/14 rounded-xl p-5 bg-[#191816]">
+        <div className="border border-[#F7F4ED]/14 rounded-xl p-5 bg-[#211715]">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h4 className="text-sm font-extrabold text-[#F7F4ED]">
@@ -137,7 +137,7 @@ export function PastEventsModal({
         </div>
 
         {/* Action 2: 보관 처리 */}
-        <div className="border border-[#F7F4ED]/14 rounded-xl p-5 bg-[#191816] space-y-4">
+        <div className="border border-[#F7F4ED]/14 rounded-xl p-5 bg-[#211715] space-y-4">
           <div>
             <h4 className="text-sm font-extrabold text-[#F7F4ED]">
               지난 일정 보관 처리 (Archive)
@@ -147,7 +147,7 @@ export function PastEventsModal({
             </p>
           </div>
 
-          <div className="bg-[#292724] p-4 rounded-xl border border-[#F7F4ED]/14 space-y-2.5">
+          <div className="bg-[#302422] p-4 rounded-xl border border-[#F7F4ED]/14 space-y-2.5">
             <label className="flex items-center gap-2.5 text-sm text-[#F7F4ED] cursor-pointer select-none">
               <input
                 type="radio"
@@ -210,13 +210,13 @@ export function PastEventsModal({
         </div>
 
         {/* Action 3: 자동화 환경설정 */}
-        <div className="border border-[#F7F4ED]/14 rounded-xl p-5 bg-[#191816] space-y-3">
+        <div className="border border-[#F7F4ED]/14 rounded-xl p-5 bg-[#211715] space-y-3">
           <h4 className="text-sm font-extrabold text-[#F7F4ED]">
             자동화 동작 설정 (앱 로드시 자동 실행)
           </h4>
 
           <div className="space-y-2.5">
-            <label className="flex items-start gap-3 bg-[#292724] p-3.5 rounded-xl border border-[#F7F4ED]/14 cursor-pointer hover:border-[#E2C38B]/50 transition">
+            <label className="flex items-start gap-3 bg-[#302422] p-3.5 rounded-xl border border-[#F7F4ED]/14 cursor-pointer hover:border-[#E2C38B]/50 transition">
               <input
                 type="checkbox"
                 checked={autoCompleteOnLoad}
@@ -233,7 +233,7 @@ export function PastEventsModal({
               </div>
             </label>
 
-            <label className="flex items-start gap-3 bg-[#292724] p-3.5 rounded-xl border border-[#F7F4ED]/14 cursor-pointer hover:border-[#E2C38B]/50 transition">
+            <label className="flex items-start gap-3 bg-[#302422] p-3.5 rounded-xl border border-[#F7F4ED]/14 cursor-pointer hover:border-[#E2C38B]/50 transition">
               <input
                 type="checkbox"
                 checked={autoArchiveOnLoad}

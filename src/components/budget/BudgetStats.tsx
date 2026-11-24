@@ -116,12 +116,12 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
   ], [totals]);
 
   return (
-    <div className="border-b border-[#F7F4ED]/14 bg-[#1F1E1C]">
+    <div className="border-b border-[#F7F4ED]/14 bg-[#261C1A]">
       {/* 1. Ultra-Clean 3-Metric KPI Grid (Luminous Sumi) */}
       <div className="p-6">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Income Card */}
-          <div className="bg-[#292724] border border-[#F7F4ED]/16 border-t-2 border-t-[#6EE7B7] rounded-[6px] p-6 flex flex-col justify-between">
+          <div className="bg-[#302422] border border-[#F7F4ED]/16 border-t-2 border-t-[#6EE7B7] rounded-[6px] p-6 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-[13px] font-bold text-[#C7C1B5] flex items-center gap-1.5">
                 <TrendingUp className="w-4 h-4 text-[#6EE7B7] shrink-0" />
@@ -137,7 +137,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
           </div>
 
           {/* Expense Card */}
-          <div className="bg-[#292724] border border-[#F7F4ED]/16 border-t-2 border-t-[#FCA5A5] rounded-[6px] p-6 flex flex-col justify-between">
+          <div className="bg-[#302422] border border-[#F7F4ED]/16 border-t-2 border-t-[#FCA5A5] rounded-[6px] p-6 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-[13px] font-bold text-[#C7C1B5] flex items-center gap-1.5">
                 <TrendingDown className="w-4 h-4 text-[#FCA5A5] shrink-0" />
@@ -155,7 +155,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
           </div>
 
           {/* Net Balance Card */}
-          <div className="bg-[#292724] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B] rounded-[6px] p-6 flex flex-col justify-between">
+          <div className="bg-[#302422] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B] rounded-[6px] p-6 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-[13px] font-bold text-[#C7C1B5] flex items-center gap-1.5">
                 <Wallet className="w-4 h-4 text-[#E2C38B] shrink-0" />
@@ -191,7 +191,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
                 가용 잔액 ₩{formatCurrency(totals.netBalance)}
               </span>
             </div>
-            <div className="h-2.5 w-full bg-[#292724] rounded-full overflow-hidden flex border border-[#F7F4ED]/10">
+            <div className="h-2.5 w-full bg-[#302422] rounded-full overflow-hidden flex border border-[#F7F4ED]/10">
               <div
                 style={{ width: `${clampedExpenseRate}%` }}
                 className={`h-full transition-all duration-300 ${
@@ -212,8 +212,8 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
             onClick={() => setShowCharts((prev) => !prev)}
             className={`w-9 h-9 rounded-[4px] border transition cursor-pointer flex items-center justify-center shrink-0 ${
               showCharts
-                ? 'bg-[#F7F4ED] text-[#141413] border-[#F7F4ED]'
-                : 'bg-[#292724] text-[#F7F4ED] border-[#F7F4ED]/20 hover:bg-[#33302C] hover:border-[#E2C38B]/60'
+                ? 'bg-[#F7F4ED] text-[#1A1110] border-[#F7F4ED]'
+                : 'bg-[#302422] text-[#F7F4ED] border-[#F7F4ED]/20 hover:bg-[#3B2D2A] hover:border-[#E2C38B]/60'
             }`}
             title={showCharts ? '통계 차트 접기' : '통계 차트 보기'}
             aria-label={showCharts ? '통계 차트 접기' : '통계 차트 보기'}
@@ -225,9 +225,9 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
 
       {/* 3. Collapsible Analytics Section */}
       {showCharts && (
-        <div className="p-6 bg-[#191816] border-t border-[#F7F4ED]/14 grid grid-cols-1 lg:grid-cols-2 gap-6 text-[14px]">
+        <div className="p-6 bg-[#211715] border-t border-[#F7F4ED]/14 grid grid-cols-1 lg:grid-cols-2 gap-6 text-[14px]">
           {/* Category Breakdown Chart */}
-          <div className="bg-[#1F1E1C] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 rounded-[6px] p-6">
+          <div className="bg-[#261C1A] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 rounded-[6px] p-6">
             <div className="flex items-center justify-between pb-3 border-b border-[#F7F4ED]/14 mb-4">
               <span className="font-extrabold text-[15px] text-[#F7F4ED] flex items-center gap-1.5">
                 <PieChartIcon className="w-4 h-4 text-[#E2C38B]" />
@@ -236,7 +236,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
               <button
                 type="button"
                 onClick={() => setPieMode((prev) => (prev === 'category' ? 'ratio' : 'category'))}
-                className="p-1.5 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
+                className="p-1.5 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
                 title={pieMode === 'category' ? '수입/지출 비율 보기' : '카테고리별 보기'}
                 aria-label={pieMode === 'category' ? '수입/지출 비율 보기' : '카테고리별 보기'}
               >
@@ -255,7 +255,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
                     outerRadius={60}
                     paddingAngle={3}
                     dataKey="value"
-                    stroke="#1F1E1C"
+                    stroke="#261C1A"
                   >
                     {(pieMode === 'category' ? categoryPieData : ratioPieData).map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
@@ -263,7 +263,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#191816',
+                      backgroundColor: '#211715',
                       borderColor: 'rgba(226, 195, 139, 0.4)',
                       borderWidth: '1px',
                       borderRadius: '6px',
@@ -289,7 +289,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
           </div>
 
           {/* Timeline Trend Chart */}
-          <div className="bg-[#1F1E1C] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 rounded-[6px] p-6">
+          <div className="bg-[#261C1A] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 rounded-[6px] p-6">
             <div className="pb-3 border-b border-[#F7F4ED]/14 mb-4 flex items-center justify-between">
               <span className="font-extrabold text-[15px] text-[#F7F4ED] flex items-center gap-1.5">
                 <BarChart3 className="w-4 h-4 text-[#E2C38B]" />
@@ -310,7 +310,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#191816',
+                      backgroundColor: '#211715',
                       borderColor: 'rgba(226, 195, 139, 0.4)',
                       borderWidth: '1px',
                       borderRadius: '6px',

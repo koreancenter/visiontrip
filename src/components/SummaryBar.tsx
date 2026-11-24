@@ -18,11 +18,11 @@ export function SummaryBar({ summary, loading }: SummaryBarProps) {
 
   if (loading && !summary) {
     return (
-      <div className="bg-[#191816] border-b border-[#F7F4ED]/12 py-2 px-4 sm:px-6">
+      <div className="bg-[#211715] border-b border-[#F7F4ED]/12 py-2 px-4 sm:px-6">
         <div className="max-w-[1440px] mx-auto flex items-center gap-4">
-          <div className="h-3.5 bg-[#292724] rounded-[3px] w-20 animate-pulse"></div>
-          <div className="h-3.5 bg-[#292724] rounded-[3px] w-32 animate-pulse"></div>
-          <div className="h-3.5 bg-[#292724] rounded-[3px] w-28 animate-pulse"></div>
+          <div className="h-3.5 bg-[#302422] rounded-[3px] w-20 animate-pulse"></div>
+          <div className="h-3.5 bg-[#302422] rounded-[3px] w-32 animate-pulse"></div>
+          <div className="h-3.5 bg-[#302422] rounded-[3px] w-28 animate-pulse"></div>
         </div>
       </div>
     );
@@ -31,7 +31,7 @@ export function SummaryBar({ summary, loading }: SummaryBarProps) {
   if (!summary) return null;
 
   return (
-    <aside aria-label={mask('사역 총괄 요약 지표')} className="bg-[#191816] border-b border-[#F7F4ED]/12 text-[15px] text-[#C7C1B5] transition-all">
+    <aside aria-label={mask('사역 총괄 요약 지표')} className="bg-[#211715] border-b border-[#F7F4ED]/12 text-[15px] text-[#C7C1B5] transition-all">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Collapsed Bar */}
         <div className="flex items-center justify-between py-3 min-h-[48px]">
@@ -64,7 +64,7 @@ export function SummaryBar({ summary, loading }: SummaryBarProps) {
             type="button"
             id="toggle-summary-bar-btn"
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="w-8 h-8 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 text-[#F7F4ED] transition cursor-pointer flex items-center justify-center"
+            className="w-8 h-8 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 text-[#F7F4ED] transition cursor-pointer flex items-center justify-center"
             title={isExpanded ? '상세 지표 접기' : mask('사역 세부 지표 펼치기')}
             aria-label={isExpanded ? '상세 지표 접기' : mask('사역 세부 지표 펼치기')}
           >

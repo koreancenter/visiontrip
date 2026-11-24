@@ -125,17 +125,17 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
         top: `${Math.max(8, position.top)}px`,
         left: `${Math.max(8, position.left)}px`,
       }}
-      className="absolute z-50 w-[min(450px,calc(100%-16px))] max-h-[380px] bg-[#1F1E1C] border border-[#E2C38B]/40 rounded-[6px] text-[#F7F4ED] shadow-2xl overflow-hidden flex flex-col select-none"
+      className="absolute z-50 w-[min(450px,calc(100%-16px))] max-h-[380px] bg-[#261C1A] border border-[#E2C38B]/40 rounded-[6px] text-[#F7F4ED] shadow-2xl overflow-hidden flex flex-col select-none"
     >
       {/* Header Bar */}
-      <div className="flex items-center justify-between px-3.5 py-2.5 bg-[#191816] border-b border-[#F7F4ED]/14">
+      <div className="flex items-center justify-between px-3.5 py-2.5 bg-[#211715] border-b border-[#F7F4ED]/14">
         <div className="flex items-center gap-2 min-w-0">
           {currentCategory !== 'all' ? (
             <>
               <button
                 type="button"
                 onClick={() => onSelectCategory('all')}
-                className="p-1 text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/18 rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0"
+                className="p-1 text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/18 rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0"
                 title="카테고리 목록으로 돌아가기"
                 aria-label="카테고리 목록으로 돌아가기"
               >
@@ -159,7 +159,7 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#292724] border border-[#F7F4ED]/16 hover:border-[#F7F4ED]/30 rounded-[4px] transition cursor-pointer flex items-center justify-center"
+            className="p-1 text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#302422] border border-[#F7F4ED]/16 hover:border-[#F7F4ED]/30 rounded-[4px] transition cursor-pointer flex items-center justify-center"
             title="닫기 (Esc)"
             aria-label="닫기 (Esc)"
           >
@@ -169,14 +169,14 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
       </div>
 
       {/* Category Quick Tabs */}
-      <div className="flex items-center gap-1.5 p-2.5 bg-[#1F1E1C] border-b border-[#F7F4ED]/14 overflow-x-auto custom-scrollbar">
+      <div className="flex items-center gap-1.5 p-2.5 bg-[#261C1A] border-b border-[#F7F4ED]/14 overflow-x-auto custom-scrollbar">
         <button
           type="button"
           onClick={() => onSelectCategory('all')}
           className={`px-3 py-1 text-[13px] font-bold rounded-[4px] transition cursor-pointer shrink-0 border ${
             currentCategory === 'all'
-              ? 'bg-[#E2C38B] text-[#141413] border-[#E2C38B]'
-              : 'text-[#C7C1B5] bg-[#292724] border-[#F7F4ED]/14 hover:text-[#F7F4ED] hover:border-[#F7F4ED]/30'
+              ? 'bg-[#E2C38B] text-[#1A1110] border-[#E2C38B]'
+              : 'text-[#C7C1B5] bg-[#302422] border-[#F7F4ED]/14 hover:text-[#F7F4ED] hover:border-[#F7F4ED]/30'
           }`}
         >
           전체
@@ -191,8 +191,8 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
               onClick={() => onSelectCategory(cat.id)}
               className={`flex items-center gap-1 px-3 py-1 text-[13px] font-bold rounded-[4px] transition cursor-pointer shrink-0 border ${
                 isActive
-                  ? 'bg-[#E2C38B] text-[#141413] border-[#E2C38B]'
-                  : 'text-[#C7C1B5] bg-[#292724] border-[#F7F4ED]/14 hover:text-[#F7F4ED] hover:border-[#F7F4ED]/30'
+                  ? 'bg-[#E2C38B] text-[#1A1110] border-[#E2C38B]'
+                  : 'text-[#C7C1B5] bg-[#302422] border-[#F7F4ED]/14 hover:text-[#F7F4ED] hover:border-[#F7F4ED]/30'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -237,15 +237,15 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
                   className={`flex items-center justify-between px-3 py-3 min-h-[52px] rounded-[4px] cursor-pointer transition ${
                     isSelected
                       ? 'bg-[#2B2519] text-[#F7F4ED] border-l-2 border-l-[#E2C38B]'
-                      : 'hover:bg-[#292724] text-[#F7F4ED]'
+                      : 'hover:bg-[#302422] text-[#F7F4ED]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
                       className={`w-8 h-8 flex items-center justify-center shrink-0 rounded-[4px] border ${
                         isSelected
-                          ? 'bg-[#E2C38B] text-[#141413] border-[#E2C38B]'
-                          : 'bg-[#292724] text-[#E2C38B] border-[#F7F4ED]/16'
+                          ? 'bg-[#E2C38B] text-[#1A1110] border-[#E2C38B]'
+                          : 'bg-[#302422] text-[#E2C38B] border-[#F7F4ED]/16'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -256,8 +256,8 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
                         <code
                           className={`text-[13px] font-mono px-1.5 py-0.5 rounded-[4px] border ${
                             isSelected
-                              ? 'bg-[#191816] border-[#E2C38B]/40 text-[#E2C38B]'
-                              : 'bg-[#292724] border-[#F7F4ED]/14 text-[#C7C1B5]'
+                              ? 'bg-[#211715] border-[#E2C38B]/40 text-[#E2C38B]'
+                              : 'bg-[#302422] border-[#F7F4ED]/14 text-[#C7C1B5]'
                           }`}
                         >
                           {mask(cat.command)}
@@ -297,15 +297,15 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
                 className={`flex items-start justify-between px-3.5 py-3 min-h-[52px] cursor-pointer transition ${
                   isSelected
                     ? 'bg-[#2B2519] text-[#F7F4ED] border-l-2 border-l-[#E2C38B]'
-                    : 'hover:bg-[#292724] text-[#F7F4ED]'
+                    : 'hover:bg-[#302422] text-[#F7F4ED]'
                 }`}
               >
                 <div className="flex items-start gap-2.5 min-w-0">
                   <div
                     className={`w-8 h-8 flex items-center justify-center shrink-0 mt-0.5 rounded-[4px] border ${
                       isSelected
-                        ? 'bg-[#E2C38B] text-[#141413] border-[#E2C38B]'
-                        : 'bg-[#292724] text-[#E2C38B] border-[#F7F4ED]/16'
+                        ? 'bg-[#E2C38B] text-[#1A1110] border-[#E2C38B]'
+                        : 'bg-[#302422] text-[#E2C38B] border-[#F7F4ED]/16'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -317,8 +317,8 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
                         <span
                           className={`text-[12px] font-bold px-1.5 py-0.5 rounded-[4px] border ${
                             isSelected
-                              ? 'bg-[#E2C38B] text-[#141413] border-[#E2C38B]'
-                              : 'bg-[#292724] text-[#C7C1B5] border-[#F7F4ED]/14'
+                              ? 'bg-[#E2C38B] text-[#1A1110] border-[#E2C38B]'
+                              : 'bg-[#302422] text-[#C7C1B5] border-[#F7F4ED]/14'
                           }`}
                         >
                           {mask(item.badge)}
@@ -328,8 +328,8 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
                         <span
                           className={`text-[12px] px-1.5 py-0.5 rounded-[4px] border ${
                             isSelected
-                              ? 'text-[#E2C38B] bg-[#191816] border-[#E2C38B]/40'
-                              : 'text-[#948E82] bg-[#292724] border-[#F7F4ED]/14'
+                              ? 'text-[#E2C38B] bg-[#211715] border-[#E2C38B]/40'
+                              : 'text-[#948E82] bg-[#302422] border-[#F7F4ED]/14'
                           }`}
                         >
                           {mask(catOption.name)}
@@ -357,25 +357,25 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
       </div>
 
       {/* Footer / Shortcuts Help */}
-      <div className="px-3.5 py-2.5 bg-[#191816] border-t border-[#F7F4ED]/14 text-[13px] text-[#948E82] flex items-center justify-between">
+      <div className="px-3.5 py-2.5 bg-[#211715] border-t border-[#F7F4ED]/14 text-[13px] text-[#948E82] flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <span>
-            <kbd className="px-1.5 py-0.5 bg-[#292724] border border-[#F7F4ED]/20 rounded-[4px] font-mono text-[#F7F4ED]">
+            <kbd className="px-1.5 py-0.5 bg-[#302422] border border-[#F7F4ED]/20 rounded-[4px] font-mono text-[#F7F4ED]">
               ↑
             </kbd>
-            <kbd className="px-1.5 py-0.5 bg-[#292724] border border-[#F7F4ED]/20 rounded-[4px] font-mono text-[#F7F4ED] ml-0.5">
+            <kbd className="px-1.5 py-0.5 bg-[#302422] border border-[#F7F4ED]/20 rounded-[4px] font-mono text-[#F7F4ED] ml-0.5">
               ↓
             </kbd>{' '}
             이동
           </span>
           <span>
-            <kbd className="px-1.5 py-0.5 bg-[#292724] border border-[#F7F4ED]/20 rounded-[4px] font-mono text-[#F7F4ED]">
+            <kbd className="px-1.5 py-0.5 bg-[#302422] border border-[#F7F4ED]/20 rounded-[4px] font-mono text-[#F7F4ED]">
               Enter
             </kbd>{' '}
             선택
           </span>
           <span>
-            <kbd className="px-1.5 py-0.5 bg-[#292724] border border-[#F7F4ED]/20 rounded-[4px] font-mono text-[#F7F4ED]">
+            <kbd className="px-1.5 py-0.5 bg-[#302422] border border-[#F7F4ED]/20 rounded-[4px] font-mono text-[#F7F4ED]">
               Esc
             </kbd>{' '}
             닫기

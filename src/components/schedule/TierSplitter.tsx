@@ -29,19 +29,19 @@ export function TierSplitter({
       <div className="absolute inset-y-0 w-px bg-[#F7F4ED]/14 group-hover:w-0.5 group-hover:bg-[#E2C38B] transition-colors" />
 
       {/* Grip Indicator Handle */}
-      <div className="z-20 w-4 h-8 bg-[#1F1E1C] border border-[#F7F4ED]/20 group-hover:border-[#E2C38B] group-hover:bg-[#E2C38B] rounded-[4px] flex items-center justify-center text-[#948E82] group-hover:text-[#141413] transition-all pointer-events-none">
+      <div className="z-20 w-4 h-8 bg-[#261C1A] border border-[#F7F4ED]/20 group-hover:border-[#E2C38B] group-hover:bg-[#E2C38B] rounded-[4px] flex items-center justify-center text-[#948E82] group-hover:text-[#1A1110] transition-all pointer-events-none">
         <GripVertical className="w-3 h-3" />
       </div>
 
       {/* Hover Floating Mini Quick Action Controls (+ / -) */}
-      <div className="absolute top-3 z-30 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1 pointer-events-auto bg-[#1F1E1C] p-0.5 border border-[#E2C38B]/60 rounded-[4px] shadow-xl">
+      <div className="absolute top-3 z-30 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1 pointer-events-auto bg-[#261C1A] p-0.5 border border-[#E2C38B]/60 rounded-[4px] shadow-xl">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onAdjustWidth(index, -5);
           }}
-          className="p-1 hover:bg-[#E2C38B] hover:text-[#141413] text-[#F7F4ED] rounded-[3px] transition cursor-pointer"
+          className="p-1 hover:bg-[#E2C38B] hover:text-[#1A1110] text-[#F7F4ED] rounded-[3px] transition cursor-pointer"
           title={`${leftTierName} 축소 / ${rightTierName} 확대`}
           aria-label={`${leftTierName} 축소 / ${rightTierName} 확대`}
         >
@@ -53,7 +53,7 @@ export function TierSplitter({
             e.stopPropagation();
             onAdjustWidth(index, 5);
           }}
-          className="p-1 hover:bg-[#E2C38B] hover:text-[#141413] text-[#F7F4ED] rounded-[3px] transition cursor-pointer"
+          className="p-1 hover:bg-[#E2C38B] hover:text-[#1A1110] text-[#F7F4ED] rounded-[3px] transition cursor-pointer"
           title={`${leftTierName} 확대 / ${rightTierName} 축소`}
           aria-label={`${leftTierName} 확대 / ${rightTierName} 축소`}
         >

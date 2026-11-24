@@ -61,7 +61,7 @@ export function UnsavedChangesModal({
         <p className="text-[14px] text-[#C7C1B5] leading-relaxed">{message}</p>
 
         {targetName && (
-          <div className="bg-[#292724] border-l-4 border-[#E2C38B] rounded-r-xl px-4 py-3 text-[13px] flex items-center justify-between gap-2">
+          <div className="bg-[#302422] border-l-4 border-[#E2C38B] rounded-r-xl px-4 py-3 text-[13px] flex items-center justify-between gap-2">
             <span className="text-[#C7C1B5] font-medium shrink-0">이동 대상:</span>
             <span className="font-bold text-[#F7F4ED] truncate">{targetName}</span>
           </div>

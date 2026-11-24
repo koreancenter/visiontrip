@@ -119,13 +119,13 @@ export function BudgetImportModal({
       }
     >
       <div className="space-y-4">
-        <div className="p-4 bg-[#292724] rounded-[6px] border border-[#F7F4ED]/16 border-l-4 border-l-[#E2C38B] text-[#C7C1B5] space-y-1.5 leading-relaxed text-xs">
+        <div className="p-4 bg-[#302422] rounded-[6px] border border-[#F7F4ED]/16 border-l-4 border-l-[#E2C38B] text-[#C7C1B5] space-y-1.5 leading-relaxed text-xs">
           <p className="font-bold text-sm text-[#F7F4ED]">
             데이터 입력 가이드 (엑셀 복사/붙여넣기 또는 CSV 파일)
           </p>
           <p>
             열 순서:{' '}
-            <code className="bg-[#191816] px-2 py-0.5 rounded-[4px] border border-[#F7F4ED]/20 font-mono text-[#E2C38B] font-semibold">
+            <code className="bg-[#211715] px-2 py-0.5 rounded-[4px] border border-[#F7F4ED]/20 font-mono text-[#E2C38B] font-semibold">
               일자, 적요(항목), 수입액, 지출액, 비고
             </code>
           </p>
@@ -143,7 +143,7 @@ export function BudgetImportModal({
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
             placeholder="2026-06-15&#9;청년부 후원금&#9;500000&#9;0&#9;지정헌금&#10;2026-06-16&#9;현지 차량 렌트비&#9;0&#9;350000&#9;계약금"
-            className="w-full p-3.5 font-mono text-sm bg-[#292724] border border-[#F7F4ED]/20 rounded-[6px] text-[#F7F4ED] placeholder:text-[#948E82] focus:outline-none focus:border-[#E2C38B] leading-relaxed resize-none"
+            className="w-full p-3.5 font-mono text-sm bg-[#302422] border border-[#F7F4ED]/20 rounded-[6px] text-[#F7F4ED] placeholder:text-[#948E82] focus:outline-none focus:border-[#E2C38B] leading-relaxed resize-none"
           />
         </div>
 

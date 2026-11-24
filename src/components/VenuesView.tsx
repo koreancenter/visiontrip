@@ -381,7 +381,7 @@ export function VenuesView({
             type="button"
             id="btn-new-venue"
             onClick={handleNewClick}
-            className="w-9 h-9 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
+            className="w-9 h-9 rounded-[4px] text-[#1A1110] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
             title="신규 선교지 등록"
             aria-label="신규 선교지 등록"
           >
@@ -394,11 +394,11 @@ export function VenuesView({
       <div className="flex flex-col lg:flex-row items-start gap-6">
         {/* LEFT PANEL */}
         <div
-          className={`w-full lg:w-[360px] lg:shrink-0 bg-[#1F1E1C] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden ${
+          className={`w-full lg:w-[360px] lg:shrink-0 bg-[#261C1A] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          <div className="p-4 border-b border-[#F7F4ED]/14 bg-[#191816] space-y-3">
+          <div className="p-4 border-b border-[#F7F4ED]/14 bg-[#211715] space-y-3">
             <div className="relative">
               <Search className="w-4 h-4 text-[#948E82] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -406,22 +406,22 @@ export function VenuesView({
                 placeholder={mask('사역지명, 구분, 주소, 담당 사역자 검색...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#292724] text-[#F7F4ED] placeholder-[#948E82] border border-[#F7F4ED]/20 rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
+                className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#302422] text-[#F7F4ED] placeholder-[#948E82] border border-[#F7F4ED]/20 rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
               />
             </div>
 
             <div className="flex items-center justify-between gap-2 text-[13px]">
-              <div className="flex items-center gap-1.5 bg-[#292724] px-2.5 py-2 rounded-[4px] border border-[#F7F4ED]/20 flex-1">
+              <div className="flex items-center gap-1.5 bg-[#302422] px-2.5 py-2 rounded-[4px] border border-[#F7F4ED]/20 flex-1">
                 <Filter className="w-3.5 h-3.5 text-[#948E82] shrink-0" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
                   className="w-full bg-transparent border-0 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden cursor-pointer"
                 >
-                  <option value="전체" className="bg-[#1F1E1C]">{mask('사역 상태')}: 전체</option>
-                  <option value="사역확정" className="bg-[#1F1E1C]">{mask('사역확정')}</option>
-                  <option value="일정조율중" className="bg-[#1F1E1C]">일정조율중</option>
-                  <option value="답사예정" className="bg-[#1F1E1C]">답사예정</option>
+                  <option value="전체" className="bg-[#261C1A]">{mask('사역 상태')}: 전체</option>
+                  <option value="사역확정" className="bg-[#261C1A]">{mask('사역확정')}</option>
+                  <option value="일정조율중" className="bg-[#261C1A]">일정조율중</option>
+                  <option value="답사예정" className="bg-[#261C1A]">답사예정</option>
                 </select>
               </div>
 
@@ -440,7 +440,7 @@ export function VenuesView({
                 <button
                   type="button"
                   onClick={handleNewClick}
-                  className="w-9 h-9 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer inline-flex items-center justify-center"
+                  className="w-9 h-9 rounded-[4px] text-[#1A1110] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer inline-flex items-center justify-center"
                   title="새 선교지 등록하기"
                   aria-label="새 선교지 등록하기"
                 >
@@ -458,8 +458,8 @@ export function VenuesView({
                     onClick={() => handleCardClick(v)}
                     className={`w-full min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center border-l-4 ${
                       isSelected
-                        ? 'border-l-[#E2C38B] bg-[#292724] text-[#F7F4ED]'
-                        : 'border-l-transparent bg-[#1F1E1C] hover:bg-[#292724]/60 text-[#F7F4ED]'
+                        ? 'border-l-[#E2C38B] bg-[#302422] text-[#F7F4ED]'
+                        : 'border-l-transparent bg-[#261C1A] hover:bg-[#302422]/60 text-[#F7F4ED]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2.5 w-full">
@@ -486,7 +486,7 @@ export function VenuesView({
 
         {/* RIGHT PANEL: Details & Editor */}
         <div
-          className={`flex-1 w-full bg-[#1F1E1C] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden min-h-[550px] ${
+          className={`flex-1 w-full bg-[#261C1A] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden min-h-[550px] ${
             !mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -497,7 +497,7 @@ export function VenuesView({
               <button
                 type="button"
                 onClick={handleStartNew}
-                className="w-10 h-10 bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] rounded-[4px] transition cursor-pointer flex items-center justify-center"
+                className="w-10 h-10 bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] rounded-[4px] transition cursor-pointer flex items-center justify-center"
                 title="신규 선교지 등록"
                 aria-label="신규 선교지 등록"
               >
@@ -526,7 +526,7 @@ export function VenuesView({
                   <button
                     type="button"
                     onClick={() => setMobileShowDetail(false)}
-                    className="lg:hidden p-2 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 transition cursor-pointer"
+                    className="lg:hidden p-2 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 transition cursor-pointer"
                     title="목록으로 돌아가기"
                     aria-label="목록으로 돌아가기"
                   >
@@ -558,7 +558,7 @@ export function VenuesView({
               {isEditing || isNewMode ? (
                 /* EDIT FORM */
                 <form onSubmit={handleSave} className="flex-1 flex flex-col overflow-y-auto custom-scrollbar gap-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-6 bg-[#191816] border border-[#F7F4ED]/14 rounded-[6px] text-[15px]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-6 bg-[#211715] border border-[#F7F4ED]/14 rounded-[6px] text-[15px]">
                     <div>
                       <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">
                         {mask('사역지/선교지명')} <span className="text-[#FCA5A5]">*</span>
@@ -569,7 +569,7 @@ export function VenuesView({
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
                         placeholder={mask('예: 발리 케이웨이브 미션 선교센터')}
-                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
@@ -578,14 +578,14 @@ export function VenuesView({
                       <select
                         value={formFacilityType}
                         onChange={(e) => setFormFacilityType(e.target.value as Venue['facilityType'])}
-                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] text-[15px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                        className="w-full px-3 py-2.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] text-[15px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
                       >
-                        <option value="현지협력교회" className="bg-[#1F1E1C]">{mask('현지협력교회')}</option>
-                        <option value="선교센터" className="bg-[#1F1E1C]">{mask('선교센터')}</option>
-                        <option value="현지학교/교육원" className="bg-[#1F1E1C]">현지학교/교육원</option>
-                        <option value="마을/사역현장" className="bg-[#1F1E1C]">{mask('마을/사역현장')}</option>
-                        <option value="게스트하우스/수양관" className="bg-[#1F1E1C]">{mask('게스트하우스/수양관')}</option>
-                        <option value="기타" className="bg-[#1F1E1C]">기타</option>
+                        <option value="현지협력교회" className="bg-[#261C1A]">{mask('현지협력교회')}</option>
+                        <option value="선교센터" className="bg-[#261C1A]">{mask('선교센터')}</option>
+                        <option value="현지학교/교육원" className="bg-[#261C1A]">현지학교/교육원</option>
+                        <option value="마을/사역현장" className="bg-[#261C1A]">{mask('마을/사역현장')}</option>
+                        <option value="게스트하우스/수양관" className="bg-[#261C1A]">{mask('게스트하우스/수양관')}</option>
+                        <option value="기타" className="bg-[#261C1A]">기타</option>
                       </select>
                     </div>
 
@@ -594,11 +594,11 @@ export function VenuesView({
                       <select
                         value={formStatus}
                         onChange={(e) => setFormStatus(e.target.value as Venue['status'])}
-                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] text-[15px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                        className="w-full px-3 py-2.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] text-[15px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
                       >
-                        <option value="사역확정" className="bg-[#1F1E1C]">{mask('사역확정')}</option>
-                        <option value="일정조율중" className="bg-[#1F1E1C]">일정조율중</option>
-                        <option value="답사예정" className="bg-[#1F1E1C]">답사예정</option>
+                        <option value="사역확정" className="bg-[#261C1A]">{mask('사역확정')}</option>
+                        <option value="일정조율중" className="bg-[#261C1A]">일정조율중</option>
+                        <option value="답사예정" className="bg-[#261C1A]">답사예정</option>
                       </select>
                     </div>
 
@@ -608,7 +608,7 @@ export function VenuesView({
                         type="number"
                         value={formCapacity}
                         onChange={(e) => setFormCapacity(Number(e.target.value))}
-                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
@@ -618,7 +618,7 @@ export function VenuesView({
                         type="number"
                         value={formRentalFee}
                         onChange={(e) => setFormRentalFee(Number(e.target.value))}
-                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
@@ -629,7 +629,7 @@ export function VenuesView({
                         value={formManagerName}
                         onChange={(e) => setFormManagerName(e.target.value)}
                         placeholder="박정우 선교사 / 쏨차이 목사"
-                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
@@ -640,7 +640,7 @@ export function VenuesView({
                         value={formManagerContact}
                         onChange={(e) => setFormManagerContact(e.target.value)}
                         placeholder="+66-81-234-5678"
-                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
@@ -651,7 +651,7 @@ export function VenuesView({
                         value={formAddress}
                         onChange={(e) => setFormAddress(e.target.value)}
                         placeholder="인도네시아 발리 쿠타/짐바란 사역지 주소"
-                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
@@ -662,12 +662,12 @@ export function VenuesView({
                         value={formEquipment}
                         onChange={(e) => setFormEquipment(e.target.value)}
                         placeholder="예: 음향 앰프, 무선 마이크 2기, 빔프로젝터, 전자피아노"
-                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
                   </div>
 
-                  <div className="flex-1 flex flex-col min-h-[260px] border border-[#F7F4ED]/18 rounded-[6px] overflow-hidden bg-[#191816]">
+                  <div className="flex-1 flex flex-col min-h-[260px] border border-[#F7F4ED]/18 rounded-[6px] overflow-hidden bg-[#211715]">
                     <UniversalRichEditor
                       content={formNotes}
                       onChange={setFormNotes}
@@ -684,7 +684,7 @@ export function VenuesView({
                 <div className="flex-1 overflow-y-auto custom-scrollbar space-y-6">
                   {/* Summary Bar - Crisp Architectural Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-[15px]">
-                    <div className="bg-[#292724] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
+                    <div className="bg-[#302422] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
                       <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">시설 구분</span>
                       <span className="font-extrabold text-[#F7F4ED] flex items-center gap-1.5">
                         <Building className="w-4 h-4 text-[#E2C38B]" />
@@ -692,7 +692,7 @@ export function VenuesView({
                       </span>
                     </div>
 
-                    <div className="bg-[#292724] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
+                    <div className="bg-[#302422] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
                       <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">수용 인원</span>
                       <span className="font-extrabold text-[#F7F4ED] flex items-center gap-1.5">
                         <Users className="w-4 h-4 text-[#E2C38B]" />
@@ -700,7 +700,7 @@ export function VenuesView({
                       </span>
                     </div>
 
-                    <div className="bg-[#292724] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
+                    <div className="bg-[#302422] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
                       <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">{mask('담당 사역자')}</span>
                       <span className="font-extrabold text-[#F7F4ED] flex items-center gap-1.5">
                         <User className="w-4 h-4 text-[#E2C38B]" />
@@ -708,7 +708,7 @@ export function VenuesView({
                       </span>
                     </div>
 
-                    <div className="bg-[#292724] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
+                    <div className="bg-[#302422] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
                       <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">{mask('사역 지원비')}</span>
                       <span className="font-extrabold text-[#F7F4ED] flex items-center gap-1.5 font-mono tabular-nums">
                         <DollarSign className="w-4 h-4 text-[#E2C38B]" />
@@ -718,7 +718,7 @@ export function VenuesView({
                   </div>
 
                   {selectedVenue?.address && (
-                    <div className="bg-[#292724] p-4 rounded-[6px] border border-[#F7F4ED]/14 text-[15px] flex items-center gap-2 text-[#F7F4ED] flex-wrap leading-relaxed">
+                    <div className="bg-[#302422] p-4 rounded-[6px] border border-[#F7F4ED]/14 text-[15px] flex items-center gap-2 text-[#F7F4ED] flex-wrap leading-relaxed">
                       <MapPin className="w-4 h-4 text-[#E2C38B] shrink-0" />
                       <span className="font-semibold">{selectedVenue.address}</span>
                       {selectedVenue.managerContact && (
@@ -730,7 +730,7 @@ export function VenuesView({
                   )}
 
                   {selectedVenue?.equipment && (
-                    <div className="bg-[#292724] p-6 rounded-[6px] border border-[#F7F4ED]/14 text-[15px]">
+                    <div className="bg-[#302422] p-6 rounded-[6px] border border-[#F7F4ED]/14 text-[15px]">
                       <div className="flex items-center gap-1.5 text-[#F7F4ED] font-bold mb-3 text-[14px]">
                         <Wrench className="w-4 h-4 text-[#E2C38B]" />
                         <span>현지 사용 가능 장비 / 기자재</span>
@@ -745,7 +745,7 @@ export function VenuesView({
                           .map((item, idx) => (
                             <span
                               key={idx}
-                              className="px-3 py-1 bg-[#191816] text-[#F7F4ED] border border-[#F7F4ED]/16 rounded-[4px] text-[13px] font-semibold"
+                              className="px-3 py-1 bg-[#211715] text-[#F7F4ED] border border-[#F7F4ED]/16 rounded-[4px] text-[13px] font-semibold"
                             >
                               {item}
                             </span>
@@ -755,7 +755,7 @@ export function VenuesView({
                   )}
 
                   {/* Notes Markdown Viewer */}
-                  <div className="p-6 bg-[#191816] rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60 min-h-[200px]">
+                  <div className="p-6 bg-[#211715] rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60 min-h-[200px]">
                     <h3 className="text-[14px] font-extrabold text-[#F7F4ED] mb-4 uppercase tracking-wider pb-2 border-b border-[#F7F4ED]/12">
                       {mask('사역 계획 및 세부 메모')}
                     </h3>

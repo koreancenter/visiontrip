@@ -18,13 +18,9 @@ interface FieldPowerContextValue {
   isDataSaverActive: boolean;
   setDataSaverPreference: (pref: DataSaverPreference) => void;
   cycleDataSaverPreference: () => void;
-  isOledDark: boolean;
-  setIsOledDark: (enabled: boolean) => void;
-  toggleOledDark: () => void;
 }
 
 const DATA_SAVER_STORAGE_KEY = 'vita_data_saver_mode';
-const OLED_DARK_STORAGE_KEY = 'vita_oled_battery_saver';
 
 const FieldPowerContext = createContext<FieldPowerContextValue | null>(null);
 
@@ -63,11 +59,6 @@ export function FieldPowerProvider({ children }: { children: ReactNode }) {
     return 'auto';
   });
 
-  const [isOledDark, setIsOledDarkState] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem(OLED_DARK_STORAGE_KEY) === 'true';
-  });
-
   // Listen to Network Information API changes (2G/3G/4G/Save-Data)
   useEffect(() => {
     const conn = getConnectionInfo();
@@ -85,16 +76,6 @@ export function FieldPowerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Sync optional ultra-low-power OLED battery saver root class (#0A0A09)
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.documentElement.classList.toggle('oled-battery-saver', isOledDark);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', isOledDark ? '#0A0A09' : '#141413');
-    }
-  }, [isOledDark]);
-
   const setDataSaverPreference = useCallback((pref: DataSaverPreference) => {
     setDataSaverPreferenceState(pref);
     if (typeof window !== 'undefined') {
@@ -111,17 +92,6 @@ export function FieldPowerProvider({ children }: { children: ReactNode }) {
       return next;
     });
   }, []);
-
-  const setIsOledDark = useCallback((enabled: boolean) => {
-    setIsOledDarkState(enabled);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(OLED_DARK_STORAGE_KEY, String(enabled));
-    }
-  }, []);
-
-  const toggleOledDark = useCallback(() => {
-    setIsOledDark(!isOledDark);
-  }, [isOledDark, setIsOledDark]);
 
   const isSlowNetwork = useMemo(
     () =>
@@ -147,9 +117,6 @@ export function FieldPowerProvider({ children }: { children: ReactNode }) {
       isDataSaverActive,
       setDataSaverPreference,
       cycleDataSaverPreference,
-      isOledDark,
-      setIsOledDark,
-      toggleOledDark,
     }),
     [
       effectiveType,
@@ -159,9 +126,6 @@ export function FieldPowerProvider({ children }: { children: ReactNode }) {
       isDataSaverActive,
       setDataSaverPreference,
       cycleDataSaverPreference,
-      isOledDark,
-      setIsOledDark,
-      toggleOledDark,
     ]
   );
 

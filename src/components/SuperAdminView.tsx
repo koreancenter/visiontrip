@@ -294,8 +294,8 @@ export function SuperAdminView({
           badge="ACCESS RESTRICTED"
           subtitle="전체 프로젝트 및 계정별 권한 범위 총괄 영역"
         />
-        <div className="bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border border-[#F7F4ED]/16 rounded-[6px] p-10 text-center space-y-5">
-          <div className="w-14 h-14 mx-auto bg-[#292724] border border-[#F7F4ED]/20 rounded-[6px] flex items-center justify-center text-[#E2C38B]">
+        <div className="bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border border-[#F7F4ED]/16 rounded-[6px] p-10 text-center space-y-5">
+          <div className="w-14 h-14 mx-auto bg-[#302422] border border-[#F7F4ED]/20 rounded-[6px] flex items-center justify-center text-[#E2C38B]">
             <Lock className="w-6 h-6" />
           </div>
           <div className="space-y-2 max-w-lg mx-auto">
@@ -312,14 +312,14 @@ export function SuperAdminView({
             <button
               type="button"
               onClick={onOpenLogin}
-              className="px-5 py-2.5 bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] rounded-[4px] text-[14px] font-bold transition cursor-pointer whitespace-nowrap"
+              className="px-5 py-2.5 bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] rounded-[4px] text-[14px] font-bold transition cursor-pointer whitespace-nowrap"
             >
               최고 관리자 계정 로그인
             </button>
             <button
               type="button"
               onClick={() => onNavigateTab('dashboard')}
-              className="px-5 py-2.5 bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/20 rounded-[4px] text-[14px] font-bold transition cursor-pointer whitespace-nowrap"
+              className="px-5 py-2.5 bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] border border-[#F7F4ED]/20 rounded-[4px] text-[14px] font-bold transition cursor-pointer whitespace-nowrap"
             >
               프로젝트 대시보드로 돌아가기
             </button>
@@ -343,7 +343,7 @@ export function SuperAdminView({
             <button
               type="button"
               onClick={onRefresh}
-              className="w-9 h-9 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 text-[#F7F4ED] flex items-center justify-center transition cursor-pointer"
+              className="w-9 h-9 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 text-[#F7F4ED] flex items-center justify-center transition cursor-pointer"
               title="콘솔 데이터 새로고침"
               aria-label="콘솔 데이터 새로고침"
             >
@@ -352,7 +352,7 @@ export function SuperAdminView({
             <button
               type="button"
               onClick={onTriggerCreateProject}
-              className="px-4 py-2 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[14px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="px-4 py-2 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] text-[14px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>{mask('새 프로젝트 개설')}</span>
@@ -369,7 +369,7 @@ export function SuperAdminView({
           <button
             type="button"
             onClick={onOpenLogin}
-            className="px-3.5 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[12.5px] font-bold transition cursor-pointer whitespace-nowrap"
+            className="px-3.5 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] text-[12.5px] font-bold transition cursor-pointer whitespace-nowrap"
           >
             실제 최고 관리자 로그인
           </button>
@@ -378,7 +378,7 @@ export function SuperAdminView({
 
       {/* 4-Column Executive KPI Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" aria-label="시스템 총괄 지표">
-        <div className="p-5 sm:p-6 bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px]">
+        <div className="p-5 sm:p-6 bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px]">
           <span className="text-[13px] font-bold text-[#C7C1B5] block">전체 프로젝트</span>
           <div className="mt-2 text-[28px] font-extrabold text-[#F7F4ED] font-mono tabular-nums">
             {kpis.totalProjects}
@@ -387,7 +387,7 @@ export function SuperAdminView({
           <p className="text-[13px] text-[#948E82] mt-2">최고 관리자 일괄 제어 가능</p>
         </div>
 
-        <div className="p-5 sm:p-6 bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px]">
+        <div className="p-5 sm:p-6 bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px]">
           <span className="text-[13px] font-bold text-[#C7C1B5] block">등록 계정 / 팀원</span>
           <div className="mt-2 text-[28px] font-extrabold text-[#F7F4ED] font-mono tabular-nums">
             {kpis.totalUsers}
@@ -396,7 +396,7 @@ export function SuperAdminView({
           <p className="text-[13px] text-[#948E82] mt-2">PBKDF2·HMAC 토큰 인증 연동</p>
         </div>
 
-        <div className="p-5 sm:p-6 bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px]">
+        <div className="p-5 sm:p-6 bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px]">
           <span className="text-[13px] font-bold text-[#C7C1B5] block">프로젝트별 담당 관리자</span>
           <div className="mt-2 text-[28px] font-extrabold text-[#F7F4ED] font-mono tabular-nums">
             {kpis.projectManagers}
@@ -405,7 +405,7 @@ export function SuperAdminView({
           <p className="text-[13px] text-[#948E82] mt-2">배정된 프로젝트 범위 내 편집 허용</p>
         </div>
 
-        <div className="p-5 sm:p-6 bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px]">
+        <div className="p-5 sm:p-6 bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px]">
           <span className="text-[13px] font-bold text-[#C7C1B5] block">최고 관리자 (SUPER)</span>
           <div className="mt-2 text-[28px] font-extrabold text-[#E2C38B] font-mono tabular-nums">
             {kpis.superAdmins}
@@ -425,8 +425,8 @@ export function SuperAdminView({
             onClick={() => setSection('projects')}
             className={`px-4 py-2.5 text-[14px] font-bold rounded-[4px] border transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap ${
               section === 'projects'
-                ? 'bg-[#F7F4ED] text-[#141413] border-[#F7F4ED]'
-                : 'bg-[#292724] text-[#C7C1B5] border-[#F7F4ED]/18 hover:text-[#F7F4ED] hover:bg-[#33302C]'
+                ? 'bg-[#F7F4ED] text-[#1A1110] border-[#F7F4ED]'
+                : 'bg-[#302422] text-[#C7C1B5] border-[#F7F4ED]/18 hover:text-[#F7F4ED] hover:bg-[#3B2D2A]'
             }`}
           >
             <FolderKanban className="w-4 h-4" />
@@ -440,8 +440,8 @@ export function SuperAdminView({
             onClick={() => setSection('users')}
             className={`px-4 py-2.5 text-[14px] font-bold rounded-[4px] border transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap ${
               section === 'users'
-                ? 'bg-[#F7F4ED] text-[#141413] border-[#F7F4ED]'
-                : 'bg-[#292724] text-[#C7C1B5] border-[#F7F4ED]/18 hover:text-[#F7F4ED] hover:bg-[#33302C]'
+                ? 'bg-[#F7F4ED] text-[#1A1110] border-[#F7F4ED]'
+                : 'bg-[#302422] text-[#C7C1B5] border-[#F7F4ED]/18 hover:text-[#F7F4ED] hover:bg-[#3B2D2A]'
             }`}
           >
             <Users className="w-4 h-4" />
@@ -455,8 +455,8 @@ export function SuperAdminView({
             onClick={() => setSection('security')}
             className={`px-4 py-2.5 text-[14px] font-bold rounded-[4px] border transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap ${
               section === 'security'
-                ? 'bg-[#F7F4ED] text-[#141413] border-[#F7F4ED]'
-                : 'bg-[#292724] text-[#C7C1B5] border-[#F7F4ED]/18 hover:text-[#F7F4ED] hover:bg-[#33302C]'
+                ? 'bg-[#F7F4ED] text-[#1A1110] border-[#F7F4ED]'
+                : 'bg-[#302422] text-[#C7C1B5] border-[#F7F4ED]/18 hover:text-[#F7F4ED] hover:bg-[#3B2D2A]'
             }`}
           >
             <Settings className="w-4 h-4" />
@@ -480,7 +480,7 @@ export function SuperAdminView({
       {/* SECTION 1: ALL PROJECTS & PROJECT ADMINS MATRIX */}
       {section === 'projects' && (
         <section className="space-y-6" aria-label="전 프로젝트 총괄 목록">
-          <div className="bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] divide-y divide-[#F7F4ED]/12 overflow-hidden">
+          <div className="bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] divide-y divide-[#F7F4ED]/12 overflow-hidden">
             {safeProjects.length === 0 ? (
               <div className="py-16 text-center text-[15px] text-[#948E82]">
                 등록된 프로젝트가 없습니다. 상단의 '새 프로젝트 개설' 버튼을 눌러 생성하세요.
@@ -497,7 +497,7 @@ export function SuperAdminView({
                 return (
                   <div
                     key={project.id}
-                    className="p-6 hover:bg-[#292724]/50 transition flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+                    className="p-6 hover:bg-[#302422]/50 transition flex flex-col lg:flex-row lg:items-center justify-between gap-6"
                   >
                     <div className="min-w-0 flex-1 space-y-2.5">
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-bold text-[#C7C1B5]">
@@ -544,7 +544,7 @@ export function SuperAdminView({
                                   setSelectedUserId(mgr.id);
                                   setSection('users');
                                 }}
-                                className="px-2.5 py-1 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 text-[#F7F4ED] font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
+                                className="px-2.5 py-1 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 text-[#F7F4ED] font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
                                 title={`${mgr.name}의 프로젝트 권한 편집`}
                               >
                                 <span>{mgr.name}</span>
@@ -564,7 +564,7 @@ export function SuperAdminView({
                       <button
                         type="button"
                         onClick={() => setSection('users')}
-                        className="px-3.5 py-2 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 text-[#F7F4ED] text-[13px] font-bold transition cursor-pointer whitespace-nowrap"
+                        className="px-3.5 py-2 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 text-[#F7F4ED] text-[13px] font-bold transition cursor-pointer whitespace-nowrap"
                       >
                         관리자 배정
                       </button>
@@ -575,7 +575,7 @@ export function SuperAdminView({
                           await onActivateProject(project.id);
                           onNavigateTab('dashboard');
                         }}
-                        className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] flex items-center justify-center transition cursor-pointer"
+                        className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] flex items-center justify-center transition cursor-pointer"
                         title="이 프로젝트 대시보드 열기"
                         aria-label="이 프로젝트 대시보드 열기"
                       >
@@ -588,7 +588,7 @@ export function SuperAdminView({
                           if (blockIfDemoMode('프로젝트 복제')) return;
                           onDuplicateProject(project.id);
                         }}
-                        className="w-9 h-9 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 text-[#F7F4ED] flex items-center justify-center transition cursor-pointer"
+                        className="w-9 h-9 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 text-[#F7F4ED] flex items-center justify-center transition cursor-pointer"
                         title="프로젝트 복제"
                         aria-label="프로젝트 복제"
                       >
@@ -599,7 +599,7 @@ export function SuperAdminView({
                         type="button"
                         onClick={() => setDeleteProjectTarget(project)}
                         disabled={safeProjects.length <= 1}
-                        className="w-9 h-9 rounded-[4px] bg-[#292724] hover:bg-[#2D1919] border border-[#F7F4ED]/20 hover:border-[#FCA5A5]/50 text-[#C7C1B5] hover:text-[#FCA5A5] flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                        className="w-9 h-9 rounded-[4px] bg-[#302422] hover:bg-[#2D1919] border border-[#F7F4ED]/20 hover:border-[#FCA5A5]/50 text-[#C7C1B5] hover:text-[#FCA5A5] flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                         title={safeProjects.length <= 1 ? '최소 1개의 프로젝트는 유지되어야 합니다' : '프로젝트 삭제'}
                         aria-label="프로젝트 삭제"
                       >
@@ -618,8 +618,8 @@ export function SuperAdminView({
       {section === 'users' && (
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" aria-label="계정별 프로젝트 권한 설정">
           {/* Left Column: Account Directory */}
-          <div className="lg:col-span-4 bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] overflow-hidden flex flex-col">
-            <div className="p-4 border-b border-[#F7F4ED]/14 bg-[#191816] space-y-3">
+          <div className="lg:col-span-4 bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] overflow-hidden flex flex-col">
+            <div className="p-4 border-b border-[#F7F4ED]/14 bg-[#211715] space-y-3">
               <div className="relative">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#948E82]" />
                 <input
@@ -627,7 +627,7 @@ export function SuperAdminView({
                   placeholder="성명, 이메일, 소속 검색..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full h-10 pl-9 pr-3 bg-[#292724] border border-[#F7F4ED]/20 rounded-[4px] text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:outline-none focus:border-[#E2C38B]"
+                  className="w-full h-10 pl-9 pr-3 bg-[#302422] border border-[#F7F4ED]/20 rounded-[4px] text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:outline-none focus:border-[#E2C38B]"
                 />
               </div>
 
@@ -635,7 +635,7 @@ export function SuperAdminView({
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value as 'ALL' | UserRole)}
                 aria-label="역할 필터"
-                className="w-full h-9 px-3 bg-[#292724] border border-[#F7F4ED]/20 rounded-[4px] text-[13px] font-semibold text-[#F7F4ED] focus:outline-none focus:border-[#E2C38B]"
+                className="w-full h-9 px-3 bg-[#302422] border border-[#F7F4ED]/20 rounded-[4px] text-[13px] font-semibold text-[#F7F4ED] focus:outline-none focus:border-[#E2C38B]"
               >
                 <option value="ALL">전체 역할 ({safeUsers.length}명)</option>
                 <option value="SUPER_ADMIN">최고 관리자 (SUPER_ADMIN)</option>
@@ -664,8 +664,8 @@ export function SuperAdminView({
                     }}
                     className={`w-full text-left px-4 py-3.5 transition cursor-pointer flex items-center justify-between gap-2 ${
                       isSelected
-                        ? 'bg-[#292724] text-[#F7F4ED] border-l-2 border-l-[#E2C38B]'
-                        : 'bg-[#1F1E1C] hover:bg-[#292724]/60 text-[#F7F4ED]'
+                        ? 'bg-[#302422] text-[#F7F4ED] border-l-2 border-l-[#E2C38B]'
+                        : 'bg-[#261C1A] hover:bg-[#302422]/60 text-[#F7F4ED]'
                     }`}
                   >
                     <div className="min-w-0">
@@ -701,7 +701,7 @@ export function SuperAdminView({
           </div>
 
           {/* Right Column: Per-Project Scope & Granular RBAC Matrix */}
-          <div className="lg:col-span-8 bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 space-y-8">
+          <div className="lg:col-span-8 bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 space-y-8">
             {selectedUser ? (
               <>
                 {/* User Summary & Quick Controls */}
@@ -735,7 +735,7 @@ export function SuperAdminView({
                         onFastSwitch(selectedUser.id);
                       }}
                       disabled={selectedUser.id === currentUser?.id}
-                      className="w-9 h-9 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 hover:border-[#E2C38B] text-[#F7F4ED] flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                      className="w-9 h-9 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 hover:border-[#E2C38B] text-[#F7F4ED] flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                       title={`${selectedUser.name} 계정으로 즉시 전환하여 화면 검증`}
                       aria-label={`${selectedUser.name} 계정으로 즉시 전환`}
                     >
@@ -744,7 +744,7 @@ export function SuperAdminView({
                     <button
                       type="button"
                       onClick={() => setPinResetTarget(selectedUser)}
-                      className="w-9 h-9 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 hover:border-[#E2C38B] text-[#F7F4ED] flex items-center justify-center transition cursor-pointer"
+                      className="w-9 h-9 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 hover:border-[#E2C38B] text-[#F7F4ED] flex items-center justify-center transition cursor-pointer"
                       title="비밀번호(PIN) 1234로 초기화"
                       aria-label="비밀번호(PIN) 1234로 초기화"
                     >
@@ -761,7 +761,7 @@ export function SuperAdminView({
                   <select
                     value={draftRole}
                     onChange={(e) => handleApplyRolePreset(e.target.value as UserRole)}
-                    className="w-full h-11 px-3.5 bg-[#292724] border border-[#F7F4ED]/20 focus:border-[#E2C38B] rounded-[4px] text-[14.5px] font-bold text-[#F7F4ED] focus:outline-none cursor-pointer"
+                    className="w-full h-11 px-3.5 bg-[#302422] border border-[#F7F4ED]/20 focus:border-[#E2C38B] rounded-[4px] text-[14.5px] font-bold text-[#F7F4ED] focus:outline-none cursor-pointer"
                   >
                     <option value="SUPER_ADMIN">최고 관리자 (SUPER_ADMIN · 모든 프로젝트 생성/삭제 및 전역 권한)</option>
                     <option value="PROJECT_ADMIN">{mask('프로젝트 관리자 (PROJECT_ADMIN · 지정된 프로젝트 일정·팀원·물류 총괄)')}</option>
@@ -783,7 +783,7 @@ export function SuperAdminView({
                   </div>
 
                   {draftRole === 'SUPER_ADMIN' ? (
-                    <div className="p-4 bg-[#292724] border border-[#E2C38B]/40 rounded-[4px] text-[14px] text-[#F7F4ED] leading-relaxed">
+                    <div className="p-4 bg-[#302422] border border-[#E2C38B]/40 rounded-[4px] text-[14px] text-[#F7F4ED] leading-relaxed">
                       <strong className="text-[#E2C38B]">최고 관리자(SUPER_ADMIN)</strong> 등급은 모든 프로젝트({safeProjects.length}개)에 대한 생성·복제·삭제 및 전체 운영 제어 권한이 자동으로 적용됩니다.
                     </div>
                   ) : (
@@ -796,7 +796,7 @@ export function SuperAdminView({
                           <div
                             key={proj.id}
                             className={`px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                              isAssigned ? 'bg-[#292724]' : 'bg-[#1F1E1C]'
+                              isAssigned ? 'bg-[#302422]' : 'bg-[#261C1A]'
                             }`}
                           >
                             <div className="min-w-0">
@@ -817,7 +817,7 @@ export function SuperAdminView({
                               className={`h-9 px-3 rounded-[4px] border text-[13px] font-bold focus:outline-none cursor-pointer shrink-0 ${
                                 isAssigned
                                   ? 'bg-[#E2C38B]/15 text-[#E2C38B] border-[#E2C38B]/50'
-                                  : 'bg-[#292724] text-[#C7C1B5] border-[#F7F4ED]/18'
+                                  : 'bg-[#302422] text-[#C7C1B5] border-[#F7F4ED]/18'
                               }`}
                             >
                               <option value="NONE">미배정 (열람 전용)</option>
@@ -853,10 +853,10 @@ export function SuperAdminView({
                           key={perm.key}
                           className={`p-3.5 rounded-[4px] border flex items-start justify-between gap-3 transition select-none ${
                             isLockedSuper
-                              ? 'bg-[#191816] border-[#F7F4ED]/10 opacity-55 cursor-not-allowed'
+                              ? 'bg-[#211715] border-[#F7F4ED]/10 opacity-55 cursor-not-allowed'
                               : isChecked
-                              ? 'bg-[#292724] border-[#E2C38B]/50 cursor-pointer'
-                              : 'bg-[#1F1E1C] hover:bg-[#292724]/70 border-[#F7F4ED]/16 cursor-pointer'
+                              ? 'bg-[#302422] border-[#E2C38B]/50 cursor-pointer'
+                              : 'bg-[#261C1A] hover:bg-[#302422]/70 border-[#F7F4ED]/16 cursor-pointer'
                           }`}
                         >
                           <div className="min-w-0">
@@ -889,7 +889,7 @@ export function SuperAdminView({
                     type="button"
                     onClick={handleSaveUserPermissions}
                     disabled={isSaving}
-                    className="px-6 py-2.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[14px] font-extrabold transition cursor-pointer inline-flex items-center gap-2 disabled:opacity-50 whitespace-nowrap"
+                    className="px-6 py-2.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] text-[14px] font-extrabold transition cursor-pointer inline-flex items-center gap-2 disabled:opacity-50 whitespace-nowrap"
                   >
                     <Save className={`w-4 h-4 ${isSaving ? 'animate-spin' : ''}`} />
                     <span>권한 및 프로젝트 범위 저장</span>
@@ -908,13 +908,13 @@ export function SuperAdminView({
       {/* SECTION 3: SYSTEM SECURITY & SEED RESTORATION */}
       {section === 'security' && (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6" aria-label="최고 관리자 보안 및 초기화">
-          <div className="bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 space-y-5 flex flex-col justify-between">
+          <div className="bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 space-y-5 flex flex-col justify-between">
             <div className="space-y-3">
               <h3 className="text-[20px] font-extrabold text-[#F7F4ED]">최고 관리자 계정 및 비밀번호 설정</h3>
               <p className="text-[14.5px] text-[#C7C1B5] leading-relaxed break-keep">
                 최고 관리자 성명, 공식 이메일, 소속 및 마스터 비밀번호를 변경합니다. 최고 관리자는 시스템 내 유일한 전역 권한을 보유합니다.
               </p>
-              <div className="p-4 bg-[#292724] border border-[#F7F4ED]/14 rounded-[4px] text-[14px] space-y-1.5">
+              <div className="p-4 bg-[#302422] border border-[#F7F4ED]/14 rounded-[4px] text-[14px] space-y-1.5">
                 <div className="flex justify-between">
                   <span className="text-[#948E82]">현재 최고 관리자</span>
                   <strong className="text-[#F7F4ED]">{currentUser?.name}</strong>
@@ -934,14 +934,14 @@ export function SuperAdminView({
               <button
                 type="button"
                 onClick={onOpenSuperAdminRegister}
-                className="px-5 py-2.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[14px] font-bold transition cursor-pointer whitespace-nowrap"
+                className="px-5 py-2.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] text-[14px] font-bold transition cursor-pointer whitespace-nowrap"
               >
                 최고 관리자 계정 정보 수정
               </button>
             </div>
           </div>
 
-          <div className="bg-[#1F1E1C] border-t-2 border-t-[#FCA5A5]/70 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 space-y-5 flex flex-col justify-between">
+          <div className="bg-[#261C1A] border-t-2 border-t-[#FCA5A5]/70 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 space-y-5 flex flex-col justify-between">
             <div className="space-y-3">
               <h3 className="text-[20px] font-extrabold text-[#F7F4ED]">초기 샘플 데이터 복원</h3>
               <p className="text-[14.5px] text-[#C7C1B5] leading-relaxed break-keep">
@@ -960,7 +960,7 @@ export function SuperAdminView({
                   onResetData();
                 }}
                 disabled={isResetting}
-                className="px-5 py-2.5 rounded-[4px] bg-[#2D1919] hover:bg-[#FCA5A5] text-[#FCA5A5] hover:text-[#141413] border border-[#FCA5A5]/45 text-[14px] font-bold transition cursor-pointer inline-flex items-center gap-2 disabled:opacity-40 whitespace-nowrap"
+                className="px-5 py-2.5 rounded-[4px] bg-[#2D1919] hover:bg-[#FCA5A5] text-[#FCA5A5] hover:text-[#1A1110] border border-[#FCA5A5]/45 text-[14px] font-bold transition cursor-pointer inline-flex items-center gap-2 disabled:opacity-40 whitespace-nowrap"
               >
                 <RotateCcw className={`w-4 h-4 ${isResetting ? 'animate-spin' : ''}`} />
                 <span>초기 샘플 데이터 복원 실행</span>
@@ -1000,7 +1000,7 @@ export function SuperAdminView({
       >
         <p className="text-sm text-[#C7C1B5] leading-relaxed">
           <strong className="text-[#F7F4ED]">'{pinResetTarget?.name}'</strong> 계정의 로그인 PIN을{' '}
-          <code className="px-1.5 py-0.5 bg-[#292724] border border-[#F7F4ED]/20 rounded font-mono font-bold text-[#E2C38B]">
+          <code className="px-1.5 py-0.5 bg-[#302422] border border-[#F7F4ED]/20 rounded font-mono font-bold text-[#E2C38B]">
             1234
           </code>
           로 초기화하시겠습니까?

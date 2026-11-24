@@ -42,7 +42,7 @@ export function DemoSandboxBanner({
           <div
             role="group"
             aria-label="데모 체험 역할 선택"
-            className="inline-flex items-center rounded-[4px] border border-[#F7F4ED]/16 bg-[#1F1E1C] overflow-hidden"
+            className="inline-flex items-center rounded-[4px] border border-[#F7F4ED]/16 bg-[#261C1A] overflow-hidden"
           >
             {ROLE_ORDER.map((role) => {
               const spec = DEMO_PERSONAS[role];
@@ -63,8 +63,8 @@ export function DemoSandboxBanner({
                   title={`${spec.shortLabel} 역할로 전환`}
                   className={`px-2 sm:px-2.5 py-1 min-h-[32px] text-[12px] sm:text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'bg-[#F7F4ED] text-[#141413]'
-                      : 'text-[#C7C1B5] hover:bg-[#292724] hover:text-[#F7F4ED]'
+                      ? 'bg-[#F7F4ED] text-[#1A1110]'
+                      : 'text-[#C7C1B5] hover:bg-[#302422] hover:text-[#F7F4ED]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -79,7 +79,7 @@ export function DemoSandboxBanner({
             onClick={onOpenLogin}
             title="실제 계정 로그인"
             aria-label="실제 계정 로그인"
-            className="h-8 px-2.5 sm:px-3 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[12px] sm:text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="h-8 px-2.5 sm:px-3 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] text-[12px] sm:text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <LogIn className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">실제 로그인</span>
@@ -88,7 +88,7 @@ export function DemoSandboxBanner({
           <button
             type="button"
             onClick={onBackToPortal}
-            className="w-8 h-8 rounded-[4px] bg-[#292724] hover:bg-[#33302C] text-[#C7C1B5] hover:text-[#E2C38B] border border-[#F7F4ED]/16 transition cursor-pointer flex items-center justify-center shrink-0"
+            className="w-8 h-8 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] text-[#C7C1B5] hover:text-[#E2C38B] border border-[#F7F4ED]/16 transition cursor-pointer flex items-center justify-center shrink-0"
             title="제품 소개 · 정책 포털로 돌아가기"
             aria-label="제품 소개 · 정책 포털로 돌아가기"
           >

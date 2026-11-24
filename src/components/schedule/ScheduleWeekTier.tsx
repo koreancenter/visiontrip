@@ -80,10 +80,10 @@ export function ScheduleWeekTier({
         width: isMonthCollapsed ? `calc(${tierWidth}% - 28px)` : `calc(${tierWidth}% - 12px)`,
         flex: isMonthCollapsed ? `0 0 calc(${tierWidth}% - 28px)` : `0 0 calc(${tierWidth}% - 12px)`,
       }}
-      className="w-full lg:min-w-[260px] bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] overflow-hidden transition-[width] duration-75 flex flex-col text-[#F7F4ED]"
+      className="w-full lg:min-w-[260px] bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] overflow-hidden transition-[width] duration-75 flex flex-col text-[#F7F4ED]"
     >
       {/* Tier 2 Header with Week Summary & Accordion Global Controls */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-[#F7F4ED]/14 bg-[#191816] shrink-0 select-none">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-[#F7F4ED]/14 bg-[#211715] shrink-0 select-none">
         <div className="flex items-center gap-2.5 font-medium">
           <span className="font-extrabold text-[#F7F4ED] text-[20px]">주간 일정</span>
           {activeWeek && (
@@ -96,7 +96,7 @@ export function ScheduleWeekTier({
           <button
             type="button"
             onClick={expandAllDays}
-            className="w-7 h-7 text-[#948E82] hover:text-[#F7F4ED] hover:bg-[#292724] border border-transparent hover:border-[#F7F4ED]/18 rounded-[4px] transition cursor-pointer flex items-center justify-center"
+            className="w-7 h-7 text-[#948E82] hover:text-[#F7F4ED] hover:bg-[#302422] border border-transparent hover:border-[#F7F4ED]/18 rounded-[4px] transition cursor-pointer flex items-center justify-center"
             title="모든 요일 펼치기"
             aria-label="모든 요일 펼치기"
           >
@@ -105,7 +105,7 @@ export function ScheduleWeekTier({
           <button
             type="button"
             onClick={collapseAllDays}
-            className="w-7 h-7 text-[#948E82] hover:text-[#F7F4ED] hover:bg-[#292724] border border-transparent hover:border-[#F7F4ED]/18 rounded-[4px] transition cursor-pointer flex items-center justify-center"
+            className="w-7 h-7 text-[#948E82] hover:text-[#F7F4ED] hover:bg-[#302422] border border-transparent hover:border-[#F7F4ED]/18 rounded-[4px] transition cursor-pointer flex items-center justify-center"
             title="모든 요일 접기"
             aria-label="모든 요일 접기"
           >
@@ -115,7 +115,7 @@ export function ScheduleWeekTier({
       </div>
 
       {/* List of 7 Days in Selected Week */}
-      <div className="p-6 space-y-3 max-h-[680px] overflow-y-auto custom-scrollbar flex-1 bg-[#1F1E1C]">
+      <div className="p-6 space-y-3 max-h-[680px] overflow-y-auto custom-scrollbar flex-1 bg-[#261C1A]">
         {activeWeek?.days.map((day) => {
           const dayEvts = eventsByDate.get(day.dateStr) || [];
           const isSelected = selectedDay === day.dateStr;
@@ -154,8 +154,8 @@ export function ScheduleWeekTier({
                 dragOverDate === day.dateStr
                   ? 'bg-[#2B2519] border-[#E2C38B]'
                   : isSelected
-                  ? 'bg-[#292724] border-[#E2C38B]/60'
-                  : 'bg-[#191816] hover:bg-[#292724]/70 border-[#F7F4ED]/14 hover:border-[#F7F4ED]/28'
+                  ? 'bg-[#302422] border-[#E2C38B]/60'
+                  : 'bg-[#211715] hover:bg-[#302422]/70 border-[#F7F4ED]/14 hover:border-[#F7F4ED]/28'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -163,10 +163,10 @@ export function ScheduleWeekTier({
                   <span
                     className={`w-8 h-8 rounded-[4px] flex items-center justify-center text-[13px] font-mono tabular-nums shrink-0 transition ${
                       isSelected
-                        ? 'bg-[#E2C38B] text-[#141413] font-extrabold'
+                        ? 'bg-[#E2C38B] text-[#1A1110] font-extrabold'
                         : day.isToday
                         ? 'bg-[#2B2519] text-[#E2C38B] font-extrabold border border-[#E2C38B]'
-                        : 'bg-[#292724] border border-[#F7F4ED]/16 text-[#F7F4ED] font-bold'
+                        : 'bg-[#302422] border border-[#F7F4ED]/16 text-[#F7F4ED] font-bold'
                     }`}
                   >
                     {day.dayOfMonth}
@@ -192,7 +192,7 @@ export function ScheduleWeekTier({
                 <div className="flex items-center gap-1 shrink-0">
                   {isCollapsed && dayEvts.length > 0 && (
                     <span
-                      className="text-[13px] font-mono tabular-nums px-2 py-0.5 rounded-[4px] bg-[#292724] text-[#C7C1B5] border border-[#F7F4ED]/14 font-bold"
+                      className="text-[13px] font-mono tabular-nums px-2 py-0.5 rounded-[4px] bg-[#302422] text-[#C7C1B5] border border-[#F7F4ED]/14 font-bold"
                       title={`${dayEvts.length}건의 일정`}
                     >
                       {dayEvts.length}건
@@ -212,7 +212,7 @@ export function ScheduleWeekTier({
                       }
                       if (onAddEvent) onAddEvent(day.dateStr);
                     }}
-                    className="w-7 h-7 text-[#C7C1B5] hover:text-[#141413] hover:bg-[#E2C38B] border border-transparent hover:border-[#E2C38B] rounded-[4px] transition cursor-pointer flex items-center justify-center"
+                    className="w-7 h-7 text-[#C7C1B5] hover:text-[#1A1110] hover:bg-[#E2C38B] border border-transparent hover:border-[#E2C38B] rounded-[4px] transition cursor-pointer flex items-center justify-center"
                     title={`${day.dateStr}에 새 일정 등록`}
                     aria-label={`${day.dateStr}에 새 일정 등록`}
                   >
@@ -223,7 +223,7 @@ export function ScheduleWeekTier({
                   <button
                     type="button"
                     onClick={(e) => toggleDayCollapse(day.dateStr, e)}
-                    className="w-7 h-7 text-[#948E82] hover:text-[#F7F4ED] hover:bg-[#33302C] border border-transparent hover:border-[#F7F4ED]/16 rounded-[4px] transition cursor-pointer flex items-center justify-center"
+                    className="w-7 h-7 text-[#948E82] hover:text-[#F7F4ED] hover:bg-[#3B2D2A] border border-transparent hover:border-[#F7F4ED]/16 rounded-[4px] transition cursor-pointer flex items-center justify-center"
                     title={isCollapsed ? `${dayName}요일 일정 펼치기` : `${dayName}요일 일정 접기`}
                     aria-label={isCollapsed ? `${dayName}요일 일정 펼치기` : `${dayName}요일 일정 접기`}
                   >
@@ -262,7 +262,7 @@ export function ScheduleWeekTier({
                             ? 'opacity-40 border-dashed border-[#E2C38B] bg-[#2B2519]'
                             : isThisActive
                             ? 'bg-[#2B2519] border-[#E2C38B] text-[#F7F4ED]'
-                            : 'bg-[#1F1E1C] hover:bg-[#33302C] border-[#F7F4ED]/14 hover:border-[#F7F4ED]/28 text-[#F7F4ED]'
+                            : 'bg-[#261C1A] hover:bg-[#3B2D2A] border-[#F7F4ED]/14 hover:border-[#F7F4ED]/28 text-[#F7F4ED]'
                         }`}
                         title="드래그하여 다른 날짜로 이동하거나 클릭하여 일정 상세 편집"
                       >
@@ -292,7 +292,7 @@ export function ScheduleWeekTier({
                               setEditFocusTrigger((prev) => prev + 1);
                               showReorderNotice(`'${e.title}' 일정을 오른쪽 창에서 수정합니다.`);
                             }}
-                            className="w-7 h-7 text-[#C7C1B5] hover:text-[#141413] hover:bg-[#E2C38B] border border-transparent hover:border-[#E2C38B] rounded-[4px] transition cursor-pointer flex items-center justify-center"
+                            className="w-7 h-7 text-[#C7C1B5] hover:text-[#1A1110] hover:bg-[#E2C38B] border border-transparent hover:border-[#E2C38B] rounded-[4px] transition cursor-pointer flex items-center justify-center"
                             title="오른쪽 창에서 바로 수정"
                             aria-label="오른쪽 창에서 바로 수정"
                           >

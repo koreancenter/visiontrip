@@ -102,14 +102,14 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
   };
 
   return (
-    <div className="flex-1 min-w-0 bg-[#1F1E1C] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden">
+    <div className="flex-1 min-w-0 bg-[#261C1A] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden">
       {/* Word Processor Action Bar */}
-      <div className="p-4 sm:px-6 border-b border-[#F7F4ED]/14 bg-[#191816] flex items-center justify-between gap-3 shrink-0">
+      <div className="p-4 sm:px-6 border-b border-[#F7F4ED]/14 bg-[#211715] flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
             type="button"
             onClick={onBackToList}
-            className="lg:hidden p-2 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/18 transition cursor-pointer shrink-0"
+            className="lg:hidden p-2 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/18 transition cursor-pointer shrink-0"
             title="목록으로 돌아가기"
             aria-label="목록으로 돌아가기"
           >
@@ -124,7 +124,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
               value={docForm.title || ''}
               onChange={(e) => setDocForm({ ...docForm, title: e.target.value })}
               placeholder="공문 제목 입력 *"
-              className="flex-1 min-w-0 px-3 py-2 text-[15px] font-bold text-[#F7F4ED] placeholder-[#948E82] bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] transition"
+              className="flex-1 min-w-0 px-3 py-2 text-[15px] font-bold text-[#F7F4ED] placeholder-[#948E82] bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] transition"
             />
           </div>
         </div>
@@ -143,7 +143,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
             <button
               type="button"
               onClick={onCancelEdit}
-              className="w-8 h-8 rounded-[4px] text-[#C7C1B5] hover:text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/18 transition cursor-pointer flex items-center justify-center"
+              className="w-8 h-8 rounded-[4px] text-[#C7C1B5] hover:text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/18 transition cursor-pointer flex items-center justify-center"
               title="수정 취소"
               aria-label="수정 취소"
             >
@@ -154,7 +154,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
       </div>
 
       {/* Word Processor Canvas Area */}
-      <div className="p-6 max-h-[calc(100vh-250px)] overflow-y-auto custom-scrollbar bg-[#141413] flex-1">
+      <div className="p-6 max-h-[calc(100vh-250px)] overflow-y-auto custom-scrollbar bg-[#1A1110] flex-1">
         {/* Save feedback banner */}
         {saveNotice && (
           <div className="mb-4 px-4 py-3 bg-[#2B2519] border border-[#E2C38B]/60 text-[#F7F4ED] text-[14px] font-bold rounded-[4px] flex items-center gap-2">
@@ -164,10 +164,10 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
         )}
 
         {/* Printable Letterhead Paper Sheet */}
-        <div className="bg-[#191816] rounded-[6px] border border-[#F7F4ED]/16 border-t-4 border-t-[#E2C38B]/80 p-6 sm:p-10 relative">
+        <div className="bg-[#211715] rounded-[6px] border border-[#F7F4ED]/16 border-t-4 border-t-[#E2C38B]/80 p-6 sm:p-10 relative">
           {/* Quick Template Presets for New Document */}
           {isNewMode && (
-            <div className="mb-6 p-5 bg-[#292724] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/70 rounded-[6px]">
+            <div className="mb-6 p-5 bg-[#302422] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/70 rounded-[6px]">
               <div className="flex items-center gap-1.5 text-[13px] font-extrabold text-[#F7F4ED] mb-3">
                 <Layers className="w-4 h-4 text-[#E2C38B]" />
                 <span>실무 표준 템플릿 불러오기 (원클릭 자동 완성)</span>
@@ -178,7 +178,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                     key={idx}
                     type="button"
                     onClick={() => handleApplyTemplate(idx)}
-                    className="px-3 py-2 bg-[#1F1E1C] hover:bg-[#33302C] text-[#F7F4ED] text-[13px] font-bold rounded-[4px] border border-[#F7F4ED]/18 hover:border-[#E2C38B] transition cursor-pointer"
+                    className="px-3 py-2 bg-[#261C1A] hover:bg-[#3B2D2A] text-[#F7F4ED] text-[13px] font-bold rounded-[4px] border border-[#F7F4ED]/18 hover:border-[#E2C38B] transition cursor-pointer"
                   >
                     {mask(tmpl.name)}
                   </button>
@@ -199,7 +199,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 value={docForm.senderName || ''}
                 onChange={(e) => setDocForm({ ...docForm, senderName: e.target.value })}
                 placeholder="발신 명의"
-                className="w-full text-center text-[20px] sm:text-[24px] font-extrabold text-[#F7F4ED] placeholder-[#948E82] tracking-tight font-serif bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] px-3 py-2"
+                className="w-full text-center text-[20px] sm:text-[24px] font-extrabold text-[#F7F4ED] placeholder-[#948E82] tracking-tight font-serif bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] px-3 py-2"
               />
             </div>
             <div className="max-w-md mx-auto">
@@ -208,13 +208,13 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 value={docForm.senderContact || ''}
                 onChange={(e) => setDocForm({ ...docForm, senderContact: e.target.value })}
                 placeholder="발신 담당자 연락처 / 부서"
-                className="w-full text-center text-[13px] text-[#C7C1B5] placeholder-[#948E82] bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] px-3 py-1.5 font-mono"
+                className="w-full text-center text-[13px] text-[#C7C1B5] placeholder-[#948E82] bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] px-3 py-1.5 font-mono"
               />
             </div>
           </div>
 
           {/* Metadata Table in Word Processor */}
-          <div className="border-t-2 border-b-2 border-[#F7F4ED]/25 py-5 px-5 bg-[#292724]/60 text-[15px] space-y-4 mb-6 rounded-[4px]">
+          <div className="border-t-2 border-b-2 border-[#F7F4ED]/25 py-5 px-5 bg-[#302422]/60 text-[15px] space-y-4 mb-6 rounded-[4px]">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <div>
                 <label className="font-bold text-[#C7C1B5] text-[13px] block mb-1.5">문서번호</label>
@@ -222,7 +222,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                   type="text"
                   value={docForm.docNumber || ''}
                   onChange={(e) => setDocForm({ ...docForm, docNumber: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] font-mono font-bold text-[#F7F4ED] text-[15px]"
+                  className="w-full px-3 py-2 bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] font-mono font-bold text-[#F7F4ED] text-[15px]"
                 />
               </div>
               <div>
@@ -231,7 +231,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                   type="date"
                   value={docForm.dispatchDate || ''}
                   onChange={(e) => setDocForm({ ...docForm, dispatchDate: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] font-mono tabular-nums text-[#F7F4ED] text-[15px]"
+                  className="w-full px-3 py-2 bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] font-mono tabular-nums text-[#F7F4ED] text-[15px]"
                 />
               </div>
               <div>
@@ -239,14 +239,14 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 <select
                   value={docForm.category || '파견확인서'}
                   onChange={(e) => setDocForm({ ...docForm, category: e.target.value as any })}
-                  className="w-full px-3 py-2 bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[#F7F4ED] text-[15px] font-medium cursor-pointer"
+                  className="w-full px-3 py-2 bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[#F7F4ED] text-[15px] font-medium cursor-pointer"
                 >
-                  <option value="파견확인서" className="bg-[#1F1E1C]">{mask('파견확인서')}</option>
-                  <option value="선교협조공문" className="bg-[#1F1E1C]">{mask('선교협조공문')}</option>
-                  <option value="부모동의서" className="bg-[#1F1E1C]">부모동의서</option>
-                  <option value="여행자보험" className="bg-[#1F1E1C]">여행자보험</option>
-                  <option value="비자/입국서류" className="bg-[#1F1E1C]">비자/입국서류</option>
-                  <option value="기타" className="bg-[#1F1E1C]">기타</option>
+                  <option value="파견확인서" className="bg-[#261C1A]">{mask('파견확인서')}</option>
+                  <option value="선교협조공문" className="bg-[#261C1A]">{mask('선교협조공문')}</option>
+                  <option value="부모동의서" className="bg-[#261C1A]">부모동의서</option>
+                  <option value="여행자보험" className="bg-[#261C1A]">여행자보험</option>
+                  <option value="비자/입국서류" className="bg-[#261C1A]">비자/입국서류</option>
+                  <option value="기타" className="bg-[#261C1A]">기타</option>
                 </select>
               </div>
               <div>
@@ -254,12 +254,12 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 <select
                   value={docForm.status || '초안'}
                   onChange={(e) => setDocForm({ ...docForm, status: e.target.value as any })}
-                  className="w-full px-3 py-2 bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[#F7F4ED] text-[15px] font-bold cursor-pointer"
+                  className="w-full px-3 py-2 bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[#F7F4ED] text-[15px] font-bold cursor-pointer"
                 >
-                  <option value="초안" className="bg-[#1F1E1C]">초안</option>
-                  <option value="결재완료" className="bg-[#1F1E1C]">결재완료</option>
-                  <option value="발송완료" className="bg-[#1F1E1C]">발송완료</option>
-                  <option value="회신완료" className="bg-[#1F1E1C]">회신완료</option>
+                  <option value="초안" className="bg-[#261C1A]">초안</option>
+                  <option value="결재완료" className="bg-[#261C1A]">결재완료</option>
+                  <option value="발송완료" className="bg-[#261C1A]">발송완료</option>
+                  <option value="회신완료" className="bg-[#261C1A]">회신완료</option>
                 </select>
               </div>
             </div>
@@ -274,7 +274,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                   value={docForm.recipientName || ''}
                   onChange={(e) => setDocForm({ ...docForm, recipientName: e.target.value })}
                   placeholder="수신처 명칭 입력 *"
-                  className="w-full px-3 py-2 bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[15px] font-bold text-[#F7F4ED] placeholder-[#948E82]"
+                  className="w-full px-3 py-2 bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[15px] font-bold text-[#F7F4ED] placeholder-[#948E82]"
                 />
               </div>
               <div>
@@ -284,7 +284,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                   value={docForm.recipientEmail || ''}
                   onChange={(e) => setDocForm({ ...docForm, recipientEmail: e.target.value })}
                   placeholder="head-oia@ugm.ac.id"
-                  className="w-full px-3 py-2 bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[15px] font-mono text-[#F7F4ED] placeholder-[#948E82]"
+                  className="w-full px-3 py-2 bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[15px] font-mono text-[#F7F4ED] placeholder-[#948E82]"
                 />
               </div>
               <div>
@@ -294,7 +294,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                   value={docForm.recipientPhone || ''}
                   onChange={(e) => setDocForm({ ...docForm, recipientPhone: e.target.value })}
                   placeholder="+62-811-987-6543"
-                  className="w-full px-3 py-2 bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[15px] font-mono tabular-nums text-[#F7F4ED] placeholder-[#948E82]"
+                  className="w-full px-3 py-2 bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[15px] font-mono tabular-nums text-[#F7F4ED] placeholder-[#948E82]"
                 />
               </div>
             </div>
@@ -308,7 +308,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 value={docForm.title || ''}
                 onChange={(e) => setDocForm({ ...docForm, title: e.target.value })}
                 placeholder="공문 제목 입력 *"
-                className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[16px] font-extrabold text-[#F7F4ED] placeholder-[#948E82]"
+                className="w-full px-3 py-2.5 bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[16px] font-extrabold text-[#F7F4ED] placeholder-[#948E82]"
               />
             </div>
           </div>
@@ -318,7 +318,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
             <div className="flex items-center justify-between mb-1">
               <label className="font-extrabold text-[#F7F4ED] text-[15px]">공문 본문 내용 *</label>
               <span className="text-[13px] text-[#948E82] select-none flex items-center gap-1.5 font-medium">
-                <span className="text-[#E2C38B] bg-[#292724] border border-[#F7F4ED]/18 px-2 py-0.5 rounded-[4px] font-mono text-[13px] font-bold">/</span>
+                <span className="text-[#E2C38B] bg-[#302422] border border-[#F7F4ED]/18 px-2 py-0.5 rounded-[4px] font-mono text-[13px] font-bold">/</span>
                 <span>단축키로 멘션</span>
               </span>
             </div>
@@ -350,7 +350,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 value={newAttachmentInput}
                 onChange={(e) => setNewAttachmentInput(e.target.value)}
                 placeholder="새 첨부 서류 명칭 입력..."
-                className="flex-1 px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[15px] text-[#F7F4ED] placeholder-[#948E82]"
+                className="flex-1 px-3 py-2.5 bg-[#302422] border border-[#F7F4ED]/18 focus:border-[#E2C38B] focus:outline-none rounded-[4px] text-[15px] text-[#F7F4ED] placeholder-[#948E82]"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -361,7 +361,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
               <button
                 type="button"
                 onClick={handleAddAttachment}
-                className="w-10 h-10 bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] rounded-[4px] border border-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
+                className="w-10 h-10 bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] rounded-[4px] border border-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
                 title="첨부파일 추가"
                 aria-label="첨부파일 추가"
               >
@@ -373,7 +373,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
               {(docForm.attachments || []).map((att, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between min-h-[52px] py-2.5 px-4 bg-[#292724] rounded-[4px] border border-[#F7F4ED]/14 max-w-lg"
+                  className="flex items-center justify-between min-h-[52px] py-2.5 px-4 bg-[#302422] rounded-[4px] border border-[#F7F4ED]/14 max-w-lg"
                 >
                   <span className="text-[#F7F4ED] font-medium text-[15px]">{att}</span>
                   <button

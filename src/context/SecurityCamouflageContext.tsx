@@ -517,7 +517,7 @@ export const SecurityCamouflageProvider: React.FC<SecurityCamouflageProviderProp
             className={`px-5 py-3 rounded-[6px] text-[14px] font-bold border shadow-2xl flex items-center gap-2.5 ${
               isSecurityMode
                 ? 'bg-[#2B2519] text-[#F7F4ED] border-[#E2C38B]/60'
-                : 'bg-[#1F1E1C] text-[#F7F4ED] border-[#F7F4ED]/25'
+                : 'bg-[#261C1A] text-[#F7F4ED] border-[#F7F4ED]/25'
             }`}
           >
             <span

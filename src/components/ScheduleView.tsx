@@ -483,7 +483,7 @@ export function ScheduleView({
               type="button"
               id="btn-schedule-manage-past"
               onClick={() => setIsManagePastModalOpen(true)}
-              className="w-9 h-9 rounded-[4px] bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
               title={mask('지난 일정 자동 완료 및 보관함 관리')}
               aria-label={mask('지난 일정 자동 완료 및 보관함 관리')}
             >
@@ -493,7 +493,7 @@ export function ScheduleView({
               type="button"
               id="btn-schedule-new-event"
               onClick={() => handleOpenNewEventDrawer(selectedDay || todayStr)}
-              className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] transition cursor-pointer flex items-center justify-center"
               title="선택한 날짜에 새 일정 등록"
               aria-label="선택한 날짜에 새 일정 등록"
             >
@@ -530,7 +530,7 @@ export function ScheduleView({
       </AnimatePresence>
 
       {/* FULL-WIDTH EDITORIAL CALENDAR CONTROLS BAR */}
-      <div className="bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 space-y-6">
+      <div className="bg-[#261C1A] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Month Navigation Controls */}
           <div className="flex items-center gap-3">
@@ -547,7 +547,7 @@ export function ScheduleView({
                   }
                 })
               }
-              className="w-9 h-9 rounded-[4px] bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
               title="이전 달"
               aria-label="이전 달"
             >
@@ -571,7 +571,7 @@ export function ScheduleView({
                   }
                 })
               }
-              className="w-9 h-9 rounded-[4px] bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
               title="다음 달"
               aria-label="다음 달"
             >
@@ -586,7 +586,7 @@ export function ScheduleView({
                   handleSelectDateAndSync(todayStr);
                 })
               }
-              className="ml-1 px-3.5 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[14px] font-bold transition cursor-pointer"
+              className="ml-1 px-3.5 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] text-[14px] font-bold transition cursor-pointer"
             >
               오늘 ({todayStr.slice(5)})
             </button>
@@ -665,10 +665,10 @@ export function ScheduleView({
                           isDragTarget
                             ? 'bg-[#2B2519] ring-2 ring-inset ring-[#E2C38B]'
                             : isSelected
-                            ? 'bg-[#292724]'
+                            ? 'bg-[#302422]'
                             : day.isCurrentMonth
-                            ? 'bg-[#191816]'
-                            : 'bg-[#141413]/70'
+                            ? 'bg-[#211715]'
+                            : 'bg-[#1A1110]/70'
                         }`}
                       >
                         {/* Day Cell Top Bar: Clear 15px Date Number + Icon-Only Add Button */}
@@ -700,7 +700,7 @@ export function ScheduleView({
                               e.stopPropagation();
                               handleOpenNewEventDrawer(day.dateStr);
                             }}
-                            className="w-7 h-7 rounded-[4px] bg-[#292724] hover:bg-[#F7F4ED] text-[#C7C1B5] hover:text-[#141413] border border-[#F7F4ED]/16 hover:border-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
+                            className="w-7 h-7 rounded-[4px] bg-[#302422] hover:bg-[#F7F4ED] text-[#C7C1B5] hover:text-[#1A1110] border border-[#F7F4ED]/16 hover:border-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
                             title={`${day.dateStr} 새 일정 추가`}
                             aria-label={`${day.dateStr} 새 일정 추가`}
                           >
@@ -725,7 +725,7 @@ export function ScheduleView({
                                 className={`group p-2.5 rounded-[4px] border text-left transition cursor-pointer select-none ${
                                   isEventActive
                                     ? 'border-[#E2C38B]/70 border-l-4 border-l-[#E2C38B] bg-[#2B2519]'
-                                    : 'border-[#F7F4ED]/14 bg-[#22211E] hover:border-[#E2C38B]/50 hover:bg-[#292724]'
+                                    : 'border-[#F7F4ED]/14 bg-[#22211E] hover:border-[#E2C38B]/50 hover:bg-[#302422]'
                                 } ${draggingEventId === evt.id ? 'opacity-40' : ''}`}
                               >
                                 <div className="flex items-start gap-2">
@@ -788,10 +788,10 @@ export function ScheduleView({
               role="dialog"
               aria-modal="true"
               aria-label="사역 일정 상세 및 편집"
-              className="relative z-10 w-full max-w-2xl h-full bg-[#1F1E1C] border-l border-[#F7F4ED]/20 flex flex-col overflow-hidden shadow-2xl"
+              className="relative z-10 w-full max-w-2xl h-full bg-[#261C1A] border-l border-[#F7F4ED]/20 flex flex-col overflow-hidden shadow-2xl"
             >
               {/* Slim Editorial Drawer Header Bar */}
-              <div className="shrink-0 px-6 py-4 bg-[#191816] border-b border-[#F7F4ED]/14 flex items-center justify-between gap-3">
+              <div className="shrink-0 px-6 py-4 bg-[#211715] border-b border-[#F7F4ED]/14 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   {activeSelectedEvent ? (
                     <EditorialCategoryBadge category={activeSelectedEvent.category} />
@@ -812,7 +812,7 @@ export function ScheduleView({
                   type="button"
                   id="btn-close-schedule-drawer"
                   onClick={handleCloseDrawer}
-                  className="w-9 h-9 bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/20 hover:border-[#E2C38B]/60 rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0"
+                  className="w-9 h-9 bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] border border-[#F7F4ED]/20 hover:border-[#E2C38B]/60 rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0"
                   title="일정 상세 닫기"
                   aria-label="일정 상세 닫기"
                 >

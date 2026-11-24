@@ -23,7 +23,7 @@ import {
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 import { IntroPageId } from './ViTAFooter';
-import { ViTALayout, ViTAPageHero } from './ViTALayout';
+import { ViTALayout, ViTAPageHero, ViTABrandMark } from './ViTALayout';
 import { DemoPersonaRole, PortalStep } from '../types';
 
 interface IntroScreenProps {
@@ -470,16 +470,65 @@ export function IntroScreen({
     setPinSuccess(false);
   };
 
+  const introHeader = (
+    <header className="w-full px-6 sm:px-10 lg:px-12 pt-4 sm:pt-8">
+      <div className="flex items-center justify-between gap-4 w-full max-w-[1160px] mx-auto pb-4 border-b border-[#F7F4ED]/16">
+        <button
+          type="button"
+          onClick={() => navigateToPage('overview')}
+          className="flex items-center text-left cursor-pointer group min-w-0"
+          title={`${terms.brandName} 홈으로`}
+        >
+          <ViTABrandMark brandName={terms.brandName} brandSub={terms.brandSub} />
+        </button>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {isClosable && onClose && (
+            <button
+              type="button"
+              onClick={handleClosePage}
+              className="h-9 px-4 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[13px] font-semibold text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{isDemoSession ? '체험 화면으로 복귀' : '작업 화면으로 복귀'}</span>
+            </button>
+          )}
+
+          {hasActiveSession && !isDemoSession && onLogout ? (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="h-9 px-4 rounded-[4px] bg-[#302422] hover:bg-[#2D1919] border border-[#F7F4ED]/25 hover:border-[#FCA5A5]/50 text-[13px] font-semibold text-[#F7F4ED] hover:text-[#FCA5A5] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>로그아웃</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenLogin('login')}
+              className="h-9 px-4 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[13px] font-semibold text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <LogIn className="w-3.5 h-3.5 text-[#E2C38B]" />
+              <span>로그인</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+
   return (
     <ViTALayout
       contentWidth="editorial"
+      header={introHeader}
       onNavigateFooterPage={navigateToPage}
       activeFooterPage={activePage}
     >
       {/* Sub-page clean inline return link + centered editorial hero */}
       {activePage !== 'overview' && (
         <>
-          <div className="pt-6 sm:pt-8 flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-6 sm:pt-8 flex items-center">
             <button
               type="button"
               onClick={() => navigateToPage('overview')}
@@ -488,39 +537,6 @@ export function IntroScreen({
               <ArrowLeft className="w-4 h-4" />
               <span>{terms.brandName} 제품 소개 홈으로</span>
             </button>
-
-            <div className="flex items-center gap-2">
-              {isClosable && onClose && (
-                <button
-                  type="button"
-                  onClick={handleClosePage}
-                  className="h-9 px-4 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[13px] font-semibold text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>{isDemoSession ? '체험 화면으로 복귀' : '작업 화면으로 복귀'}</span>
-                </button>
-              )}
-
-              {hasActiveSession && !isDemoSession && onLogout ? (
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  className="h-9 px-4 rounded-[4px] bg-[#292724] hover:bg-[#2D1919] border border-[#F7F4ED]/25 hover:border-[#FCA5A5]/50 text-[13px] font-semibold text-[#F7F4ED] hover:text-[#FCA5A5] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>로그아웃</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onOpenLogin('login')}
-                  className="h-9 px-4 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[13px] font-semibold text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                >
-                  <LogIn className="w-3.5 h-3.5 text-[#E2C38B]" />
-                  <span>로그인</span>
-                </button>
-              )}
-            </div>
           </div>
           <ViTAPageHero
             kicker={`${mask(currentPageDef.categoryLabel)} · ${terms.brandSub}`}
@@ -532,42 +548,7 @@ export function IntroScreen({
 
       {/* ================= 2-STAGE ONBOARDING PORTAL (1. 앱 소개 / 2. 미리보기 체험) ================= */}
       {activePage === 'overview' && (
-        <div className="py-6 sm:py-9 space-y-10 sm:space-y-12">
-          {/* Top Brand Header Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#F7F4ED]/16">
-            <div className="inline-flex items-center gap-2.5 shrink-0">
-              <span className="w-7 h-7 rounded-[4px] bg-[#F7F4ED] text-[#141413] flex items-center justify-center font-serif lining-nums font-bold text-[15px] tracking-tight shrink-0">
-                V
-              </span>
-              <span className="text-[14.5px] font-bold text-[#F7F4ED] tracking-tight whitespace-nowrap">
-                {terms.brandName}
-              </span>
-              <span aria-hidden="true" className="text-[#F7F4ED]/25 hidden sm:inline">·</span>
-              <span className="text-[13.5px] font-serif italic tracking-[0.06em] text-[#C7C1B5] hidden sm:inline whitespace-nowrap">
-                K-Wave Mission
-              </span>
-            </div>
-
-            {hasActiveSession && !isDemoSession && onLogout ? (
-              <button
-                type="button"
-                onClick={onLogout}
-                className="h-9 px-4 rounded-[4px] bg-[#292724] hover:bg-[#2D1919] border border-[#F7F4ED]/25 hover:border-[#FCA5A5]/50 text-[13px] font-semibold text-[#F7F4ED] hover:text-[#FCA5A5] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>로그아웃</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onOpenLogin('login')}
-                className="h-9 px-4 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[13px] font-semibold text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-              >
-                <LogIn className="w-3.5 h-3.5 text-[#E2C38B]" />
-                <span>로그인</span>
-              </button>
-            )}
-          </div>
+        <div className="py-8 sm:py-10 space-y-10 sm:space-y-12">
 
           {/* ---------- STEP 1: 웰컴 스크린 (7:5 Asymmetrical Editorial Hero) ---------- */}
           {portalStep === 'welcome' && (
@@ -602,7 +583,7 @@ export function IntroScreen({
                       <button
                         type="button"
                         onClick={() => navigateToStep('demo')}
-                        className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] text-[#141413] hover:bg-[#FFFFFF] text-[14.5px] font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                        className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] text-[#1A1110] hover:bg-[#FFFFFF] text-[14.5px] font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                       >
                         <Compass className="w-4 h-4" />
                         <span>둘러보기</span>
@@ -612,7 +593,7 @@ export function IntroScreen({
                       <button
                         type="button"
                         onClick={() => onOpenLogin('register')}
-                        className="h-11 px-6 rounded-[4px] bg-[#292724] text-[#F7F4ED] border border-[#F7F4ED]/25 hover:bg-[#33302C] hover:border-[#F7F4ED]/50 text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                        className="h-11 px-6 rounded-[4px] bg-[#302422] text-[#F7F4ED] border border-[#F7F4ED]/25 hover:bg-[#3B2D2A] hover:border-[#F7F4ED]/50 text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                       >
                         <UserPlus className="w-4 h-4" />
                         <span>로컬 계정 만들기</span>
@@ -622,7 +603,7 @@ export function IntroScreen({
 
                   {/* Right 5 Columns: Role Journey Preview Card */}
                   <div className="lg:col-span-5 flex">
-                    <div className="w-full bg-[#1F1E1C] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B] rounded-[6px] p-6 flex flex-col justify-between space-y-5">
+                    <div className="w-full bg-[#261C1A] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B] rounded-[6px] p-6 flex flex-col justify-between space-y-5">
                       <div className="space-y-4">
                         <div className="flex items-baseline justify-between gap-3">
                           <span className="text-[12px] font-serif italic tracking-[0.12em] uppercase text-[#E2C38B]">
@@ -637,7 +618,7 @@ export function IntroScreen({
                         <div
                           role="tablist"
                           aria-label="역할별 화면 미리보기 선택"
-                          className="grid grid-cols-3 gap-1 p-1 rounded-[4px] bg-[#141413] border border-[#F7F4ED]/16"
+                          className="grid grid-cols-3 gap-1 p-1 rounded-[4px] bg-[#1A1110] border border-[#F7F4ED]/16"
                         >
                           {WELCOME_ROLE_PREVIEWS.map((item) => {
                             const isSelected = selectedRoleTab === item.role;
@@ -650,8 +631,8 @@ export function IntroScreen({
                                 onClick={() => setSelectedRoleTab(item.role)}
                                 className={`py-2 px-2 rounded-[3px] text-[12.5px] transition cursor-pointer whitespace-nowrap truncate ${
                                   isSelected
-                                    ? 'bg-[#F7F4ED] text-[#141413] font-bold'
-                                    : 'text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#292724] font-semibold'
+                                    ? 'bg-[#F7F4ED] text-[#1A1110] font-bold'
+                                    : 'text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#302422] font-semibold'
                                 }`}
                               >
                                 {item.shortLabel}
@@ -749,7 +730,7 @@ export function IntroScreen({
                       비행기 안이나 통신이 닿지 않는 지역에서도 기기에 안전하게 보관된 일정을 바로 열어보고, 연결이 복구되면 팀원들과 자동으로 맞춥니다.
                     </p>
                     {!isInstalled && isIOS && (
-                      <p className="text-[12.5px] text-[#C7C1B5] bg-[#1F1E1C] border border-[#F7F4ED]/16 rounded-[4px] px-3 py-1.5 mt-2">
+                      <p className="text-[12.5px] text-[#C7C1B5] bg-[#261C1A] border border-[#F7F4ED]/16 rounded-[4px] px-3 py-1.5 mt-2">
                         iOS: Safari 공유 → <strong className="text-[#F7F4ED]">[홈 화면에 추가]</strong>
                       </p>
                     )}
@@ -834,7 +815,7 @@ export function IntroScreen({
                   <div
                     role="tablist"
                     aria-label="미리보기 체험 역할 선택"
-                    className="w-full md:w-auto grid grid-cols-3 md:inline-flex rounded-[4px] border border-[#F7F4ED]/20 bg-[#1F1E1C] overflow-hidden shrink-0"
+                    className="w-full md:w-auto grid grid-cols-3 md:inline-flex rounded-[4px] border border-[#F7F4ED]/20 bg-[#261C1A] overflow-hidden shrink-0"
                   >
                     {ROLE_SHOWCASES.map((spec, idx) => {
                       const isSelected = selectedRoleTab === spec.role;
@@ -856,13 +837,13 @@ export function IntroScreen({
                             idx > 0 ? 'border-l border-[#F7F4ED]/16' : ''
                           } ${
                             isSelected
-                              ? 'bg-[#F7F4ED] text-[#141413] font-bold'
-                              : 'text-[#C7C1B5] font-semibold hover:text-[#F7F4ED] hover:bg-[#292724]'
+                              ? 'bg-[#F7F4ED] text-[#1A1110] font-bold'
+                              : 'text-[#C7C1B5] font-semibold hover:text-[#F7F4ED] hover:bg-[#302422]'
                           }`}
                         >
                           <Icon
                             className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
-                              isSelected ? 'text-[#141413]' : 'text-[#C7C1B5]'
+                              isSelected ? 'text-[#1A1110]' : 'text-[#C7C1B5]'
                             }`}
                           />
                           <span className="truncate">{spec.title}</span>
@@ -907,7 +888,7 @@ export function IntroScreen({
               {/* Active Role Mechanism -> Outcome Editorial Panel + Preview Launch CTA */}
               <section
                 aria-label="선택한 역할 미리보기 진입"
-                className="bg-[#1F1E1C] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 rounded-[6px] p-6 sm:p-8 space-y-7"
+                className="bg-[#261C1A] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 rounded-[6px] p-6 sm:p-8 space-y-7"
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-[#F7F4ED]/16">
                   <div className="space-y-2 max-w-2xl">
@@ -932,7 +913,7 @@ export function IntroScreen({
                   <button
                     type="button"
                     onClick={() => handleLaunchDemo(activeRoleShowcase.role)}
-                    className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[14.5px] font-bold shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 self-stretch sm:self-start lg:self-center"
+                    className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] text-[14.5px] font-bold shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 self-stretch sm:self-start lg:self-center"
                   >
                     <Eye className="w-4 h-4" />
                     <span>{activeRoleShowcase.title} 화면 미리보기</span>
@@ -971,7 +952,7 @@ export function IntroScreen({
                   <button
                     type="button"
                     onClick={() => navigateToStep('welcome')}
-                    className="h-11 px-5 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[#F7F4ED] text-[13.5px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
+                    className="h-11 px-5 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[#F7F4ED] text-[13.5px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>이전: 앱 소개</span>
@@ -980,7 +961,7 @@ export function IntroScreen({
                   <button
                     type="button"
                     onClick={() => onOpenLogin('login')}
-                    className="h-11 px-5 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[#F7F4ED] text-[13.5px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
+                    className="h-11 px-5 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[#F7F4ED] text-[13.5px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <span>건너뛰기 · 계정 로그인</span>
                     <SkipForward className="w-4 h-4" />
@@ -1005,7 +986,7 @@ export function IntroScreen({
           </div>
 
           {savedPin && (
-            <div className="p-6 rounded-[6px] bg-[#1F1E1C] border border-[#F7F4ED]/20 flex items-center justify-between gap-4">
+            <div className="p-6 rounded-[6px] bg-[#261C1A] border border-[#F7F4ED]/20 flex items-center justify-between gap-4">
               <div className="space-y-1">
                 <p className="text-[16px] font-bold text-[#F7F4ED]">
                   현재 기기에 4자리 보안 PIN이 등록되어 있습니다.
@@ -1017,7 +998,7 @@ export function IntroScreen({
               <button
                 type="button"
                 onClick={handleResetPin}
-                className="w-10 h-10 rounded-[4px] bg-[#292724] hover:bg-[#2D1919] text-[#F7F4ED] hover:text-[#FCA5A5] border border-[#F7F4ED]/18 hover:border-[#FCA5A5]/50 transition cursor-pointer flex items-center justify-center shrink-0"
+                className="w-10 h-10 rounded-[4px] bg-[#302422] hover:bg-[#2D1919] text-[#F7F4ED] hover:text-[#FCA5A5] border border-[#F7F4ED]/18 hover:border-[#FCA5A5]/50 transition cursor-pointer flex items-center justify-center shrink-0"
                 title="저장된 보안 PIN 초기화"
                 aria-label="저장된 보안 PIN 초기화"
               >
@@ -1027,7 +1008,7 @@ export function IntroScreen({
           )}
 
           {pinSuccess ? (
-            <div className="py-12 px-8 text-center space-y-4 rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 bg-[#1F1E1C]">
+            <div className="py-12 px-8 text-center space-y-4 rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 bg-[#261C1A]">
               <CheckCircle2 className="w-12 h-12 text-[#E2C38B] mx-auto" />
               <h3 className="text-[22px] font-serif lining-nums font-semibold text-[#F7F4ED]">
                 보안 PIN이 성공적으로 설정되었습니다.
@@ -1039,7 +1020,7 @@ export function IntroScreen({
                 <button
                   type="button"
                   onClick={() => onOpenLogin('login')}
-                  className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] font-bold shadow-sm text-[15px] cursor-pointer inline-flex items-center gap-2 transition"
+                  className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] font-bold shadow-sm text-[15px] cursor-pointer inline-flex items-center gap-2 transition"
                 >
                   <span>앱 로그인으로 이동</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1049,7 +1030,7 @@ export function IntroScreen({
           ) : (
             <form
               onSubmit={handleSavePinAndStart}
-              className="rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 bg-[#1F1E1C] p-8 sm:p-10 space-y-6"
+              className="rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 bg-[#261C1A] p-8 sm:p-10 space-y-6"
             >
               {pinError && (
                 <div className="p-4 rounded-[4px] bg-[#2D1919] border border-[#FCA5A5]/40 text-[#FCA5A5] text-[15px] font-semibold">
@@ -1073,7 +1054,7 @@ export function IntroScreen({
                       setPinError('');
                     }}
                     placeholder="예: 7777"
-                    className="w-full h-12 px-4 rounded-[4px] bg-[#292724] border border-[#F7F4ED]/20 text-center font-mono tabular-nums text-[20px] tracking-[0.4em] text-[#F7F4ED] placeholder:text-[#948E82]"
+                    className="w-full h-12 px-4 rounded-[4px] bg-[#302422] border border-[#F7F4ED]/20 text-center font-mono tabular-nums text-[20px] tracking-[0.4em] text-[#F7F4ED] placeholder:text-[#948E82]"
                   />
                 </div>
 
@@ -1092,7 +1073,7 @@ export function IntroScreen({
                       setPinError('');
                     }}
                     placeholder="동일한 4자리"
-                    className="w-full h-12 px-4 rounded-[4px] bg-[#292724] border border-[#F7F4ED]/20 text-center font-mono tabular-nums text-[20px] tracking-[0.4em] text-[#F7F4ED] placeholder:text-[#948E82]"
+                    className="w-full h-12 px-4 rounded-[4px] bg-[#302422] border border-[#F7F4ED]/20 text-center font-mono tabular-nums text-[20px] tracking-[0.4em] text-[#F7F4ED] placeholder:text-[#948E82]"
                   />
                 </div>
               </div>
@@ -1101,14 +1082,14 @@ export function IntroScreen({
                 <button
                   type="button"
                   onClick={() => onOpenLogin('login')}
-                  className="flex-1 h-11 px-6 rounded-[4px] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] font-semibold transition cursor-pointer text-[15px]"
+                  className="flex-1 h-11 px-6 rounded-[4px] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] font-semibold transition cursor-pointer text-[15px]"
                 >
                   앱 로그인 화면으로 이동
                 </button>
                 <button
                   type="submit"
                   disabled={pin.length !== 4 || pin !== pinConfirm}
-                  className="flex-1 h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] font-bold shadow-sm transition cursor-pointer text-[15px] disabled:bg-[#292724] disabled:text-[#948E82] disabled:border disabled:border-[#F7F4ED]/16 disabled:shadow-none disabled:cursor-not-allowed"
+                  className="flex-1 h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] font-bold shadow-sm transition cursor-pointer text-[15px] disabled:bg-[#302422] disabled:text-[#948E82] disabled:border disabled:border-[#F7F4ED]/16 disabled:shadow-none disabled:cursor-not-allowed"
                 >
                   PIN 저장하기
                 </button>
@@ -1116,7 +1097,7 @@ export function IntroScreen({
             </form>
           )}
 
-          <div className="rounded-[6px] bg-[#1F1E1C] border border-[#F7F4ED]/16 p-6 sm:p-8 flex items-start gap-4">
+          <div className="rounded-[6px] bg-[#261C1A] border border-[#F7F4ED]/16 p-6 sm:p-8 flex items-start gap-4">
             <ShieldCheck className="w-6 h-6 text-[#E2C38B] shrink-0 mt-0.5" />
             <div className="space-y-1.5">
               <h4 className="text-[16px] font-bold text-[#F7F4ED]">
@@ -1185,7 +1166,7 @@ export function IntroScreen({
               </p>
             </section>
 
-            <section className="space-y-3 rounded-[6px] bg-[#1F1E1C] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 p-6 sm:p-8">
+            <section className="space-y-3 rounded-[6px] bg-[#261C1A] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 p-6 sm:p-8">
               <h3 className="text-[18px] font-bold text-[#F7F4ED]">
                 제5조 (개인정보 보호 문의 및 담당자)
               </h3>
@@ -1277,7 +1258,7 @@ export function IntroScreen({
       {/* ================= PAGE 5: 오픈소스 라이선스 (MIT) ================= */}
       {activePage === 'opensource' && (
         <div className="py-12 sm:py-16 space-y-12">
-          <section className="rounded-[6px] bg-[#1F1E1C] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 p-8 sm:p-10 space-y-5">
+          <section className="rounded-[6px] bg-[#261C1A] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 p-8 sm:p-10 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span className="text-[13px] font-serif italic text-[#E2C38B] uppercase tracking-[0.12em] block">
@@ -1290,7 +1271,7 @@ export function IntroScreen({
               <button
                 type="button"
                 onClick={() => navigateToPage('techstack')}
-                className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[14px] font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-2 shrink-0 self-start sm:self-auto"
+                className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] text-[14px] font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-2 shrink-0 self-start sm:self-auto"
               >
                 <span>사용 기술 스택 전체 보기</span>
                 <ArrowRight className="w-4 h-4" />
@@ -1337,7 +1318,7 @@ export function IntroScreen({
             <h3 className="text-[20px] font-serif lining-nums font-semibold text-[#F7F4ED]">
               MIT License 전문 (Official License Text)
             </h3>
-            <pre className="rounded-[6px] bg-[#1F1E1C] border border-[#F7F4ED]/16 p-6 sm:p-8 font-mono text-[13.5px] leading-[1.85] text-[#F7F4ED] whitespace-pre-wrap overflow-x-auto">
+            <pre className="rounded-[6px] bg-[#261C1A] border border-[#F7F4ED]/16 p-6 sm:p-8 font-mono text-[13.5px] leading-[1.85] text-[#F7F4ED] whitespace-pre-wrap overflow-x-auto">
 {`MIT License
 
 Copyright (c) 2026 K-Wave Mission (Vision Trip ViTA)
@@ -1380,17 +1361,17 @@ SOFTWARE.`}
             <button
               type="button"
               onClick={() => navigateToPage('opensource')}
-              className="h-11 px-5 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[#F7F4ED] text-[14px] font-semibold transition cursor-pointer inline-flex items-center gap-2 shrink-0 self-start sm:self-auto"
+              className="h-11 px-5 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[#F7F4ED] text-[14px] font-semibold transition cursor-pointer inline-flex items-center gap-2 shrink-0 self-start sm:self-auto"
             >
               <span>MIT 라이선스 전문 보기</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </section>
 
-          <div className="border-t-2 border-t-[#E2C38B]/80 border-b border-[#F7F4ED]/16 overflow-x-auto bg-[#1F1E1C] rounded-[4px]">
+          <div className="border-t-2 border-t-[#E2C38B]/80 border-b border-[#F7F4ED]/16 overflow-x-auto bg-[#261C1A] rounded-[4px]">
             <table className="w-full text-left border-collapse min-w-[720px]">
               <thead>
-                <tr className="bg-[#292724] border-b border-[#F7F4ED]/16 text-[13.5px] font-bold text-[#F7F4ED]">
+                <tr className="bg-[#302422] border-b border-[#F7F4ED]/16 text-[13.5px] font-bold text-[#F7F4ED]">
                   <th className="py-4 px-5 w-40">영역</th>
                   <th className="py-4 px-5 w-60">기술 / 패키지명</th>
                   <th className="py-4 px-5 w-32">버전</th>
@@ -1400,7 +1381,7 @@ SOFTWARE.`}
               </thead>
               <tbody className="divide-y divide-[#F7F4ED]/12 text-[15px]">
                 {TECH_STACK_LIST.map((item) => (
-                  <tr key={item.name} className="hover:bg-[#292724]/80 transition">
+                  <tr key={item.name} className="hover:bg-[#302422]/80 transition">
                     <td className="py-4 px-5 font-medium text-[#948E82]">{item.category}</td>
                     <td className="py-4 px-5 font-bold text-[#F7F4ED]">{item.name}</td>
                     <td className="py-4 px-5 font-mono tabular-nums text-[#C7C1B5]">
@@ -1416,7 +1397,7 @@ SOFTWARE.`}
             </table>
           </div>
 
-          <div className="rounded-[6px] bg-[#1F1E1C] border border-[#F7F4ED]/16 p-6 sm:p-8 text-[15px] text-[#C7C1B5] leading-[1.8]">
+          <div className="rounded-[6px] bg-[#261C1A] border border-[#F7F4ED]/16 p-6 sm:p-8 text-[15px] text-[#C7C1B5] leading-[1.8]">
             <strong className="text-[#F7F4ED]">서드파티 라이선스 고지:</strong> 위에 명시된 모든 오픈소스 패키지는 각 저작권자의 라이선스(MIT, Apache-2.0, ISC, BSD-2-Clause) 규정을 준수하여 사용되었으며, 전체 프로젝트는{' '}
             <strong className="text-[#F7F4ED]">MIT License</strong>를 따릅니다.
           </div>
@@ -1426,7 +1407,7 @@ SOFTWARE.`}
       {/* ================= PAGE 7: 개발자 및 운영사 안내 ================= */}
       {activePage === 'developer' && (
         <div className="py-12 sm:py-16 space-y-12">
-          <section className="rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 bg-[#1F1E1C] p-8 sm:p-10 space-y-4">
+          <section className="rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 bg-[#261C1A] p-8 sm:p-10 space-y-4">
             <span className="text-[13px] font-serif italic tracking-[0.12em] uppercase text-[#E2C38B] block">
               ORGANIZATION &amp; ENGINEERING
             </span>
@@ -1481,7 +1462,7 @@ SOFTWARE.`}
               <div className="pt-2 flex flex-wrap gap-3">
                 <a
                   href="mailto:admin@kwavemission.org"
-                  className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] font-bold shadow-sm text-[14.5px] inline-flex items-center gap-2 transition"
+                  className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] font-bold shadow-sm text-[14.5px] inline-flex items-center gap-2 transition"
                 >
                   <Mail className="w-4 h-4" />
                   <span>admin@kwavemission.org</span>
@@ -1504,7 +1485,7 @@ SOFTWARE.`}
                 <button
                   type="button"
                   onClick={() => navigateToPage('opensource')}
-                  className="h-11 px-5 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[#F7F4ED] text-[14px] font-semibold transition cursor-pointer"
+                  className="h-11 px-5 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[#F7F4ED] text-[14px] font-semibold transition cursor-pointer"
                 >
                   MIT 라이선스 보기
                 </button>

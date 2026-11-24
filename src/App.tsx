@@ -469,14 +469,14 @@ export default function App() {
 
   const mobileReturnBanner =
     auth.isMobileScreen && auth.viewModeOverride === 'desktop' ? (
-      <div className="bg-[#1F1E1C] border-b border-[#E2C38B]/40 px-4 py-2.5 flex items-center justify-between text-[14px] shrink-0 z-50">
+      <div className="bg-[#261C1A] border-b border-[#E2C38B]/40 px-4 py-2.5 flex items-center justify-between text-[14px] shrink-0 z-50">
         <span className="text-[#F7F4ED] font-medium truncate pr-2">
           모바일 화면에서 전체 관리자 모드를 표시 중입니다.
         </span>
         <button
           type="button"
           onClick={() => auth.setViewModeOverride('mobile')}
-          className="px-3 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[13px] font-bold transition cursor-pointer shrink-0"
+          className="px-3 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] text-[13px] font-bold transition cursor-pointer shrink-0"
         >
           모바일 뷰 복귀
         </button>
@@ -664,7 +664,7 @@ export default function App() {
             if (!req || effectiveAccess.isSuperAdmin) return null;
             if (effectiveAccess.permissions[req.key]) return null;
             return (
-              <div className="mb-6 px-4 py-3 rounded-[4px] bg-[#1F1E1C] border border-[#F7F4ED]/16 flex flex-wrap items-center justify-between gap-3 text-[13.5px]">
+              <div className="mb-6 px-4 py-3 rounded-[4px] bg-[#261C1A] border border-[#F7F4ED]/16 flex flex-wrap items-center justify-between gap-3 text-[13.5px]">
                 <span className="text-[#F7F4ED] font-medium">
                   <strong className="text-[#E2C38B]">열람 전용 ({SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]})</strong> ·{' '}
                   {isDemoSession
@@ -675,7 +675,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => auth.setIsLoginModalOpen(true)}
-                    className="px-3.5 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[12.5px] font-bold text-[#141413] transition cursor-pointer whitespace-nowrap"
+                    className="px-3.5 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[12.5px] font-bold text-[#1A1110] transition cursor-pointer whitespace-nowrap"
                   >
                     실제 계정 로그인
                   </button>

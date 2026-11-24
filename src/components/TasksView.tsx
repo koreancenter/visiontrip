@@ -433,7 +433,7 @@ export function TasksView({
             type="button"
             id="btn-new-task"
             onClick={handleNewClick}
-            className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] transition cursor-pointer flex items-center justify-center"
+            className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] transition cursor-pointer flex items-center justify-center"
             title="신규 준비 과제 등록"
             aria-label="신규 준비 과제 등록"
           >
@@ -448,12 +448,12 @@ export function TasksView({
         {/* LEFT PANEL: Master List */}
         {/* ============================================================ */}
         <div
-          className={`w-full lg:w-[360px] lg:shrink-0 bg-[#1F1E1C] text-[#F7F4ED] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden ${
+          className={`w-full lg:w-[360px] lg:shrink-0 bg-[#261C1A] text-[#F7F4ED] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
           {/* List Toolbar */}
-          <div className="p-4 border-b border-[#F7F4ED]/14 bg-[#191816] space-y-3">
+          <div className="p-4 border-b border-[#F7F4ED]/14 bg-[#211715] space-y-3">
             <div className="relative">
               <Search className="w-4 h-4 text-[#948E82] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -461,7 +461,7 @@ export function TasksView({
                 placeholder="업무명, 담당자, 세부내용 검색..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
+                className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
               />
             </div>
 
@@ -469,38 +469,38 @@ export function TasksView({
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-[#292724] px-2 py-2 rounded-[4px] border border-[#F7F4ED]/18 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                className="bg-[#302422] px-2 py-2 rounded-[4px] border border-[#F7F4ED]/18 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
               >
-                <option value="전체" className="bg-[#1F1E1C]">상태: 전체</option>
-                <option value="대기" className="bg-[#1F1E1C]">대기</option>
-                <option value="진행중" className="bg-[#1F1E1C]">진행중</option>
-                <option value="완료" className="bg-[#1F1E1C]">완료</option>
+                <option value="전체" className="bg-[#261C1A]">상태: 전체</option>
+                <option value="대기" className="bg-[#261C1A]">대기</option>
+                <option value="진행중" className="bg-[#261C1A]">진행중</option>
+                <option value="완료" className="bg-[#261C1A]">완료</option>
               </select>
 
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="bg-[#292724] px-2 py-2 rounded-[4px] border border-[#F7F4ED]/18 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                className="bg-[#302422] px-2 py-2 rounded-[4px] border border-[#F7F4ED]/18 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
               >
-                <option value="전체" className="bg-[#1F1E1C]">우선순위</option>
-                <option value="긴급" className="bg-[#1F1E1C]">긴급</option>
-                <option value="높음" className="bg-[#1F1E1C]">높음</option>
-                <option value="보통" className="bg-[#1F1E1C]">보통</option>
-                <option value="낮음" className="bg-[#1F1E1C]">낮음</option>
+                <option value="전체" className="bg-[#261C1A]">우선순위</option>
+                <option value="긴급" className="bg-[#261C1A]">긴급</option>
+                <option value="높음" className="bg-[#261C1A]">높음</option>
+                <option value="보통" className="bg-[#261C1A]">보통</option>
+                <option value="낮음" className="bg-[#261C1A]">낮음</option>
               </select>
 
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="bg-[#292724] px-2 py-2 rounded-[4px] border border-[#F7F4ED]/18 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                className="bg-[#302422] px-2 py-2 rounded-[4px] border border-[#F7F4ED]/18 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
               >
-                <option value="전체" className="bg-[#1F1E1C]">분야: 전체</option>
-                <option value="영적훈련/기도" className="bg-[#1F1E1C]">{mask('영적훈련/기도')}</option>
-                <option value="사역준비/대본" className="bg-[#1F1E1C]">{mask('사역준비/대본')}</option>
-                <option value="행정/여권비자" className="bg-[#1F1E1C]">행정/여권비자</option>
-                <option value="물품/패킹" className="bg-[#1F1E1C]">물품/패킹</option>
-                <option value="미디어/보고" className="bg-[#1F1E1C]">미디어/보고</option>
-                <option value="기타" className="bg-[#1F1E1C]">기타</option>
+                <option value="전체" className="bg-[#261C1A]">분야: 전체</option>
+                <option value="영적훈련/기도" className="bg-[#261C1A]">{mask('영적훈련/기도')}</option>
+                <option value="사역준비/대본" className="bg-[#261C1A]">{mask('사역준비/대본')}</option>
+                <option value="행정/여권비자" className="bg-[#261C1A]">행정/여권비자</option>
+                <option value="물품/패킹" className="bg-[#261C1A]">물품/패킹</option>
+                <option value="미디어/보고" className="bg-[#261C1A]">미디어/보고</option>
+                <option value="기타" className="bg-[#261C1A]">기타</option>
               </select>
             </div>
 
@@ -518,7 +518,7 @@ export function TasksView({
                 <button
                   type="button"
                   onClick={handleNewClick}
-                  className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] transition cursor-pointer inline-flex items-center justify-center"
+                  className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] transition cursor-pointer inline-flex items-center justify-center"
                   title="새 할 일 등록"
                   aria-label="새 할 일 등록"
                 >
@@ -537,8 +537,8 @@ export function TasksView({
                     onClick={() => handleCardClick(t)}
                     className={`min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center gap-2.5 border-l-4 ${
                       isSelected
-                        ? 'border-l-[#E2C38B] bg-[#292724] text-[#F7F4ED]'
-                        : 'border-l-transparent bg-[#1F1E1C] hover:bg-[#292724]/60 text-[#F7F4ED]'
+                        ? 'border-l-[#E2C38B] bg-[#302422] text-[#F7F4ED]'
+                        : 'border-l-transparent bg-[#261C1A] hover:bg-[#302422]/60 text-[#F7F4ED]'
                     }`}
                   >
                     {/* Quick Toggle Checkbox */}
@@ -547,8 +547,8 @@ export function TasksView({
                       onClick={(e) => handleQuickToggle(t.id, e)}
                       className={`w-4 h-4 rounded-[3px] border flex items-center justify-center transition cursor-pointer shrink-0 ${
                         isCompleted
-                          ? 'bg-[#E2C38B] border-[#E2C38B] text-[#141413]'
-                          : 'border-[#F7F4ED]/30 hover:border-[#E2C38B] bg-[#191816]'
+                          ? 'bg-[#E2C38B] border-[#E2C38B] text-[#1A1110]'
+                          : 'border-[#F7F4ED]/30 hover:border-[#E2C38B] bg-[#211715]'
                       }`}
                       title={isCompleted ? '완료 취소' : '완료 처리'}
                       aria-label={isCompleted ? '완료 취소' : '완료 처리'}
@@ -584,17 +584,17 @@ export function TasksView({
         {/* RIGHT PANEL: Unified Markdown Detail & Editing View */}
         {/* ============================================================ */}
         <div
-          className={`flex-1 w-full bg-[#1F1E1C] text-[#F7F4ED] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden min-h-[550px] ${
+          className={`flex-1 w-full bg-[#261C1A] text-[#F7F4ED] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden min-h-[550px] ${
             !mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
           {/* Detail Header */}
-          <div className="p-6 border-b border-[#F7F4ED]/14 bg-[#191816] flex items-center justify-between gap-3 flex-wrap">
+          <div className="p-6 border-b border-[#F7F4ED]/14 bg-[#211715] flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileShowDetail(false)}
-                className="lg:hidden p-2 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 transition cursor-pointer"
+                className="lg:hidden p-2 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 transition cursor-pointer"
                 title="목록으로 돌아가기"
                 aria-label="목록으로 돌아가기"
               >
@@ -653,8 +653,8 @@ export function TasksView({
                       onClick={(e) => handleQuickToggle(selectedTask.id, e)}
                       className={`w-8 h-8 rounded-[4px] border transition cursor-pointer flex items-center justify-center ${
                         selectedTask.status === '완료'
-                          ? 'bg-[#E2C38B] border-[#E2C38B] text-[#141413]'
-                          : 'bg-[#292724] hover:bg-[#33302C] border-[#F7F4ED]/20 hover:border-[#E2C38B] text-[#F7F4ED]'
+                          ? 'bg-[#E2C38B] border-[#E2C38B] text-[#1A1110]'
+                          : 'bg-[#302422] hover:bg-[#3B2D2A] border-[#F7F4ED]/20 hover:border-[#E2C38B] text-[#F7F4ED]'
                       }`}
                       title={selectedTask.status === '완료' ? '완료 취소' : '업무 완료'}
                       aria-label={selectedTask.status === '완료' ? '완료 취소' : '업무 완료'}
@@ -694,7 +694,7 @@ export function TasksView({
                 <button
                   type="button"
                   onClick={handleStartNew}
-                  className="w-10 h-10 mx-auto rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] flex items-center justify-center cursor-pointer transition"
+                  className="w-10 h-10 mx-auto rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] flex items-center justify-center cursor-pointer transition"
                   title="신규 할 일 등록"
                   aria-label="신규 할 일 등록"
                 >
@@ -721,7 +721,7 @@ export function TasksView({
                         value={formTitle}
                         onChange={(e) => setFormTitle(e.target.value)}
                         placeholder="예: 행사장 음향 테스트 및 리허설 동선 체크"
-                        className="w-full px-3 py-2.5 text-[15px] bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
@@ -731,11 +731,11 @@ export function TasksView({
                         <select
                           value={formStatus}
                           onChange={(e) => setFormStatus(e.target.value as Task['status'])}
-                          className="w-full px-3 py-2.5 text-[15px] bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                          className="w-full px-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
                         >
-                          <option value="대기" className="bg-[#1F1E1C]">대기</option>
-                          <option value="진행중" className="bg-[#1F1E1C]">진행중</option>
-                          <option value="완료" className="bg-[#1F1E1C]">완료</option>
+                          <option value="대기" className="bg-[#261C1A]">대기</option>
+                          <option value="진행중" className="bg-[#261C1A]">진행중</option>
+                          <option value="완료" className="bg-[#261C1A]">완료</option>
                         </select>
                       </div>
 
@@ -744,12 +744,12 @@ export function TasksView({
                         <select
                           value={formPriority}
                           onChange={(e) => setFormPriority(e.target.value as Task['priority'])}
-                          className="w-full px-3 py-2.5 text-[15px] bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                          className="w-full px-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
                         >
-                          <option value="긴급" className="bg-[#1F1E1C]">긴급</option>
-                          <option value="높음" className="bg-[#1F1E1C]">높음</option>
-                          <option value="보통" className="bg-[#1F1E1C]">보통</option>
-                          <option value="낮음" className="bg-[#1F1E1C]">낮음</option>
+                          <option value="긴급" className="bg-[#261C1A]">긴급</option>
+                          <option value="높음" className="bg-[#261C1A]">높음</option>
+                          <option value="보통" className="bg-[#261C1A]">보통</option>
+                          <option value="낮음" className="bg-[#261C1A]">낮음</option>
                         </select>
                       </div>
 
@@ -758,14 +758,14 @@ export function TasksView({
                         <select
                           value={formCategory}
                           onChange={(e) => setFormCategory(e.target.value as Task['category'])}
-                          className="w-full px-3 py-2.5 text-[15px] bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                          className="w-full px-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
                         >
-                          <option value="영적훈련/기도" className="bg-[#1F1E1C]">{mask('영적훈련/기도')}</option>
-                          <option value="사역준비/대본" className="bg-[#1F1E1C]">{mask('사역준비/대본')}</option>
-                          <option value="행정/여권비자" className="bg-[#1F1E1C]">행정/여권비자</option>
-                          <option value="물품/패킹" className="bg-[#1F1E1C]">물품/패킹</option>
-                          <option value="미디어/보고" className="bg-[#1F1E1C]">미디어/보고</option>
-                          <option value="기타" className="bg-[#1F1E1C]">기타</option>
+                          <option value="영적훈련/기도" className="bg-[#261C1A]">{mask('영적훈련/기도')}</option>
+                          <option value="사역준비/대본" className="bg-[#261C1A]">{mask('사역준비/대본')}</option>
+                          <option value="행정/여권비자" className="bg-[#261C1A]">행정/여권비자</option>
+                          <option value="물품/패킹" className="bg-[#261C1A]">물품/패킹</option>
+                          <option value="미디어/보고" className="bg-[#261C1A]">미디어/보고</option>
+                          <option value="기타" className="bg-[#261C1A]">기타</option>
                         </select>
                       </div>
                     </div>
@@ -788,7 +788,7 @@ export function TasksView({
                         required
                         value={formDueDate}
                         onChange={(e) => setFormDueDate(e.target.value)}
-                        className="w-full px-3 py-2.5 text-[15px] font-mono tabular-nums bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 text-[15px] font-mono tabular-nums bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
@@ -798,7 +798,7 @@ export function TasksView({
                         type="time"
                         value={formDueTime}
                         onChange={(e) => setFormDueTime(e.target.value)}
-                        className="w-full px-3 py-2.5 text-[15px] font-mono tabular-nums bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 text-[15px] font-mono tabular-nums bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
@@ -811,7 +811,7 @@ export function TasksView({
                           value={formAssignee}
                           onChange={(e) => setFormAssignee(e.target.value)}
                           placeholder="홍길동 실장"
-                          className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
+                          className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
                         />
                       </div>
                     </div>
@@ -829,11 +829,11 @@ export function TasksView({
                     <select
                       value={formRelatedEventId}
                       onChange={(e) => setFormRelatedEventId(e.target.value)}
-                      className="w-full px-3 py-2.5 text-[15px] bg-[#292724] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                      className="w-full px-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
                     >
-                      <option value="" className="bg-[#1F1E1C]">{mask('연계 사역 없음 (일반 준비 과제)')}</option>
+                      <option value="" className="bg-[#261C1A]">{mask('연계 사역 없음 (일반 준비 과제)')}</option>
                       {events.map((evt) => (
-                        <option key={evt.id} value={evt.id} className="bg-[#1F1E1C]">
+                        <option key={evt.id} value={evt.id} className="bg-[#261C1A]">
                           [{evt.date}] {mask(evt.title)} ({evt.startTime}~{evt.endTime})
                         </option>
                       ))}
@@ -853,7 +853,7 @@ export function TasksView({
                     </span>
                   </div>
 
-                  <div className="border border-[#F7F4ED]/18 rounded-[6px] overflow-hidden bg-[#191816]">
+                  <div className="border border-[#F7F4ED]/18 rounded-[6px] overflow-hidden bg-[#211715]">
                     <UniversalRichEditor
                       content={formDescription}
                       onChange={setFormDescription}
@@ -877,7 +877,7 @@ export function TasksView({
                         setIsEditing(false);
                         if (isNewMode && selectedTask) loadTask(selectedTask);
                       }}
-                      className="w-9 h-9 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 transition cursor-pointer flex items-center justify-center"
+                      className="w-9 h-9 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 transition cursor-pointer flex items-center justify-center"
                       title="수정 취소"
                       aria-label="수정 취소"
                     >
@@ -886,7 +886,7 @@ export function TasksView({
                     <button
                       type="submit"
                       disabled={isSaving}
-                      className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] transition cursor-pointer disabled:opacity-40 flex items-center justify-center"
+                      className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] transition cursor-pointer disabled:opacity-40 flex items-center justify-center"
                       title={isNewMode ? '새 준비 과제 등록' : '변경사항 저장'}
                       aria-label={isNewMode ? '새 준비 과제 등록' : '변경사항 저장'}
                     >
@@ -899,7 +899,7 @@ export function TasksView({
               /* ================= PREVIEW MODE ================= */
               <div className="space-y-6">
                 {/* 1. 할 일 핵심 정보 카드 */}
-                <div className="bg-[#292724] rounded-[6px] p-6 border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60 space-y-5">
+                <div className="bg-[#302422] rounded-[6px] p-6 border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60 space-y-5">
                   <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#F7F4ED]/12">
                     <div className="flex items-start gap-3">
                       <button
@@ -907,8 +907,8 @@ export function TasksView({
                         onClick={(e) => selectedTask && handleQuickToggle(selectedTask.id, e)}
                         className={`mt-0.5 w-5 h-5 rounded-[3px] flex items-center justify-center border transition shrink-0 cursor-pointer ${
                           selectedTask?.status === '완료'
-                            ? 'bg-[#E2C38B] border-[#E2C38B] text-[#141413]'
-                            : 'border-[#F7F4ED]/30 bg-[#191816] hover:border-[#E2C38B]'
+                            ? 'bg-[#E2C38B] border-[#E2C38B] text-[#1A1110]'
+                            : 'border-[#F7F4ED]/30 bg-[#211715] hover:border-[#E2C38B]'
                         }`}
                         title={selectedTask?.status === '완료' ? '완료 취소' : '업무 완료 처리'}
                         aria-label={selectedTask?.status === '완료' ? '완료 취소' : '업무 완료 처리'}
@@ -950,7 +950,7 @@ export function TasksView({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-[15px]">
-                    <div className="bg-[#191816] p-4 rounded-[6px] border border-[#F7F4ED]/12">
+                    <div className="bg-[#211715] p-4 rounded-[6px] border border-[#F7F4ED]/12">
                       <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">마감 기한</span>
                       <span className="font-extrabold text-[#F7F4ED] flex items-center gap-1.5 font-mono tabular-nums">
                         <Clock className="w-4 h-4 text-[#E2C38B]" />
@@ -958,7 +958,7 @@ export function TasksView({
                       </span>
                     </div>
 
-                    <div className="bg-[#191816] p-4 rounded-[6px] border border-[#F7F4ED]/12">
+                    <div className="bg-[#211715] p-4 rounded-[6px] border border-[#F7F4ED]/12">
                       <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">담당자(스태프)</span>
                       <span className="font-extrabold text-[#F7F4ED] flex items-center gap-1.5">
                         <User className="w-4 h-4 text-[#E2C38B]" />
@@ -966,7 +966,7 @@ export function TasksView({
                       </span>
                     </div>
 
-                    <div className="bg-[#191816] p-4 rounded-[6px] border border-[#F7F4ED]/12">
+                    <div className="bg-[#211715] p-4 rounded-[6px] border border-[#F7F4ED]/12">
                       <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">
                         {selectedTask?.completedAt ? '완료 일시' : '상태'}
                       </span>
@@ -992,7 +992,7 @@ export function TasksView({
 
                   {/* 연계 행사 카드 */}
                   {relatedEvent && (
-                    <div className="bg-[#191816] p-4 rounded-[6px] border border-[#F7F4ED]/12 text-[15px]">
+                    <div className="bg-[#211715] p-4 rounded-[6px] border border-[#F7F4ED]/12 text-[15px]">
                       <div className="flex items-center gap-1.5 text-[#F7F4ED] font-bold mb-2 text-[14px]">
                         <Calendar className="w-4 h-4 text-[#93C5FD]" />
                         <span>연계된 행사 일정</span>
@@ -1011,8 +1011,8 @@ export function TasksView({
                 </div>
 
                 {/* 2. 마크다운 상세 업무 가이드 및 체크리스트 */}
-                <div className="bg-[#191816] rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60 overflow-hidden">
-                  <div className="px-6 py-4 bg-[#292724] border-b border-[#F7F4ED]/12 flex items-center justify-between">
+                <div className="bg-[#211715] rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60 overflow-hidden">
+                  <div className="px-6 py-4 bg-[#302422] border-b border-[#F7F4ED]/12 flex items-center justify-between">
                     <h4 className="text-[14px] font-extrabold text-[#F7F4ED] uppercase tracking-wider flex items-center gap-1.5">
                       <Sparkles className="w-4 h-4 text-[#E2C38B]" />
                       상세 업무 가이드 및 체크리스트
@@ -1020,7 +1020,7 @@ export function TasksView({
                     <button
                       type="button"
                       onClick={() => setIsEditing(true)}
-                      className="w-8 h-8 rounded-[4px] text-[#F7F4ED] bg-[#191816] hover:bg-[#33302C] border border-[#F7F4ED]/20 hover:border-[#E2C38B] transition cursor-pointer flex items-center justify-center"
+                      className="w-8 h-8 rounded-[4px] text-[#F7F4ED] bg-[#211715] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 hover:border-[#E2C38B] transition cursor-pointer flex items-center justify-center"
                       title="상세 업무 가이드 편집"
                       aria-label="상세 업무 가이드 편집"
                     >

@@ -205,7 +205,7 @@ export function PermissionsManageModal({
       >
         <div className="grid grid-cols-1 md:grid-cols-3 h-full min-h-0 overflow-hidden">
           {/* Left Column: User List */}
-          <div className="border-b md:border-b-0 md:border-r border-[#F7F4ED]/14 bg-[#191816] p-4 flex flex-col min-h-0 max-h-56 md:max-h-none overflow-hidden">
+          <div className="border-b md:border-b-0 md:border-r border-[#F7F4ED]/14 bg-[#211715] p-4 flex flex-col min-h-0 max-h-56 md:max-h-none overflow-hidden">
             <div className="relative mb-3 shrink-0">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#948E82]" />
               <input
@@ -213,12 +213,12 @@ export function PermissionsManageModal({
                 placeholder="팀원 검색..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full h-10 pl-9 pr-3 bg-[#292724] border border-[#F7F4ED]/18 rounded-xl text-sm text-[#F7F4ED] placeholder:text-[#948E82] focus:outline-none focus:border-[#E2C38B]"
+                className="w-full h-10 pl-9 pr-3 bg-[#302422] border border-[#F7F4ED]/18 rounded-xl text-sm text-[#F7F4ED] placeholder:text-[#948E82] focus:outline-none focus:border-[#E2C38B]"
               />
             </div>
 
             <div
-              className="divide-y divide-[#F7F4ED]/10 border border-[#F7F4ED]/14 rounded-xl bg-[#1F1E1C] overflow-y-auto flex-1 min-h-0 custom-scrollbar"
+              className="divide-y divide-[#F7F4ED]/10 border border-[#F7F4ED]/14 rounded-xl bg-[#261C1A] overflow-y-auto flex-1 min-h-0 custom-scrollbar"
               style={{ scrollbarGutter: 'stable' }}
             >
               {filteredUsers.map((u) => {
@@ -230,8 +230,8 @@ export function PermissionsManageModal({
                     onClick={() => handleSelectUser(u)}
                     className={`w-full text-left px-3.5 py-3 min-h-[54px] transition cursor-pointer flex flex-col justify-center ${
                       isSelected
-                        ? 'bg-[#292724] border-l-2 border-l-[#E2C38B] text-[#F7F4ED] font-bold'
-                        : 'bg-[#1F1E1C] hover:bg-[#292724]/60 text-[#C7C1B5]'
+                        ? 'bg-[#302422] border-l-2 border-l-[#E2C38B] text-[#F7F4ED] font-bold'
+                        : 'bg-[#261C1A] hover:bg-[#302422]/60 text-[#C7C1B5]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -267,7 +267,7 @@ export function PermissionsManageModal({
 
           {/* Right Column: Permission & Project Scope Editor */}
           <div
-            className="md:col-span-2 p-6 overflow-y-auto min-h-0 space-y-5 bg-[#1F1E1C] custom-scrollbar"
+            className="md:col-span-2 p-6 overflow-y-auto min-h-0 space-y-5 bg-[#261C1A] custom-scrollbar"
             style={{ scrollbarGutter: 'stable' }}
           >
             {selectedUser ? (
@@ -277,7 +277,7 @@ export function PermissionsManageModal({
                     <h4 className="text-lg font-extrabold text-[#F7F4ED] flex items-center gap-2 flex-wrap">
                       <span>{selectedUser.name}</span>
                       {isUserSuperAdmin(selectedUser) && (
-                        <span className="px-2 py-0.5 text-[11px] font-bold bg-[#E2C38B] text-[#141413] rounded-md">
+                        <span className="px-2 py-0.5 text-[11px] font-bold bg-[#E2C38B] text-[#1A1110] rounded-md">
                           최고 관리자
                         </span>
                       )}
@@ -302,13 +302,13 @@ export function PermissionsManageModal({
                   <select
                     value={role}
                     onChange={(e) => handleApplyRolePreset(e.target.value as UserRole)}
-                    className="w-full h-10 px-3.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-xl text-sm text-[#F7F4ED] font-semibold cursor-pointer focus:outline-none focus:border-[#E2C38B]"
+                    className="w-full h-10 px-3.5 bg-[#302422] border border-[#F7F4ED]/18 rounded-xl text-sm text-[#F7F4ED] font-semibold cursor-pointer focus:outline-none focus:border-[#E2C38B]"
                   >
-                    <option value="SUPER_ADMIN" className="bg-[#1F1E1C]">최고 관리자 (모든 프로젝트 생성/삭제 및 전역 권한)</option>
-                    <option value="PROJECT_ADMIN" className="bg-[#1F1E1C]">{mask('프로젝트 관리자 / 사역팀장 (배정 프로젝트 총괄)')}</option>
-                    <option value="FINANCE_ADMIN" className="bg-[#1F1E1C]">{mask('회계 / 재정 관리자 (배정 프로젝트 재정 입출금)')}</option>
-                    <option value="LOGISTICS_ADMIN" className="bg-[#1F1E1C]">{mask('총무 / 물류 관리자 (배정 프로젝트 숙소·차량·사역지)')}</option>
-                    <option value="TEAM_MEMBER" className="bg-[#1F1E1C]">{mask('일반 선교 팀원 (열람 및 마이페이지)')}</option>
+                    <option value="SUPER_ADMIN" className="bg-[#261C1A]">최고 관리자 (모든 프로젝트 생성/삭제 및 전역 권한)</option>
+                    <option value="PROJECT_ADMIN" className="bg-[#261C1A]">{mask('프로젝트 관리자 / 사역팀장 (배정 프로젝트 총괄)')}</option>
+                    <option value="FINANCE_ADMIN" className="bg-[#261C1A]">{mask('회계 / 재정 관리자 (배정 프로젝트 재정 입출금)')}</option>
+                    <option value="LOGISTICS_ADMIN" className="bg-[#261C1A]">{mask('총무 / 물류 관리자 (배정 프로젝트 숙소·차량·사역지)')}</option>
+                    <option value="TEAM_MEMBER" className="bg-[#261C1A]">{mask('일반 선교 팀원 (열람 및 마이페이지)')}</option>
                   </select>
                 </div>
 
@@ -325,7 +325,7 @@ export function PermissionsManageModal({
                     </div>
 
                     {role === 'SUPER_ADMIN' ? (
-                      <div className="px-3.5 py-2.5 bg-[#292724] border border-[#F7F4ED]/14 rounded-xl text-xs text-[#C7C1B5] font-medium">
+                      <div className="px-3.5 py-2.5 bg-[#302422] border border-[#F7F4ED]/14 rounded-xl text-xs text-[#C7C1B5] font-medium">
                         최고 관리자 계정은 모든 비전트립 프로젝트에 대해 전역 제어 권한을 가집니다.
                       </div>
                     ) : (
@@ -335,7 +335,7 @@ export function PermissionsManageModal({
                           return (
                             <div
                               key={proj.id}
-                              className="px-3.5 py-2.5 border border-[#F7F4ED]/14 rounded-xl bg-[#292724] flex items-center justify-between gap-3"
+                              className="px-3.5 py-2.5 border border-[#F7F4ED]/14 rounded-xl bg-[#302422] flex items-center justify-between gap-3"
                             >
                               <div className="min-w-0">
                                 <p className="text-xs font-bold text-[#F7F4ED] truncate">{mask(proj.name)}</p>
@@ -349,12 +349,12 @@ export function PermissionsManageModal({
                                   handleProjectRoleChange(proj.id, e.target.value as UserRole | 'NONE')
                                 }
                                 aria-label={`${proj.name} 역할 선택`}
-                                className="h-8 px-2.5 bg-[#191816] border border-[#F7F4ED]/18 rounded-lg text-xs font-semibold text-[#F7F4ED] shrink-0 cursor-pointer focus:border-[#E2C38B] focus:outline-none"
+                                className="h-8 px-2.5 bg-[#211715] border border-[#F7F4ED]/18 rounded-lg text-xs font-semibold text-[#F7F4ED] shrink-0 cursor-pointer focus:border-[#E2C38B] focus:outline-none"
                               >
-                                <option value="NONE" className="bg-[#1F1E1C]">미배정 (열람전용)</option>
-                                <option value="PROJECT_ADMIN" className="bg-[#1F1E1C]">프로젝트 관리자</option>
-                                <option value="FINANCE_ADMIN" className="bg-[#1F1E1C]">재정 관리자</option>
-                                <option value="LOGISTICS_ADMIN" className="bg-[#1F1E1C]">물류 관리자</option>
+                                <option value="NONE" className="bg-[#261C1A]">미배정 (열람전용)</option>
+                                <option value="PROJECT_ADMIN" className="bg-[#261C1A]">프로젝트 관리자</option>
+                                <option value="FINANCE_ADMIN" className="bg-[#261C1A]">재정 관리자</option>
+                                <option value="LOGISTICS_ADMIN" className="bg-[#261C1A]">물류 관리자</option>
                               </select>
                             </div>
                           );
@@ -379,10 +379,10 @@ export function PermissionsManageModal({
                           key={perm.key}
                           className={`px-3.5 py-2.5 min-h-[46px] border rounded-xl flex items-center justify-between transition select-none ${
                             isLocked
-                              ? 'bg-[#191816] border-[#F7F4ED]/10 text-[#948E82]/60 cursor-not-allowed'
+                              ? 'bg-[#211715] border-[#F7F4ED]/10 text-[#948E82]/60 cursor-not-allowed'
                               : isChecked
                               ? 'bg-[#2B2519] border-[#E2C38B]/60 text-[#F7F4ED] font-semibold cursor-pointer'
-                              : 'bg-[#191816] hover:bg-[#292724] border-[#F7F4ED]/14 text-[#C7C1B5] cursor-pointer'
+                              : 'bg-[#211715] hover:bg-[#302422] border-[#F7F4ED]/14 text-[#C7C1B5] cursor-pointer'
                           }`}
                         >
                           <span className="text-xs sm:text-sm">{mask(perm.label)}</span>
@@ -441,7 +441,7 @@ export function PermissionsManageModal({
       >
         <p className="text-sm text-[#C7C1B5] leading-relaxed">
           <strong className="text-[#F7F4ED]">'{pinResetTargetUser?.name}'</strong> 팀원의 비밀번호/PIN을 기본값(
-          <code className="px-1.5 py-0.5 bg-[#292724] border border-[#F7F4ED]/18 rounded font-mono text-[#E2C38B] font-bold">
+          <code className="px-1.5 py-0.5 bg-[#302422] border border-[#F7F4ED]/18 rounded font-mono text-[#E2C38B] font-bold">
             1234
           </code>
           )으로 초기화하시겠습니까?

@@ -218,7 +218,7 @@ export function BudgetTable({
   }, [editForm.category]);
 
   return (
-    <div className="bg-[#1F1E1C]">
+    <div className="bg-[#261C1A]">
       {/* Search and Filters Toolbar */}
       <div className="p-4 sm:px-6 border-b border-[#F7F4ED]/16 flex flex-wrap items-center justify-between gap-3 text-[14px]">
         <div className="flex items-center gap-2.5 flex-1 min-w-[200px]">
@@ -229,7 +229,7 @@ export function BudgetTable({
               placeholder="내역, 항목, 날짜 검색..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 bg-[#292724] border border-[#F7F4ED]/20 rounded-[4px] text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:outline-none focus:border-[#E2C38B]"
+              className="w-full pl-9 pr-8 py-2 bg-[#302422] border border-[#F7F4ED]/20 rounded-[4px] text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:outline-none focus:border-[#E2C38B]"
             />
             {searchTerm && (
               <button
@@ -245,13 +245,13 @@ export function BudgetTable({
           </div>
 
           {/* Filter Icon Buttons per RULE[AGENTS_md] */}
-          <div className="inline-flex rounded-[4px] border border-[#F7F4ED]/18 bg-[#292724] p-0.5">
+          <div className="inline-flex rounded-[4px] border border-[#F7F4ED]/18 bg-[#302422] p-0.5">
             <button
               type="button"
               onClick={() => setTypeFilter('all')}
               className={`p-1.5 rounded-[3px] transition cursor-pointer flex items-center justify-center ${
                 typeFilter === 'all'
-                  ? 'bg-[#F7F4ED] text-[#141413]'
+                  ? 'bg-[#F7F4ED] text-[#1A1110]'
                   : 'text-[#C7C1B5] hover:text-[#F7F4ED]'
               }`}
               title="전체 전표 보기"
@@ -264,7 +264,7 @@ export function BudgetTable({
               onClick={() => setTypeFilter('income')}
               className={`p-1.5 rounded-[3px] transition cursor-pointer flex items-center justify-center ${
                 typeFilter === 'income'
-                  ? 'bg-[#F7F4ED] text-[#141413]'
+                  ? 'bg-[#F7F4ED] text-[#1A1110]'
                   : 'text-[#C7C1B5] hover:text-[#6EE7B7]'
               }`}
               title="수입 전표만 보기"
@@ -277,7 +277,7 @@ export function BudgetTable({
               onClick={() => setTypeFilter('expense')}
               className={`p-1.5 rounded-[3px] transition cursor-pointer flex items-center justify-center ${
                 typeFilter === 'expense'
-                  ? 'bg-[#F7F4ED] text-[#141413]'
+                  ? 'bg-[#F7F4ED] text-[#1A1110]'
                   : 'text-[#C7C1B5] hover:text-[#FCA5A5]'
               }`}
               title="지출 전표만 보기"
@@ -296,7 +296,7 @@ export function BudgetTable({
           <button
             type="button"
             onClick={() => setSortOrder((prev) => (prev === 'date-asc' ? 'date-desc' : 'date-asc'))}
-            className="w-9 h-9 bg-[#292724] border border-[#F7F4ED]/20 hover:border-[#E2C38B] hover:bg-[#33302C] rounded-[4px] text-[#F7F4ED] transition cursor-pointer flex items-center justify-center"
+            className="w-9 h-9 bg-[#302422] border border-[#F7F4ED]/20 hover:border-[#E2C38B] hover:bg-[#3B2D2A] rounded-[4px] text-[#F7F4ED] transition cursor-pointer flex items-center justify-center"
             title={sortOrder === 'date-asc' ? '날짜 오름차순 (과거순)' : '날짜 내림차순 (최신순)'}
             aria-label={sortOrder === 'date-asc' ? '날짜 오름차순 (과거순)' : '날짜 내림차순 (최신순)'}
           >
@@ -330,13 +330,13 @@ export function BudgetTable({
                       type="date"
                       value={editForm.date || ''}
                       onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
-                      className="w-full px-2.5 py-2 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] font-mono tabular-nums text-[13px] text-[#F7F4ED]"
+                      className="w-full px-2.5 py-2 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] font-mono tabular-nums text-[13px] text-[#F7F4ED]"
                       aria-label="일자 수정"
                     />
                     <select
                       value={editForm.category || ''}
                       onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
-                      className="w-full px-2.5 py-2 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] font-medium text-[#F7F4ED]"
+                      className="w-full px-2.5 py-2 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] font-medium text-[#F7F4ED]"
                       aria-label="항목 수정"
                     >
                       {categoryOptionsForEdit.map((cat) => (
@@ -352,7 +352,7 @@ export function BudgetTable({
                     onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
                     onKeyDown={(e) => handleEditKeyDown(e, item.id)}
                     placeholder="내역"
-                    className="w-full px-2.5 py-2 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] font-semibold text-[14px] text-[#F7F4ED]"
+                    className="w-full px-2.5 py-2 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] font-semibold text-[14px] text-[#F7F4ED]"
                     aria-label="내역 수정"
                   />
                   <div className="grid grid-cols-2 gap-2">
@@ -368,7 +368,7 @@ export function BudgetTable({
                           income: Math.max(0, Number(e.target.value) || 0),
                         })
                       }
-                      className="w-full px-2.5 py-2 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] text-right font-mono tabular-nums font-bold text-[#6EE7B7] disabled:bg-[#191816] disabled:border-[#F7F4ED]/10 disabled:text-[#948E82]"
+                      className="w-full px-2.5 py-2 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] text-right font-mono tabular-nums font-bold text-[#6EE7B7] disabled:bg-[#211715] disabled:border-[#F7F4ED]/10 disabled:text-[#948E82]"
                       aria-label="수입 금액 수정"
                     />
                     <input
@@ -383,7 +383,7 @@ export function BudgetTable({
                           expense: Math.max(0, Number(e.target.value) || 0),
                         })
                       }
-                      className="w-full px-2.5 py-2 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] text-right font-mono tabular-nums font-bold text-[#FCA5A5] disabled:bg-[#191816] disabled:border-[#F7F4ED]/10 disabled:text-[#948E82]"
+                      className="w-full px-2.5 py-2 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] text-right font-mono tabular-nums font-bold text-[#FCA5A5] disabled:bg-[#211715] disabled:border-[#F7F4ED]/10 disabled:text-[#948E82]"
                       aria-label="지출 금액 수정"
                     />
                   </div>
@@ -393,7 +393,7 @@ export function BudgetTable({
                     onChange={(e) => setEditForm({ ...editForm, remarks: e.target.value })}
                     onKeyDown={(e) => handleEditKeyDown(e, item.id)}
                     placeholder="비고"
-                    className="w-full px-2.5 py-2 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] text-[#F7F4ED]"
+                    className="w-full px-2.5 py-2 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] text-[#F7F4ED]"
                     aria-label="비고 수정"
                   />
                   <div className="flex items-center justify-between pt-1">
@@ -405,7 +405,7 @@ export function BudgetTable({
                         type="button"
                         onClick={() => handleSaveEdit(item.id)}
                         disabled={isSavingEdit}
-                        className="p-2 bg-[#F7F4ED] hover:bg-[#FFFFFF] rounded-[4px] text-[#141413] cursor-pointer"
+                        className="p-2 bg-[#F7F4ED] hover:bg-[#FFFFFF] rounded-[4px] text-[#1A1110] cursor-pointer"
                         title="수정 저장"
                         aria-label="수정 저장"
                       >
@@ -414,7 +414,7 @@ export function BudgetTable({
                       <button
                         type="button"
                         onClick={handleCancelEdit}
-                        className="p-2 bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 rounded-[4px] text-[#F7F4ED] cursor-pointer"
+                        className="p-2 bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 rounded-[4px] text-[#F7F4ED] cursor-pointer"
                         title="수정 취소"
                         aria-label="수정 취소"
                       >
@@ -429,7 +429,7 @@ export function BudgetTable({
             return (
               <div
                 key={item.id}
-                className="p-4 sm:p-5 hover:bg-[#292724]/60 transition flex items-start justify-between gap-3 text-[15px]"
+                className="p-4 sm:p-5 hover:bg-[#302422]/60 transition flex items-start justify-between gap-3 text-[15px]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-1.5 text-[#C7C1B5] text-[13px]">
@@ -472,7 +472,7 @@ export function BudgetTable({
                         <button
                           type="button"
                           onClick={() => handleConfirmDelete(item.id)}
-                          className="p-1.5 rounded-[4px] bg-[#FCA5A5] text-[#141413] transition cursor-pointer"
+                          className="p-1.5 rounded-[4px] bg-[#FCA5A5] text-[#1A1110] transition cursor-pointer"
                           title="삭제 확인"
                           aria-label="삭제 확인"
                         >
@@ -493,7 +493,7 @@ export function BudgetTable({
                         <button
                           type="button"
                           onClick={() => handleStartEdit(item)}
-                          className="p-1.5 rounded-[4px] text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#33302C] transition cursor-pointer"
+                          className="p-1.5 rounded-[4px] text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#3B2D2A] transition cursor-pointer"
                           title="전표 수정"
                           aria-label="전표 수정"
                         >
@@ -522,32 +522,32 @@ export function BudgetTable({
       <div className="hidden md:block max-h-[600px] overflow-auto custom-scrollbar">
         <table className="table-fixed w-full min-w-[1160px] text-left border-separate border-spacing-0 select-text text-[14px]">
           <thead>
-            <tr className="bg-[#191816] text-[#F7F4ED] font-extrabold text-[13px]">
-              <th className="sticky top-0 z-10 bg-[#191816] border-b border-[#F7F4ED]/25 w-12 px-2 py-3.5 text-center text-[#948E82]">
+            <tr className="bg-[#211715] text-[#F7F4ED] font-extrabold text-[13px]">
+              <th className="sticky top-0 z-10 bg-[#211715] border-b border-[#F7F4ED]/25 w-12 px-2 py-3.5 text-center text-[#948E82]">
                 #
               </th>
-              <th className="sticky top-0 z-10 bg-[#191816] border-b border-[#F7F4ED]/25 w-28 px-2 py-3.5 text-center">
+              <th className="sticky top-0 z-10 bg-[#211715] border-b border-[#F7F4ED]/25 w-28 px-2 py-3.5 text-center">
                 일자
               </th>
-              <th className="sticky top-0 z-10 bg-[#191816] border-b border-[#F7F4ED]/25 w-32 px-3 py-3.5 text-left">
+              <th className="sticky top-0 z-10 bg-[#211715] border-b border-[#F7F4ED]/25 w-32 px-3 py-3.5 text-left">
                 항목
               </th>
-              <th className="sticky top-0 z-10 bg-[#191816] border-b border-[#F7F4ED]/25 w-[28%] min-w-[240px] px-3 py-3.5 text-left">
+              <th className="sticky top-0 z-10 bg-[#211715] border-b border-[#F7F4ED]/25 w-[28%] min-w-[240px] px-3 py-3.5 text-left">
                 내역
               </th>
-              <th className="sticky top-0 z-10 bg-[#191816] border-b border-[#F7F4ED]/25 w-32 px-3 py-3.5 text-right tabular-nums font-mono text-[#6EE7B7]">
+              <th className="sticky top-0 z-10 bg-[#211715] border-b border-[#F7F4ED]/25 w-32 px-3 py-3.5 text-right tabular-nums font-mono text-[#6EE7B7]">
                 수입 (₩)
               </th>
-              <th className="sticky top-0 z-10 bg-[#191816] border-b border-[#F7F4ED]/25 w-32 px-3 py-3.5 text-right tabular-nums font-mono text-[#FCA5A5]">
+              <th className="sticky top-0 z-10 bg-[#211715] border-b border-[#F7F4ED]/25 w-32 px-3 py-3.5 text-right tabular-nums font-mono text-[#FCA5A5]">
                 지출 (₩)
               </th>
-              <th className="sticky top-0 z-10 bg-[#191816] border-b border-[#F7F4ED]/25 w-32 px-3 py-3.5 text-right tabular-nums font-mono text-[#F7F4ED]">
+              <th className="sticky top-0 z-10 bg-[#211715] border-b border-[#F7F4ED]/25 w-32 px-3 py-3.5 text-right tabular-nums font-mono text-[#F7F4ED]">
                 잔액 (₩)
               </th>
-              <th className="sticky top-0 z-10 bg-[#191816] border-b border-[#F7F4ED]/25 w-[20%] min-w-[180px] px-3 py-3.5 text-left">
+              <th className="sticky top-0 z-10 bg-[#211715] border-b border-[#F7F4ED]/25 w-[20%] min-w-[180px] px-3 py-3.5 text-left">
                 비고
               </th>
-              <th className="sticky top-0 z-10 bg-[#191816] border-b border-[#F7F4ED]/25 w-24 px-2 py-3.5 text-center">
+              <th className="sticky top-0 z-10 bg-[#211715] border-b border-[#F7F4ED]/25 w-24 px-2 py-3.5 text-center">
                 관리
               </th>
             </tr>
@@ -558,7 +558,7 @@ export function BudgetTable({
               <tr>
                 <td
                   colSpan={9}
-                  className="px-5 py-14 text-center text-[#948E82] bg-[#1F1E1C] border-b border-[#F7F4ED]/12"
+                  className="px-5 py-14 text-center text-[#948E82] bg-[#261C1A] border-b border-[#F7F4ED]/12"
                 >
                   <FileSpreadsheet className="w-9 h-9 mx-auto mb-2 text-[#948E82]/60" />
                   <p className="text-[15px] font-semibold text-[#C7C1B5]">
@@ -591,7 +591,7 @@ export function BudgetTable({
                           type="date"
                           value={editForm.date || ''}
                           onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
-                          className="w-full min-w-0 px-1.5 py-1.5 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] text-[12px] text-[#F7F4ED] font-mono tabular-nums"
+                          className="w-full min-w-0 px-1.5 py-1.5 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] text-[12px] text-[#F7F4ED] font-mono tabular-nums"
                           aria-label="일자 수정"
                         />
                       </td>
@@ -601,7 +601,7 @@ export function BudgetTable({
                         <select
                           value={editForm.category || ''}
                           onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
-                          className="w-full min-w-0 px-1.5 py-1.5 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] text-[#F7F4ED] font-medium cursor-pointer"
+                          className="w-full min-w-0 px-1.5 py-1.5 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] text-[#F7F4ED] font-medium cursor-pointer"
                           aria-label="항목 수정"
                         >
                           {categoryOptionsForEdit.map((cat) => (
@@ -621,7 +621,7 @@ export function BudgetTable({
                             setEditForm({ ...editForm, description: e.target.value })
                           }
                           onKeyDown={(e) => handleEditKeyDown(e, item.id)}
-                          className="w-full min-w-0 px-2.5 py-1.5 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] text-[14px] font-semibold text-[#F7F4ED]"
+                          className="w-full min-w-0 px-2.5 py-1.5 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] text-[14px] font-semibold text-[#F7F4ED]"
                           aria-label="내역 수정"
                         />
                       </td>
@@ -642,7 +642,7 @@ export function BudgetTable({
                             })
                           }
                           onKeyDown={(e) => handleEditKeyDown(e, item.id)}
-                          className="w-full min-w-0 px-2 py-1.5 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] text-[#6EE7B7] font-bold font-mono tabular-nums text-right disabled:bg-[#191816] disabled:border-[#F7F4ED]/10 disabled:text-[#948E82] disabled:cursor-not-allowed"
+                          className="w-full min-w-0 px-2 py-1.5 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] text-[#6EE7B7] font-bold font-mono tabular-nums text-right disabled:bg-[#211715] disabled:border-[#F7F4ED]/10 disabled:text-[#948E82] disabled:cursor-not-allowed"
                           aria-label="수입 금액 수정"
                         />
                       </td>
@@ -663,7 +663,7 @@ export function BudgetTable({
                             })
                           }
                           onKeyDown={(e) => handleEditKeyDown(e, item.id)}
-                          className="w-full min-w-0 px-2 py-1.5 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] text-[#FCA5A5] font-bold font-mono tabular-nums text-right disabled:bg-[#191816] disabled:border-[#F7F4ED]/10 disabled:text-[#948E82] disabled:cursor-not-allowed"
+                          className="w-full min-w-0 px-2 py-1.5 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] text-[#FCA5A5] font-bold font-mono tabular-nums text-right disabled:bg-[#211715] disabled:border-[#F7F4ED]/10 disabled:text-[#948E82] disabled:cursor-not-allowed"
                           aria-label="지출 금액 수정"
                         />
                       </td>
@@ -680,7 +680,7 @@ export function BudgetTable({
                           value={editForm.remarks || ''}
                           onChange={(e) => setEditForm({ ...editForm, remarks: e.target.value })}
                           onKeyDown={(e) => handleEditKeyDown(e, item.id)}
-                          className="w-full min-w-0 px-2.5 py-1.5 bg-[#141413] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] text-[#F7F4ED]"
+                          className="w-full min-w-0 px-2.5 py-1.5 bg-[#1A1110] border border-[#F7F4ED]/25 rounded-[4px] text-[13px] text-[#F7F4ED]"
                           aria-label="비고 수정"
                         />
                       </td>
@@ -692,7 +692,7 @@ export function BudgetTable({
                             type="button"
                             onClick={() => handleSaveEdit(item.id)}
                             disabled={isSavingEdit}
-                            className="p-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] transition cursor-pointer disabled:opacity-50"
+                            className="p-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] transition cursor-pointer disabled:opacity-50"
                             title="수정사항 저장"
                             aria-label="수정사항 저장"
                           >
@@ -701,7 +701,7 @@ export function BudgetTable({
                           <button
                             type="button"
                             onClick={handleCancelEdit}
-                            className="p-1.5 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 text-[#F7F4ED] transition cursor-pointer"
+                            className="p-1.5 rounded-[4px] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 text-[#F7F4ED] transition cursor-pointer"
                             title="취소"
                             aria-label="취소"
                           >
@@ -714,7 +714,7 @@ export function BudgetTable({
                 }
 
                 return (
-                  <tr key={item.id} className="hover:bg-[#292724]/60 transition">
+                  <tr key={item.id} className="hover:bg-[#302422]/60 transition">
                     {/* Cell 1: # */}
                     <td className="w-12 px-2 py-3.5 text-center text-[#948E82] font-mono tabular-nums text-[13px] border-b border-[#F7F4ED]/12 align-middle">
                       {rowIdx + 1}
@@ -763,7 +763,7 @@ export function BudgetTable({
                             <button
                               type="button"
                               onClick={() => handleConfirmDelete(item.id)}
-                              className="p-1.5 rounded-[4px] bg-[#FCA5A5] text-[#141413] hover:opacity-90 transition cursor-pointer"
+                              className="p-1.5 rounded-[4px] bg-[#FCA5A5] text-[#1A1110] hover:opacity-90 transition cursor-pointer"
                               title="삭제 확인"
                               aria-label="삭제 확인"
                             >
@@ -772,7 +772,7 @@ export function BudgetTable({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="p-1.5 rounded-[4px] border border-[#F7F4ED]/20 bg-[#292724] text-[#C7C1B5] hover:text-[#F7F4ED] transition cursor-pointer"
+                              className="p-1.5 rounded-[4px] border border-[#F7F4ED]/20 bg-[#302422] text-[#C7C1B5] hover:text-[#F7F4ED] transition cursor-pointer"
                               title="삭제 취소"
                               aria-label="삭제 취소"
                             >
@@ -784,7 +784,7 @@ export function BudgetTable({
                             <button
                               type="button"
                               onClick={() => handleStartEdit(item)}
-                              className="p-1.5 rounded-[4px] text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#33302C] transition cursor-pointer"
+                              className="p-1.5 rounded-[4px] text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#3B2D2A] transition cursor-pointer"
                               title="수정"
                               aria-label="수정"
                             >
@@ -812,7 +812,7 @@ export function BudgetTable({
           {/* Table Summary Footer */}
           {filteredItems.length > 0 && (
             <tfoot>
-              <tr className="bg-[#191816] font-extrabold text-[#F7F4ED] text-[14px]">
+              <tr className="bg-[#211715] font-extrabold text-[#F7F4ED] text-[14px]">
                 <td
                   colSpan={4}
                   className="px-3 py-4 text-right text-[#C7C1B5] border-t border-t-[#F7F4ED]/30 border-b border-b-[#F7F4ED]/16"
@@ -825,7 +825,7 @@ export function BudgetTable({
                 <td className="w-32 px-3 py-4 text-right font-mono tabular-nums text-[#FCA5A5] whitespace-nowrap border-t border-t-[#F7F4ED]/30 border-b border-b-[#F7F4ED]/16">
                   -₩{formatCurrency(footerTotals.totalExpense)}
                 </td>
-                <td className="w-32 px-3 py-4 text-right font-mono tabular-nums text-[#E2C38B] bg-[#292724] whitespace-nowrap border-t border-t-[#E2C38B]/60 border-b border-b-[#F7F4ED]/16">
+                <td className="w-32 px-3 py-4 text-right font-mono tabular-nums text-[#E2C38B] bg-[#302422] whitespace-nowrap border-t border-t-[#E2C38B]/60 border-b border-b-[#F7F4ED]/16">
                   ₩{formatCurrency(footerTotals.netBalance)}
                 </td>
                 <td

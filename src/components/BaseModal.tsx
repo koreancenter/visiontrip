@@ -277,7 +277,7 @@ export function BaseModal({
 
   const footerSection = hasFooter ? (
     <div
-      className={`shrink-0 border-t border-[#F7F4ED]/14 bg-[#191816] px-6 py-3.5 flex items-center justify-between gap-3 ${footerClassName}`}
+      className={`shrink-0 border-t border-[#F7F4ED]/14 bg-[#211715] px-6 py-3.5 flex items-center justify-between gap-3 ${footerClassName}`}
     >
       {footer ? (
         footer
@@ -322,15 +322,15 @@ export function BaseModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 6 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className={`w-full ${sizePreset.maxWidth} ${sizePreset.shellHeight} bg-[#1F1E1C] border border-[#F7F4ED]/18 rounded-xl shadow-2xl text-[#F7F4ED] flex flex-col overflow-hidden outline-none ${shellClassName}`}
+            className={`w-full ${sizePreset.maxWidth} ${sizePreset.shellHeight} bg-[#261C1A] border border-[#F7F4ED]/18 rounded-xl shadow-2xl text-[#F7F4ED] flex flex-col overflow-hidden outline-none ${shellClassName}`}
           >
             {/* 1. Header (shrink-0) */}
             <div
-              className={`shrink-0 px-6 py-4 border-b border-[#F7F4ED]/14 bg-[#191816] flex items-center justify-between gap-4 ${headerClassName}`}
+              className={`shrink-0 px-6 py-4 border-b border-[#F7F4ED]/14 bg-[#211715] flex items-center justify-between gap-4 ${headerClassName}`}
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 {icon && (
-                  <div className="shrink-0 w-9 h-9 rounded-lg bg-[#292724] border border-[#F7F4ED]/16 text-[#E2C38B] flex items-center justify-center">
+                  <div className="shrink-0 w-9 h-9 rounded-lg bg-[#302422] border border-[#F7F4ED]/16 text-[#E2C38B] flex items-center justify-center">
                     {icon}
                   </div>
                 )}
@@ -365,7 +365,7 @@ export function BaseModal({
                         if (!preventClose) onClose();
                       }}
                       disabled={preventClose}
-                      className="w-8 h-8 rounded-lg text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#292724] border border-transparent hover:border-[#F7F4ED]/20 transition cursor-pointer flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="w-8 h-8 rounded-lg text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#302422] border border-transparent hover:border-[#F7F4ED]/20 transition cursor-pointer flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
                       title={closeLabel}
                       aria-label={closeLabel}
                     >
@@ -378,7 +378,7 @@ export function BaseModal({
 
             {/* 2. SubHeader / Tabs (shrink-0, optional) */}
             {subHeader && (
-              <div className="shrink-0 bg-[#191816]">
+              <div className="shrink-0 bg-[#211715]">
                 {subHeader}
               </div>
             )}
@@ -436,13 +436,13 @@ export function ModalIconActionButton({
     string
   > = {
     secondary:
-      'bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/40',
+      'bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/40',
     primary:
-      'bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] font-bold border border-[#F7F4ED] shadow-sm',
+      'bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] font-bold border border-[#F7F4ED] shadow-sm',
     danger:
-      'bg-[#292724] hover:bg-[#2D1919] text-[#FCA5A5] border border-[#F7F4ED]/20 hover:border-[#FCA5A5]/50',
+      'bg-[#302422] hover:bg-[#2D1919] text-[#FCA5A5] border border-[#F7F4ED]/20 hover:border-[#FCA5A5]/50',
     ghost:
-      'bg-transparent hover:bg-[#292724] text-[#C7C1B5] hover:text-[#F7F4ED] border border-transparent',
+      'bg-transparent hover:bg-[#302422] text-[#C7C1B5] hover:text-[#F7F4ED] border border-transparent',
   };
 
   return (
