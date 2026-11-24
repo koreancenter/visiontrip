@@ -72,6 +72,7 @@ export function ViTALayout({
           onNavigatePage={onNavigateFooterPage}
           activePage={activeFooterPage}
           variant={footerVariant}
+          contentWidth={contentWidth}
         />
       )
       : null;

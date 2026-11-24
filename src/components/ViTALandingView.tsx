@@ -144,7 +144,7 @@ export function ViTALandingView({
         title: '현지 네트워크 단절 시에도 100% 작동',
         description:
           '로컬 IndexedDB 캐싱과 동기화 대기열(Outbox)을 통해 와이파이가 없는 오지 사역지에서도 일정·연락처·공문을 열람할 수 있습니다.',
-        ctaLabel: '시스템 안내 · PIN 설정',
+        ctaLabel: '오프라인 · 보안 안내',
         action: () => onOpenIntro('overview'),
       },
     ],

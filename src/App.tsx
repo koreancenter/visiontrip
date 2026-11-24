@@ -330,15 +330,6 @@ export default function App() {
             onStepChange={setPortalStep}
             onStartDemo={handleStartDemo}
             onStartAsGuest={() => handleStartDemo('PROJECT_ADMIN')}
-            onStartWithPin={() => {
-              if (sessionUser) {
-                setAppStage('app');
-              } else {
-                setPortalReturnStage(null);
-                setLoginInitialMode('login');
-                setAppStage('login');
-              }
-            }}
             onOpenLogin={(mode) => {
               setPortalReturnStage(null);
               setJustLoggedOut(false);

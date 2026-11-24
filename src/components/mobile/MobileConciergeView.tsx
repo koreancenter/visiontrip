@@ -1385,9 +1385,9 @@ export function MobileConciergeView({
                     {(
                       [
                         { id: 'overview', label: '앱 소개·특징' },
-                        { id: 'pin_setup', label: '보안 PIN 설정' },
                         { id: 'privacy', label: '개인정보처리방침' },
                         { id: 'terms', label: '이용약관' },
+                        { id: 'opensource', label: '오픈소스(MIT)' },
                       ] as const
                     ).map((item) => (
                       <button

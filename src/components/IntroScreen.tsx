@@ -4,9 +4,7 @@ import {
   ArrowRight,
   ArrowLeft,
   Eye,
-  CheckCircle2,
   Lock,
-  RotateCcw,
   ShieldCheck,
   Mail,
   ExternalLink,
@@ -34,7 +32,6 @@ interface IntroScreenProps {
   onStepChange?: (step: PortalStep) => void;
   onStartAsGuest?: () => void;
   onStartDemo?: (role?: DemoPersonaRole) => void;
-  onStartWithPin?: (pin: string) => void;
   onOpenLogin: (mode?: 'login' | 'register') => void;
   onLogout?: () => void;
   onOpenSuperAdminRegister?: () => void;
@@ -60,14 +57,6 @@ const PAGES: readonly PageDefinition[] = [
     pageTitle: '비전트립 ViTA 서비스 소개',
     pageSubtitle:
       '오프라인 환경과 현장 팀워크에 맞춘 올인원 비전트립 운영 플랫폼',
-  },
-  {
-    id: 'pin_setup',
-    categoryLabel: '서비스 안내',
-    navLabel: '보안 PIN',
-    pageTitle: '보안 PIN 및 빠른 잠금 설정',
-    pageSubtitle:
-      '현장에서 비밀번호 대신 4자리 간편 PIN으로 안전하고 빠르게 사역 데이터에 접근합니다',
   },
   {
     id: 'privacy',
@@ -339,7 +328,6 @@ export function IntroScreen({
   onStepChange,
   onStartAsGuest,
   onStartDemo,
-  onStartWithPin,
   onOpenLogin,
   onLogout,
   onClose,
@@ -352,15 +340,6 @@ export function IntroScreen({
   const [portalStep, setPortalStep] = useState<PortalStep>(initialStep);
   const [selectedRoleTab, setSelectedRoleTab] = useState<DemoPersonaRole>('SUPER_ADMIN');
 
-  const [pin, setPin] = useState('');
-  const [pinConfirm, setPinConfirm] = useState('');
-  const [pinError, setPinError] = useState('');
-  const [pinSuccess, setPinSuccess] = useState(false);
-  const [savedPin, setSavedPin] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null;
-    return localStorage.getItem('vita_quick_pin');
-  });
-
   const { isInstalled, isIOS } = usePWAInstall();
 
   useEffect(() => {
@@ -370,13 +349,6 @@ export function IntroScreen({
   useEffect(() => {
     setPortalStep(initialStep);
   }, [initialStep]);
-
-  useEffect(() => {
-    if (isOpen && typeof window !== 'undefined') {
-      setSavedPin(localStorage.getItem('vita_quick_pin'));
-      setPinError('');
-    }
-  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen || !isClosable) return;
@@ -431,43 +403,6 @@ export function IntroScreen({
     } else if (onStartAsGuest) {
       onStartAsGuest();
     }
-  };
-
-  const handleSavePinAndStart = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!pin) {
-      onOpenLogin();
-      return;
-    }
-
-    if (pin.length !== 4 || !/^\d{4}$/.test(pin)) {
-      setPinError('PIN은 숫자 4자리여야 합니다.');
-      return;
-    }
-
-    if (pin !== pinConfirm) {
-      setPinError('PIN 번호 확인이 일치하지 않습니다.');
-      return;
-    }
-
-    localStorage.setItem('vita_quick_pin', pin);
-    setSavedPin(pin);
-    setPinSuccess(true);
-
-    if (onStartWithPin) {
-      onStartWithPin(pin);
-    }
-  };
-
-  const handleResetPin = () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('vita_quick_pin');
-    }
-    setSavedPin(null);
-    setPin('');
-    setPinConfirm('');
-    setPinError('');
-    setPinSuccess(false);
   };
 
   const introHeader = (
@@ -689,10 +624,10 @@ export function IntroScreen({
 
                         <button
                           type="button"
-                          onClick={() => navigateToPage('pin_setup')}
+                          onClick={() => onOpenLogin('register')}
                           className="text-[13px] font-semibold text-[#E2C38B] hover:text-[#F7F4ED] hover:underline underline-offset-4 transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
                         >
-                          <span>보안 PIN 설정</span>
+                          <span>로컬 계정 만들기</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -973,145 +908,7 @@ export function IntroScreen({
         </div>
       )}
 
-      {/* ================= PAGE 2: 보안 PIN 설정 ================= */}
-      {activePage === 'pin_setup' && (
-        <div className="py-12 sm:py-16 max-w-3xl mx-auto space-y-10">
-          <div className="space-y-3 border-b border-[#F7F4ED]/16 pb-6">
-            <h2 className="text-[24px] font-serif lining-nums font-semibold text-[#F7F4ED] tracking-tight">
-              기기 내 빠른 잠금용 4자리 보안 PIN 설정
-            </h2>
-            <p className="text-[16px] text-[#C7C1B5] leading-[1.8]">
-              현장에서 매번 복잡한 비밀번호를 입력하는 대신, 개인 기기에 4자리 숫자 PIN을 등록해 안전하게 워크스페이스에 접근할 수 있습니다.
-            </p>
-          </div>
-
-          {savedPin && (
-            <div className="p-6 rounded-[6px] bg-[#261C1A] border border-[#F7F4ED]/20 flex items-center justify-between gap-4">
-              <div className="space-y-1">
-                <p className="text-[16px] font-bold text-[#F7F4ED]">
-                  현재 기기에 4자리 보안 PIN이 등록되어 있습니다.
-                </p>
-                <p className="text-[14px] text-[#C7C1B5]">
-                  기존 PIN을 삭제하고 새로 설정하려면 우측 초기화 아이콘을 누르세요.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleResetPin}
-                className="w-10 h-10 rounded-[4px] bg-[#302422] hover:bg-[#2D1919] text-[#F7F4ED] hover:text-[#FCA5A5] border border-[#F7F4ED]/18 hover:border-[#FCA5A5]/50 transition cursor-pointer flex items-center justify-center shrink-0"
-                title="저장된 보안 PIN 초기화"
-                aria-label="저장된 보안 PIN 초기화"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          {pinSuccess ? (
-            <div className="py-12 px-8 text-center space-y-4 rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 bg-[#261C1A]">
-              <CheckCircle2 className="w-12 h-12 text-[#E2C38B] mx-auto" />
-              <h3 className="text-[22px] font-serif lining-nums font-semibold text-[#F7F4ED]">
-                보안 PIN이 성공적으로 설정되었습니다.
-              </h3>
-              <p className="text-[16px] text-[#C7C1B5] leading-relaxed">
-                {mask('설정된 4자리 PIN으로 기기 내 사역 데이터가 안전하게 보호됩니다.')}
-              </p>
-              <div className="pt-3 flex flex-wrap justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => onOpenLogin('login')}
-                  className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] font-bold shadow-sm text-[15px] cursor-pointer inline-flex items-center gap-2 transition"
-                >
-                  <span>앱 로그인으로 이동</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleSavePinAndStart}
-              className="rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 bg-[#261C1A] p-8 sm:p-10 space-y-6"
-            >
-              {pinError && (
-                <div className="p-4 rounded-[4px] bg-[#2D1919] border border-[#FCA5A5]/40 text-[#FCA5A5] text-[15px] font-semibold">
-                  {pinError}
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-[14px] font-semibold text-[#F7F4ED] mb-2">
-                    4자리 PIN 입력
-                  </label>
-                  <input
-                    type="password"
-                    maxLength={4}
-                    pattern="[0-9]*"
-                    inputMode="numeric"
-                    value={pin}
-                    onChange={(e) => {
-                      setPin(e.target.value.replace(/\D/g, '').slice(0, 4));
-                      setPinError('');
-                    }}
-                    placeholder="예: 7777"
-                    className="w-full h-12 px-4 rounded-[4px] bg-[#302422] border border-[#F7F4ED]/20 text-center font-mono tabular-nums text-[20px] tracking-[0.4em] text-[#F7F4ED] placeholder:text-[#948E82]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[14px] font-semibold text-[#F7F4ED] mb-2">
-                    PIN 재입력 확인
-                  </label>
-                  <input
-                    type="password"
-                    maxLength={4}
-                    pattern="[0-9]*"
-                    inputMode="numeric"
-                    value={pinConfirm}
-                    onChange={(e) => {
-                      setPinConfirm(e.target.value.replace(/\D/g, '').slice(0, 4));
-                      setPinError('');
-                    }}
-                    placeholder="동일한 4자리"
-                    className="w-full h-12 px-4 rounded-[4px] bg-[#302422] border border-[#F7F4ED]/20 text-center font-mono tabular-nums text-[20px] tracking-[0.4em] text-[#F7F4ED] placeholder:text-[#948E82]"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-4 border-t border-[#F7F4ED]/16">
-                <button
-                  type="button"
-                  onClick={() => onOpenLogin('login')}
-                  className="flex-1 h-11 px-6 rounded-[4px] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] font-semibold transition cursor-pointer text-[15px]"
-                >
-                  앱 로그인 화면으로 이동
-                </button>
-                <button
-                  type="submit"
-                  disabled={pin.length !== 4 || pin !== pinConfirm}
-                  className="flex-1 h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] font-bold shadow-sm transition cursor-pointer text-[15px] disabled:bg-[#302422] disabled:text-[#948E82] disabled:border disabled:border-[#F7F4ED]/16 disabled:shadow-none disabled:cursor-not-allowed"
-                >
-                  PIN 저장하기
-                </button>
-              </div>
-            </form>
-          )}
-
-          <div className="rounded-[6px] bg-[#261C1A] border border-[#F7F4ED]/16 p-6 sm:p-8 flex items-start gap-4">
-            <ShieldCheck className="w-6 h-6 text-[#E2C38B] shrink-0 mt-0.5" />
-            <div className="space-y-1.5">
-              <h4 className="text-[16px] font-bold text-[#F7F4ED]">
-                로컬 기기 보안 저장 안내
-              </h4>
-              <p className="text-[15.5px] text-[#C7C1B5] leading-[1.8] break-keep">
-                입력하신 4자리 보안 PIN은 외부 분석 서버로 전송되지 않으며, 현재 기기의 안전한 로컬 보안 영역에만 보관됩니다.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ================= PAGE 3: 개인정보처리방침 ================= */}
+      {/* ================= PAGE 2: 개인정보처리방침 ================= */}
       {activePage === 'privacy' && (
         <article className="py-12 sm:py-16 space-y-12 text-[#F7F4ED] max-w-3xl mx-auto">
           <section className="space-y-4 border-b border-[#F7F4ED]/16 pb-8">
@@ -1142,7 +939,7 @@ export function IntroScreen({
                 제2조 (기기 우선 격리 저장 원칙)
               </h3>
               <p className="text-[16px] text-[#C7C1B5] leading-[1.85]">
-                모든 사역 데이터와 보안 PIN 설정값은 이용자 기기 내부의 안전 저장소에 우선 저장되며, 네트워크 연결이 없는 오프라인 환경에서도 외부 전송 없이 안전하게 동작합니다.
+                모든 사역 데이터와 로컬 계정 정보는 이용자 기기 내부의 안전 저장소에 우선 저장되며, 네트워크 연결이 없는 오프라인 환경에서도 외부 전송 없이 안전하게 동작합니다.
               </p>
             </section>
 
@@ -1213,7 +1010,6 @@ export function IntroScreen({
                 <li>"이용자"란 본 약관에 따라 서비스에 접속하여 최고 관리자, 프로젝트 관리자, 참여 멤버 계정 또는 미리보기 체험 모드로 기능을 이용하는 자를 말합니다.</li>
                 <li>"프로젝트"란 특정 파견 일정, 팀원 명단, 숙소·차량 물류, 공문 및 재정 장부를 묶어 관리하는 단일 운영 단위를 말합니다.</li>
                 <li>"로컬 보관 데이터"란 네트워크 단절 환경에서도 작업이 가능하도록 이용자 기기에 저장되는 사본 데이터를 말합니다.</li>
-                <li>"보안 PIN"이란 기기 내 빠른 잠금 해제를 위해 이용자가 설정하는 4자리 숫자 인증 수단을 말합니다.</li>
               </ol>
             </div>
           </section>
@@ -1238,7 +1034,7 @@ export function IntroScreen({
                 제5조 (이용자의 의무 및 계정 관리)
               </h3>
               <ol className="list-decimal pl-6 space-y-2 text-[16px] text-[#C7C1B5] leading-[1.85]">
-                <li>이용자는 본인의 계정 정보, 4자리 보안 PIN 및 관리자 권한을 제3자에게 무단 대여하거나 유출하지 않도록 주의해야 합니다.</li>
+                <li>이용자는 본인의 계정 정보 및 관리자 권한을 제3자에게 무단 대여하거나 유출하지 않도록 주의해야 합니다.</li>
                 <li>팀원별 역할 권한 부여 및 해제는 프로젝트 최고 관리자 또는 권한 위임자의 책임 하에 관리됩니다.</li>
               </ol>
             </div>
