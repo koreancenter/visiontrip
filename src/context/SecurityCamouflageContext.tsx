@@ -514,19 +514,19 @@ export const SecurityCamouflageProvider: React.FC<SecurityCamouflageProviderProp
           className="fixed bottom-5 right-5 z-50 pointer-events-none animate-in fade-in slide-in-from-bottom-2 duration-150"
         >
           <div
-            className={`px-5 py-3 text-[14px] font-bold border border-[#111111] flex items-center gap-2.5 ${
+            className={`px-5 py-3 rounded-[6px] text-[14px] font-bold border shadow-2xl flex items-center gap-2.5 ${
               isSecurityMode
-                ? 'bg-[#FFE600] text-[#111111]'
-                : 'bg-[#FFFFFF] text-[#111111]'
+                ? 'bg-[#2B2519] text-[#F7F4ED] border-[#E2C38B]/60'
+                : 'bg-[#1F1E1C] text-[#F7F4ED] border-[#F7F4ED]/25'
             }`}
           >
             <span
               className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                isSecurityMode ? 'bg-[#DD6B20]' : 'bg-[#38A169]'
+                isSecurityMode ? 'bg-[#E2C38B]' : 'bg-[#6EE7B7]'
               }`}
             />
             <span className="tracking-tight">{toastMessage}</span>
-            <span className="text-[13px] text-[#555555] font-mono ml-1 hidden sm:inline">
+            <span className="text-[13px] text-[#C7C1B5] font-mono ml-1 hidden sm:inline">
               [Alt+C]
             </span>
           </div>

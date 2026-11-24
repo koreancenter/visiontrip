@@ -36,19 +36,19 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
   const renderStatusIndicator = (status: OfficialDocument['status'], inverted: boolean) => {
     const dotColor =
       status === '발송완료'
-        ? 'bg-[#38A169]'
+        ? 'bg-[#6EE7B7]'
         : status === '결재완료'
-        ? 'bg-[#3182CE]'
+        ? 'bg-[#93C5FD]'
         : status === '회신완료'
         ? inverted
-          ? 'bg-[#FFFFFF]'
-          : 'bg-[#111111]'
-        : 'bg-[#DD6B20]';
+          ? 'bg-[#E2C38B]'
+          : 'bg-[#E2C38B]'
+        : 'bg-[#FCD34D]';
 
     return (
       <span
         className={`inline-flex items-center gap-1.5 text-[13px] font-semibold shrink-0 ${
-          inverted ? 'text-[#FFFFFF]' : 'text-[#555555]'
+          inverted ? 'text-[#F7F4ED]' : 'text-[#948E82]'
         }`}
       >
         <span className={`w-2 h-2 rounded-full ${dotColor}`} />
@@ -59,28 +59,28 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
 
   return (
     <div
-      className={`w-full lg:w-[360px] lg:shrink-0 bg-[#FFFFFF] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111] flex flex-col overflow-hidden ${
+      className={`w-full lg:w-[360px] lg:shrink-0 bg-[#1F1E1C] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden ${
         mobileShowDetail ? 'hidden lg:flex' : 'flex'
       }`}
     >
       {/* List Toolbar: Search & Filters */}
-      <div className="p-4 border-b border-[#E2E8F0] bg-[#F8F9FA] space-y-3">
+      <div className="p-4 border-b border-[#F7F4ED]/14 bg-[#191816] space-y-3">
         {/* Search Input & Quick New Button */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#555555] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#948E82] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="문서번호, 공문 제목, 수신처 검색..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder-[#718096] focus:outline-hidden focus:border-[#111111]"
+              className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] focus:outline-none focus:border-[#E2C38B]"
             />
           </div>
           <button
             type="button"
             onClick={onOpenCreate}
-            className="w-10 h-10 rounded-md text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
+            className="w-10 h-10 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] border border-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
             title="새 공문 작성"
             aria-label="새 공문 작성"
           >
@@ -90,50 +90,50 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
 
         {/* Filters Row */}
         <div className="grid grid-cols-2 gap-2 text-[13px]">
-          <div className="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-2 rounded-md border border-[#CBD5E1]">
-            <Filter className="w-3.5 h-3.5 text-[#555555] shrink-0" />
+          <div className="flex items-center gap-1.5 bg-[#292724] px-2.5 py-2 rounded-[4px] border border-[#F7F4ED]/16">
+            <Filter className="w-3.5 h-3.5 text-[#948E82] shrink-0" />
             <select
               value={categoryFilter}
               onChange={(e) => onCategoryFilterChange(e.target.value)}
-              className="w-full bg-transparent border-0 text-[13px] font-medium text-[#111111] focus:outline-hidden cursor-pointer"
+              className="w-full bg-transparent border-0 text-[13px] font-medium text-[#F7F4ED] focus:outline-none cursor-pointer"
             >
-              <option value="전체">분류: 전체</option>
-              <option value="파견확인서">{mask('파견확인서')}</option>
-              <option value="선교협조공문">{mask('선교협조공문')}</option>
-              <option value="부모동의서">부모동의서</option>
-              <option value="여행자보험">여행자보험</option>
-              <option value="비자/입국서류">비자/입국서류</option>
-              <option value="기타">기타</option>
+              <option value="전체" className="bg-[#1F1E1C]">분류: 전체</option>
+              <option value="파견확인서" className="bg-[#1F1E1C]">{mask('파견확인서')}</option>
+              <option value="선교협조공문" className="bg-[#1F1E1C]">{mask('선교협조공문')}</option>
+              <option value="부모동의서" className="bg-[#1F1E1C]">부모동의서</option>
+              <option value="여행자보험" className="bg-[#1F1E1C]">여행자보험</option>
+              <option value="비자/입국서류" className="bg-[#1F1E1C]">비자/입국서류</option>
+              <option value="기타" className="bg-[#1F1E1C]">기타</option>
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-2 rounded-md border border-[#CBD5E1]">
-            <Filter className="w-3.5 h-3.5 text-[#555555] shrink-0" />
+          <div className="flex items-center gap-1.5 bg-[#292724] px-2.5 py-2 rounded-[4px] border border-[#F7F4ED]/16">
+            <Filter className="w-3.5 h-3.5 text-[#948E82] shrink-0" />
             <select
               value={statusFilter}
               onChange={(e) => onStatusFilterChange(e.target.value)}
-              className="w-full bg-transparent border-0 text-[13px] font-medium text-[#111111] focus:outline-hidden cursor-pointer"
+              className="w-full bg-transparent border-0 text-[13px] font-medium text-[#F7F4ED] focus:outline-none cursor-pointer"
             >
-              <option value="전체">상태: 전체</option>
-              <option value="초안">초안</option>
-              <option value="결재완료">결재완료</option>
-              <option value="발송완료">발송완료</option>
-              <option value="회신완료">회신완료</option>
+              <option value="전체" className="bg-[#1F1E1C]">상태: 전체</option>
+              <option value="초안" className="bg-[#1F1E1C]">초안</option>
+              <option value="결재완료" className="bg-[#1F1E1C]">결재완료</option>
+              <option value="발송완료" className="bg-[#1F1E1C]">발송완료</option>
+              <option value="회신완료" className="bg-[#1F1E1C]">회신완료</option>
             </select>
           </div>
         </div>
       </div>
 
       {/* Documents Scrollable List */}
-      <div className="flex flex-col divide-y divide-[#E2E8F0] max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
+      <div className="flex flex-col divide-y divide-[#F7F4ED]/10 max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
         {documents.length === 0 ? (
-          <div className="p-10 text-center text-[#555555] space-y-3 flex flex-col items-center">
-            <FileText className="w-9 h-9 mx-auto text-[#CBD5E1]" />
-            <p className="text-[15px] font-semibold text-[#555555]">검색 조건에 일치하는 공문이 없습니다.</p>
+          <div className="p-10 text-center text-[#948E82] space-y-3 flex flex-col items-center">
+            <FileText className="w-9 h-9 mx-auto text-[#948E82]/50" />
+            <p className="text-[15px] font-semibold text-[#C7C1B5]">검색 조건에 일치하는 공문이 없습니다.</p>
             <button
               type="button"
               onClick={onOpenCreate}
-              className="w-9 h-9 rounded-md text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer inline-flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] border border-[#F7F4ED] transition cursor-pointer inline-flex items-center justify-center"
               title="새 공문 작성"
               aria-label="새 공문 작성"
             >
@@ -150,8 +150,8 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                 onClick={() => onSelectDoc(doc)}
                 className={`w-full min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center border-l-4 ${
                   isSelected
-                    ? 'border-l-[#111111] bg-[#F8F9FA] text-[#111111]'
-                    : 'border-l-transparent bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
+                    ? 'border-l-[#E2C38B] bg-[#292724] text-[#F7F4ED]'
+                    : 'border-l-transparent bg-[#1F1E1C] hover:bg-[#292724]/60 text-[#F7F4ED]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2.5 w-full">
@@ -160,11 +160,11 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                     <CamouflageText
                       as="h4"
                       original={doc.title}
-                      className="text-[15px] font-bold truncate text-[#111111]"
+                      className="text-[15px] font-bold truncate text-[#F7F4ED]"
                     />
                   </div>
 
-                  {renderStatusIndicator(doc.status, false)}
+                  {renderStatusIndicator(doc.status, isSelected)}
                 </div>
               </button>
             );

@@ -296,17 +296,17 @@ export function VendorsView({
     }
   };
 
-  // Status Badge Helper - Crisp Editorial Light Typography
+  // Status Badge Helper - Luminous Sumi Editorial Typography
   const getStatusBadge = (status: Vendor['contractStatus'], inverted = false) => {
     switch (status) {
       case '사역협력확정':
         return (
           <span
             className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${
-              inverted ? 'text-[#FFFFFF]' : 'text-[#111111]'
+              inverted ? 'text-[#F7F4ED]' : 'text-[#6EE7B7]'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-[#38A169]" />
+            <span className="w-2 h-2 rounded-full bg-[#6EE7B7]" />
             사역협력확정
           </span>
         );
@@ -314,10 +314,10 @@ export function VendorsView({
         return (
           <span
             className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-              inverted ? 'text-[#FFFFFF]' : 'text-[#111111]'
+              inverted ? 'text-[#F7F4ED]' : 'text-[#93C5FD]'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-[#3182CE]" />
+            <span className="w-2 h-2 rounded-full bg-[#93C5FD]" />
             요청서검토
           </span>
         );
@@ -325,10 +325,10 @@ export function VendorsView({
         return (
           <span
             className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-              inverted ? 'text-[#CBD5E1]' : 'text-[#555555]'
+              inverted ? 'text-[#C7C1B5]' : 'text-[#C7C1B5]'
             }`}
           >
-            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-[#FFFFFF]' : 'bg-[#111111]'}`} />
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-[#F7F4ED]' : 'bg-[#948E82]'}`} />
             사역완료
           </span>
         );
@@ -336,10 +336,10 @@ export function VendorsView({
         return (
           <span
             className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-              inverted ? 'text-[#CBD5E1]' : 'text-[#555555]'
+              inverted ? 'text-[#FCD34D]' : 'text-[#FCD34D]'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-[#DD6B20]" />
+            <span className="w-2 h-2 rounded-full bg-[#FCD34D]" />
             후원조율중
           </span>
         );
@@ -359,17 +359,17 @@ export function VendorsView({
         title={mask('협력 선교사 / 현지 동역자 관리')}
         badge={`총 ${totalPartners}개처`}
         stats={
-          <div className="flex items-center gap-3 text-[14px] text-[#555555]">
+          <div className="flex items-center gap-3 text-[14px] text-[#C7C1B5]">
             <span>
               협력확정{' '}
-              <strong className="text-[#111111] font-extrabold font-mono tabular-nums">
+              <strong className="text-[#F7F4ED] font-extrabold font-mono tabular-nums">
                 {confirmedPartners}개처
               </strong>
             </span>
-            <span className="text-[#CBD5E1]">|</span>
+            <span className="text-[#F7F4ED]/20">|</span>
             <span>
               {mask('사역 지원비/후원금')}{' '}
-              <strong className="text-[#111111] font-extrabold font-mono tabular-nums">
+              <strong className="text-[#E2C38B] font-extrabold font-mono tabular-nums">
                 ₩{formatCurrency(totalSupport)}
               </strong>
             </span>
@@ -380,7 +380,7 @@ export function VendorsView({
             type="button"
             id="btn-new-vendor"
             onClick={handleNewClick}
-            className="w-9 h-9 rounded-md text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer flex items-center justify-center"
+            className="w-9 h-9 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
             title={mask('신규 협력 선교사 등록')}
             aria-label={mask('신규 협력 선교사 등록')}
           >
@@ -393,66 +393,66 @@ export function VendorsView({
       <div className="flex flex-col lg:flex-row items-start gap-6">
         {/* LEFT PANEL: Master List */}
         <div
-          className={`w-full lg:w-[360px] lg:shrink-0 bg-[#FFFFFF] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111] flex flex-col overflow-hidden ${
+          className={`w-full lg:w-[360px] lg:shrink-0 bg-[#1F1E1C] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          <div className="p-4 border-b border-[#E2E8F0] bg-[#F8F9FA] space-y-3">
+          <div className="p-4 border-b border-[#F7F4ED]/14 bg-[#191816] space-y-3">
             <div className="relative">
-              <Search className="w-4 h-4 text-[#555555] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#948E82] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder={mask('선교사명, 단체명, 사역 지원 내용 검색...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder-[#718096] focus:outline-hidden focus:border-[#111111]"
+                className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] focus:outline-hidden focus:border-[#E2C38B]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-[13px]">
-              <div className="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-2 rounded-md border border-[#CBD5E1]">
-                <Filter className="w-3.5 h-3.5 text-[#555555] shrink-0" />
+              <div className="flex items-center gap-1.5 bg-[#292724] px-2.5 py-2 rounded-[4px] border border-[#F7F4ED]/18">
+                <Filter className="w-3.5 h-3.5 text-[#948E82] shrink-0" />
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="w-full bg-transparent border-0 text-[13px] font-medium text-[#111111] focus:outline-hidden cursor-pointer"
+                  className="w-full bg-transparent border-0 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden cursor-pointer"
                 >
-                  <option value="전체">{mask('사역 구분')}: 전체</option>
-                  <option value="파송선교사">{mask('파송선교사')}</option>
-                  <option value="현지인목회자">{mask('현지인목회자')}</option>
-                  <option value="선교단체/센터">{mask('선교단체/센터')}</option>
-                  <option value="현지코디네이터">현지코디네이터</option>
-                  <option value="현지통역/스태프">현지통역/스태프</option>
+                  <option value="전체" className="bg-[#1F1E1C]">{mask('사역 구분')}: 전체</option>
+                  <option value="파송선교사" className="bg-[#1F1E1C]">{mask('파송선교사')}</option>
+                  <option value="현지인목회자" className="bg-[#1F1E1C]">{mask('현지인목회자')}</option>
+                  <option value="선교단체/센터" className="bg-[#1F1E1C]">{mask('선교단체/센터')}</option>
+                  <option value="현지코디네이터" className="bg-[#1F1E1C]">현지코디네이터</option>
+                  <option value="현지통역/스태프" className="bg-[#1F1E1C]">현지통역/스태프</option>
                 </select>
               </div>
 
-              <div className="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-2 rounded-md border border-[#CBD5E1]">
-                <Filter className="w-3.5 h-3.5 text-[#555555] shrink-0" />
+              <div className="flex items-center gap-1.5 bg-[#292724] px-2.5 py-2 rounded-[4px] border border-[#F7F4ED]/18">
+                <Filter className="w-3.5 h-3.5 text-[#948E82] shrink-0" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full bg-transparent border-0 text-[13px] font-medium text-[#111111] focus:outline-hidden cursor-pointer"
+                  className="w-full bg-transparent border-0 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden cursor-pointer"
                 >
-                  <option value="전체">협력 상태: 전체</option>
-                  <option value="사역협력확정">{mask('사역협력확정')}</option>
-                  <option value="요청서검토">요청서검토</option>
-                  <option value="후원조율중">후원조율중</option>
-                  <option value="사역지원완료">{mask('사역지원완료')}</option>
+                  <option value="전체" className="bg-[#1F1E1C]">협력 상태: 전체</option>
+                  <option value="사역협력확정" className="bg-[#1F1E1C]">{mask('사역협력확정')}</option>
+                  <option value="요청서검토" className="bg-[#1F1E1C]">요청서검토</option>
+                  <option value="후원조율중" className="bg-[#1F1E1C]">후원조율중</option>
+                  <option value="사역지원완료" className="bg-[#1F1E1C]">{mask('사역지원완료')}</option>
                 </select>
               </div>
             </div>
           </div>
 
           {/* Vendors List */}
-          <div className="flex flex-col divide-y divide-[#E2E8F0] max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
+          <div className="flex flex-col divide-y divide-[#F7F4ED]/10 max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
             {filteredVendors.length === 0 ? (
-              <div className="p-10 text-center text-[#555555] space-y-3 flex flex-col items-center">
-                <Globe className="w-9 h-9 mx-auto text-[#CBD5E1]" />
-                <p className="text-[15px] font-semibold text-[#555555]">검색된 협력 선교사가 없습니다.</p>
+              <div className="p-10 text-center text-[#948E82] space-y-3 flex flex-col items-center">
+                <Globe className="w-9 h-9 mx-auto text-[#948E82]/50" />
+                <p className="text-[15px] font-semibold text-[#C7C1B5]">검색된 협력 선교사가 없습니다.</p>
                 <button
                   type="button"
                   onClick={handleNewClick}
-                  className="w-9 h-9 rounded-md text-[#111111] bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] transition cursor-pointer inline-flex items-center justify-center"
+                  className="w-9 h-9 rounded-[4px] text-[#141413] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer inline-flex items-center justify-center"
                   title="새 선교사/동역자 등록하기"
                   aria-label="새 선교사/동역자 등록하기"
                 >
@@ -470,20 +470,20 @@ export function VendorsView({
                     onClick={() => handleCardClick(v)}
                     className={`w-full min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center border-l-4 ${
                       isSelected
-                        ? 'border-l-[#111111] bg-[#F8F9FA] text-[#111111]'
-                        : 'border-l-transparent bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111]'
+                        ? 'border-l-[#E2C38B] bg-[#292724] text-[#F7F4ED]'
+                        : 'border-l-transparent bg-[#1F1E1C] hover:bg-[#292724]/60 text-[#F7F4ED]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2.5 w-full">
                       <div className="flex items-center gap-2 min-w-0">
                         <EditorialCategoryBadge category={v.category} />
                         <span
-                          className="font-bold text-[15px] truncate text-[#111111]"
+                          className="font-bold text-[15px] truncate text-[#F7F4ED]"
                           title={mask(v.name)}
                         >
                           {mask(v.name)}
                         </span>
-                        <span className="text-[13px] font-medium shrink-0 hidden sm:inline text-[#555555]">
+                        <span className="text-[13px] font-medium shrink-0 hidden sm:inline text-[#948E82]">
                           · {mask(v.category)}
                         </span>
                       </div>
@@ -499,18 +499,18 @@ export function VendorsView({
 
         {/* RIGHT PANEL: Details & Editor */}
         <div
-          className={`flex-1 w-full bg-[#FFFFFF] rounded-lg border border-[#E2E8F0] border-t-2 border-t-[#111111] flex flex-col overflow-hidden min-h-[550px] ${
+          className={`flex-1 w-full bg-[#1F1E1C] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden min-h-[550px] ${
             !mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
           {!selectedVendor && !isNewMode ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center text-[#555555] space-y-3">
-              <Handshake className="w-12 h-12 text-[#CBD5E1]" />
-              <p className="text-[15px] font-bold text-[#111111]">선택된 협력 선교사가 없습니다.</p>
+            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center text-[#948E82] space-y-3">
+              <Handshake className="w-12 h-12 text-[#948E82]/50" />
+              <p className="text-[15px] font-bold text-[#F7F4ED]">선택된 협력 선교사가 없습니다.</p>
               <button
                 type="button"
                 onClick={handleStartNew}
-                className="w-10 h-10 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[#111111] rounded-md transition cursor-pointer flex items-center justify-center"
+                className="w-10 h-10 bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] rounded-[4px] transition cursor-pointer flex items-center justify-center"
                 title="신규 선교사/동역자 등록"
                 aria-label="신규 선교사/동역자 등록"
               >
@@ -520,26 +520,26 @@ export function VendorsView({
           ) : (
             <div className="flex-1 flex flex-col h-full overflow-hidden p-6 gap-6">
               {saveNotice && (
-                <div className="shrink-0 px-4 py-3 bg-[#FFE600] border border-[#111111] text-[#111111] text-[14px] font-bold rounded-md flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#111111] shrink-0 stroke-[2.5]" />
+                <div className="shrink-0 px-4 py-3 bg-[#2B2519] border border-[#E2C38B]/40 text-[#F7F4ED] text-[14px] font-bold rounded-[4px] flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#E2C38B] shrink-0 stroke-[2.5]" />
                   <span>{saveNotice}</span>
                 </div>
               )}
 
               {error && (
-                <div className="shrink-0 px-4 py-3 bg-[#FFF5F5] border border-[#E53E3E] text-[#111111] text-[14px] font-semibold rounded-md flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-[#E53E3E] shrink-0" />
+                <div className="shrink-0 px-4 py-3 bg-[#2D1919] border border-[#FCA5A5]/40 text-[#FCA5A5] text-[14px] font-semibold rounded-[4px] flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-[#FCA5A5] shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
 
               {/* View / Edit Header */}
-              <div className="shrink-0 flex items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+              <div className="shrink-0 flex items-center justify-between gap-3 pb-4 border-b border-[#F7F4ED]/14">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <button
                     type="button"
                     onClick={() => setMobileShowDetail(false)}
-                    className="lg:hidden p-2 rounded-md text-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] border border-[#CBD5E1] transition cursor-pointer"
+                    className="lg:hidden p-2 rounded-[4px] text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 transition cursor-pointer"
                     title="목록으로 돌아가기"
                     aria-label="목록으로 돌아가기"
                   >
@@ -549,7 +549,7 @@ export function VendorsView({
                     {!isNewMode && selectedVendor && (
                       <EditorialCategoryBadge category={selectedVendor.category} />
                     )}
-                    <h2 className="text-[20px] sm:text-[24px] font-extrabold text-[#111111] tracking-tight truncate">
+                    <h2 className="text-[20px] sm:text-[24px] font-extrabold text-[#F7F4ED] tracking-tight truncate">
                       {isNewMode ? mask('신규 협력 선교사 등록') : mask(selectedVendor?.name)}
                     </h2>
                     {!isNewMode && selectedVendor && (
@@ -574,10 +574,10 @@ export function VendorsView({
               {isEditing || isNewMode ? (
                 /* EDIT FORM */
                 <form onSubmit={handleSave} className="flex-1 flex flex-col overflow-y-auto custom-scrollbar gap-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-6 bg-[#F8F9FA] border border-[#E2E8F0] rounded-md text-[15px]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-6 bg-[#191816] border border-[#F7F4ED]/14 rounded-[6px] text-[15px]">
                     <div>
-                      <label className="block text-[13px] font-bold text-[#555555] mb-1.5">
-                        {mask('선교사 / 기관명')} <span className="text-[#E53E3E]">*</span>
+                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">
+                        {mask('선교사 / 기관명')} <span className="text-[#FCA5A5]">*</span>
                       </label>
                       <input
                         type="text"
@@ -585,96 +585,96 @@ export function VendorsView({
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
                         placeholder={mask('예: 박정우 파송선교사')}
-                        className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder-[#718096] text-[15px] focus:outline-hidden focus:border-[#111111]"
+                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#555555] mb-1.5">{mask('사역자 구분')}</label>
+                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">{mask('사역자 구분')}</label>
                       <select
                         value={formCategory}
                         onChange={(e) => setFormCategory(e.target.value as Vendor['category'])}
-                        className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] text-[15px] focus:outline-hidden focus:border-[#111111] cursor-pointer"
+                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] text-[15px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
                       >
-                        <option value="파송선교사">{mask('파송선교사')}</option>
-                        <option value="현지인목회자">{mask('현지인목회자')}</option>
-                        <option value="선교단체/센터">{mask('선교단체/센터')}</option>
-                        <option value="현지코디네이터">현지코디네이터</option>
-                        <option value="현지통역/스태프">현지통역/스태프</option>
-                        <option value="기타">기타</option>
+                        <option value="파송선교사" className="bg-[#1F1E1C]">{mask('파송선교사')}</option>
+                        <option value="현지인목회자" className="bg-[#1F1E1C]">{mask('현지인목회자')}</option>
+                        <option value="선교단체/센터" className="bg-[#1F1E1C]">{mask('선교단체/센터')}</option>
+                        <option value="현지코디네이터" className="bg-[#1F1E1C]">현지코디네이터</option>
+                        <option value="현지통역/스태프" className="bg-[#1F1E1C]">현지통역/스태프</option>
+                        <option value="기타" className="bg-[#1F1E1C]">기타</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#555555] mb-1.5">협력 상태</label>
+                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">협력 상태</label>
                       <select
                         value={formContractStatus}
                         onChange={(e) => setFormContractStatus(e.target.value as Vendor['contractStatus'])}
-                        className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] text-[15px] focus:outline-hidden focus:border-[#111111] cursor-pointer"
+                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] text-[15px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
                       >
-                        <option value="사역협력확정">{mask('사역협력확정')}</option>
-                        <option value="요청서검토">요청서검토</option>
-                        <option value="후원조율중">후원조율중</option>
-                        <option value="사역지원완료">{mask('사역지원완료')}</option>
+                        <option value="사역협력확정" className="bg-[#1F1E1C]">{mask('사역협력확정')}</option>
+                        <option value="요청서검토" className="bg-[#1F1E1C]">요청서검토</option>
+                        <option value="후원조율중" className="bg-[#1F1E1C]">후원조율중</option>
+                        <option value="사역지원완료" className="bg-[#1F1E1C]">{mask('사역지원완료')}</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#555555] mb-1.5">{mask('담당자/선교사 성명')}</label>
+                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">{mask('담당자/선교사 성명')}</label>
                       <input
                         type="text"
                         value={formContactPerson}
                         onChange={(e) => setFormContactPerson(e.target.value)}
                         placeholder={mask('박정우 선교사')}
-                        className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder-[#718096] text-[15px] focus:outline-hidden focus:border-[#111111]"
+                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#555555] mb-1.5">비상 연락망 (WhatsApp)</label>
+                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">비상 연락망 (WhatsApp)</label>
                       <input
                         type="text"
                         value={formPhone}
                         onChange={(e) => setFormPhone(e.target.value)}
                         placeholder="+66-81-234-5678"
-                        className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder-[#718096] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
+                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#555555] mb-1.5">이메일</label>
+                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">이메일</label>
                       <input
                         type="email"
                         value={formEmail}
                         onChange={(e) => setFormEmail(e.target.value)}
                         placeholder="missionary@gmail.com"
-                        className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder-[#718096] text-[15px] focus:outline-hidden focus:border-[#111111]"
+                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
                     <div className="sm:col-span-3">
-                      <label className="block text-[13px] font-bold text-[#555555] mb-1.5">{mask('사역 지원비 / 감사 후원금 (원)')}</label>
+                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">{mask('사역 지원비 / 감사 후원금 (원)')}</label>
                       <input
                         type="number"
                         value={formContractAmount}
                         onChange={(e) => setFormContractAmount(Number(e.target.value))}
-                        className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#111111]"
+                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
 
                     <div className="sm:col-span-3">
-                      <label className="block text-[13px] font-bold text-[#555555] mb-1.5">{mask('주요 협력 사역 지원 내용')}</label>
+                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">{mask('주요 협력 사역 지원 내용')}</label>
                       <input
                         type="text"
                         value={formDeliverables}
                         onChange={(e) => setFormDeliverables(e.target.value)}
                         placeholder={mask('예: 현지 선교센터 숙소 배정, VBS 현지 어린이 80명 모집, 현지어 통역 연계')}
-                        className="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-md text-[#111111] placeholder-[#718096] text-[15px] focus:outline-hidden focus:border-[#111111]"
+                        className="w-full px-3 py-2.5 bg-[#292724] border border-[#F7F4ED]/18 rounded-[4px] text-[#F7F4ED] placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#E2C38B]"
                       />
                     </div>
                   </div>
 
-                  <div className="flex-1 flex flex-col min-h-[260px] border border-[#CBD5E1] rounded-md overflow-hidden bg-[#FFFFFF]">
+                  <div className="flex-1 flex flex-col min-h-[260px] border border-[#F7F4ED]/18 rounded-[6px] overflow-hidden bg-[#191816]">
                     <UniversalRichEditor
                       content={formMemo}
                       onChange={setFormMemo}
@@ -690,41 +690,41 @@ export function VendorsView({
                 /* PREVIEW */
                 <div className="flex-1 overflow-y-auto custom-scrollbar space-y-6">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-[15px]">
-                    <div className="bg-[#F8F9FA] p-4 rounded-md border border-[#E2E8F0] border-t-2 border-t-[#111111]">
-                      <span className="text-[#555555] block text-[13px] font-bold mb-1.5">{mask('사역 구분')}</span>
-                      <span className="font-extrabold text-[#111111] flex items-center gap-1.5">
-                        <Building2 className="w-4 h-4 text-[#555555]" />
+                    <div className="bg-[#292724] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
+                      <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">{mask('사역 구분')}</span>
+                      <span className="font-extrabold text-[#F7F4ED] flex items-center gap-1.5">
+                        <Building2 className="w-4 h-4 text-[#E2C38B]" />
                         {mask(selectedVendor?.category)}
                       </span>
                     </div>
 
-                    <div className="bg-[#F8F9FA] p-4 rounded-md border border-[#E2E8F0] border-t-2 border-t-[#111111]">
-                      <span className="text-[#555555] block text-[13px] font-bold mb-1.5">{mask('선교사 성명')}</span>
-                      <span className="font-extrabold text-[#111111] flex items-center gap-1.5">
-                        <User className="w-4 h-4 text-[#555555]" />
+                    <div className="bg-[#292724] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
+                      <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">{mask('선교사 성명')}</span>
+                      <span className="font-extrabold text-[#F7F4ED] flex items-center gap-1.5">
+                        <User className="w-4 h-4 text-[#E2C38B]" />
                         {mask(selectedVendor?.contactPerson)}
                       </span>
                     </div>
 
-                    <div className="bg-[#F8F9FA] p-4 rounded-md border border-[#E2E8F0] border-t-2 border-t-[#111111]">
-                      <span className="text-[#555555] block text-[13px] font-bold mb-1.5">{mask('사역 지원비')}</span>
-                      <span className="font-extrabold text-[#111111] flex items-center gap-1.5 font-mono tabular-nums">
-                        <DollarSign className="w-4 h-4 text-[#555555]" />
+                    <div className="bg-[#292724] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
+                      <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">{mask('사역 지원비')}</span>
+                      <span className="font-extrabold text-[#F7F4ED] flex items-center gap-1.5 font-mono tabular-nums">
+                        <DollarSign className="w-4 h-4 text-[#E2C38B]" />
                         ₩{formatCurrency(selectedVendor?.contractAmount || 0)}
                       </span>
                     </div>
 
-                    <div className="bg-[#F8F9FA] p-4 rounded-md border border-[#E2E8F0] border-t-2 border-t-[#111111]">
-                      <span className="text-[#555555] block text-[13px] font-bold mb-1.5">협력 상태</span>
+                    <div className="bg-[#292724] p-4 rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60">
+                      <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">협력 상태</span>
                       <div className="pt-0.5">{selectedVendor && getStatusBadge(selectedVendor.contractStatus)}</div>
                     </div>
                   </div>
 
-                  <div className="bg-[#F8F9FA] p-6 rounded-md border border-[#E2E8F0] text-[15px] space-y-3">
-                    <div className="flex flex-wrap items-center gap-5 text-[#111111]">
+                  <div className="bg-[#292724] p-6 rounded-[6px] border border-[#F7F4ED]/14 text-[15px] space-y-3">
+                    <div className="flex flex-wrap items-center gap-5 text-[#F7F4ED]">
                       {selectedVendor?.phone && (
                         <div className="flex items-center gap-1.5">
-                          <Phone className="w-4 h-4 text-[#555555]" />
+                          <Phone className="w-4 h-4 text-[#E2C38B]" />
                           <a href={`tel:${selectedVendor.phone}`} className="hover:underline font-mono tabular-nums font-semibold">
                             {selectedVendor.phone}
                           </a>
@@ -732,7 +732,7 @@ export function VendorsView({
                       )}
                       {selectedVendor?.email && (
                         <div className="flex items-center gap-1.5">
-                          <Mail className="w-4 h-4 text-[#555555]" />
+                          <Mail className="w-4 h-4 text-[#E2C38B]" />
                           <a href={`mailto:${selectedVendor.email}`} className="hover:underline font-medium">
                             {selectedVendor.email}
                           </a>
@@ -741,17 +741,17 @@ export function VendorsView({
                     </div>
 
                     {selectedVendor?.deliverables && (
-                      <div className="pt-3 border-t border-[#E2E8F0]">
-                        <span className="font-bold text-[#111111] block mb-1.5 text-[14px]">{mask('주요 협력 사역 내용')}:</span>
-                        <p className="text-[#333333] leading-relaxed">{mask(selectedVendor.deliverables)}</p>
+                      <div className="pt-3 border-t border-[#F7F4ED]/12">
+                        <span className="font-bold text-[#F7F4ED] block mb-1.5 text-[14px]">{mask('주요 협력 사역 내용')}:</span>
+                        <p className="text-[#C7C1B5] leading-relaxed">{mask(selectedVendor.deliverables)}</p>
                       </div>
                     )}
                   </div>
 
                   {/* Prayer Topic & Notes */}
-                  <div className="p-6 bg-[#FFFFFF] rounded-md border border-[#E2E8F0] border-t-2 border-t-[#111111] min-h-[200px]">
-                    <h3 className="text-[14px] font-extrabold text-[#111111] mb-4 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[#E2E8F0]">
-                      <Heart className="w-4 h-4 text-[#E53E3E]" />
+                  <div className="p-6 bg-[#191816] rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60 min-h-[200px]">
+                    <h3 className="text-[14px] font-extrabold text-[#F7F4ED] mb-4 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[#F7F4ED]/12">
+                      <Heart className="w-4 h-4 text-[#FCA5A5]" />
                       {mask('선교사 기도제목 및 동역 메모')}
                     </h3>
                     {selectedVendor?.memo ? (
@@ -763,7 +763,7 @@ export function VendorsView({
                         venues={venues}
                       />
                     ) : (
-                      <p className="text-[15px] text-[#555555] italic">등록된 선교사 기도제목이 없습니다.</p>
+                      <p className="text-[15px] text-[#948E82] italic">등록된 선교사 기도제목이 없습니다.</p>
                     )}
                   </div>
                 </div>

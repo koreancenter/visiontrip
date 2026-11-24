@@ -198,14 +198,14 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
     <div
       ref={containerRef}
       id="event-document-editor-container"
-      className="flex flex-col h-full bg-[#FFFFFF] text-[#111111] overflow-hidden"
+      className="flex flex-col h-full bg-[#1F1E1C] text-[#F7F4ED] overflow-hidden"
     >
       <div className="flex-1 p-6 overflow-hidden flex flex-col space-y-5 min-h-0">
         {isEditing ? (
           /* ================= EDIT MODE ================= */
           <>
             {/* Title Input & Edit Actions Header */}
-            <div className="shrink-0 flex items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+            <div className="shrink-0 flex items-center justify-between gap-3 pb-3 border-b border-[#F7F4ED]/14">
               <input
                 ref={titleInputRef}
                 id="event-detail-title-input"
@@ -213,7 +213,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="제목 없는 행사 (예: 기조 강연 및 오프닝 세션)"
-                className="w-full text-xl sm:text-2xl font-extrabold text-[#111111] placeholder:text-[#94A3B8] border-none bg-transparent focus:outline-hidden focus:ring-1 focus:ring-[#111111] px-1 py-0.5 leading-tight tracking-tight transition"
+                className="w-full text-xl sm:text-2xl font-extrabold text-[#F7F4ED] placeholder:text-[#948E82] border-none bg-transparent focus:outline-hidden focus:ring-1 focus:ring-[#E2C38B] rounded-[4px] px-1.5 py-0.5 leading-tight tracking-tight transition"
               />
               <UniversalActionGroup
                 mode="edit"
@@ -235,7 +235,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                     <button
                       type="button"
                       onClick={onSelectNewEvent}
-                      className="w-8 h-8 text-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] border border-[#E2E8F0] hover:border-[#111111] transition cursor-pointer flex items-center justify-center"
+                      className="w-8 h-8 text-[#F7F4ED] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/20 hover:border-[#E2C38B]/60 rounded-[4px] transition cursor-pointer flex items-center justify-center"
                       title="새 일정 등록"
                       aria-label="새 일정 등록"
                     >
@@ -247,43 +247,43 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
             </div>
 
             {/* Quick DateTime Adjuster Bar */}
-            <div className="shrink-0 flex items-center gap-3 flex-wrap bg-[#F8F9FA] px-4 py-3 border border-[#E2E8F0] text-[14px]">
-              <div className="flex items-center gap-2 text-[#555555]">
-                <Calendar className="w-4 h-4 text-[#111111]" />
+            <div className="shrink-0 flex items-center gap-3 flex-wrap bg-[#292724] px-4 py-3 border border-[#F7F4ED]/16 rounded-[6px] text-[14px]">
+              <div className="flex items-center gap-2 text-[#C7C1B5]">
+                <Calendar className="w-4 h-4 text-[#E2C38B]" />
                 <input
                   type="date"
                   value={parsedData.date || selectedDate}
                   onChange={(e) => handleDateChange(e.target.value)}
-                  className="bg-[#FFFFFF] text-[#111111] text-[13px] font-bold border border-[#CBD5E1] focus:border-[#111111] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
+                  className="bg-[#191816] text-[#F7F4ED] text-[13px] font-bold border border-[#F7F4ED]/20 rounded-[4px] focus:border-[#E2C38B] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
                 />
               </div>
 
-              <div className="flex items-center gap-2 text-[#555555]">
-                <Clock className="w-4 h-4 text-[#111111]" />
+              <div className="flex items-center gap-2 text-[#C7C1B5]">
+                <Clock className="w-4 h-4 text-[#E2C38B]" />
                 <input
                   type="time"
                   value={parsedData.startTime || '10:00'}
                   onChange={(e) => handleTimeChange(e.target.value, parsedData.endTime || '')}
-                  className="bg-[#FFFFFF] text-[#111111] text-[13px] font-bold border border-[#CBD5E1] focus:border-[#111111] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
+                  className="bg-[#191816] text-[#F7F4ED] text-[13px] font-bold border border-[#F7F4ED]/20 rounded-[4px] focus:border-[#E2C38B] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
                 />
-                <span className="text-[#555555] font-bold">~</span>
+                <span className="text-[#948E82] font-bold">~</span>
                 <input
                   type="time"
                   value={parsedData.endTime || '11:00'}
                   onChange={(e) => handleTimeChange(parsedData.startTime || '', e.target.value)}
-                  className="bg-[#FFFFFF] text-[#111111] text-[13px] font-bold border border-[#CBD5E1] focus:border-[#111111] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
+                  className="bg-[#191816] text-[#F7F4ED] text-[13px] font-bold border border-[#F7F4ED]/20 rounded-[4px] focus:border-[#E2C38B] px-2.5 py-1.5 focus:outline-hidden font-mono tabular-nums"
                 />
               </div>
 
               {parsedData.location && (
-                <span className="text-[#111111] font-semibold text-[13px] truncate">
+                <span className="text-[#E2C38B] font-semibold text-[13px] truncate">
                   @{parsedData.location}
                 </span>
               )}
             </div>
 
             {/* Unified TipTap Rich-Text Editor Canvas */}
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden border border-[#E2E8F0]">
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden border border-[#F7F4ED]/18 rounded-[6px]">
               <UniversalRichEditor
                 content={content}
                 onChange={setContent}
@@ -307,7 +307,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
               <div className="flex-1 min-w-0">
                 <h2
                   id="event-detail-title-preview"
-                  className="text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight leading-snug select-text break-keep"
+                  className="text-xl sm:text-2xl font-extrabold text-[#F7F4ED] tracking-tight leading-snug select-text break-keep"
                   title={mask(title || selectedEvent?.title || '제목 없는 행사')}
                 >
                   {mask(title || selectedEvent?.title || '제목 없는 행사')}
@@ -338,34 +338,34 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
             </div>
 
             {/* Event Metadata Preview Bar - Zero-Pill Editorial Typography */}
-            <div className="shrink-0 flex items-center gap-2.5 flex-wrap text-[14px] text-[#555555] font-semibold py-1">
+            <div className="shrink-0 flex items-center gap-2.5 flex-wrap text-[14px] text-[#C7C1B5] font-semibold py-1">
               {parsedData.category && <EditorialCategoryBadge category={parsedData.category} />}
-              <span className="font-mono tabular-nums text-[#111111] font-bold">{parsedData.date || selectedDate}</span>
-              <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-              <span className="font-mono tabular-nums text-[#111111] font-bold">
+              <span className="font-mono tabular-nums text-[#F7F4ED] font-bold">{parsedData.date || selectedDate}</span>
+              <span aria-hidden="true" className="text-[#948E82]">·</span>
+              <span className="font-mono tabular-nums text-[#F7F4ED] font-bold">
                 {parsedData.startTime || '10:00'} ~ {parsedData.endTime || '11:00'}
               </span>
               {parsedData.location && (
                 <>
-                  <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                  <span className="text-[#111111]">@{mask(parsedData.location)}</span>
+                  <span aria-hidden="true" className="text-[#948E82]">·</span>
+                  <span className="text-[#E2C38B]">@{mask(parsedData.location)}</span>
                 </>
               )}
               {parsedData.category && (
                 <>
-                  <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                  <span className="text-[#555555]">#{mask(parsedData.category)}</span>
+                  <span aria-hidden="true" className="text-[#948E82]">·</span>
+                  <span className="text-[#C7C1B5]">#{mask(parsedData.category)}</span>
                 </>
               )}
               {parsedData.assignedStaff && (
                 <>
-                  <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                  <span className="text-[#555555]">담당: {mask(parsedData.assignedStaff)}</span>
+                  <span aria-hidden="true" className="text-[#948E82]">·</span>
+                  <span className="text-[#C7C1B5]">담당: {mask(parsedData.assignedStaff)}</span>
                 </>
               )}
             </div>
 
-            <div className="shrink-0 h-px bg-[#E2E8F0]" />
+            <div className="shrink-0 h-px bg-[#F7F4ED]/14" />
 
             {/* Document Content / TipTap Formatted Preview */}
             <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1">

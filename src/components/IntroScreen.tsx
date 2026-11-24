@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   ArrowLeft,
@@ -199,6 +200,47 @@ const ROLE_SHOWCASES: readonly RoleShowcaseSpec[] = [
   },
 ];
 
+interface WelcomeRolePreview {
+  role: DemoPersonaRole;
+  shortLabel: string;
+  audience: string;
+  firstView: string;
+  benefits: readonly [string, string];
+}
+
+const WELCOME_ROLE_PREVIEWS: readonly WelcomeRolePreview[] = [
+  {
+    role: 'SUPER_ADMIN',
+    shortLabel: '총괄 단장',
+    audience: '현지 선교사 · 파견 총괄자',
+    firstView: '다국가 일정·권한 통합 관제',
+    benefits: [
+      '여러 국가와 시기별 비전트립 일정을 한눈에 살피고 표준 양식으로 간편하게 이어갑니다.',
+      '프로젝트마다 팀장과 담당자를 지정해 민감한 명단과 재정 기록이 섞이지 않도록 보호합니다.',
+    ],
+  },
+  {
+    role: 'PROJECT_ADMIN',
+    shortLabel: '실무 팀장',
+    audience: '사역팀장 · 회계·물류 간사',
+    firstView: '사역 일정·숙소·차량·재정 장부',
+    benefits: [
+      '날짜별 사역 일정과 숙소 호실, 차량 탑승, 비상연락망을 누락 없이 빈틈없이 챙깁니다.',
+      '현지 기관 협조 공문과 환율·영수증 기반 결산 장부를 깔끔하게 정리해 팀과 나눕니다.',
+    ],
+  },
+  {
+    role: 'TEAM_MEMBER',
+    shortLabel: '참여 팀원',
+    audience: '비전트립 참가 성도 · 청년 팀원',
+    firstView: '내 일정·숙소·탑승 차량 안내',
+    benefits: [
+      '복잡한 관리 화면 없이 내게 배정된 일정, 숙소 호실, 차량과 개인 준비물만 차분히 확인합니다.',
+      '비행기 안이나 인터넷이 끊긴 지역에서도 기기에 저장된 여정과 비상연락처를 바로 열어봅니다.',
+    ],
+  },
+];
+
 interface TechStackRow {
   category: string;
   name: string;
@@ -213,35 +255,35 @@ const TECH_STACK_LIST: readonly TechStackRow[] = [
     name: 'React & React DOM',
     version: '19.0.1',
     license: 'MIT',
-    purpose: '선언형 UI 컴포넌트 렌더링 및 상태 기반 단일 페이지 아키텍처',
+    purpose: '화면 구성 요소 렌더링 및 끊김 없는 단일 페이지 이동 구조',
   },
   {
     category: '프론트엔드 코어',
     name: 'TypeScript',
     version: '5.8.2',
     license: 'Apache-2.0',
-    purpose: '정적 타입 검증을 통한 일정·명단·재정·권한 데이터 무결성 보장',
+    purpose: '일정·명단·재정·권한 데이터의 정확한 형식 검증 및 안정성 유지',
   },
   {
     category: '빌드 & 스타일링',
     name: 'Vite',
     version: '6.2.3',
     license: 'MIT',
-    purpose: '초고속 모듈 번들링 및 프로덕션 정적 에셋 최적화',
+    purpose: '빠른 화면 로딩을 위한 리소스 패키징 및 최적화',
   },
   {
     category: '빌드 & 스타일링',
     name: 'Tailwind CSS (@tailwindcss/vite)',
     version: '4.1.14',
     license: 'MIT',
-    purpose: '고대비 에디토리얼 디자인 시스템 및 반응형 유틸리티 레이아웃',
+    purpose: '고대비 에디토리얼 디자인 시스템 및 반응형 레이아웃 구현',
   },
   {
     category: '모션 & 아이콘',
     name: 'Motion (motion/react)',
     version: '12.23.24',
     license: 'MIT',
-    purpose: 'GPU 가속 기반의 부드러운 페이지 전환 및 드로어 인터랙션',
+    purpose: '부드러운 화면 전환 및 창 열림·닫힘 움직임 구현',
   },
   {
     category: '모션 & 아이콘',
@@ -255,35 +297,35 @@ const TECH_STACK_LIST: readonly TechStackRow[] = [
     name: 'TipTap (React / StarterKit / Markdown)',
     version: '3.31.3',
     license: 'MIT',
-    purpose: '일정 문서·공문 작성용 리치 텍스트 및 마크다운 편집 엔진',
+    purpose: '일정 노트와 협조 공문을 깔끔하게 작성하는 문서 편집기',
   },
   {
     category: '리치 에디터 & 차트',
     name: 'Recharts',
     version: '3.10.1',
     license: 'MIT',
-    purpose: '선교 재정 수입·지출 및 프로젝트 현황 데이터 시각화',
+    purpose: '선교 재정 수입·지출 및 프로젝트 현황 시각화 차트',
   },
   {
-    category: '로컬 퍼스트 & 서버',
+    category: '로컬 보관 & 서버',
     name: 'idb-keyval',
     version: '6.3.0',
     license: 'Apache-2.0',
-    purpose: '오프라인 우선 IndexedDB 로컬 저장소 및 동기화 큐 캐싱',
+    purpose: '인터넷 미연결 시 기기 내 안전 보관 및 자동 동기화 지원',
   },
   {
-    category: '로컬 퍼스트 & 서버',
+    category: '로컬 보관 & 서버',
     name: 'Express',
     version: '4.21.2',
     license: 'MIT',
-    purpose: 'REST API 라우팅, 역할 권한(RBAC) 검증 및 세션 데이터 처리',
+    purpose: '서버 요청 처리, 역할별 접근 권한 확인 및 세션 안전 관리',
   },
   {
     category: '런타임 & 번들러',
     name: 'tsx / esbuild / dotenv',
     version: '4.21.0 / 0.25.0 / 17.2.3',
     license: 'MIT / BSD-2-Clause',
-    purpose: '서버 TypeScript 실행, 프로덕션 번들링 및 환경 변수 관리',
+    purpose: '서버 구동, 실행 파일 최적화 및 환경 설정 관리',
   },
 ];
 
@@ -351,6 +393,9 @@ export function IntroScreen({
 
   const activeRoleShowcase =
     ROLE_SHOWCASES.find((r) => r.role === selectedRoleTab) || ROLE_SHOWCASES[0];
+
+  const activeWelcomeRole =
+    WELCOME_ROLE_PREVIEWS.find((r) => r.role === selectedRoleTab) || WELCOME_ROLE_PREVIEWS[0];
 
   const navigateToStep = (step: PortalStep) => {
     setPortalStep(step);
@@ -471,123 +516,258 @@ export function IntroScreen({
 
       {/* ================= 2-STAGE ONBOARDING PORTAL (1. 앱 소개 / 2. 미리보기 체험) ================= */}
       {activePage === 'overview' && (
-        <div className="py-6 sm:py-9 space-y-8 sm:space-y-12">
+        <div className="py-6 sm:py-9 space-y-10 sm:space-y-12">
           {/* Top Unified Onboarding Step Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F7F4ED]/16">
-            <div className="inline-flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#F7F4ED]/16">
+            <div className="inline-flex items-center gap-2.5 shrink-0">
               <span className="w-7 h-7 rounded-[4px] bg-[#F7F4ED] text-[#141413] flex items-center justify-center font-serif lining-nums font-bold text-[15px] tracking-tight shrink-0">
                 V
               </span>
-              <span className="text-[14.5px] font-bold text-[#F7F4ED] tracking-tight">
+              <span className="text-[14.5px] font-bold text-[#F7F4ED] tracking-tight whitespace-nowrap">
                 {terms.brandName}
               </span>
               <span aria-hidden="true" className="text-[#F7F4ED]/25 hidden sm:inline">·</span>
-              <span className="text-[13.5px] font-serif italic tracking-[0.06em] text-[#C7C1B5] hidden sm:inline">
+              <span className="text-[13.5px] font-serif italic tracking-[0.06em] text-[#C7C1B5] hidden sm:inline whitespace-nowrap">
                 K-Wave Mission
               </span>
             </div>
 
-            {isClosable && onClose && (
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* 2-Step Segmented Pill */}
+              <div
+                role="tablist"
+                aria-label="온보딩 단계 전환"
+                className="inline-flex items-center gap-1 p-1 rounded-[6px] bg-[#1F1E1C] border border-[#F7F4ED]/16"
+              >
                 <button
                   type="button"
-                  onClick={handleClosePage}
-                  className="px-3.5 py-1.5 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[12.5px] font-semibold text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                  role="tab"
+                  aria-selected={portalStep === 'welcome'}
+                  onClick={() => navigateToStep('welcome')}
+                  className={`px-3 py-1.5 rounded-[4px] text-[12.5px] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                    portalStep === 'welcome'
+                      ? 'bg-[#F7F4ED] text-[#141413] font-bold'
+                      : 'text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#292724] font-semibold'
+                  }`}
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>{isDemoSession ? '체험 복귀' : '작업 복귀'}</span>
+                  <span className="font-mono tabular-nums">01</span>
+                  <span>앱 소개</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={portalStep === 'demo'}
+                  onClick={() => navigateToStep('demo')}
+                  className={`px-3 py-1.5 rounded-[4px] text-[12.5px] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                    portalStep === 'demo'
+                      ? 'bg-[#F7F4ED] text-[#141413] font-bold'
+                      : 'text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#292724] font-semibold'
+                  }`}
+                >
+                  <span className="font-mono tabular-nums">02</span>
+                  <span>미리보기 체험</span>
                 </button>
               </div>
-            )}
+
+              <button
+                type="button"
+                onClick={handlePrimaryAppEntry}
+                className="h-9 px-3.5 rounded-[4px] bg-[#1F1E1C] hover:bg-[#292724] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/45 text-[12.5px] font-semibold text-[#C7C1B5] hover:text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <span>{hasActiveSession && isClosable ? (isDemoSession ? '체험 복귀' : '작업 복귀') : '건너뛰기'}</span>
+                <SkipForward className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
-          {/* ---------- STEP 1: 웰컴 스크린 (앱 특징 및 기능 소개) ---------- */}
+          {/* ---------- STEP 1: 웰컴 스크린 (7:5 Asymmetrical Editorial Hero) ---------- */}
           {portalStep === 'welcome' && (
             <div className="space-y-12 sm:space-y-14">
-              {/* Hero Proposition */}
+              {/* 7:5 Editorial Hero Split */}
               <section
                 aria-label="앱 특징 및 핵심 소개"
                 className="pb-10 border-b border-[#F7F4ED]/16"
               >
-                <div className="max-w-3xl flex flex-col justify-between space-y-7">
-                  <div className="space-y-4">
-                    <p className="text-[13px] font-serif italic tracking-[0.14em] uppercase text-[#E2C38B]">
-                      FIELD EDITION · ALL-IN-ONE
-                    </p>
-                    <h1
-                      style={{ textWrap: 'balance' }}
-                      className="text-[30px] sm:text-[42px] lg:text-[46px] font-serif lining-nums font-semibold tracking-tight text-[#F7F4ED] leading-[1.22] break-keep"
-                    >
-                      {mask('끊김 없는 여정과 팀워크를 위한 현장 운영 플랫폼')}
-                    </h1>
-
-                    <p className="text-[15.5px] sm:text-[16.5px] text-[#C7C1B5] leading-[1.75] max-w-2xl break-keep">
-                      {mask(
-                        '파견 단장, 실무 팀장, 참여 팀원까지 역할에 맞는 화면을 나누고, 인터넷이 끊기는 이동 중에도 멈춤 없이 함께 일할 수 있는 올인원 사역 운영 공간입니다.'
-                      )}
-                    </p>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-3">
-                      {hasActiveSession && (
-                        <button
-                          type="button"
-                          onClick={handlePrimaryAppEntry}
-                          className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[14.5px] font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
-                        >
-                          <LayoutDashboard className="w-4 h-4" />
-                          <span>워크스페이스 이어서 열기</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => navigateToStep('demo')}
-                        className={`h-11 px-6 rounded-[4px] text-[14.5px] transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 ${
-                          hasActiveSession
-                            ? 'bg-[#292724] text-[#F7F4ED] border border-[#F7F4ED]/25 hover:bg-[#33302C] hover:border-[#F7F4ED]/50 font-semibold'
-                            : 'bg-[#F7F4ED] text-[#141413] hover:bg-[#FFFFFF] font-bold shadow-sm'
-                        }`}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+                  {/* Left 7 Columns */}
+                  <div className="lg:col-span-7 flex flex-col justify-between space-y-7">
+                    <div className="space-y-4">
+                      <p className="text-[13px] font-serif italic tracking-[0.14em] uppercase text-[#E2C38B]">
+                        FIELD EDITION · ALL-IN-ONE
+                      </p>
+                      <h1
+                        style={{ textWrap: 'balance' }}
+                        className="text-[30px] sm:text-[42px] lg:text-[46px] font-serif lining-nums font-semibold tracking-tight text-[#F7F4ED] leading-[1.22] break-keep"
                       >
-                        <Compass className="w-4 h-4" />
-                        <span>샘플 일정으로 미리 둘러보기</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
+                        {mask('끊김 없는 여정과 팀워크를 위한 현장 운영 플랫폼')}
+                      </h1>
 
-                      <button
-                        type="button"
-                        onClick={onOpenLogin}
-                        className="h-11 px-6 rounded-[4px] bg-[#292724] text-[#F7F4ED] border border-[#F7F4ED]/25 hover:bg-[#33302C] hover:border-[#F7F4ED]/50 text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
-                      >
-                        <span>계정 로그인</span>
-                        <SkipForward className="w-4 h-4" />
-                      </button>
+                      <p className="text-[15.5px] sm:text-[16.5px] text-[#C7C1B5] leading-[1.75] max-w-2xl break-keep">
+                        {mask(
+                          '파견 단장, 실무 팀장, 참여 팀원까지 역할에 맞는 화면을 나누고, 인터넷이 끊기는 이동 중에도 멈춤 없이 함께 일할 수 있는 올인원 사역 운영 공간입니다.'
+                        )}
+                      </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13.5px] text-[#C7C1B5]">
-                      {onOpenSuperAdminRegister && (
-                        <button
-                          type="button"
-                          onClick={onOpenSuperAdminRegister}
-                          className="font-semibold text-[#F7F4ED] hover:text-[#E2C38B] hover:underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                        >
-                          <UserPlus className="w-3.5 h-3.5 text-[#C7C1B5]" />
-                          <span>신규 교회·단체 최고 관리자 개설</span>
-                        </button>
-                      )}
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center gap-3">
+                        {hasActiveSession && (
+                          <button
+                            type="button"
+                            onClick={handlePrimaryAppEntry}
+                            className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[14.5px] font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                          >
+                            <LayoutDashboard className="w-4 h-4" />
+                            <span>워크스페이스 이어서 열기</span>
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+                        )}
 
-                      {!isInstalled && isInstallable && (
                         <button
                           type="button"
-                          onClick={install}
-                          className="font-semibold text-[#F7F4ED] hover:text-[#E2C38B] hover:underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                          onClick={() => navigateToStep('demo')}
+                          className={`h-11 px-6 rounded-[4px] text-[14.5px] transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 ${
+                            hasActiveSession
+                              ? 'bg-[#292724] text-[#F7F4ED] border border-[#F7F4ED]/25 hover:bg-[#33302C] hover:border-[#F7F4ED]/50 font-semibold'
+                              : 'bg-[#F7F4ED] text-[#141413] hover:bg-[#FFFFFF] font-bold shadow-sm'
+                          }`}
                         >
-                          <Download className="w-3.5 h-3.5 text-[#C7C1B5]" />
-                          <span>홈 화면에 앱 추가하여 오프라인으로 쓰기</span>
+                          <Compass className="w-4 h-4" />
+                          <span>샘플 일정으로 미리 둘러보기</span>
+                          <ArrowRight className="w-4 h-4" />
                         </button>
-                      )}
+
+                        <button
+                          type="button"
+                          onClick={onOpenLogin}
+                          className="h-11 px-6 rounded-[4px] bg-[#292724] text-[#F7F4ED] border border-[#F7F4ED]/25 hover:bg-[#33302C] hover:border-[#F7F4ED]/50 text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                        >
+                          <span>계정 로그인</span>
+                          <SkipForward className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13.5px] text-[#C7C1B5]">
+                        {onOpenSuperAdminRegister && (
+                          <button
+                            type="button"
+                            onClick={onOpenSuperAdminRegister}
+                            className="font-semibold text-[#F7F4ED] hover:text-[#E2C38B] hover:underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                          >
+                            <UserPlus className="w-3.5 h-3.5 text-[#C7C1B5]" />
+                            <span>신규 교회·단체 최고 관리자 개설</span>
+                          </button>
+                        )}
+
+                        {!isInstalled && isInstallable && (
+                          <button
+                            type="button"
+                            onClick={install}
+                            className="font-semibold text-[#F7F4ED] hover:text-[#E2C38B] hover:underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                          >
+                            <Download className="w-3.5 h-3.5 text-[#C7C1B5]" />
+                            <span>홈 화면에 앱 추가</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right 5 Columns: Role Journey Preview Card */}
+                  <div className="lg:col-span-5 flex">
+                    <div className="w-full bg-[#1F1E1C] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B] rounded-[6px] p-6 flex flex-col justify-between space-y-5">
+                      <div className="space-y-4">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <span className="text-[12px] font-serif italic tracking-[0.12em] uppercase text-[#E2C38B]">
+                            ROLE JOURNEY
+                          </span>
+                          <span className="text-[12.5px] text-[#948E82]">
+                            역할별 맞춤 화면
+                          </span>
+                        </div>
+
+                        {/* Interactive 3-Role Switcher */}
+                        <div
+                          role="tablist"
+                          aria-label="역할별 화면 미리보기 선택"
+                          className="grid grid-cols-3 gap-1 p-1 rounded-[4px] bg-[#141413] border border-[#F7F4ED]/16"
+                        >
+                          {WELCOME_ROLE_PREVIEWS.map((item) => {
+                            const isSelected = selectedRoleTab === item.role;
+                            return (
+                              <button
+                                key={item.role}
+                                type="button"
+                                role="tab"
+                                aria-selected={isSelected}
+                                onClick={() => setSelectedRoleTab(item.role)}
+                                className={`py-2 px-2 rounded-[3px] text-[12.5px] transition cursor-pointer whitespace-nowrap truncate ${
+                                  isSelected
+                                    ? 'bg-[#F7F4ED] text-[#141413] font-bold'
+                                    : 'text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#292724] font-semibold'
+                                }`}
+                              >
+                                {item.shortLabel}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* Selected Role Details */}
+                        <motion.div
+                          key={activeWelcomeRole.role}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.16, ease: 'easeOut' }}
+                          className="space-y-4 pt-1"
+                        >
+                          <div className="space-y-2 pb-4 border-b border-[#F7F4ED]/14">
+                            <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                              <span className="text-[#948E82] shrink-0">주요 대상</span>
+                              <span className="text-[#C7C1B5] font-medium text-right break-keep">
+                                {mask(activeWelcomeRole.audience)}
+                              </span>
+                            </div>
+                            <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
+                              <span className="text-[#948E82] shrink-0">첫 화면</span>
+                              <span className="text-[#F7F4ED] font-semibold text-right break-keep">
+                                {mask(activeWelcomeRole.firstView)}
+                              </span>
+                            </div>
+                          </div>
+
+                          <ul className="space-y-3">
+                            {activeWelcomeRole.benefits.map((benefit, idx) => (
+                              <li key={benefit} className="flex items-start gap-2.5 text-[13.5px] leading-[1.65] text-[#C7C1B5] break-keep">
+                                <span className="font-mono tabular-nums text-[12px] font-semibold text-[#E2C38B] pt-0.5 shrink-0">
+                                  0{idx + 1}
+                                </span>
+                                <span>{mask(benefit)}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </motion.div>
+                      </div>
+
+                      <div className="pt-4 border-t border-[#F7F4ED]/14 flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          onClick={() => handleLaunchDemo(activeWelcomeRole.role)}
+                          className="text-[13px] font-semibold text-[#C7C1B5] hover:text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>이 시점으로 체험</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => navigateToPage('pin_setup')}
+                          className="text-[13px] font-semibold text-[#E2C38B] hover:text-[#F7F4ED] hover:underline underline-offset-4 transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+                        >
+                          <span>보안 PIN 설정</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

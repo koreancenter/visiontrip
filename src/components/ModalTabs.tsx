@@ -79,12 +79,12 @@ export function ModalTabs<T extends string = string>({
   if (variant === 'segmented') {
     return (
       <div
-        className={`shrink-0 border-b border-zinc-200 bg-stone-50/80 px-6 py-2.5 flex items-center justify-between gap-3 ${className}`}
+        className={`shrink-0 border-b border-[#F7F4ED]/14 bg-[#191816] px-6 py-2.5 flex items-center justify-between gap-3 ${className}`}
       >
         <div
           role="tablist"
           aria-label={ariaLabel}
-          className="inline-flex items-center gap-1 p-1 bg-stone-100 border border-zinc-200/80 rounded-xl overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="inline-flex items-center gap-1 p-1 bg-[#141413] border border-[#F7F4ED]/16 rounded-xl overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map((tab, index) => {
             const isActive = tab.id === activeTab;
@@ -110,10 +110,10 @@ export function ModalTabs<T extends string = string>({
                   }
                 }}
                 onKeyDown={(e) => handleKeyDown(e, index)}
-                className={`relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/25 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
+                className={`relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[#E2C38B]/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
                   isActive
-                    ? 'bg-zinc-900 text-white shadow-none'
-                    : 'bg-transparent text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/50'
+                    ? 'bg-[#F7F4ED] text-[#141413] shadow-none'
+                    : 'bg-transparent text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#292724]'
                 }`}
               >
                 {tab.icon && <span className="shrink-0 flex items-center">{tab.icon}</span>}
@@ -122,8 +122,8 @@ export function ModalTabs<T extends string = string>({
                   <span
                     className={`font-mono tabular-nums text-[11px] leading-none px-1.5 py-0.5 rounded-md ${
                       isActive
-                        ? 'bg-yellow-400 text-zinc-950'
-                        : 'bg-zinc-200 text-zinc-700'
+                        ? 'bg-[#E2C38B] text-[#141413]'
+                        : 'bg-[#292724] text-[#C7C1B5]'
                     }`}
                   >
                     {tab.badge}
@@ -140,7 +140,7 @@ export function ModalTabs<T extends string = string>({
 
   return (
     <div
-      className={`shrink-0 border-b border-zinc-200 bg-stone-50/70 px-6 flex items-center justify-between gap-4 ${className}`}
+      className={`shrink-0 border-b border-[#F7F4ED]/14 bg-[#191816] px-6 flex items-center justify-between gap-4 ${className}`}
     >
       <div
         role="tablist"
@@ -171,10 +171,10 @@ export function ModalTabs<T extends string = string>({
                 }
               }}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              className={`relative py-3 px-3.5 text-[13px] font-semibold whitespace-nowrap shrink-0 flex items-center gap-2 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900/25 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
+              className={`relative py-3 px-3.5 text-[13px] font-semibold whitespace-nowrap shrink-0 flex items-center gap-2 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E2C38B]/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
                 isActive
-                  ? 'text-zinc-950'
-                  : 'text-zinc-500 hover:text-zinc-800'
+                  ? 'text-[#F7F4ED]'
+                  : 'text-[#948E82] hover:text-[#F7F4ED]'
               }`}
             >
               {tab.icon && <span className="shrink-0 flex items-center">{tab.icon}</span>}
@@ -183,8 +183,8 @@ export function ModalTabs<T extends string = string>({
                 <span
                   className={`font-mono tabular-nums text-[11px] leading-none px-1.5 py-0.5 rounded-md ${
                     isActive
-                      ? 'bg-zinc-900 text-white'
-                      : 'bg-zinc-200 text-zinc-700'
+                      ? 'bg-[#E2C38B] text-[#141413]'
+                      : 'bg-[#292724] text-[#C7C1B5]'
                   }`}
                 >
                   {tab.badge}
@@ -193,8 +193,8 @@ export function ModalTabs<T extends string = string>({
               {/* Synchronous active underline driven by activeTab on the same frame */}
               <span
                 aria-hidden="true"
-                className={`absolute inset-x-0 bottom-0 h-0.5 ${
-                  isActive ? 'bg-zinc-900 opacity-100' : 'bg-transparent opacity-0'
+                className={`absolute inset-x-0 bottom-0 border-b-2 ${
+                  isActive ? 'border-[#E2C38B] opacity-100' : 'border-transparent opacity-0'
                 }`}
               />
             </button>

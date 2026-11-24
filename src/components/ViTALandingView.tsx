@@ -163,11 +163,11 @@ export function ViTALandingView({
   ];
 
   return (
-    <div className="w-full bg-[#FFFFFF]">
+    <div className="w-full bg-transparent text-[#F7F4ED]">
       {/* SECTION 1: Top 4-Column Featured Showcase Strip */}
-      <section aria-label={mask('주요 비전트립 프로젝트 쇼케이스')} className="w-full border-b border-gray-300 bg-[#FFFFFF]">
+      <section aria-label={mask('주요 비전트립 프로젝트 쇼케이스')} className="w-full border-b border-[#F7F4ED]/14">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-x border-gray-200 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-x border-[#F7F4ED]/14 divide-y sm:divide-y-0 sm:divide-x divide-[#F7F4ED]/14">
             {topShowcaseProjects.map((entry, idx) => {
               const { project } = entry;
               const imgSrc = getProjectShowcaseImage(project, idx);
@@ -178,14 +178,14 @@ export function ViTALandingView({
               return (
                 <article
                   key={`hero-${project.id}`}
-                  className="group flex flex-col justify-between bg-[#FFFFFF] hover:bg-[#F8F9FA] transition"
+                  className="group flex flex-col justify-between bg-[#1F1E1C] hover:bg-[#292724] transition"
                 >
                   <button
                     type="button"
                     onClick={() => handleSelectProjectAndNavigate(project.id, 'dashboard')}
-                    className="w-full text-left cursor-pointer flex-1 flex flex-col focus-visible:outline-2 focus-visible:outline-[#111111]"
+                    className="w-full text-left cursor-pointer flex-1 flex flex-col focus-visible:outline-2 focus-visible:outline-[#E2C38B]"
                   >
-                    <div className="relative w-full aspect-[4/5] bg-[#18181B] overflow-hidden">
+                    <div className="relative w-full aspect-[4/5] bg-[#141413] overflow-hidden">
                       {!isFailed && !saveDataMode ? (
                         <img
                           src={imgSrc}
@@ -197,41 +197,41 @@ export function ViTALandingView({
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-b from-[#18181B] to-[#27272A] flex flex-col items-center justify-center p-6 text-center text-[#FFFFFF]">
-                          <Calendar className="w-8 h-8 text-[#FFE600] mb-3" />
+                        <div className="w-full h-full bg-gradient-to-b from-[#1F1E1C] to-[#292724] flex flex-col items-center justify-center p-6 text-center text-[#F7F4ED]">
+                          <Calendar className="w-8 h-8 text-[#E2C38B] mb-3" />
                           <span className="text-[16px] font-bold">{mask(project.country)}</span>
                         </div>
                       )}
                     </div>
 
-                    <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between bg-[#FFFFFF] group-hover:bg-[#F8F9FA] transition">
+                    <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between transition">
                       <div>
-                        <div className="flex items-center justify-between gap-2 text-[13px] font-bold text-[#555555] mb-2">
-                          <span className="inline-flex items-center gap-1.5 text-[#111111]">
+                        <div className="flex items-center justify-between gap-2 text-[13px] font-bold text-[#C7C1B5] mb-2">
+                          <span className="inline-flex items-center gap-1.5 text-[#F7F4ED]">
                             <span
                               className="w-2 h-2 rounded-full shrink-0"
                               style={{ backgroundColor: color.dot }}
                               aria-hidden="true"
                             />
                             <span>{mask(project.country)}</span>
-                            <span aria-hidden="true" className="text-gray-400">·</span>
-                            <span className="text-[#555555]">{project.status}</span>
+                            <span aria-hidden="true" className="text-[#948E82]">·</span>
+                            <span className="text-[#C7C1B5]">{project.status}</span>
                           </span>
-                          <span className="font-mono font-extrabold text-[#111111] tabular-nums">
+                          <span className="font-mono font-extrabold text-[#E2C38B] tabular-nums">
                             {dday.label}
                           </span>
                         </div>
 
-                        <h2 className="text-[18px] font-extrabold tracking-tight text-[#111111] leading-snug line-clamp-2 break-keep group-hover:underline underline-offset-4">
+                        <h2 className="text-[18px] font-extrabold tracking-tight text-[#F7F4ED] leading-snug line-clamp-2 break-keep group-hover:underline decoration-[#E2C38B] underline-offset-4">
                           {mask(project.name)}
                         </h2>
                       </div>
 
-                      <div className="mt-4 pt-3 border-t border-gray-200 text-[13px] text-[#555555] space-y-0.5 tabular-nums">
-                        <p className="font-semibold text-[#111111]">
+                      <div className="mt-4 pt-3 border-t border-[#F7F4ED]/12 text-[13px] text-[#C7C1B5] space-y-0.5 tabular-nums">
+                        <p className="font-semibold text-[#F7F4ED]">
                           {formatDateRangeDot(project.startDate, project.endDate)}
                         </p>
-                        <p className="truncate">{mask(project.destination)}</p>
+                        <p className="truncate text-[#948E82]">{mask(project.destination)}</p>
                       </div>
                     </div>
                   </button>
@@ -241,13 +241,13 @@ export function ViTALandingView({
 
             {/* Fill 4th Showcase Slot if fewer than 4 projects exist */}
             {topShowcaseProjects.length < 4 && (
-              <article className="group flex flex-col justify-between bg-[#FFFFFF] hover:bg-[#F8F9FA] transition">
+              <article className="group flex flex-col justify-between bg-[#1F1E1C] hover:bg-[#292724] transition">
                 <button
                   type="button"
                   onClick={canManageProjects ? onTriggerCreateProject : () => onNavigateTab('dashboard')}
-                  className="w-full text-left cursor-pointer flex-1 flex flex-col focus-visible:outline-2 focus-visible:outline-[#111111]"
+                  className="w-full text-left cursor-pointer flex-1 flex flex-col focus-visible:outline-2 focus-visible:outline-[#E2C38B]"
                 >
-                  <div className="relative w-full aspect-[4/5] bg-[#18181B] overflow-hidden">
+                  <div className="relative w-full aspect-[4/5] bg-[#141413] overflow-hidden">
                     {!failedImages['hero-create'] && !saveDataMode ? (
                       <img
                         src={SHOWCASE_IMAGES.outreach}
@@ -259,16 +259,16 @@ export function ViTALandingView({
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-b from-[#18181B] to-[#27272A] flex items-center justify-center">
+                      <div className="w-full h-full bg-gradient-to-b from-[#1F1E1C] to-[#292724] flex items-center justify-center">
                         {canManageProjects ? (
-                          <Plus className="w-10 h-10 text-[#FFE600]" />
+                          <Plus className="w-10 h-10 text-[#E2C38B]" />
                         ) : (
-                          <ArrowRight className="w-10 h-10 text-[#FFE600]" />
+                          <ArrowRight className="w-10 h-10 text-[#E2C38B]" />
                         )}
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-5">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFE600] text-[#111111] border border-[#111111] text-[13px] font-extrabold">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/85 via-[#141413]/25 to-transparent flex items-end p-5">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#F7F4ED] text-[#141413] text-[13px] font-extrabold">
                         {canManageProjects ? (
                           <>
                             <Plus className="w-4 h-4" />
@@ -286,23 +286,23 @@ export function ViTALandingView({
 
                   <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                     <div>
-                      <p className="text-[13px] font-bold text-[#555555] mb-2">
+                      <p className="text-[13px] font-bold text-[#E2C38B] mb-2">
                         {canManageProjects
                           ? mask('신규 사역 기획 · 다중 트립 관리')
                           : mask('통합 운영 현황 · 실시간 대시보드')}
                       </p>
-                      <h2 className="text-[18px] font-extrabold tracking-tight text-[#111111] leading-snug break-keep group-hover:underline underline-offset-4">
+                      <h2 className="text-[18px] font-extrabold tracking-tight text-[#F7F4ED] leading-snug break-keep group-hover:underline decoration-[#E2C38B] underline-offset-4">
                         {canManageProjects
                           ? mask('새로운 비전트립 프로젝트 개설하기')
                           : mask('활성 사역 프로젝트 운영 센터 보기')}
                       </h2>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-gray-200 text-[13px] text-[#555555]">
-                      <p className="font-semibold text-[#111111]">
+                    <div className="mt-4 pt-3 border-t border-[#F7F4ED]/12 text-[13px] text-[#C7C1B5]">
+                      <p className="font-semibold text-[#F7F4ED]">
                         {canManageProjects ? '통합 캘린더 자동 연동' : '일정·팀원·재정 통합 브리핑'}
                       </p>
-                      <p className="truncate">
+                      <p className="truncate text-[#948E82]">
                         {canManageProjects
                           ? '팀원·숙소·일정·예산 템플릿 즉시 생성'
                           : '프로젝트별 세부 운영 현황을 바로 확인하세요'}
@@ -317,7 +317,7 @@ export function ViTALandingView({
       </section>
 
       {/* SECTION 2: Primary Feature — Multi-Project ViTA Calendar */}
-      <div className="bg-[#F7F8FA] py-12 sm:py-16 border-b border-gray-300">
+      <div className="bg-[#191816]/60 py-12 sm:py-16 border-b border-[#F7F4ED]/14">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <ViTAMultiProjectCalendar
             entries={normalizedEntries}
@@ -329,7 +329,7 @@ export function ViTALandingView({
       </div>
 
       {/* SECTION 3: 6-Item Quick Operational Action Strip */}
-      <section aria-label={mask('빠른 기능 메뉴')} className="bg-[#FFFFFF] border-b border-gray-200 py-7">
+      <section aria-label={mask('빠른 기능 메뉴')} className="border-b border-[#F7F4ED]/14 py-7">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-4">
             {quickStripLinks.map((item) => {
@@ -339,12 +339,12 @@ export function ViTALandingView({
                   key={item.id}
                   type="button"
                   onClick={item.action}
-                  className="group flex flex-col items-center justify-center gap-2.5 py-3 px-2 hover:bg-[#FFFFFF] border border-transparent hover:border-gray-300 transition cursor-pointer"
+                  className="group flex flex-col items-center justify-center gap-2.5 py-3 px-2 rounded-[6px] hover:bg-[#1F1E1C] border border-transparent hover:border-[#F7F4ED]/16 transition cursor-pointer"
                 >
-                  <div className="w-11 h-11 flex items-center justify-center text-[#111111] group-hover:bg-[#FFE600] border border-gray-300 group-hover:border-[#111111] transition bg-[#FFFFFF]">
+                  <div className="w-11 h-11 rounded-[6px] flex items-center justify-center text-[#F7F4ED] group-hover:bg-[#E2C38B] group-hover:text-[#141413] border border-[#F7F4ED]/18 group-hover:border-[#E2C38B] transition bg-[#292724]">
                     <Icon className="w-5 h-5" strokeWidth={1.75} />
                   </div>
-                  <span className="text-[13.5px] font-bold text-[#111111] whitespace-nowrap">
+                  <span className="text-[13.5px] font-bold text-[#F7F4ED] whitespace-nowrap">
                     {item.label}
                   </span>
                 </button>
@@ -355,19 +355,19 @@ export function ViTALandingView({
       </section>
 
       {/* SECTION 4: 3-Column Editorial Feed Row (최근 사역 일정 | D-Day 오픈 | 알림존) */}
-      <section aria-label={mask('통합 소식 및 카운트다운')} className="bg-[#FFFFFF] py-12 sm:py-16">
+      <section aria-label={mask('통합 소식 및 카운트다운')} className="py-12 sm:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Column 1: 최근 사역 일정·공지 */}
             <div className="flex flex-col">
-              <div className="flex items-center justify-between pb-3 border-b-2 border-[#111111] mb-4">
-                <h2 className="text-[20px] font-extrabold text-[#111111] tracking-tight">
+              <div className="flex items-center justify-between pb-3 border-b-2 border-[#E2C38B]/80 mb-4">
+                <h2 className="text-[20px] font-extrabold text-[#F7F4ED] tracking-tight">
                   {mask('최근 사역 일정·공지')}
                 </h2>
                 <button
                   type="button"
                   onClick={() => onNavigateTab('schedule')}
-                  className="w-8 h-8 flex items-center justify-center border border-gray-300 hover:border-[#111111] hover:bg-[#FFE600] text-[#111111] transition cursor-pointer"
+                  className="w-8 h-8 rounded-[4px] flex items-center justify-center border border-[#F7F4ED]/18 hover:border-[#E2C38B] bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] transition cursor-pointer"
                   title="전체 사역 일정 보기"
                   aria-label="전체 사역 일정 보기"
                 >
@@ -376,15 +376,15 @@ export function ViTALandingView({
               </div>
 
               {crossProjectEvents.length === 0 ? (
-                <p className="text-[14px] text-[#555555] py-6">등록된 사역 일정이 없습니다.</p>
+                <p className="text-[14px] text-[#948E82] py-6">등록된 사역 일정이 없습니다.</p>
               ) : (
-                <ul className="divide-y divide-gray-200">
+                <ul className="divide-y divide-[#F7F4ED]/12">
                   {crossProjectEvents.map((item) => (
                     <li key={item.id}>
                       <button
                         type="button"
                         onClick={() => handleSelectProjectAndNavigate(item.projectId, 'schedule')}
-                        className="w-full py-3.5 text-left flex items-center justify-between gap-3 hover:bg-[#F8F9FA] px-2 -mx-2 transition cursor-pointer"
+                        className="w-full py-3.5 text-left flex items-center justify-between gap-3 hover:bg-[#1F1E1C] rounded-[4px] px-2 -mx-2 transition cursor-pointer"
                       >
                         <div className="min-w-0 flex items-center gap-2">
                           <span
@@ -392,11 +392,11 @@ export function ViTALandingView({
                             style={{ backgroundColor: item.colorDot }}
                             aria-hidden="true"
                           />
-                          <span className="text-[14.5px] font-medium text-[#111111] truncate">
+                          <span className="text-[14.5px] font-medium text-[#F7F4ED] truncate">
                             [{mask(item.country)}] {mask(item.title)}
                           </span>
                         </div>
-                        <span className="text-[13px] font-mono text-[#555555] tabular-nums shrink-0">
+                        <span className="text-[13px] font-mono text-[#948E82] tabular-nums shrink-0">
                           {formatDateDot(item.date)}
                         </span>
                       </button>
@@ -408,14 +408,14 @@ export function ViTALandingView({
 
             {/* Column 2: D-Day 프로젝트 오픈 */}
             <div className="flex flex-col">
-              <div className="flex items-center justify-between pb-3 border-b-2 border-[#111111] mb-4">
-                <h2 className="text-[20px] font-extrabold text-[#111111] tracking-tight">
+              <div className="flex items-center justify-between pb-3 border-b-2 border-[#E2C38B]/80 mb-4">
+                <h2 className="text-[20px] font-extrabold text-[#F7F4ED] tracking-tight">
                   {mask('D-Day 프로젝트 현황')}
                 </h2>
                 <button
                   type="button"
                   onClick={() => onNavigateTab('dashboard')}
-                  className="w-8 h-8 flex items-center justify-center border border-gray-300 hover:border-[#111111] hover:bg-[#FFE600] text-[#111111] transition cursor-pointer"
+                  className="w-8 h-8 rounded-[4px] flex items-center justify-center border border-[#F7F4ED]/18 hover:border-[#E2C38B] bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] transition cursor-pointer"
                   title="프로젝트 대시보드 보기"
                   aria-label="프로젝트 대시보드 보기"
                 >
@@ -432,10 +432,10 @@ export function ViTALandingView({
                       key={`dday-${entry.project.id}`}
                       type="button"
                       onClick={() => handleSelectProjectAndNavigate(entry.project.id, 'dashboard')}
-                      className="text-left p-4 border border-gray-300 hover:border-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] transition cursor-pointer flex flex-col justify-between min-h-[122px]"
+                      className="text-left p-4 rounded-[6px] border border-[#F7F4ED]/16 hover:border-[#E2C38B]/60 bg-[#1F1E1C] hover:bg-[#292724] transition cursor-pointer flex flex-col justify-between min-h-[122px]"
                     >
                       <div>
-                        <div className="flex items-center gap-1.5 text-[12px] font-bold text-[#555555] mb-1">
+                        <div className="flex items-center gap-1.5 text-[12px] font-bold text-[#C7C1B5] mb-1">
                           <span
                             className="w-2 h-2 rounded-full shrink-0"
                             style={{ backgroundColor: color.dot }}
@@ -443,15 +443,15 @@ export function ViTALandingView({
                           />
                           <span className="truncate">{mask(entry.project.country)}</span>
                         </div>
-                        <div className="text-[26px] sm:text-[30px] font-extrabold text-[#111111] tracking-tight tabular-nums leading-none mt-1">
+                        <div className="text-[26px] sm:text-[30px] font-extrabold text-[#E2C38B] tracking-tight tabular-nums leading-none mt-1">
                           {dday.label}
                         </div>
                       </div>
                       <div className="mt-3">
-                        <p className="text-[13px] font-bold text-[#111111] line-clamp-1">
+                        <p className="text-[13px] font-bold text-[#F7F4ED] line-clamp-1">
                           {mask(entry.project.name)}
                         </p>
-                        <p className="text-[12px] text-[#555555] font-mono tabular-nums mt-0.5">
+                        <p className="text-[12px] text-[#948E82] font-mono tabular-nums mt-0.5">
                           {formatDateDot(entry.project.startDate)} 출발
                         </p>
                       </div>
@@ -463,12 +463,12 @@ export function ViTALandingView({
 
             {/* Column 3: 알림존 · 주요 브리핑 */}
             <div className="flex flex-col">
-              <div className="flex items-center justify-between pb-3 border-b-2 border-[#111111] mb-4">
-                <h2 className="text-[20px] font-extrabold text-[#111111] tracking-tight">
+              <div className="flex items-center justify-between pb-3 border-b-2 border-[#E2C38B]/80 mb-4">
+                <h2 className="text-[20px] font-extrabold text-[#F7F4ED] tracking-tight">
                   {mask('알림존 · 주요 브리핑')}
                 </h2>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[12.5px] font-mono font-bold text-[#555555] tabular-nums mr-1">
+                  <span className="text-[12.5px] font-mono font-bold text-[#C7C1B5] tabular-nums mr-1">
                     {briefingIndex + 1} / {briefings.length}
                   </span>
                   <button
@@ -476,7 +476,7 @@ export function ViTALandingView({
                     onClick={() =>
                       setBriefingIndex((prev) => (prev - 1 + briefings.length) % briefings.length)
                     }
-                    className="w-8 h-8 flex items-center justify-center border border-gray-300 hover:border-[#111111] hover:bg-[#F8F9FA] text-[#111111] transition cursor-pointer"
+                    className="w-8 h-8 rounded-[4px] flex items-center justify-center border border-[#F7F4ED]/18 hover:border-[#E2C38B] bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] transition cursor-pointer"
                     title="이전 브리핑"
                     aria-label="이전 브리핑"
                   >
@@ -485,7 +485,7 @@ export function ViTALandingView({
                   <button
                     type="button"
                     onClick={() => setBriefingIndex((prev) => (prev + 1) % briefings.length)}
-                    className="w-8 h-8 flex items-center justify-center border border-gray-300 hover:border-[#111111] hover:bg-[#F8F9FA] text-[#111111] transition cursor-pointer"
+                    className="w-8 h-8 rounded-[4px] flex items-center justify-center border border-[#F7F4ED]/18 hover:border-[#E2C38B] bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] transition cursor-pointer"
                     title="다음 브리핑"
                     aria-label="다음 브리핑"
                   >
@@ -494,29 +494,29 @@ export function ViTALandingView({
                 </div>
               </div>
 
-              <div className="border border-gray-300 bg-[#F8F9FA] p-6 flex-1 flex flex-col justify-between min-h-[256px]">
+              <div className="border border-[#F7F4ED]/16 rounded-[6px] bg-[#1F1E1C] p-6 flex-1 flex flex-col justify-between min-h-[256px]">
                 <div>
-                  <div className="flex items-center justify-between gap-2 text-[13px] font-bold text-[#555555] mb-3">
+                  <div className="flex items-center justify-between gap-2 text-[13px] font-bold text-[#E2C38B] mb-3">
                     <span>{mask(activeBriefing.kicker)}</span>
                     {activeBriefing.id === 'brief-camouflage' ? (
-                      <Shield className="w-4 h-4 text-[#111111]" />
+                      <Shield className="w-4 h-4 text-[#E2C38B]" />
                     ) : (
-                      <FileText className="w-4 h-4 text-[#111111]" />
+                      <FileText className="w-4 h-4 text-[#E2C38B]" />
                     )}
                   </div>
-                  <h3 className="text-[20px] font-extrabold text-[#111111] tracking-tight leading-snug break-keep">
+                  <h3 className="text-[20px] font-extrabold text-[#F7F4ED] tracking-tight leading-snug break-keep">
                     {mask(activeBriefing.title)}
                   </h3>
-                  <p className="text-[14.5px] text-[#555555] mt-3 leading-relaxed break-keep">
+                  <p className="text-[14.5px] text-[#C7C1B5] mt-3 leading-relaxed break-keep">
                     {mask(activeBriefing.description)}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-gray-200 flex items-center justify-between gap-3">
+                <div className="mt-6 pt-4 border-t border-[#F7F4ED]/12 flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={activeBriefing.action}
-                    className="px-4 py-2 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <span>{mask(activeBriefing.ctaLabel)}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -529,7 +529,7 @@ export function ViTALandingView({
                         type="button"
                         onClick={() => setBriefingIndex(i)}
                         className={`w-2.5 h-2.5 rounded-full transition cursor-pointer ${
-                          i === briefingIndex ? 'bg-[#111111]' : 'bg-gray-300 hover:bg-gray-500'
+                          i === briefingIndex ? 'bg-[#E2C38B]' : 'bg-[#F7F4ED]/25 hover:bg-[#F7F4ED]/50'
                         }`}
                         title={`${i + 1}번 브리핑 보기`}
                         aria-label={`${i + 1}번 브리핑 보기`}

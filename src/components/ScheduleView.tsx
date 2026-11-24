@@ -453,7 +453,7 @@ export function ScheduleView({
 
   return (
     <div className="space-y-8">
-      {/* Crisp Editorial Unified Header */}
+      {/* Luminous Sumi Editorial Unified Header */}
       <ViewHeader
         id="schedule-view-header"
         icon={CalendarDays}
@@ -461,19 +461,19 @@ export function ScheduleView({
         badge={`${currentYear}년 ${currentMonth + 1}월`}
         stats={
           pastUncompletedEvents.length > 0 ? (
-            <span className="inline-flex items-center gap-2 font-semibold text-[#555555]">
+            <span className="inline-flex items-center gap-2 font-semibold text-[#C7C1B5]">
               <span>
-                이번 달 <strong className="text-[#111111] font-extrabold font-mono tabular-nums">{monthEventsCount}</strong>건
+                이번 달 <strong className="text-[#F7F4ED] font-extrabold font-mono tabular-nums">{monthEventsCount}</strong>건
               </span>
-              <span className="text-[#CBD5E1]">|</span>
+              <span className="text-[#F7F4ED]/25">|</span>
               <span>
-                미완료 지난일정 <strong className="text-[#E53E3E] font-extrabold font-mono tabular-nums">{pastUncompletedEvents.length}</strong>건
+                미완료 지난일정 <strong className="text-[#FCA5A5] font-extrabold font-mono tabular-nums">{pastUncompletedEvents.length}</strong>건
               </span>
             </span>
           ) : (
-            <span className="text-[#555555] font-semibold">
-              이번 달 <strong className="text-[#111111] font-extrabold font-mono tabular-nums">{monthEventsCount}</strong>건 · 전체{' '}
-              <strong className="text-[#111111] font-extrabold font-mono tabular-nums">{visibleEvents.length}</strong>개 일정
+            <span className="text-[#C7C1B5] font-semibold">
+              이번 달 <strong className="text-[#F7F4ED] font-extrabold font-mono tabular-nums">{monthEventsCount}</strong>건 · 전체{' '}
+              <strong className="text-[#F7F4ED] font-extrabold font-mono tabular-nums">{visibleEvents.length}</strong>개 일정
             </span>
           )
         }
@@ -483,17 +483,17 @@ export function ScheduleView({
               type="button"
               id="btn-schedule-manage-past"
               onClick={() => setIsManagePastModalOpen(true)}
-              className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
               title={mask('지난 일정 자동 완료 및 보관함 관리')}
               aria-label={mask('지난 일정 자동 완료 및 보관함 관리')}
             >
-              <CalendarCheck className="w-4 h-4" />
+              <CalendarCheck className="w-4 h-4 text-[#E2C38B]" />
             </button>
             <button
               type="button"
               id="btn-schedule-new-event"
               onClick={() => handleOpenNewEventDrawer(selectedDay || todayStr)}
-              className="w-9 h-9 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] transition cursor-pointer flex items-center justify-center"
               title="선택한 날짜에 새 일정 등록"
               aria-label="선택한 날짜에 새 일정 등록"
             >
@@ -510,16 +510,16 @@ export function ScheduleView({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="px-5 py-3.5 bg-[#FFE600] border border-[#111111] text-[#111111] text-[15px] font-bold flex items-center justify-between gap-3"
+            className="px-5 py-3.5 rounded-[6px] bg-[#2B2519] border border-[#E2C38B]/50 text-[#F7F4ED] text-[15px] font-bold flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2.5">
-              <Check className="w-4 h-4 text-[#111111] shrink-0 stroke-[2.5]" />
+              <Check className="w-4 h-4 text-[#E2C38B] shrink-0 stroke-[2.5]" />
               <span>{reorderNotice}</span>
             </div>
             <button
               type="button"
               onClick={() => setReorderNotice(null)}
-              className="text-[#111111] hover:opacity-70 cursor-pointer"
+              className="text-[#C7C1B5] hover:text-[#F7F4ED] cursor-pointer"
               title="알림 닫기"
               aria-label="알림 닫기"
             >
@@ -530,7 +530,7 @@ export function ScheduleView({
       </AnimatePresence>
 
       {/* FULL-WIDTH EDITORIAL CALENDAR CONTROLS BAR */}
-      <div className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border-x border-b border-gray-200 p-6 space-y-6">
+      <div className="bg-[#1F1E1C] border-t-2 border-t-[#E2C38B]/80 border-x border-b border-[#F7F4ED]/16 rounded-[6px] p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Month Navigation Controls */}
           <div className="flex items-center gap-3">
@@ -547,14 +547,14 @@ export function ScheduleView({
                   }
                 })
               }
-              className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
               title="이전 달"
               aria-label="이전 달"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <h2 className="text-[22px] sm:text-[24px] font-extrabold text-[#111111] tracking-tight tabular-nums min-w-[140px] text-center">
+            <h2 className="text-[22px] sm:text-[24px] font-extrabold text-[#F7F4ED] tracking-tight tabular-nums min-w-[140px] text-center">
               {currentYear}년 {currentMonth + 1}월
             </h2>
 
@@ -571,7 +571,7 @@ export function ScheduleView({
                   }
                 })
               }
-              className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/18 hover:border-[#E2C38B]/60 transition cursor-pointer flex items-center justify-center"
               title="다음 달"
               aria-label="다음 달"
             >
@@ -586,14 +586,14 @@ export function ScheduleView({
                   handleSelectDateAndSync(todayStr);
                 })
               }
-              className="ml-1 px-3.5 py-1.5 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] text-[14px] font-bold transition cursor-pointer"
+              className="ml-1 px-3.5 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[14px] font-bold transition cursor-pointer"
             >
               오늘 ({todayStr.slice(5)})
             </button>
           </div>
 
           {/* Crisp Editorial Category Legend */}
-          <div className="flex flex-wrap items-center gap-4 text-[13px] font-semibold text-[#555555]">
+          <div className="flex flex-wrap items-center gap-4 text-[13px] font-semibold text-[#C7C1B5]">
             <div className="flex items-center gap-1.5">
               <EditorialCategoryBadge code="S" bg="#E53E3E" title="현지사역" />
               <span>{mask('현지사역')}</span>
@@ -623,10 +623,10 @@ export function ScheduleView({
                   key={col.label}
                   className={`pt-2.5 border-t-2 text-[14px] font-extrabold tracking-wide flex items-center justify-between ${
                     col.isSunday
-                      ? 'border-t-[#E53E3E] text-[#E53E3E]'
+                      ? 'border-t-[#FCA5A5] text-[#FCA5A5]'
                       : col.isSaturday
-                      ? 'border-t-[#111111] text-[#3182CE]'
-                      : 'border-t-[#111111] text-[#111111]'
+                      ? 'border-t-[#93C5FD] text-[#93C5FD]'
+                      : 'border-t-[#F7F4ED]/32 text-[#F7F4ED]'
                   }`}
                 >
                   <span>{col.label}</span>
@@ -659,36 +659,36 @@ export function ScheduleView({
                           if (dragOverDate === day.dateStr) setDragOverDate(null);
                         }}
                         onDrop={(e) => handleDropOnDate(day.dateStr, e)}
-                        className={`min-h-[164px] p-3 flex flex-col border-t-2 border-b border-gray-200 transition ${
-                          isSunday ? 'border-t-[#E53E3E]' : 'border-t-[#111111]'
+                        className={`min-h-[164px] p-3 flex flex-col border-t-2 border-b border-[#F7F4ED]/12 rounded-b-[4px] transition ${
+                          isSunday ? 'border-t-[#FCA5A5]/70' : isSaturday ? 'border-t-[#93C5FD]/60' : 'border-t-[#F7F4ED]/25'
                         } ${
                           isDragTarget
-                            ? 'bg-[#FFE600]/25 ring-2 ring-inset ring-[#111111]'
+                            ? 'bg-[#2B2519] ring-2 ring-inset ring-[#E2C38B]'
                             : isSelected
-                            ? 'bg-[#F8F9FA]'
+                            ? 'bg-[#292724]'
                             : day.isCurrentMonth
-                            ? 'bg-[#FFFFFF]'
-                            : 'bg-[#F8F9FA]/60'
+                            ? 'bg-[#191816]'
+                            : 'bg-[#141413]/70'
                         }`}
                       >
                         {/* Day Cell Top Bar: Clear 15px Date Number + Icon-Only Add Button */}
-                        <div className="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-gray-200">
+                        <div className="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-[#F7F4ED]/10">
                           <div className="flex items-center gap-1.5">
                             <span
                               className={`text-[15px] font-extrabold font-mono tabular-nums ${
                                 !day.isCurrentMonth
-                                  ? 'text-[#94A3B8]'
+                                  ? 'text-[#948E82]/60'
                                   : isSunday
-                                  ? 'text-[#E53E3E]'
+                                  ? 'text-[#FCA5A5]'
                                   : isSaturday
-                                  ? 'text-[#3182CE]'
-                                  : 'text-[#111111]'
+                                  ? 'text-[#93C5FD]'
+                                  : 'text-[#F7F4ED]'
                               }`}
                             >
                               {day.dayOfMonth}
                             </span>
                             {day.isToday && (
-                              <span className="px-1.5 py-0.5 bg-[#FFE600] border border-[#111111] text-[#111111] text-[13px] font-extrabold leading-none">
+                              <span className="px-1.5 py-0.5 rounded-[3px] bg-[#E2C38B]/20 border border-[#E2C38B]/50 text-[#E2C38B] text-[12px] font-extrabold leading-none">
                                 오늘
                               </span>
                             )}
@@ -700,7 +700,7 @@ export function ScheduleView({
                               e.stopPropagation();
                               handleOpenNewEventDrawer(day.dateStr);
                             }}
-                            className="w-7 h-7 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-gray-200 hover:border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
+                            className="w-7 h-7 rounded-[4px] bg-[#292724] hover:bg-[#F7F4ED] text-[#C7C1B5] hover:text-[#141413] border border-[#F7F4ED]/16 hover:border-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
                             title={`${day.dateStr} 새 일정 추가`}
                             aria-label={`${day.dateStr} 새 일정 추가`}
                           >
@@ -722,10 +722,10 @@ export function ScheduleView({
                                   e.stopPropagation();
                                   handleOpenEventDrawer(evt);
                                 }}
-                                className={`group p-2.5 border text-left transition cursor-pointer select-none ${
+                                className={`group p-2.5 rounded-[4px] border text-left transition cursor-pointer select-none ${
                                   isEventActive
-                                    ? 'border-[#111111] border-l-4 border-l-[#111111] bg-[#FFFBEB]'
-                                    : 'border-gray-200 bg-[#FFFFFF] hover:border-[#111111] hover:bg-[#F8F9FA]'
+                                    ? 'border-[#E2C38B]/70 border-l-4 border-l-[#E2C38B] bg-[#2B2519]'
+                                    : 'border-[#F7F4ED]/14 bg-[#22211E] hover:border-[#E2C38B]/50 hover:bg-[#292724]'
                                 } ${draggingEventId === evt.id ? 'opacity-40' : ''}`}
                               >
                                 <div className="flex items-start gap-2">
@@ -734,17 +734,17 @@ export function ScheduleView({
                                     className="mt-0.5 !min-w-[20px] !h-[20px] !text-[13px]"
                                   />
                                   <div className="min-w-0 flex-1">
-                                    <div className="flex items-center justify-between gap-1 text-[13px] font-mono tabular-nums text-[#555555]">
+                                    <div className="flex items-center justify-between gap-1 text-[13px] font-mono tabular-nums text-[#C7C1B5]">
                                       <span>{evt.startTime}</span>
                                       {evt.status === '완료' && (
-                                        <Check className="w-3.5 h-3.5 text-[#38A169] shrink-0" />
+                                        <Check className="w-3.5 h-3.5 text-[#6EE7B7] shrink-0" />
                                       )}
                                     </div>
                                     <p
                                       className={`mt-0.5 text-[14px] font-bold leading-snug break-keep ${
                                         evt.status === '완료'
-                                          ? 'line-through text-[#555555]'
-                                          : 'text-[#111111]'
+                                          ? 'line-through text-[#948E82]'
+                                          : 'text-[#F7F4ED]'
                                       }`}
                                     >
                                       {mask(evt.title)}
@@ -775,7 +775,7 @@ export function ScheduleView({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleCloseDrawer}
-              className="fixed inset-0 bg-black/45"
+              className="fixed inset-0 bg-black/65"
               aria-hidden="true"
             />
 
@@ -788,22 +788,22 @@ export function ScheduleView({
               role="dialog"
               aria-modal="true"
               aria-label="사역 일정 상세 및 편집"
-              className="relative z-10 w-full max-w-2xl h-full bg-[#FFFFFF] border-l-2 border-[#111111] flex flex-col overflow-hidden"
+              className="relative z-10 w-full max-w-2xl h-full bg-[#1F1E1C] border-l border-[#F7F4ED]/20 flex flex-col overflow-hidden shadow-2xl"
             >
               {/* Slim Editorial Drawer Header Bar */}
-              <div className="shrink-0 px-6 py-4 bg-[#F8F9FA] border-b border-gray-200 flex items-center justify-between gap-3">
+              <div className="shrink-0 px-6 py-4 bg-[#191816] border-b border-[#F7F4ED]/14 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   {activeSelectedEvent ? (
                     <EditorialCategoryBadge category={activeSelectedEvent.category} />
                   ) : (
-                    <span className="px-2.5 py-0.5 bg-[#FFE600] border border-[#111111] text-[#111111] text-[13px] font-extrabold">
+                    <span className="px-2.5 py-0.5 bg-[#E2C38B]/15 border border-[#E2C38B]/40 text-[#E2C38B] text-[13px] font-bold rounded-[4px]">
                       신규 일정
                     </span>
                   )}
-                  <span className="text-[15px] font-extrabold text-[#111111] font-mono tabular-nums">
+                  <span className="text-[15px] font-extrabold text-[#F7F4ED] font-mono tabular-nums">
                     {activeSelectedEvent?.date || selectedDay}
                   </span>
-                  <span className="text-[13px] font-semibold text-[#555555] truncate">
+                  <span className="text-[13px] font-semibold text-[#C7C1B5] truncate">
                     {activeSelectedEvent ? mask(activeSelectedEvent.category) : '새 일정 문서 작성'}
                   </span>
                 </div>
@@ -812,7 +812,7 @@ export function ScheduleView({
                   type="button"
                   id="btn-close-schedule-drawer"
                   onClick={handleCloseDrawer}
-                  className="w-9 h-9 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
+                  className="w-9 h-9 bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] border border-[#F7F4ED]/20 hover:border-[#E2C38B]/60 rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0"
                   title="일정 상세 닫기"
                   aria-label="일정 상세 닫기"
                 >
@@ -828,9 +828,9 @@ export function ScheduleView({
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.12 }}
-                    className="shrink-0 px-6 py-3 bg-[#FFE600] border-b border-[#111111] text-[#111111] text-[14px] font-bold flex items-center gap-2"
+                    className="shrink-0 px-6 py-3 bg-[#2B2519] border-b border-[#E2C38B]/45 text-[#F7F4ED] text-[14px] font-bold flex items-center gap-2"
                   >
-                    <Check className="w-4 h-4 text-[#111111] shrink-0" />
+                    <Check className="w-4 h-4 text-[#E2C38B] shrink-0" />
                     <span>{reorderNotice}</span>
                   </motion.div>
                 )}
@@ -883,7 +883,7 @@ export function ScheduleView({
         onClose={() => setEventToDelete(null)}
         size="sm"
         zIndexClass="z-[60]"
-        icon={<AlertTriangle className="w-4 h-4 text-red-600" />}
+        icon={<AlertTriangle className="w-4 h-4 text-[#FCA5A5]" />}
         title="일정 삭제 확인"
         subtitle="선택한 사역 일정을 영구적으로 삭제합니다"
         footerActions={
@@ -908,8 +908,8 @@ export function ScheduleView({
           </>
         }
       >
-        <p className="text-sm text-zinc-700 leading-relaxed">
-          정말로 <strong className="text-zinc-950">'{eventToDelete?.title}'</strong> 일정을 삭제하시겠습니까?
+        <p className="text-sm text-[#C7C1B5] leading-relaxed">
+          정말로 <strong className="text-[#F7F4ED]">'{eventToDelete?.title}'</strong> 일정을 삭제하시겠습니까?
         </p>
       </BaseModal>
 

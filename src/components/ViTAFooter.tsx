@@ -84,7 +84,7 @@ export function ViTAFooter({
         aria-label="워크스페이스 정책 및 저작권 푸터"
         className="w-full bg-[#111110] text-[#F7F4ED] mt-auto no-print border-t border-[#F7F4ED]/16"
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4.5 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <nav
             aria-label="하단 정책 및 안내 메뉴"
             className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]"
@@ -136,7 +136,7 @@ export function ViTAFooter({
     >
       {/* TIER 1: Deep Sumi Policy Navigation Strip */}
       <div className="w-full bg-[#111110] text-[#F7F4ED] border-b border-[#F7F4ED]/16">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
           <nav
             aria-label="하단 정책 및 안내 메뉴"
             className="flex flex-wrap items-center gap-x-5 sm:gap-x-7 gap-y-1.5 text-[13px] sm:text-[13.5px]"
@@ -166,7 +166,7 @@ export function ViTAFooter({
 
       {/* TIER 2: Lifted Charcoal Institutional Colophon + Related Sites Selector */}
       <div className="w-full bg-[#191816] text-[#F7F4ED]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
             {/* Left: Compact Organization Details */}
             <div className="space-y-1.5 text-[13px] sm:text-[13.5px] text-[#C7C1B5] leading-relaxed min-w-0">

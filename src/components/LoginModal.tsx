@@ -121,7 +121,7 @@ export function LoginModal({
       onClose={onClose}
       size={showQuickDirectory ? 'lg' : 'md'}
       fixedBodyHeight={showQuickDirectory ? 'h-[min(460px,64dvh)]' : undefined}
-      icon={<LogIn className="w-4 h-4 text-zinc-900" />}
+      icon={<LogIn className="w-4 h-4 text-[#E2C38B]" />}
       title={
         showQuickDirectory
           ? mask('비전트립 로그인 & 계정 전환')
@@ -140,7 +140,7 @@ export function LoginModal({
       footerHint={
         <span>
           초기 설정 PIN 번호:{' '}
-          <strong className="text-zinc-950 font-mono">1234</strong>
+          <strong className="text-[#E2C38B] font-mono">1234</strong>
         </span>
       }
       footerActions={
@@ -155,7 +155,7 @@ export function LoginModal({
     >
       <div className="space-y-4">
         {error && (
-          <div className="px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-300 text-red-700 text-[13px] font-semibold">
+          <div className="px-3.5 py-2.5 rounded-xl bg-[#2D1919] border border-[#FCA5A5]/40 text-[#FCA5A5] text-[13px] font-semibold">
             {error}
           </div>
         )}
@@ -163,9 +163,9 @@ export function LoginModal({
         {/* Direct Input Form */}
         <form
           onSubmit={handleSubmit}
-          className="p-4 rounded-xl bg-stone-50/80 border border-zinc-200 space-y-3.5"
+          className="p-4 rounded-xl bg-[#191816] border border-[#F7F4ED]/14 space-y-3.5"
         >
-          <div className="font-bold text-zinc-950 flex items-center justify-between text-[14px]">
+          <div className="font-bold text-[#F7F4ED] flex items-center justify-between text-[14px]">
             <span>계정 직접 로그인</span>
             <ModalIconActionButton
               variant="secondary"
@@ -181,7 +181,7 @@ export function LoginModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+              <label className="block text-xs font-semibold text-[#C7C1B5] mb-1.5">
                 이메일 또는 성명
               </label>
               <input
@@ -189,11 +189,11 @@ export function LoginModal({
                 placeholder="이메일 또는 성명 (예: 이진우)"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl bg-white border border-zinc-300 text-[14px] text-zinc-950"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+              <label className="block text-xs font-semibold text-[#C7C1B5] mb-1.5">
                 비밀번호 또는 PIN
               </label>
               <div className="flex items-center gap-2">
@@ -202,7 +202,7 @@ export function LoginModal({
                   placeholder="비밀번호 또는 PIN (기본: 1234)"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl bg-white border border-zinc-300 text-[14px] text-zinc-950"
+                  className="w-full h-10 px-3.5 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[14px] text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none"
                 />
                 <ModalIconActionButton
                   type="submit"
@@ -225,19 +225,19 @@ export function LoginModal({
         {showQuickDirectory && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="font-bold text-[14px] text-zinc-950">
+              <span className="font-bold text-[14px] text-[#F7F4ED]">
                 {isCallerSuperAdmin
                   ? '등록된 팀원 & 관리자 빠른 전환'
                   : '데모 체험용 팀원 & 관리자 빠른 선택'}
               </span>
               <div className="relative w-full sm:w-52">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#948E82]" />
                 <input
                   type="text"
                   placeholder="팀원 검색..."
                   value={quickSearch}
                   onChange={(e) => setQuickSearch(e.target.value)}
-                  className="w-full h-10 pl-9 pr-3 rounded-xl bg-white border border-zinc-300 text-[13px] text-zinc-950"
+                  className="w-full h-10 pl-9 pr-3 rounded-xl bg-[#292724] border border-[#F7F4ED]/18 text-[13px] text-[#F7F4ED] placeholder:text-[#948E82] focus:border-[#E2C38B] focus:outline-none"
                 />
               </div>
             </div>
@@ -250,22 +250,18 @@ export function LoginModal({
                     key={user.id}
                     className={`p-3 rounded-xl min-h-[54px] border transition flex items-center justify-between gap-2 ${
                       isCurrent
-                        ? 'bg-zinc-900 text-white border-zinc-900'
-                        : 'bg-white hover:bg-stone-50 border-zinc-200 text-zinc-950'
+                        ? 'bg-[#2B2519] text-[#F7F4ED] border-[#E2C38B]'
+                        : 'bg-[#191816] hover:bg-[#292724] border-[#F7F4ED]/14 text-[#F7F4ED]'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span
-                          className={`font-bold text-[14px] truncate ${
-                            isCurrent ? 'text-white' : 'text-zinc-950'
-                          }`}
-                        >
+                        <span className="font-bold text-[14px] truncate text-[#F7F4ED]">
                           {user.name}
                         </span>
                         <span
                           className={`text-[12px] font-semibold ${
-                            isCurrent ? 'text-yellow-400' : 'text-zinc-500'
+                            isCurrent ? 'text-[#E2C38B]' : 'text-[#948E82]'
                           }`}
                         >
                           ·{' '}
@@ -282,7 +278,7 @@ export function LoginModal({
                       </div>
                       <div
                         className={`text-[12px] truncate mt-0.5 ${
-                          isCurrent ? 'text-zinc-300' : 'text-zinc-500'
+                          isCurrent ? 'text-[#C7C1B5]' : 'text-[#948E82]'
                         }`}
                       >
                         {mask(user.organization)}
@@ -295,8 +291,8 @@ export function LoginModal({
                       disabled={isCurrent || isSubmitting}
                       className={`w-8 h-8 rounded-lg transition cursor-pointer flex items-center justify-center shrink-0 border ${
                         isCurrent
-                          ? 'bg-yellow-400 text-zinc-950 border-yellow-400 cursor-default'
-                          : 'bg-white text-zinc-900 hover:bg-yellow-400 border-zinc-300 hover:border-zinc-900/20'
+                          ? 'bg-[#E2C38B] text-[#141413] border-[#E2C38B] cursor-default'
+                          : 'bg-[#292724] text-[#F7F4ED] hover:bg-[#F7F4ED] hover:text-[#141413] border-[#F7F4ED]/20'
                       }`}
                       title={
                         isCurrent

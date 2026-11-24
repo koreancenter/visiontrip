@@ -307,9 +307,9 @@ export default function App() {
   );
 
   const stageFallback = (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center py-24 text-[#555555] space-y-4">
-      <div className="w-8 h-8 border-2 border-[#111111] border-t-transparent rounded-full animate-spin" />
-      <p className="text-[15px] font-medium tracking-tight text-[#111111] leading-relaxed">
+    <div className="min-h-[60vh] flex flex-col items-center justify-center py-24 text-[#C7C1B5] space-y-4">
+      <div className="w-8 h-8 border-2 border-[#E2C38B] border-t-transparent rounded-full animate-spin" />
+      <p className="text-[15px] font-medium tracking-tight text-[#F7F4ED] leading-relaxed">
         {mask('화면을 준비하고 있습니다...')}
       </p>
     </div>
@@ -458,14 +458,14 @@ export default function App() {
 
   const mobileReturnBanner =
     auth.isMobileScreen && auth.viewModeOverride === 'desktop' ? (
-      <div className="bg-[#F8F9FA] border-b-2 border-[#111111] px-4 py-2.5 flex items-center justify-between text-[14px] shrink-0 z-50">
-        <span className="text-[#111111] font-medium truncate pr-2">
+      <div className="bg-[#1F1E1C] border-b border-[#E2C38B]/40 px-4 py-2.5 flex items-center justify-between text-[14px] shrink-0 z-50">
+        <span className="text-[#F7F4ED] font-medium truncate pr-2">
           모바일 화면에서 전체 관리자 모드를 표시 중입니다.
         </span>
         <button
           type="button"
           onClick={() => auth.setViewModeOverride('mobile')}
-          className="px-3 py-1.5 bg-[#FFE600] hover:bg-[#F5DC00] text-[#111111] border border-[#111111] text-[13px] font-bold transition cursor-pointer shrink-0"
+          className="px-3 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[13px] font-bold transition cursor-pointer shrink-0"
         >
           모바일 뷰 복귀
         </button>

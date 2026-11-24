@@ -12,9 +12,9 @@ export interface ViewHeaderProps {
 }
 
 /**
- * Crisp Editorial Light ViewHeader (ViTA Editorial Style).
- * High-contrast 2px top structural rule, crisp #111111 typography,
- * readable #555555 secondary metadata, and generous spacing.
+ * Luminous Sumi & Champagne Editorial ViewHeader.
+ * Architectural champagne top rule, warm alabaster typography,
+ * readable stone secondary metadata, and generous spacing.
  */
 export function ViewHeader({
   title,
@@ -27,33 +27,33 @@ export function ViewHeader({
   return (
     <div
       id={id}
-      className="bg-[#FFFFFF] border-t-2 border-t-[#111111] border-b border-b-[#E2E8F0] px-1 sm:px-2 py-8 flex flex-wrap items-center justify-between gap-4 min-h-[72px]"
+      className="bg-transparent border-t-2 border-t-[#E2C38B]/80 border-b border-b-[#F7F4ED]/16 px-1 sm:px-2 py-7 flex flex-wrap items-center justify-between gap-4 min-h-[72px]"
     >
-      {/* Left: Crisp Editorial Typography Title, Badge, Subtitle & Stats */}
+      {/* Left: Editorial Typography Title, Badge, Subtitle & Stats */}
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 min-w-0">
-        <h2 className="text-[32px] sm:text-[36px] font-extrabold text-[#111111] tracking-tight leading-tight whitespace-nowrap">
+        <h2 className="text-[28px] sm:text-[34px] font-extrabold text-[#F7F4ED] tracking-tight leading-tight whitespace-nowrap">
           {title}
         </h2>
         {badge && (
           <>
-            <span aria-hidden="true" className="text-[#CBD5E1] text-lg">·</span>
-            <span className="text-[13px] font-bold text-[#111111] bg-[#5BC2E7] px-2.5 py-1 font-mono tabular-nums whitespace-nowrap">
+            <span aria-hidden="true" className="text-[#F7F4ED]/25 text-lg">·</span>
+            <span className="text-[12.5px] font-bold text-[#E2C38B] bg-[#E2C38B]/15 border border-[#E2C38B]/40 rounded-[4px] px-2.5 py-1 font-mono tabular-nums whitespace-nowrap">
               {badge}
             </span>
           </>
         )}
         {subtitle && (
           <>
-            <span aria-hidden="true" className="text-[#CBD5E1] hidden 2xl:inline">·</span>
-            <span className="hidden 2xl:inline text-[15px] text-[#555555] font-medium leading-relaxed truncate max-w-md">
+            <span aria-hidden="true" className="text-[#F7F4ED]/25 hidden 2xl:inline">·</span>
+            <span className="hidden 2xl:inline text-[15px] text-[#C7C1B5] font-medium leading-relaxed truncate max-w-md">
               {subtitle}
             </span>
           </>
         )}
         {stats && (
           <>
-            <span aria-hidden="true" className="text-[#CBD5E1] hidden xl:inline">·</span>
-            <div className="hidden xl:flex items-center gap-2.5 text-[14px] text-[#555555] font-mono tabular-nums">
+            <span aria-hidden="true" className="text-[#F7F4ED]/25 hidden xl:inline">·</span>
+            <div className="hidden xl:flex items-center gap-2.5 text-[14px] text-[#C7C1B5] font-mono tabular-nums">
               {stats}
             </div>
           </>
@@ -63,7 +63,7 @@ export function ViewHeader({
       {/* Right: Actions, Inline Search & Action buttons */}
       <div className="flex flex-wrap items-center gap-3 shrink-0 ml-auto">
         {stats && (
-          <div className="flex xl:hidden items-center gap-2.5 text-[14px] text-[#555555] font-mono tabular-nums w-full sm:w-auto">
+          <div className="flex xl:hidden items-center gap-2.5 text-[14px] text-[#C7C1B5] font-mono tabular-nums w-full sm:w-auto">
             {stats}
           </div>
         )}
