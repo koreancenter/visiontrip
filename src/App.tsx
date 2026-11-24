@@ -101,6 +101,7 @@ export default function App() {
   const [portalStep, setPortalStep] = useState<PortalStep>('welcome');
   const [portalReturnStage, setPortalReturnStage] = useState<AppStage | null>(null);
   const [justLoggedOut, setJustLoggedOut] = useState(false);
+  const [loginInitialMode, setLoginInitialMode] = useState<'login' | 'register'>('login');
   const [currentTab, setCurrentTab] = useState<MainTabType>('dashboard');
 
   // Top-nav project action state
@@ -291,6 +292,7 @@ export default function App() {
     await auth.handleLogout();
     hasAppliedInitialRoleRouteRef.current = false;
     setPortalReturnStage(null);
+    setLoginInitialMode('login');
     setJustLoggedOut(true);
     setAppStage('login');
   }, [auth]);
@@ -333,12 +335,14 @@ export default function App() {
                 setAppStage('app');
               } else {
                 setPortalReturnStage(null);
+                setLoginInitialMode('login');
                 setAppStage('login');
               }
             }}
-            onOpenLogin={() => {
+            onOpenLogin={(mode) => {
               setPortalReturnStage(null);
               setJustLoggedOut(false);
+              setLoginInitialMode(mode === 'register' ? 'register' : 'login');
               setAppStage('login');
             }}
             onOpenSuperAdminRegister={() => auth.setIsSuperAdminModalOpen(true)}
@@ -359,6 +363,7 @@ export default function App() {
       <>
         <Suspense fallback={stageFallback}>
           <LoginView
+            initialMode={loginInitialMode}
             onLogin={handleLoginAndRoute}
             onRegisterLocalAccount={handleRegisterLocalAndRoute}
             onOpenSuperAdminRegister={() => auth.setIsSuperAdminModalOpen(true)}

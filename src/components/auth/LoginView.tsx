@@ -44,6 +44,7 @@ interface LoginViewProps {
   justLoggedOut?: boolean;
   isOnline: boolean;
   onOpenIntro?: (page?: IntroPageId) => void;
+  initialMode?: AuthTabMode;
 }
 
 type AuthTabMode = 'login' | 'register';
@@ -62,11 +63,16 @@ export function LoginView({
   justLoggedOut = false,
   isOnline,
   onOpenIntro,
+  initialMode = 'login',
 }: LoginViewProps) {
   const { mask, terms } = useSecurityCamouflage();
   const { isOledDark, toggleOledDark } = useFieldPower();
 
-  const [authMode, setAuthMode] = useState<AuthTabMode>('login');
+  const [authMode, setAuthMode] = useState<AuthTabMode>(initialMode);
+
+  useEffect(() => {
+    setAuthMode(initialMode);
+  }, [initialMode]);
 
   // Login form state
   const [identifier, setIdentifier] = useState('');

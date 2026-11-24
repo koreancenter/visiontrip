@@ -27,16 +27,11 @@ const FOOTER_NAV_ITEMS: readonly FooterNavItem[] = [
   { id: 'privacy', label: '개인정보처리방침', highlight: true },
   { id: 'terms', label: '이용약관' },
   { id: 'opensource', label: '오픈소스 라이선스(MIT)' },
-  { id: 'overview', label: '앱 소개·특징' },
-  { id: 'pin_setup', label: '보안 PIN 설정' },
-  { id: 'developer', label: '개발자·운영사 안내' },
 ];
 
 const COMPACT_FOOTER_ITEMS: readonly FooterNavItem[] = [
   { id: 'privacy', label: '개인정보처리방침', highlight: true },
   { id: 'terms', label: '이용약관' },
-  { id: 'pin_setup', label: '보안 PIN 설정' },
-  { id: 'overview', label: '앱 소개' },
 ];
 
 const RELATED_SITES: readonly RelatedSiteItem[] = [

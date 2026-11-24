@@ -6,7 +6,6 @@ import {
   Eye,
   CheckCircle2,
   Lock,
-  Download,
   RotateCcw,
   ShieldCheck,
   Mail,
@@ -34,7 +33,7 @@ interface IntroScreenProps {
   onStartAsGuest?: () => void;
   onStartDemo?: (role?: DemoPersonaRole) => void;
   onStartWithPin?: (pin: string) => void;
-  onOpenLogin: () => void;
+  onOpenLogin: (mode?: 'login' | 'register') => void;
   onOpenSuperAdminRegister?: () => void;
   onClose?: () => void;
   isClosable?: boolean;
@@ -339,7 +338,6 @@ export function IntroScreen({
   onStartDemo,
   onStartWithPin,
   onOpenLogin,
-  onOpenSuperAdminRegister,
   onClose,
   isClosable = false,
   hasActiveSession = false,
@@ -359,7 +357,7 @@ export function IntroScreen({
     return localStorage.getItem('vita_quick_pin');
   });
 
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstalled, isIOS } = usePWAInstall();
 
   useEffect(() => {
     setActivePage(initialPage);
@@ -429,14 +427,6 @@ export function IntroScreen({
     } else if (onStartAsGuest) {
       onStartAsGuest();
     }
-  };
-
-  const handlePrimaryAppEntry = () => {
-    if (hasActiveSession && onClose) {
-      onClose();
-      return;
-    }
-    onOpenLogin();
   };
 
   const handleSavePinAndStart = (e?: React.FormEvent) => {
@@ -562,67 +552,25 @@ export function IntroScreen({
                       </p>
                     </div>
 
-                    <div className="space-y-4">
-                      <div className="flex flex-wrap items-center gap-3">
-                        {hasActiveSession && (
-                          <button
-                            type="button"
-                            onClick={handlePrimaryAppEntry}
-                            className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[14.5px] font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
-                          >
-                            <LayoutDashboard className="w-4 h-4" />
-                            <span>워크스페이스 이어서 열기</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </button>
-                        )}
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => navigateToStep('demo')}
+                        className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] text-[#141413] hover:bg-[#FFFFFF] text-[14.5px] font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                      >
+                        <Compass className="w-4 h-4" />
+                        <span>둘러보기</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
 
-                        <button
-                          type="button"
-                          onClick={() => navigateToStep('demo')}
-                          className={`h-11 px-6 rounded-[4px] text-[14.5px] transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 ${
-                            hasActiveSession
-                              ? 'bg-[#292724] text-[#F7F4ED] border border-[#F7F4ED]/25 hover:bg-[#33302C] hover:border-[#F7F4ED]/50 font-semibold'
-                              : 'bg-[#F7F4ED] text-[#141413] hover:bg-[#FFFFFF] font-bold shadow-sm'
-                          }`}
-                        >
-                          <Compass className="w-4 h-4" />
-                          <span>샘플 일정으로 미리 둘러보기</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={onOpenLogin}
-                          className="h-11 px-6 rounded-[4px] bg-[#292724] text-[#F7F4ED] border border-[#F7F4ED]/25 hover:bg-[#33302C] hover:border-[#F7F4ED]/50 text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
-                        >
-                          <span>계정 로그인</span>
-                          <SkipForward className="w-4 h-4" />
-                        </button>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13.5px] text-[#C7C1B5]">
-                        {onOpenSuperAdminRegister && (
-                          <button
-                            type="button"
-                            onClick={onOpenSuperAdminRegister}
-                            className="font-semibold text-[#F7F4ED] hover:text-[#E2C38B] hover:underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                          >
-                            <UserPlus className="w-3.5 h-3.5 text-[#C7C1B5]" />
-                            <span>신규 교회·단체 최고 관리자 개설</span>
-                          </button>
-                        )}
-
-                        {!isInstalled && isInstallable && (
-                          <button
-                            type="button"
-                            onClick={install}
-                            className="font-semibold text-[#F7F4ED] hover:text-[#E2C38B] hover:underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                          >
-                            <Download className="w-3.5 h-3.5 text-[#C7C1B5]" />
-                            <span>홈 화면에 앱 추가</span>
-                          </button>
-                        )}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenLogin('register')}
+                        className="h-11 px-6 rounded-[4px] bg-[#292724] text-[#F7F4ED] border border-[#F7F4ED]/25 hover:bg-[#33302C] hover:border-[#F7F4ED]/50 text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                      >
+                        <UserPlus className="w-4 h-4" />
+                        <span>로컬 계정 만들기</span>
+                      </button>
                     </div>
                   </div>
 
@@ -985,7 +933,7 @@ export function IntroScreen({
 
                   <button
                     type="button"
-                    onClick={onOpenLogin}
+                    onClick={() => onOpenLogin('login')}
                     className="h-11 px-5 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[#F7F4ED] text-[13.5px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <span>건너뛰기 · 계정 로그인</span>
@@ -1044,7 +992,7 @@ export function IntroScreen({
               <div className="pt-3 flex flex-wrap justify-center gap-3">
                 <button
                   type="button"
-                  onClick={onOpenLogin}
+                  onClick={() => onOpenLogin('login')}
                   className="h-11 px-6 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] font-bold shadow-sm text-[15px] cursor-pointer inline-flex items-center gap-2 transition"
                 >
                   <span>앱 로그인으로 이동</span>
@@ -1106,7 +1054,7 @@ export function IntroScreen({
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-4 border-t border-[#F7F4ED]/16">
                 <button
                   type="button"
-                  onClick={onOpenLogin}
+                  onClick={() => onOpenLogin('login')}
                   className="flex-1 h-11 px-6 rounded-[4px] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] font-semibold transition cursor-pointer text-[15px]"
                 >
                   앱 로그인 화면으로 이동
