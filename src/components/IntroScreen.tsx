@@ -17,6 +17,8 @@ import {
   Shield,
   SkipForward,
   Compass,
+  LogIn,
+  LogOut,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
@@ -34,6 +36,7 @@ interface IntroScreenProps {
   onStartDemo?: (role?: DemoPersonaRole) => void;
   onStartWithPin?: (pin: string) => void;
   onOpenLogin: (mode?: 'login' | 'register') => void;
+  onLogout?: () => void;
   onOpenSuperAdminRegister?: () => void;
   onClose?: () => void;
   isClosable?: boolean;
@@ -338,6 +341,7 @@ export function IntroScreen({
   onStartDemo,
   onStartWithPin,
   onOpenLogin,
+  onLogout,
   onClose,
   isClosable = false,
   hasActiveSession = false,
@@ -485,16 +489,38 @@ export function IntroScreen({
               <span>{terms.brandName} 제품 소개 홈으로</span>
             </button>
 
-            {isClosable && onClose && (
-              <button
-                type="button"
-                onClick={handleClosePage}
-                className="h-9 px-4 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[13px] font-semibold text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>{isDemoSession ? '체험 화면으로 복귀' : '작업 화면으로 복귀'}</span>
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {isClosable && onClose && (
+                <button
+                  type="button"
+                  onClick={handleClosePage}
+                  className="h-9 px-4 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[13px] font-semibold text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>{isDemoSession ? '체험 화면으로 복귀' : '작업 화면으로 복귀'}</span>
+                </button>
+              )}
+
+              {hasActiveSession && !isDemoSession && onLogout ? (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="h-9 px-4 rounded-[4px] bg-[#292724] hover:bg-[#2D1919] border border-[#F7F4ED]/25 hover:border-[#FCA5A5]/50 text-[13px] font-semibold text-[#F7F4ED] hover:text-[#FCA5A5] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>로그아웃</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenLogin('login')}
+                  className="h-9 px-4 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[13px] font-semibold text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-[#E2C38B]" />
+                  <span>로그인</span>
+                </button>
+              )}
+            </div>
           </div>
           <ViTAPageHero
             kicker={`${mask(currentPageDef.categoryLabel)} · ${terms.brandSub}`}
@@ -521,6 +547,26 @@ export function IntroScreen({
                 K-Wave Mission
               </span>
             </div>
+
+            {hasActiveSession && !isDemoSession && onLogout ? (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="h-9 px-4 rounded-[4px] bg-[#292724] hover:bg-[#2D1919] border border-[#F7F4ED]/25 hover:border-[#FCA5A5]/50 text-[13px] font-semibold text-[#F7F4ED] hover:text-[#FCA5A5] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>로그아웃</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onOpenLogin('login')}
+                className="h-9 px-4 rounded-[4px] bg-[#292724] hover:bg-[#33302C] border border-[#F7F4ED]/25 hover:border-[#F7F4ED]/50 text-[13px] font-semibold text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <LogIn className="w-3.5 h-3.5 text-[#E2C38B]" />
+                <span>로그인</span>
+              </button>
+            )}
           </div>
 
           {/* ---------- STEP 1: 웰컴 스크린 (7:5 Asymmetrical Editorial Hero) ---------- */}

@@ -345,6 +345,12 @@ export default function App() {
               setLoginInitialMode(mode === 'register' ? 'register' : 'login');
               setAppStage('login');
             }}
+            onLogout={async () => {
+              await auth.handleLogout();
+              hasAppliedInitialRoleRouteRef.current = false;
+              setPortalReturnStage(null);
+              setJustLoggedOut(true);
+            }}
             onOpenSuperAdminRegister={() => auth.setIsSuperAdminModalOpen(true)}
             onClose={handleClosePortal}
             isClosable={Boolean(portalReturnStage || sessionUser)}
