@@ -517,7 +517,7 @@ export function IntroScreen({
       {/* ================= 2-STAGE ONBOARDING PORTAL (1. 앱 소개 / 2. 미리보기 체험) ================= */}
       {activePage === 'overview' && (
         <div className="py-6 sm:py-9 space-y-10 sm:space-y-12">
-          {/* Top Unified Onboarding Step Header */}
+          {/* Top Brand Header Strip */}
           <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#F7F4ED]/16">
             <div className="inline-flex items-center gap-2.5 shrink-0">
               <span className="w-7 h-7 rounded-[4px] bg-[#F7F4ED] text-[#141413] flex items-center justify-center font-serif lining-nums font-bold text-[15px] tracking-tight shrink-0">
@@ -530,53 +530,6 @@ export function IntroScreen({
               <span className="text-[13.5px] font-serif italic tracking-[0.06em] text-[#C7C1B5] hidden sm:inline whitespace-nowrap">
                 K-Wave Mission
               </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              {/* 2-Step Segmented Pill */}
-              <div
-                role="tablist"
-                aria-label="온보딩 단계 전환"
-                className="inline-flex items-center gap-1 p-1 rounded-[6px] bg-[#1F1E1C] border border-[#F7F4ED]/16"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={portalStep === 'welcome'}
-                  onClick={() => navigateToStep('welcome')}
-                  className={`px-3 py-1.5 rounded-[4px] text-[12.5px] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                    portalStep === 'welcome'
-                      ? 'bg-[#F7F4ED] text-[#141413] font-bold'
-                      : 'text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#292724] font-semibold'
-                  }`}
-                >
-                  <span className="font-mono tabular-nums">01</span>
-                  <span>앱 소개</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={portalStep === 'demo'}
-                  onClick={() => navigateToStep('demo')}
-                  className={`px-3 py-1.5 rounded-[4px] text-[12.5px] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                    portalStep === 'demo'
-                      ? 'bg-[#F7F4ED] text-[#141413] font-bold'
-                      : 'text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#292724] font-semibold'
-                  }`}
-                >
-                  <span className="font-mono tabular-nums">02</span>
-                  <span>미리보기 체험</span>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={handlePrimaryAppEntry}
-                className="h-9 px-3.5 rounded-[4px] bg-[#1F1E1C] hover:bg-[#292724] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/45 text-[12.5px] font-semibold text-[#C7C1B5] hover:text-[#F7F4ED] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-              >
-                <span>{hasActiveSession && isClosable ? (isDemoSession ? '체험 복귀' : '작업 복귀') : '건너뛰기'}</span>
-                <SkipForward className="w-3.5 h-3.5" />
-              </button>
             </div>
           </div>
 
