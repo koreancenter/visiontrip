@@ -85,13 +85,13 @@ export function FieldPowerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Sync OLED battery saver root class
+  // Sync optional ultra-low-power OLED battery saver root class (#0A0A09)
   useEffect(() => {
     if (typeof document === 'undefined') return;
     document.documentElement.classList.toggle('oled-battery-saver', isOledDark);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isOledDark ? '#000000' : '#FFFFFF');
+      metaTheme.setAttribute('content', isOledDark ? '#0A0A09' : '#141413');
     }
   }, [isOledDark]);
 

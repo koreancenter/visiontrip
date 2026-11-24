@@ -27,7 +27,6 @@ const FOOTER_NAV_ITEMS: readonly FooterNavItem[] = [
   { id: 'privacy', label: '개인정보처리방침', highlight: true },
   { id: 'terms', label: '이용약관' },
   { id: 'opensource', label: '오픈소스 라이선스(MIT)' },
-  { id: 'techstack', label: '사용 기술 스택' },
   { id: 'overview', label: '앱 소개·특징' },
   { id: 'pin_setup', label: '보안 PIN 설정' },
   { id: 'developer', label: '개발자·운영사 안내' },
@@ -83,7 +82,7 @@ export function ViTAFooter({
     return (
       <footer
         aria-label="워크스페이스 정책 및 저작권 푸터"
-        className="w-full bg-[#FFFFFF] text-[#111111] mt-auto no-print border-t border-[#E2E8F0]"
+        className="w-full bg-[#111110] text-[#F7F4ED] mt-auto no-print border-t border-[#F7F4ED]/16"
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <nav
@@ -99,10 +98,10 @@ export function ViTAFooter({
                   onClick={() => handleLinkClick(item.id)}
                   className={`transition cursor-pointer whitespace-nowrap shrink-0 text-left ${
                     item.highlight
-                      ? 'text-[#111111] font-extrabold hover:underline underline-offset-4'
+                      ? 'text-[#F7F4ED] font-semibold hover:text-[#E2C38B] hover:underline underline-offset-4'
                       : isActive
-                      ? 'text-[#111111] font-bold underline underline-offset-4'
-                      : 'text-[#555555] hover:text-[#111111] font-medium'
+                      ? 'text-[#E2C38B] font-semibold underline underline-offset-4'
+                      : 'text-[#C7C1B5] hover:text-[#F7F4ED] font-medium'
                   }`}
                 >
                   {mask(item.label)}
@@ -111,16 +110,16 @@ export function ViTAFooter({
             })}
           </nav>
 
-          <div className="flex items-center justify-between sm:justify-end gap-3 text-[12px] text-[#555555]">
-            <span className="font-mono tracking-tight">
-              © K-WAVE MISSION · {mask('비전트립 ViTA')} (MIT)
+          <div className="flex items-center justify-between sm:justify-end gap-3 text-[12px] text-[#948E82]">
+            <span className="tracking-wide">
+              © K-Wave Mission · {mask('비전트립 ViTA')} (MIT)
             </span>
             <button
               type="button"
               onClick={handleScrollTop}
-              className="w-8 h-8 border border-[#E2E8F0] hover:border-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
-              title="페이지 최상단으로 이동 (TOP)"
-              aria-label="페이지 최상단으로 이동 (TOP)"
+              className="w-8 h-8 rounded-[4px] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/45 bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
+              title="페이지 최상단으로 이동"
+              aria-label="페이지 최상단으로 이동"
             >
               <ChevronUp className="w-4 h-4" />
             </button>
@@ -133,14 +132,14 @@ export function ViTAFooter({
   return (
     <footer
       aria-label="사이트 정책 및 단체 안내 푸터"
-      className="w-full bg-[#FFFFFF] text-[#111111] mt-auto no-print border-t border-gray-200"
+      className="w-full bg-[#191816] text-[#F7F4ED] mt-auto no-print border-t border-[#F7F4ED]/16"
     >
-      {/* TIER 1: ViTA Black Policy Navigation Strip */}
-      <div className="w-full bg-[#000000] text-[#FFFFFF] border-b border-gray-800">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+      {/* TIER 1: Deep Sumi Policy Navigation Strip */}
+      <div className="w-full bg-[#111110] text-[#F7F4ED] border-b border-[#F7F4ED]/16">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
           <nav
             aria-label="하단 정책 및 안내 메뉴"
-            className="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-1.5 text-[13px] sm:text-[14px]"
+            className="flex flex-wrap items-center gap-x-5 sm:gap-x-7 gap-y-1.5 text-[13px] sm:text-[13.5px]"
           >
             {FOOTER_NAV_ITEMS.map((item) => {
               const isActive = activePage === item.id;
@@ -151,10 +150,10 @@ export function ViTAFooter({
                   onClick={() => handleLinkClick(item.id)}
                   className={`transition cursor-pointer whitespace-nowrap shrink-0 text-left ${
                     item.highlight
-                      ? 'text-[#FFE600] font-extrabold hover:underline underline-offset-4'
+                      ? 'text-[#F7F4ED] font-semibold hover:text-[#E2C38B] hover:underline underline-offset-4'
                       : isActive
-                      ? 'text-[#FFE600] font-bold underline underline-offset-4'
-                      : 'text-[#FFFFFF]/90 hover:text-[#FFE600] font-medium'
+                      ? 'text-[#E2C38B] font-semibold underline underline-offset-4'
+                      : 'text-[#C7C1B5] hover:text-[#F7F4ED] font-normal'
                   }`}
                 >
                   {mask(item.label)}
@@ -165,34 +164,34 @@ export function ViTAFooter({
         </div>
       </div>
 
-      {/* TIER 2: ViTA Institutional White Info + Related Sites Family Selector */}
-      <div className="w-full bg-[#FFFFFF] text-[#111111]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      {/* TIER 2: Lifted Charcoal Institutional Colophon + Related Sites Selector */}
+      <div className="w-full bg-[#191816] text-[#F7F4ED]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
             {/* Left: Compact Organization Details */}
-            <div className="space-y-1 text-[13px] sm:text-[13.5px] text-[#333333] leading-relaxed min-w-0">
-              <p className="font-extrabold text-[#111111]">
+            <div className="space-y-1.5 text-[13px] sm:text-[13.5px] text-[#C7C1B5] leading-relaxed min-w-0">
+              <p className="font-semibold text-[#F7F4ED]">
                 {mask('케이웨이브 미션 사역지원팀')}
               </p>
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 tabular-nums">
                 <span>고유번호 : 141-82-83410</span>
-                <span aria-hidden="true" className="text-gray-300">|</span>
+                <span aria-hidden="true" className="text-[#F7F4ED]/25">|</span>
                 <span>
-                  카카오톡 : <strong className="font-bold text-[#111111]">kwavemission</strong>
+                  카카오톡 : <strong className="font-semibold text-[#F7F4ED]">kwavemission</strong>
                 </span>
               </div>
             </div>
 
             {/* Right: Contact Readout + Net-to-Dot Banner + Related Sites Dropdown + TOP Button */}
-            <div className="flex flex-col items-start lg:items-end gap-3 shrink-0 min-w-0">
-              {/* Prominent Contact Line */}
-              <div className="flex flex-wrap items-baseline gap-2">
-                <span className="text-[12.5px] font-bold text-[#555555]">
+            <div className="flex flex-col items-start lg:items-end gap-3.5 shrink-0 min-w-0">
+              {/* Contact Line */}
+              <div className="flex flex-wrap items-baseline gap-2.5">
+                <span className="text-[12.5px] font-medium text-[#C7C1B5]">
                   {mask('사역 문의 및 지원')}
                 </span>
                 <a
                   href="mailto:admin@kwavemission.org"
-                  className="text-[16.5px] sm:text-[19px] font-extrabold tracking-tight text-[#111111] hover:underline underline-offset-4 tabular-nums break-all"
+                  className="text-[17px] sm:text-[19px] font-serif lining-nums font-semibold tracking-tight text-[#F7F4ED] hover:text-[#E2C38B] hover:underline underline-offset-4 tabular-nums break-all transition"
                 >
                   admin@kwavemission.org
                 </a>
@@ -200,36 +199,36 @@ export function ViTAFooter({
 
               {/* Banner + Related Sites Dropdown + TOP */}
               <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                {/* Net-to-Dot Movement Member Banner (Hidden on < md since it is #1 in Related Sites select) */}
+                {/* Net-to-Dot Movement Member Banner */}
                 <a
                   href="https://nettodot.org"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hidden md:flex h-10 px-3 border border-gray-300 hover:border-[#111111] bg-[#FFFFFF] hover:bg-[#F8F9FA] transition items-center gap-2 shrink-0"
+                  className="hidden md:flex h-10 px-3.5 rounded-[4px] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/45 bg-[#292724] hover:bg-[#33302C] transition items-center gap-2 shrink-0"
                   title="Net-to-Dot Movement (nettodot.org) 새 창으로 열기"
                 >
                   <span className="grid grid-cols-3 gap-[2px]" aria-hidden="true">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FFE600] border border-[#111111]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#5BC2E7]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#E53E3E]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#F7F4ED]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#E2C38B]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#F7F4ED]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#C7C1B5]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#F7F4ED]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#E2C38B]/80" />
                   </span>
-                  <span className="text-[12.5px] font-extrabold tracking-tight text-[#111111] whitespace-nowrap">
+                  <span className="text-[12.5px] font-semibold tracking-tight text-[#F7F4ED] whitespace-nowrap">
                     Net-to-Dot Movement
                   </span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#555555] shrink-0" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#C7C1B5] shrink-0" />
                 </a>
 
                 {/* Related Sites Dropdown + Move Action */}
-                <div className="flex items-stretch h-10 border border-gray-300 focus-within:border-[#111111] bg-[#FFFFFF] flex-1 sm:flex-initial min-w-0">
+                <div className="flex items-stretch h-10 rounded-[4px] border border-[#F7F4ED]/20 focus-within:border-[#E2C38B] bg-[#292724] overflow-hidden flex-1 sm:flex-initial min-w-0">
                   <select
                     ref={selectRef}
                     value={selectedSiteUrl}
                     onChange={(e) => setSelectedSiteUrl(e.target.value)}
                     aria-label="관련 사이트 선택"
-                    className="h-full pl-3 pr-5 text-[13px] font-medium text-[#111111] bg-[#FFFFFF] focus:outline-hidden cursor-pointer flex-1 sm:w-[152px] min-w-0"
+                    className="h-full pl-3 pr-5 text-[13px] font-medium text-[#F7F4ED] bg-[#292724] border-none focus:outline-hidden cursor-pointer flex-1 sm:w-[152px] min-w-0"
                   >
                     <option value="">관련 사이트</option>
                     {RELATED_SITES.map((site) => (
@@ -244,7 +243,7 @@ export function ViTAFooter({
                       href={selectedSiteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3.5 h-full border-l border-gray-300 bg-[#FFFFFF] hover:bg-[#FFE600] text-[13px] font-bold text-[#111111] flex items-center justify-center transition whitespace-nowrap"
+                      className="px-3.5 h-full border-l border-[#F7F4ED]/16 bg-[#292724] hover:bg-[#33302C] text-[13px] font-semibold text-[#F7F4ED] flex items-center justify-center transition whitespace-nowrap"
                     >
                       이동
                     </a>
@@ -252,7 +251,7 @@ export function ViTAFooter({
                     <button
                       type="button"
                       onClick={() => selectRef.current?.focus()}
-                      className="px-3.5 h-full border-l border-gray-300 bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[13px] font-bold text-[#555555] hover:text-[#111111] flex items-center justify-center transition cursor-pointer whitespace-nowrap"
+                      className="px-3.5 h-full border-l border-[#F7F4ED]/16 bg-[#292724] hover:bg-[#33302C] text-[13px] font-semibold text-[#C7C1B5] hover:text-[#F7F4ED] flex items-center justify-center transition cursor-pointer whitespace-nowrap"
                     >
                       이동
                     </button>
@@ -263,9 +262,9 @@ export function ViTAFooter({
                 <button
                   type="button"
                   onClick={handleScrollTop}
-                  className="w-10 h-10 border border-gray-300 hover:border-[#111111] bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] transition cursor-pointer flex items-center justify-center shrink-0"
-                  title="페이지 최상단으로 이동 (TOP)"
-                  aria-label="페이지 최상단으로 이동 (TOP)"
+                  className="w-10 h-10 rounded-[4px] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/45 bg-[#292724] hover:bg-[#33302C] text-[#F7F4ED] transition cursor-pointer flex items-center justify-center shrink-0"
+                  title="페이지 최상단으로 이동"
+                  aria-label="페이지 최상단으로 이동"
                 >
                   <ChevronUp className="w-4 h-4" />
                 </button>
@@ -274,14 +273,14 @@ export function ViTAFooter({
           </div>
 
           {/* Bottom Copyright Rule */}
-          <div className="mt-6 pt-4 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-[12px] text-[#555555]">
-            <p className="font-mono tracking-tight">
-              COPYRIGHT(C) K-WAVE MISSION SUPPORT TEAM. ALL RIGHTS RESERVED.
+          <div className="mt-7 pt-4 border-t border-[#F7F4ED]/16 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-[12px] text-[#948E82]">
+            <p className="tracking-wide">
+              © K-Wave Mission Support Team. All rights reserved.
             </p>
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <span>{mask('비전트립 ViTA')}</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono">MIT License</span>
+              <span>MIT License</span>
             </div>
           </div>
         </div>

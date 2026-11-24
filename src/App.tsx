@@ -640,9 +640,9 @@ export default function App() {
       modals={desktopModals}
     >
       {data.loading ? (
-        <div className="flex flex-col items-center justify-center py-24 text-[#555555] space-y-4">
-          <div className="w-8 h-8 border-2 border-[#111111] border-t-transparent rounded-full animate-spin" />
-          <p className="text-[15px] font-medium tracking-tight text-[#111111] leading-relaxed">
+        <div className="flex flex-col items-center justify-center py-24 text-[#C7C1B5] space-y-4">
+          <div className="w-8 h-8 border-2 border-[#E2C38B] border-t-transparent rounded-full animate-spin" />
+          <p className="text-[15px] font-medium tracking-tight text-[#F7F4ED] leading-relaxed">
             {mask('비전트립 사역 데이터를 불러오는 중입니다...')}
           </p>
         </div>
@@ -653,18 +653,18 @@ export default function App() {
             if (!req || effectiveAccess.isSuperAdmin) return null;
             if (effectiveAccess.permissions[req.key]) return null;
             return (
-              <div className="mb-6 px-4 py-3 bg-[#F8F9FA] border border-[#111111] flex flex-wrap items-center justify-between gap-3 text-[13.5px]">
-                <span className="text-[#111111] font-medium">
-                  <strong>열람 전용 ({SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]})</strong> ·{' '}
+              <div className="mb-6 px-4 py-3 rounded-[4px] bg-[#1F1E1C] border border-[#F7F4ED]/16 flex flex-wrap items-center justify-between gap-3 text-[13.5px]">
+                <span className="text-[#F7F4ED] font-medium">
+                  <strong className="text-[#E2C38B]">열람 전용 ({SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]})</strong> ·{' '}
                   {isDemoSession
-                    ? `데모 체험 중인 역할에서는 '${mask(req.label)}' 메뉴가 열람 전용으로 표시됩니다.`
+                    ? `미리보기 중인 역할에서는 '${mask(req.label)}' 메뉴가 열람 전용으로 표시됩니다.`
                     : `현재 프로젝트에서 '${mask(req.label)}' 등록·수정 권한이 없습니다. (담당 프로젝트 관리자 또는 최고 관리자 권한 필요)`}
                 </span>
                 {isDemoSession && (
                   <button
                     type="button"
                     onClick={() => auth.setIsLoginModalOpen(true)}
-                    className="px-3.5 py-1.5 bg-[#FFE600] hover:bg-[#F5DC00] border border-[#111111] text-[12.5px] font-bold text-[#111111] transition cursor-pointer whitespace-nowrap"
+                    className="px-3.5 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[12.5px] font-bold text-[#141413] transition cursor-pointer whitespace-nowrap"
                   >
                     실제 계정 로그인
                   </button>

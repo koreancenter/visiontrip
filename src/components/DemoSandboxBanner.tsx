@@ -24,16 +24,16 @@ export function DemoSandboxBanner({
     <div
       role="region"
       aria-label="데모 체험 역할 전환 바"
-      className="w-full bg-[#111111] text-[#FFFFFF] border-b border-[#111111] no-print z-50"
+      className="w-full bg-[#0F0F0E] text-[#F7F4ED] border-b border-[#F7F4ED]/16 no-print z-50"
     >
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-1.5 sm:py-2 flex items-center justify-between gap-2 text-[12.5px] sm:text-[13px]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="inline-flex items-center font-extrabold text-[#FFE600] whitespace-nowrap shrink-0">
+          <span className="inline-flex items-center font-bold text-[#E2C38B] whitespace-nowrap shrink-0">
             <span className="sm:hidden">데모</span>
             <span className="hidden sm:inline">데모 체험 모드</span>
           </span>
-          <span className="hidden md:inline text-zinc-400" aria-hidden="true">·</span>
-          <span className="hidden md:inline text-zinc-300 truncate">
+          <span className="hidden md:inline text-[#948E82]" aria-hidden="true">·</span>
+          <span className="hidden md:inline text-[#C7C1B5] truncate">
             {mask('샘플 데이터로 역할별 화면을 미리 체험 중입니다 (서버 저장 제한)')}
           </span>
         </div>
@@ -42,7 +42,7 @@ export function DemoSandboxBanner({
           <div
             role="group"
             aria-label="데모 체험 역할 선택"
-            className="inline-flex items-center border border-zinc-700 bg-zinc-900"
+            className="inline-flex items-center rounded-[4px] border border-[#F7F4ED]/16 bg-[#1F1E1C] overflow-hidden"
           >
             {ROLE_ORDER.map((role) => {
               const spec = DEMO_PERSONAS[role];
@@ -63,8 +63,8 @@ export function DemoSandboxBanner({
                   title={`${spec.shortLabel} 역할로 전환`}
                   className={`px-2 sm:px-2.5 py-1 min-h-[32px] text-[12px] sm:text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'bg-[#FFE600] text-[#111111]'
-                      : 'text-zinc-200 hover:bg-zinc-800 hover:text-[#FFFFFF]'
+                      ? 'bg-[#F7F4ED] text-[#141413]'
+                      : 'text-[#C7C1B5] hover:bg-[#292724] hover:text-[#F7F4ED]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -79,7 +79,7 @@ export function DemoSandboxBanner({
             onClick={onOpenLogin}
             title="실제 계정 로그인"
             aria-label="실제 계정 로그인"
-            className="h-8 px-2.5 sm:px-3 bg-[#FFFFFF] hover:bg-[#FFE600] text-[#111111] border border-[#FFFFFF] text-[12px] sm:text-[12.5px] font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="h-8 px-2.5 sm:px-3 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#141413] text-[12px] sm:text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <LogIn className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">실제 로그인</span>
@@ -88,7 +88,7 @@ export function DemoSandboxBanner({
           <button
             type="button"
             onClick={onBackToPortal}
-            className="w-8 h-8 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-[#FFE600] border border-zinc-700 transition cursor-pointer flex items-center justify-center shrink-0"
+            className="w-8 h-8 rounded-[4px] bg-[#292724] hover:bg-[#33302C] text-[#C7C1B5] hover:text-[#E2C38B] border border-[#F7F4ED]/16 transition cursor-pointer flex items-center justify-center shrink-0"
             title="제품 소개 · 정책 포털로 돌아가기"
             aria-label="제품 소개 · 정책 포털로 돌아가기"
           >

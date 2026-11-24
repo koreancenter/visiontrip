@@ -42,11 +42,11 @@ export interface ViTALayoutProps {
 }
 
 /**
- * Unified ViTA High-Contrast Editorial Layout Shell.
+ * Unified ViTA Luminous Sumi & Champagne Editorial Layout Shell.
  *
- * Enforces consistent global canvas background (`#FFFFFF`), jet-black typography (`#111111`),
- * crisp editorial scale (`15px` base, `1.65` line-height, `-0.015em` tracking),
- * outer container margins, and black institutional footer framing across all views.
+ * Enforces Deep Warm Sumi canvas (`#141413`) with subtle top-center ambient gallery light sheen,
+ * Warm Alabaster typography (`#F7F4ED`), Bright Warm Stone secondary text (`#C7C1B5`),
+ * and translucent architectural framing across all views.
  */
 export function ViTALayout({
   topBanner,
@@ -78,7 +78,11 @@ export function ViTALayout({
 
   return (
     <div
-      className={`min-h-screen bg-[#FFFFFF] text-[#111111] flex flex-col font-sans antialiased text-[15px] leading-[1.65] tracking-[-0.015em] selection:bg-[#5BC2E7] selection:text-[#111111] ${shellClassName}`}
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 75% 42% at 50% 0%, rgba(247, 244, 237, 0.05), transparent)',
+      }}
+      className={`relative min-h-screen bg-[#141413] text-[#F7F4ED] flex flex-col font-sans antialiased text-[15px] leading-[1.7] tracking-[-0.012em] selection:bg-[#E2C38B]/30 selection:text-[#F7F4ED] ${shellClassName}`}
     >
       {topBanner}
       {header}
@@ -100,21 +104,27 @@ export interface ViTAPageHeroProps {
 }
 
 /**
- * Standardized ViTA centered document hero header with 2px solid #111111 architectural rule.
+ * Standardized ViTA centered editorial document hero header with architectural hairline rule.
  */
 export function ViTAPageHero({ kicker, title, subtitle }: ViTAPageHeroProps) {
   return (
-    <div className="py-12 sm:py-16 border-b-2 border-[#111111] text-center">
+    <div
+      style={{ borderColor: 'rgba(247, 244, 237, 0.32)' }}
+      className="py-12 sm:py-16 border-b text-center"
+    >
       {kicker && (
-        <p className="text-[13px] font-mono tracking-widest uppercase text-[#555555] mb-3">
+        <p className="text-[13px] font-serif italic tracking-[0.14em] uppercase text-[#E2C38B] mb-3">
           {kicker}
         </p>
       )}
-      <h1 className="text-[32px] sm:text-[42px] lg:text-[46px] font-extrabold tracking-tight text-[#111111] leading-tight">
+      <h1
+        style={{ textWrap: 'balance', fontVariantNumeric: 'lining-nums tabular-nums' }}
+        className="text-[32px] sm:text-[42px] lg:text-[46px] font-serif lining-nums font-semibold tracking-tight text-[#F7F4ED] leading-[1.2] break-keep"
+      >
         {title}
       </h1>
       {subtitle && (
-        <p className="text-[16px] sm:text-[17px] text-[#555555] mt-4 max-w-2xl mx-auto leading-relaxed break-keep">
+        <p className="text-[15.5px] sm:text-[16.5px] text-[#C7C1B5] mt-4 max-w-2xl mx-auto leading-[1.75] break-keep">
           {subtitle}
         </p>
       )}
