@@ -28,7 +28,7 @@ export function UnsavedChangesModal({
       onClose={onStay}
       size="sm"
       zIndexClass={zIndexClass}
-      icon={<AlertTriangle className="w-4 h-4 text-[#FCD34D]" />}
+      icon={<AlertTriangle className="w-4 h-4 text-[#B45309] dark:text-[#FCD34D]" />}
       title={title}
       closeLabel="편집 계속하기 (취소)"
       footerHint="선택한 동작으로 계속 진행합니다."
@@ -58,12 +58,12 @@ export function UnsavedChangesModal({
       }
     >
       <div className="space-y-4">
-        <p className="text-[14px] text-[#C7C1B5] leading-relaxed">{message}</p>
+        <p className="text-[14px] text-[#475569] dark:text-[#C7C1B5] leading-relaxed">{message}</p>
 
         {targetName && (
-          <div className="bg-[#302422] border-l-4 border-[#E2C38B] rounded-r-xl px-4 py-3 text-[13px] flex items-center justify-between gap-2">
-            <span className="text-[#C7C1B5] font-medium shrink-0">이동 대상:</span>
-            <span className="font-bold text-[#F7F4ED] truncate">{targetName}</span>
+          <div className="bg-[#FFFBEB] dark:bg-[#302422] border border-[#FDE68A] dark:border-[#F7F4ED]/14 border-l-4 border-l-[#B45309] dark:border-l-[#E2C38B] rounded-r-xl px-4 py-3 text-[13px] flex items-center justify-between gap-2">
+            <span className="text-[#475569] dark:text-[#C7C1B5] font-medium shrink-0">이동 대상:</span>
+            <span className="font-bold text-[#0F172A] dark:text-[#F7F4ED] truncate">{targetName}</span>
           </div>
         )}
       </div>

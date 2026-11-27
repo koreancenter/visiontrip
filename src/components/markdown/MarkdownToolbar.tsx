@@ -185,7 +185,7 @@ export const MarkdownToolbar: React.FC<MarkdownToolbarProps> = ({
 
   return (
     <div
-      className={`shrink-0 flex items-center justify-between gap-1 py-1.5 px-2 bg-[#302422] border-b border-[#F7F4ED]/14 text-[#F7F4ED] ${className}`}
+      className={`shrink-0 flex items-center justify-between gap-1 py-1.5 px-2 bg-[#F8FAFC] dark:bg-[#302422] border border-[#E2E8F0] dark:border-[#F7F4ED]/14 rounded-t-[6px] text-[#0F172A] dark:text-[#F7F4ED] ${className}`}
     >
       <div className="flex items-center gap-0.5 flex-wrap">
         {MARKDOWN_TOOLS.map((tool) => {
@@ -199,7 +199,7 @@ export const MarkdownToolbar: React.FC<MarkdownToolbarProps> = ({
               onClick={() => applyFormat(tool.type)}
               title={tool.label}
               aria-label={tool.label}
-              className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#3B2D2A] border border-transparent hover:border-[#F7F4ED]/20 transition cursor-pointer"
+              className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 hover:border-[#CBD5E1] dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A] border border-transparent dark:hover:border-[#F7F4ED]/20 transition cursor-pointer"
             >
               <Icon className="w-4 h-4" />
             </button>
@@ -208,7 +208,7 @@ export const MarkdownToolbar: React.FC<MarkdownToolbarProps> = ({
 
         {(onSlashTrigger || onOpenSlashMention) && (
           <>
-            <div className="w-px h-4 bg-[#F7F4ED]/16 mx-1" />
+            <div className="w-px h-4 bg-[#CBD5E1] dark:bg-[#F7F4ED]/16 mx-1" />
             <button
               type="button"
               id={`${idPrefix}-btn-slash-mention`}
@@ -216,7 +216,7 @@ export const MarkdownToolbar: React.FC<MarkdownToolbarProps> = ({
               onClick={onSlashTrigger || onOpenSlashMention}
               title="슬래시(/) 멘션 입력 (참가자, 숙소, 장소, 거래처, 할 일)"
               aria-label="슬래시(/) 멘션 입력"
-              className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[#1A1110] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer"
+              className="w-7 h-7 rounded-[4px] flex items-center justify-center text-white bg-[#1B4332] hover:bg-[#143326] dark:text-[#1A1110] dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] transition cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
             </button>

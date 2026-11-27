@@ -119,23 +119,23 @@ export function BudgetImportModal({
       }
     >
       <div className="space-y-4">
-        <div className="p-4 bg-[#302422] rounded-[6px] border border-[#F7F4ED]/16 border-l-4 border-l-[#E2C38B] text-[#C7C1B5] space-y-1.5 leading-relaxed text-xs">
-          <p className="font-bold text-sm text-[#F7F4ED]">
+        <div className="p-4 bg-[#F8FAFC] dark:bg-[#302422] rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/16 ring-1 ring-inset ring-[#1B4332]/15 dark:ring-[#E2C38B]/20 text-[#475569] dark:text-[#C7C1B5] space-y-1.5 leading-relaxed text-xs">
+          <p className="font-bold text-sm text-[#0F172A] dark:text-[#F7F4ED]">
             데이터 입력 가이드 (엑셀 복사/붙여넣기 또는 CSV 파일)
           </p>
           <p>
             열 순서:{' '}
-            <code className="bg-[#211715] px-2 py-0.5 rounded-[4px] border border-[#F7F4ED]/20 font-mono text-[#E2C38B] font-semibold">
+            <code className="bg-white dark:bg-[#211715] px-2 py-0.5 rounded-[4px] border border-[#CBD5E1] dark:border-[#F7F4ED]/20 font-mono text-[#1B4332] dark:text-[#E2C38B] font-semibold">
               일자, 적요(항목), 수입액, 지출액, 비고
             </code>
           </p>
-          <p className="text-[#948E82]">
+          <p className="text-[#64748B] dark:text-[#948E82]">
             엑셀에서 해당 범위(5개 열)를 그대로 복사(Ctrl+C)하여 아래 텍스트 상자에 붙여넣기(Ctrl+V) 하셔도 자동 인식됩니다.
           </p>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#C7C1B5] mb-1.5">
+          <label className="block text-xs font-semibold text-[#334155] dark:text-[#C7C1B5] mb-1.5">
             붙여넣을 데이터 (Tab 또는 쉼표 구분)
           </label>
           <textarea
@@ -143,7 +143,7 @@ export function BudgetImportModal({
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
             placeholder="2026-06-15&#9;청년부 후원금&#9;500000&#9;0&#9;지정헌금&#10;2026-06-16&#9;현지 차량 렌트비&#9;0&#9;350000&#9;계약금"
-            className="w-full p-3.5 font-mono text-sm bg-[#302422] border border-[#F7F4ED]/20 rounded-[6px] text-[#F7F4ED] placeholder:text-[#948E82] focus:outline-none focus:border-[#E2C38B] leading-relaxed resize-none"
+            className="w-full p-3.5 font-mono text-sm bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/20 rounded-[6px] text-[#0F172A] dark:text-[#F7F4ED] placeholder:text-[#64748B] dark:placeholder:text-[#948E82] focus:outline-none focus:border-[#1B4332] dark:focus:border-[#E2C38B] leading-relaxed resize-none"
           />
         </div>
 
@@ -153,9 +153,9 @@ export function BudgetImportModal({
               type="checkbox"
               checked={importReplace}
               onChange={(e) => setImportReplace(e.target.checked)}
-              className="w-4 h-4 accent-[#E2C38B] rounded border-[#F7F4ED]/25"
+              className="w-4 h-4 accent-[#1B4332] dark:accent-[#E2C38B] rounded border-[#CBD5E1] dark:border-[#F7F4ED]/25"
             />
-            <span className="text-sm font-medium text-[#C7C1B5]">
+            <span className="text-sm font-medium text-[#334155] dark:text-[#C7C1B5]">
               기존 장부 데이터를 모두 지우고 새로 덮어쓰기 (초기화)
             </span>
           </label>

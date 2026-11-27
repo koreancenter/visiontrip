@@ -352,53 +352,53 @@ export function TasksView({
     }
   };
 
-  // Priority Indicator Helper - Luminous Sumi Editorial
+  // Priority Indicator Helper
   const getPriorityIndicator = (p: Task['priority'], inverted = false) => {
     switch (p) {
       case '긴급':
         return {
-          dot: 'bg-[#FCA5A5]',
-          text: inverted ? 'text-[#FCA5A5] font-bold' : 'text-[#FCA5A5] font-bold',
+          dot: 'bg-[#B91C1C] dark:bg-[#FCA5A5]',
+          text: inverted ? 'text-[#B91C1C] dark:text-[#FCA5A5] font-bold' : 'text-[#B91C1C] dark:text-[#FCA5A5] font-bold',
         };
       case '높음':
         return {
-          dot: 'bg-[#FCD34D]',
-          text: inverted ? 'text-[#FCD34D] font-bold' : 'text-[#FCD34D] font-bold',
+          dot: 'bg-[#B45309] dark:bg-[#FCD34D]',
+          text: inverted ? 'text-[#B45309] dark:text-[#FCD34D] font-bold' : 'text-[#B45309] dark:text-[#FCD34D] font-bold',
         };
       case '보통':
         return {
-          dot: 'bg-[#93C5FD]',
-          text: inverted ? 'text-[#93C5FD] font-medium' : 'text-[#93C5FD] font-semibold',
+          dot: 'bg-[#1E3A8A] dark:bg-[#93C5FD]',
+          text: inverted ? 'text-[#1E3A8A] dark:text-[#93C5FD] font-medium' : 'text-[#1E3A8A] dark:text-[#93C5FD] font-semibold',
         };
       default:
         return {
-          dot: 'bg-[#948E82]',
-          text: inverted ? 'text-[#C7C1B5] font-normal' : 'text-[#948E82] font-normal',
+          dot: 'bg-[#64748B] dark:bg-[#948E82]',
+          text: inverted ? 'text-[#475569] dark:text-[#C7C1B5] font-normal' : 'text-[#64748B] dark:text-[#948E82] font-normal',
         };
     }
   };
 
-  // Status Badge Helper - Luminous Sumi Editorial Typography
+  // Status Badge Helper
   const getStatusBadge = (status: Task['status']) => {
     switch (status) {
       case '완료':
         return (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#F7F4ED]">
-            <span className="w-2 h-2 rounded-full bg-[#6EE7B7]" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#15803D] dark:text-[#F7F4ED]">
+            <span className="w-2 h-2 rounded-full bg-[#15803D] dark:bg-[#6EE7B7]" />
             완료
           </span>
         );
       case '진행중':
         return (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#93C5FD]">
-            <span className="w-2 h-2 rounded-full bg-[#93C5FD]" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#1E3A8A] dark:text-[#93C5FD]">
+            <span className="w-2 h-2 rounded-full bg-[#1E3A8A] dark:bg-[#93C5FD]" />
             진행중
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#C7C1B5]">
-            <span className="w-2 h-2 rounded-full bg-[#FCD34D]" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#475569] dark:text-[#C7C1B5]">
+            <span className="w-2 h-2 rounded-full bg-[#B45309] dark:bg-[#FCD34D]" />
             대기
           </span>
         );
@@ -412,7 +412,7 @@ export function TasksView({
   const pendingTasks = tasks.filter((t) => t.status === '대기').length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 text-[#0F172A] dark:text-[#F7F4ED]">
       {/* Minimalist Unified Header */}
       <ViewHeader
         id="tasks-view-header"
@@ -420,12 +420,12 @@ export function TasksView({
         title={mask('준비 과제 및 사역 물품')}
         badge={`총 ${totalTasks}건`}
         stats={
-          <div className="flex items-center gap-3 text-[14px] text-[#C7C1B5] font-mono tabular-nums">
-            <span>완료 <strong className="text-[#6EE7B7] font-extrabold">{completedTasks}건</strong></span>
-            <span className="text-[#F7F4ED]/20">|</span>
-            <span>진행중 <strong className="text-[#93C5FD] font-extrabold">{inProgressTasks}건</strong></span>
-            <span className="text-[#F7F4ED]/20">|</span>
-            <span>대기 <strong className="text-[#F7F4ED] font-extrabold">{pendingTasks}건</strong></span>
+          <div className="flex items-center gap-3 text-[14px] text-[#475569] dark:text-[#C7C1B5] font-mono tabular-nums">
+            <span>완료 <strong className="text-[#15803D] dark:text-[#6EE7B7] font-extrabold">{completedTasks}건</strong></span>
+            <span className="text-[#CBD5E1] dark:text-[#F7F4ED]/20">|</span>
+            <span>진행중 <strong className="text-[#1E3A8A] dark:text-[#93C5FD] font-extrabold">{inProgressTasks}건</strong></span>
+            <span className="text-[#CBD5E1] dark:text-[#F7F4ED]/20">|</span>
+            <span>대기 <strong className="text-[#0F172A] dark:text-[#F7F4ED] font-extrabold">{pendingTasks}건</strong></span>
           </div>
         }
         actions={
@@ -433,7 +433,7 @@ export function TasksView({
             type="button"
             id="btn-new-task"
             onClick={handleNewClick}
-            className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] transition cursor-pointer flex items-center justify-center"
+            className="w-9 h-9 rounded-[4px] bg-[#1B4332] hover:bg-[#143326] text-white dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] dark:text-[#1A1110] transition cursor-pointer flex items-center justify-center"
             title="신규 준비 과제 등록"
             aria-label="신규 준비 과제 등록"
           >
@@ -448,20 +448,20 @@ export function TasksView({
         {/* LEFT PANEL: Master List */}
         {/* ============================================================ */}
         <div
-          className={`w-full lg:w-[360px] lg:shrink-0 bg-[#261C1A] text-[#F7F4ED] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden ${
+          className={`w-full lg:w-[360px] lg:shrink-0 bg-white dark:bg-[#261C1A] text-[#0F172A] dark:text-[#F7F4ED] rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/16 border-t-2 border-t-[#1B4332] dark:border-t-[#E2C38B]/80 shadow-xs dark:shadow-none flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
           {/* List Toolbar */}
-          <div className="p-4 border-b border-[#F7F4ED]/14 bg-[#211715] space-y-3">
+          <div className="p-4 border-b border-[#E2E8F0] dark:border-[#F7F4ED]/14 bg-[#F8FAFC] dark:bg-[#211715] space-y-3">
             <div className="relative">
-              <Search className="w-4 h-4 text-[#948E82] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#64748B] dark:text-[#948E82] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="업무명, 담당자, 세부내용 검색..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
+                className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[#0F172A] dark:text-[#F7F4ED] placeholder:text-[#64748B] dark:placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
               />
             </div>
 
@@ -469,56 +469,56 @@ export function TasksView({
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-[#302422] px-2 py-2 rounded-[4px] border border-[#F7F4ED]/18 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                className="bg-white dark:bg-[#302422] px-2 py-2 rounded-[4px] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[13px] font-medium text-[#0F172A] dark:text-[#F7F4ED] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B] cursor-pointer"
               >
-                <option value="전체" className="bg-[#261C1A]">상태: 전체</option>
-                <option value="대기" className="bg-[#261C1A]">대기</option>
-                <option value="진행중" className="bg-[#261C1A]">진행중</option>
-                <option value="완료" className="bg-[#261C1A]">완료</option>
+                <option value="전체" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">상태: 전체</option>
+                <option value="대기" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">대기</option>
+                <option value="진행중" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">진행중</option>
+                <option value="완료" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">완료</option>
               </select>
 
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="bg-[#302422] px-2 py-2 rounded-[4px] border border-[#F7F4ED]/18 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                className="bg-white dark:bg-[#302422] px-2 py-2 rounded-[4px] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[13px] font-medium text-[#0F172A] dark:text-[#F7F4ED] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B] cursor-pointer"
               >
-                <option value="전체" className="bg-[#261C1A]">우선순위</option>
-                <option value="긴급" className="bg-[#261C1A]">긴급</option>
-                <option value="높음" className="bg-[#261C1A]">높음</option>
-                <option value="보통" className="bg-[#261C1A]">보통</option>
-                <option value="낮음" className="bg-[#261C1A]">낮음</option>
+                <option value="전체" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">우선순위</option>
+                <option value="긴급" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">긴급</option>
+                <option value="높음" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">높음</option>
+                <option value="보통" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">보통</option>
+                <option value="낮음" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">낮음</option>
               </select>
 
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="bg-[#302422] px-2 py-2 rounded-[4px] border border-[#F7F4ED]/18 text-[13px] font-medium text-[#F7F4ED] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                className="bg-white dark:bg-[#302422] px-2 py-2 rounded-[4px] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[13px] font-medium text-[#0F172A] dark:text-[#F7F4ED] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B] cursor-pointer"
               >
-                <option value="전체" className="bg-[#261C1A]">분야: 전체</option>
-                <option value="영적훈련/기도" className="bg-[#261C1A]">{mask('영적훈련/기도')}</option>
-                <option value="사역준비/대본" className="bg-[#261C1A]">{mask('사역준비/대본')}</option>
-                <option value="행정/여권비자" className="bg-[#261C1A]">행정/여권비자</option>
-                <option value="물품/패킹" className="bg-[#261C1A]">물품/패킹</option>
-                <option value="미디어/보고" className="bg-[#261C1A]">미디어/보고</option>
-                <option value="기타" className="bg-[#261C1A]">기타</option>
+                <option value="전체" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">분야: 전체</option>
+                <option value="영적훈련/기도" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('영적훈련/기도')}</option>
+                <option value="사역준비/대본" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('사역준비/대본')}</option>
+                <option value="행정/여권비자" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">행정/여권비자</option>
+                <option value="물품/패킹" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">물품/패킹</option>
+                <option value="미디어/보고" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">미디어/보고</option>
+                <option value="기타" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">기타</option>
               </select>
             </div>
 
-            <div className="text-[13px] font-bold text-[#948E82] font-mono tabular-nums px-0.5">
+            <div className="text-[13px] font-bold text-[#64748B] dark:text-[#948E82] font-mono tabular-nums px-0.5">
               {filteredTasks.length}건의 업무
             </div>
           </div>
 
           {/* Tasks Scrollable List */}
-          <div className="flex flex-col divide-y divide-[#F7F4ED]/10 max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
+          <div className="flex flex-col divide-y divide-[#E2E8F0] dark:divide-[#F7F4ED]/10 max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
             {filteredTasks.length === 0 ? (
-              <div className="p-10 text-center text-[#948E82] space-y-3">
-                <CheckSquare className="w-9 h-9 mx-auto text-[#948E82]/50" />
-                <p className="text-[15px] font-semibold text-[#C7C1B5]">검색된 할 일이 없습니다.</p>
+              <div className="p-10 text-center text-[#64748B] dark:text-[#948E82] space-y-3">
+                <CheckSquare className="w-9 h-9 mx-auto text-[#CBD5E1] dark:text-[#948E82]/50" />
+                <p className="text-[15px] font-semibold text-[#475569] dark:text-[#C7C1B5]">검색된 할 일이 없습니다.</p>
                 <button
                   type="button"
                   onClick={handleNewClick}
-                  className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] transition cursor-pointer inline-flex items-center justify-center"
+                  className="w-9 h-9 rounded-[4px] bg-[#1B4332] hover:bg-[#143326] text-white dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] dark:text-[#1A1110] transition cursor-pointer inline-flex items-center justify-center"
                   title="새 할 일 등록"
                   aria-label="새 할 일 등록"
                 >
@@ -535,10 +535,10 @@ export function TasksView({
                   <div
                     key={t.id}
                     onClick={() => handleCardClick(t)}
-                    className={`min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center gap-2.5 border-l-4 ${
+                    className={`min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center gap-2.5 ${
                       isSelected
-                        ? 'border-l-[#E2C38B] bg-[#302422] text-[#F7F4ED]'
-                        : 'border-l-transparent bg-[#261C1A] hover:bg-[#302422]/60 text-[#F7F4ED]'
+                        ? 'bg-[#ECFDF5] dark:bg-[#302422] text-[#0F172A] dark:text-[#F7F4ED] ring-1 ring-inset ring-[#1B4332]/25 dark:ring-[#E2C38B]/30'
+                        : 'bg-white dark:bg-[#261C1A] hover:bg-[#F8FAFC] dark:hover:bg-[#302422]/60 text-[#0F172A] dark:text-[#F7F4ED]'
                     }`}
                   >
                     {/* Quick Toggle Checkbox */}
@@ -547,8 +547,8 @@ export function TasksView({
                       onClick={(e) => handleQuickToggle(t.id, e)}
                       className={`w-4 h-4 rounded-[3px] border flex items-center justify-center transition cursor-pointer shrink-0 ${
                         isCompleted
-                          ? 'bg-[#E2C38B] border-[#E2C38B] text-[#1A1110]'
-                          : 'border-[#F7F4ED]/30 hover:border-[#E2C38B] bg-[#211715]'
+                          ? 'bg-[#1B4332] border-[#1B4332] text-white dark:bg-[#E2C38B] dark:border-[#E2C38B] dark:text-[#1A1110]'
+                          : 'border-[#94A3B8] dark:border-[#F7F4ED]/30 hover:border-[#1B4332] dark:hover:border-[#E2C38B] bg-white dark:bg-[#211715]'
                       }`}
                       title={isCompleted ? '완료 취소' : '완료 처리'}
                       aria-label={isCompleted ? '완료 취소' : '완료 처리'}
@@ -564,7 +564,7 @@ export function TasksView({
                         <CamouflageText
                           original={t.title}
                           className={`font-bold text-[15px] truncate ${
-                            isCompleted ? 'line-through text-[#948E82]' : 'text-[#F7F4ED]'
+                            isCompleted ? 'line-through text-[#64748B] dark:text-[#948E82]' : 'text-[#0F172A] dark:text-[#F7F4ED]'
                           }`}
                         />
                         <span className={`inline-flex items-center gap-1 text-[13px] shrink-0 font-mono ${priority.text}`}>
@@ -584,17 +584,17 @@ export function TasksView({
         {/* RIGHT PANEL: Unified Markdown Detail & Editing View */}
         {/* ============================================================ */}
         <div
-          className={`flex-1 w-full bg-[#261C1A] text-[#F7F4ED] rounded-[6px] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 flex flex-col overflow-hidden min-h-[550px] ${
+          className={`flex-1 w-full bg-white dark:bg-[#261C1A] text-[#0F172A] dark:text-[#F7F4ED] rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/16 border-t-2 border-t-[#1B4332] dark:border-t-[#E2C38B]/80 shadow-xs dark:shadow-none flex flex-col overflow-hidden min-h-[550px] ${
             !mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
           {/* Detail Header */}
-          <div className="p-6 border-b border-[#F7F4ED]/14 bg-[#211715] flex items-center justify-between gap-3 flex-wrap">
+          <div className="p-6 border-b border-[#E2E8F0] dark:border-[#F7F4ED]/14 bg-[#F8FAFC] dark:bg-[#211715] flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileShowDetail(false)}
-                className="lg:hidden p-2 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 transition cursor-pointer"
+                className="lg:hidden p-2 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] bg-white dark:bg-[#302422] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] border border-[#CBD5E1] dark:border-[#F7F4ED]/20 transition cursor-pointer"
                 title="목록으로 돌아가기"
                 aria-label="목록으로 돌아가기"
               >
@@ -603,10 +603,10 @@ export function TasksView({
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5">
-                  <span className="px-2.5 py-0.5 text-[12px] font-extrabold bg-[#E2C38B]/15 text-[#E2C38B] border border-[#E2C38B]/40 rounded-[4px] shrink-0">
+                  <span className="px-2.5 py-0.5 text-[12px] font-extrabold bg-[#ECFDF5] text-[#1B4332] border border-[#A7F3D0] dark:bg-[#E2C38B]/15 dark:text-[#E2C38B] dark:border-[#E2C38B]/40 rounded-[4px] shrink-0">
                     {isNewMode ? '신규 등록' : isEditing ? '편집 모드' : '상세 보기'}
                   </span>
-                  <h3 className="text-[20px] sm:text-[24px] font-extrabold text-[#F7F4ED] truncate">
+                  <h3 className="text-[20px] sm:text-[24px] font-extrabold text-[#0F172A] dark:text-[#F7F4ED] truncate">
                     {isNewMode
                       ? '새 할 일 등록'
                       : isEditing
@@ -614,7 +614,7 @@ export function TasksView({
                       : mask(formTitle) || '업무 상세'}
                   </h3>
                 </div>
-                <p className="text-[13px] text-[#C7C1B5] mt-1 font-medium">
+                <p className="text-[13px] text-[#475569] dark:text-[#C7C1B5] mt-1 font-medium">
                   {isEditing
                     ? '내용을 편집한 후 우측 상단 체크 버튼을 누르면 즉시 저장됩니다.'
                     : '마크다운 기반의 세부 업무 가이드와 체크리스트를 확인하고 관리할 수 있습니다.'}
@@ -653,8 +653,8 @@ export function TasksView({
                       onClick={(e) => handleQuickToggle(selectedTask.id, e)}
                       className={`w-8 h-8 rounded-[4px] border transition cursor-pointer flex items-center justify-center ${
                         selectedTask.status === '완료'
-                          ? 'bg-[#E2C38B] border-[#E2C38B] text-[#1A1110]'
-                          : 'bg-[#302422] hover:bg-[#3B2D2A] border-[#F7F4ED]/20 hover:border-[#E2C38B] text-[#F7F4ED]'
+                          ? 'bg-[#1B4332] border-[#1B4332] text-white dark:bg-[#E2C38B] dark:border-[#E2C38B] dark:text-[#1A1110]'
+                          : 'bg-white hover:bg-[#F1F5F9] border-[#CBD5E1] hover:border-[#1B4332] text-[#0F172A] dark:bg-[#302422] dark:hover:bg-[#3B2D2A] dark:border-[#F7F4ED]/20 dark:hover:border-[#E2C38B] dark:text-[#F7F4ED]'
                       }`}
                       title={selectedTask.status === '완료' ? '완료 취소' : '업무 완료'}
                       aria-label={selectedTask.status === '완료' ? '완료 취소' : '업무 완료'}
@@ -669,15 +669,15 @@ export function TasksView({
 
           {/* Feedback Toast Banner */}
           {saveNotice && (
-            <div className="px-6 py-3 bg-[#2B2519] border-b border-[#E2C38B]/40 text-[#F7F4ED] text-[14px] font-bold flex items-center gap-2">
-              <Check className="w-4 h-4 text-[#E2C38B] shrink-0 stroke-[2.5]" />
+            <div className="px-6 py-3 bg-[#ECFDF5] dark:bg-[#2B2519] border-b border-[#A7F3D0] dark:border-[#E2C38B]/40 text-[#1B4332] dark:text-[#F7F4ED] text-[14px] font-bold flex items-center gap-2">
+              <Check className="w-4 h-4 text-[#15803D] dark:text-[#E2C38B] shrink-0 stroke-[2.5]" />
               <span>{saveNotice}</span>
             </div>
           )}
 
           {error && (
-            <div className="px-6 py-3 bg-[#2D1919] border-b border-[#FCA5A5]/40 text-[#FCA5A5] text-[14px] font-semibold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-[#FCA5A5] shrink-0" />
+            <div className="px-6 py-3 bg-[#FEF2F2] dark:bg-[#2D1919] border-b border-[#FECACA] dark:border-[#FCA5A5]/40 text-[#B91C1C] dark:text-[#FCA5A5] text-[14px] font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5] shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -685,16 +685,16 @@ export function TasksView({
           {/* Panel Body */}
           <div className="p-6 overflow-y-auto max-h-[calc(100vh-280px)] custom-scrollbar">
             {!selectedTask && !isNewMode ? (
-              <div className="text-center py-20 text-[#948E82] space-y-3">
-                <CheckSquare className="w-12 h-12 mx-auto text-[#948E82]/50" />
-                <p className="text-[16px] font-bold text-[#F7F4ED]">선택된 업무가 없습니다.</p>
-                <p className="text-[14px] text-[#C7C1B5]">
+              <div className="text-center py-20 text-[#64748B] dark:text-[#948E82] space-y-3">
+                <CheckSquare className="w-12 h-12 mx-auto text-[#CBD5E1] dark:text-[#948E82]/50" />
+                <p className="text-[16px] font-bold text-[#0F172A] dark:text-[#F7F4ED]">선택된 업무가 없습니다.</p>
+                <p className="text-[14px] text-[#475569] dark:text-[#C7C1B5]">
                   왼쪽 목록에서 업무를 클릭하거나 신규 업무를 등록해주세요.
                 </p>
                 <button
                   type="button"
                   onClick={handleStartNew}
-                  className="w-10 h-10 mx-auto rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] flex items-center justify-center cursor-pointer transition"
+                  className="w-10 h-10 mx-auto rounded-[4px] bg-[#1B4332] hover:bg-[#143326] text-white dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] dark:text-[#1A1110] flex items-center justify-center cursor-pointer transition"
                   title="신규 할 일 등록"
                   aria-label="신규 할 일 등록"
                 >
@@ -706,14 +706,14 @@ export function TasksView({
               <form onSubmit={handleSave} className="space-y-6">
                 {/* 1. 기본 업무 내용 */}
                 <div>
-                  <h4 className="text-[14px] font-extrabold text-[#F7F4ED] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                    <CheckSquare className="w-4 h-4 text-[#E2C38B]" />
+                  <h4 className="text-[14px] font-extrabold text-[#0F172A] dark:text-[#F7F4ED] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                    <CheckSquare className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
                     기본 업무 정보
                   </h4>
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">
-                        할 일 제목 <span className="text-[#FCA5A5]">*</span>
+                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">
+                        할 일 제목 <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
                       </label>
                       <input
                         type="text"
@@ -721,51 +721,51 @@ export function TasksView({
                         value={formTitle}
                         onChange={(e) => setFormTitle(e.target.value)}
                         placeholder="예: 행사장 음향 테스트 및 리허설 동선 체크"
-                        className="w-full px-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 text-[15px] bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[#0F172A] dark:text-[#F7F4ED] placeholder:text-[#64748B] dark:placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">진행 상태</label>
+                        <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">진행 상태</label>
                         <select
                           value={formStatus}
                           onChange={(e) => setFormStatus(e.target.value as Task['status'])}
-                          className="w-full px-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                          className="w-full px-3 py-2.5 text-[15px] bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[#0F172A] dark:text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B] cursor-pointer"
                         >
-                          <option value="대기" className="bg-[#261C1A]">대기</option>
-                          <option value="진행중" className="bg-[#261C1A]">진행중</option>
-                          <option value="완료" className="bg-[#261C1A]">완료</option>
+                          <option value="대기" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">대기</option>
+                          <option value="진행중" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">진행중</option>
+                          <option value="완료" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">완료</option>
                         </select>
                       </div>
 
                       <div>
-                        <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">우선순위</label>
+                        <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">우선순위</label>
                         <select
                           value={formPriority}
                           onChange={(e) => setFormPriority(e.target.value as Task['priority'])}
-                          className="w-full px-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                          className="w-full px-3 py-2.5 text-[15px] bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[#0F172A] dark:text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B] cursor-pointer"
                         >
-                          <option value="긴급" className="bg-[#261C1A]">긴급</option>
-                          <option value="높음" className="bg-[#261C1A]">높음</option>
-                          <option value="보통" className="bg-[#261C1A]">보통</option>
-                          <option value="낮음" className="bg-[#261C1A]">낮음</option>
+                          <option value="긴급" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">긴급</option>
+                          <option value="높음" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">높음</option>
+                          <option value="보통" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">보통</option>
+                          <option value="낮음" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">낮음</option>
                         </select>
                       </div>
 
                       <div>
-                        <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">업무 분야</label>
+                        <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">업무 분야</label>
                         <select
                           value={formCategory}
                           onChange={(e) => setFormCategory(e.target.value as Task['category'])}
-                          className="w-full px-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                          className="w-full px-3 py-2.5 text-[15px] bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[#0F172A] dark:text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B] cursor-pointer"
                         >
-                          <option value="영적훈련/기도" className="bg-[#261C1A]">{mask('영적훈련/기도')}</option>
-                          <option value="사역준비/대본" className="bg-[#261C1A]">{mask('사역준비/대본')}</option>
-                          <option value="행정/여권비자" className="bg-[#261C1A]">행정/여권비자</option>
-                          <option value="물품/패킹" className="bg-[#261C1A]">물품/패킹</option>
-                          <option value="미디어/보고" className="bg-[#261C1A]">미디어/보고</option>
-                          <option value="기타" className="bg-[#261C1A]">기타</option>
+                          <option value="영적훈련/기도" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('영적훈련/기도')}</option>
+                          <option value="사역준비/대본" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('사역준비/대본')}</option>
+                          <option value="행정/여권비자" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">행정/여권비자</option>
+                          <option value="물품/패킹" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">물품/패킹</option>
+                          <option value="미디어/보고" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">미디어/보고</option>
+                          <option value="기타" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">기타</option>
                         </select>
                       </div>
                     </div>
@@ -774,44 +774,44 @@ export function TasksView({
 
                 {/* 2. 일정 및 담당자 */}
                 <div>
-                  <h4 className="text-[14px] font-extrabold text-[#F7F4ED] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-[#E2C38B]" />
+                  <h4 className="text-[14px] font-extrabold text-[#0F172A] dark:text-[#F7F4ED] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
                     마감 기한 및 담당자
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">
-                        마감일자 <span className="text-[#FCA5A5]">*</span>
+                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">
+                        마감일자 <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
                       </label>
                       <input
                         type="date"
                         required
                         value={formDueDate}
                         onChange={(e) => setFormDueDate(e.target.value)}
-                        className="w-full px-3 py-2.5 text-[15px] font-mono tabular-nums bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 text-[15px] font-mono tabular-nums bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[#0F172A] dark:text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">마감시간</label>
+                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">마감시간</label>
                       <input
                         type="time"
                         value={formDueTime}
                         onChange={(e) => setFormDueTime(e.target.value)}
-                        className="w-full px-3 py-2.5 text-[15px] font-mono tabular-nums bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 text-[15px] font-mono tabular-nums bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[#0F172A] dark:text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">담당자(스태프)</label>
+                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">담당자(스태프)</label>
                       <div className="relative">
-                        <User className="w-4 h-4 text-[#948E82] absolute left-3 top-1/2 -translate-y-1/2" />
+                        <User className="w-4 h-4 text-[#64748B] dark:text-[#948E82] absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
                           value={formAssignee}
                           onChange={(e) => setFormAssignee(e.target.value)}
                           placeholder="홍길동 실장"
-                          className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B]"
+                          className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[#0F172A] dark:text-[#F7F4ED] placeholder:text-[#64748B] dark:placeholder:text-[#948E82] rounded-[4px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
                         />
                       </div>
                     </div>
@@ -820,20 +820,20 @@ export function TasksView({
 
                 {/* 3. 연계 사역 일정 */}
                 <div>
-                  <h4 className="text-[14px] font-extrabold text-[#F7F4ED] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                    <Link className="w-4 h-4 text-[#E2C38B]" />
+                  <h4 className="text-[14px] font-extrabold text-[#0F172A] dark:text-[#F7F4ED] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                    <Link className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
                     {mask('연계 사역 일정')}
                   </h4>
                   <div>
-                    <label className="block text-[13px] font-bold text-[#C7C1B5] mb-1.5">{mask('연계 사역 일정')}</label>
+                    <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">{mask('연계 사역 일정')}</label>
                     <select
                       value={formRelatedEventId}
                       onChange={(e) => setFormRelatedEventId(e.target.value)}
-                      className="w-full px-3 py-2.5 text-[15px] bg-[#302422] border border-[#F7F4ED]/18 text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#E2C38B] cursor-pointer"
+                      className="w-full px-3 py-2.5 text-[15px] bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 text-[#0F172A] dark:text-[#F7F4ED] rounded-[4px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B] cursor-pointer"
                     >
-                      <option value="" className="bg-[#261C1A]">{mask('연계 사역 없음 (일반 준비 과제)')}</option>
+                      <option value="" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('연계 사역 없음 (일반 준비 과제)')}</option>
                       {events.map((evt) => (
-                        <option key={evt.id} value={evt.id} className="bg-[#261C1A]">
+                        <option key={evt.id} value={evt.id} className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">
                           [{evt.date}] {mask(evt.title)} ({evt.startTime}~{evt.endTime})
                         </option>
                       ))}
@@ -844,16 +844,16 @@ export function TasksView({
                 {/* 4. 마크다운 상세 업무 가이드 및 체크리스트 (Tiptap UniversalRichEditor) */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-[14px] font-extrabold text-[#F7F4ED] uppercase tracking-wider flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-[#E2C38B]" />
+                    <h4 className="text-[14px] font-extrabold text-[#0F172A] dark:text-[#F7F4ED] uppercase tracking-wider flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
                       세부 업무 가이드 및 체크리스트 (마크다운 지원)
                     </h4>
-                    <span className="text-[13px] text-[#948E82] font-medium">
+                    <span className="text-[13px] text-[#64748B] dark:text-[#948E82] font-medium">
                       '/' 입력 시 일정, 장소, 참가자 등 빠른 멘션
                     </span>
                   </div>
 
-                  <div className="border border-[#F7F4ED]/18 rounded-[6px] overflow-hidden bg-[#211715]">
+                  <div className="border border-[#CBD5E1] dark:border-[#F7F4ED]/18 rounded-[6px] overflow-hidden bg-white dark:bg-[#211715]">
                     <UniversalRichEditor
                       content={formDescription}
                       onChange={setFormDescription}
@@ -868,8 +868,8 @@ export function TasksView({
                 </div>
 
                 {/* Bottom Save Action Bar */}
-                <div className="pt-4 border-t border-[#F7F4ED]/14 flex items-center justify-between">
-                  <span className="text-[13px] text-[#948E82] font-medium">* 표시된 항목은 필수 입력 항목입니다.</span>
+                <div className="pt-4 border-t border-[#E2E8F0] dark:border-[#F7F4ED]/14 flex items-center justify-between">
+                  <span className="text-[13px] text-[#64748B] dark:text-[#948E82] font-medium">* 표시된 항목은 필수 입력 항목입니다.</span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -877,7 +877,7 @@ export function TasksView({
                         setIsEditing(false);
                         if (isNewMode && selectedTask) loadTask(selectedTask);
                       }}
-                      className="w-9 h-9 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 transition cursor-pointer flex items-center justify-center"
+                      className="w-9 h-9 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] bg-[#F8FAFC] dark:bg-[#302422] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] border border-[#CBD5E1] dark:border-[#F7F4ED]/20 transition cursor-pointer flex items-center justify-center"
                       title="수정 취소"
                       aria-label="수정 취소"
                     >
@@ -886,7 +886,7 @@ export function TasksView({
                     <button
                       type="submit"
                       disabled={isSaving}
-                      className="w-9 h-9 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] transition cursor-pointer disabled:opacity-40 flex items-center justify-center"
+                      className="w-9 h-9 rounded-[4px] bg-[#1B4332] hover:bg-[#143326] text-white dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] dark:text-[#1A1110] transition cursor-pointer disabled:opacity-40 flex items-center justify-center"
                       title={isNewMode ? '새 준비 과제 등록' : '변경사항 저장'}
                       aria-label={isNewMode ? '새 준비 과제 등록' : '변경사항 저장'}
                     >
@@ -899,16 +899,16 @@ export function TasksView({
               /* ================= PREVIEW MODE ================= */
               <div className="space-y-6">
                 {/* 1. 할 일 핵심 정보 카드 */}
-                <div className="bg-[#302422] rounded-[6px] p-6 border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60 space-y-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#F7F4ED]/12">
+                <div className="bg-[#F8FAFC] dark:bg-[#302422] rounded-[6px] p-6 border border-[#E2E8F0] dark:border-[#F7F4ED]/14 border-t-2 border-t-[#1B4332]/70 dark:border-t-[#E2C38B]/60 space-y-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E2E8F0] dark:border-[#F7F4ED]/12">
                     <div className="flex items-start gap-3">
                       <button
                         type="button"
                         onClick={(e) => selectedTask && handleQuickToggle(selectedTask.id, e)}
                         className={`mt-0.5 w-5 h-5 rounded-[3px] flex items-center justify-center border transition shrink-0 cursor-pointer ${
                           selectedTask?.status === '완료'
-                            ? 'bg-[#E2C38B] border-[#E2C38B] text-[#1A1110]'
-                            : 'border-[#F7F4ED]/30 bg-[#211715] hover:border-[#E2C38B]'
+                            ? 'bg-[#1B4332] border-[#1B4332] text-white dark:bg-[#E2C38B] dark:border-[#E2C38B] dark:text-[#1A1110]'
+                            : 'border-[#94A3B8] dark:border-[#F7F4ED]/30 bg-white dark:bg-[#211715] hover:border-[#1B4332] dark:hover:border-[#E2C38B]'
                         }`}
                         title={selectedTask?.status === '완료' ? '완료 취소' : '업무 완료 처리'}
                         aria-label={selectedTask?.status === '완료' ? '완료 취소' : '업무 완료 처리'}
@@ -921,14 +921,14 @@ export function TasksView({
                           <h3
                             className={`text-[20px] font-extrabold tracking-tight ${
                               selectedTask?.status === '완료'
-                                ? 'line-through text-[#948E82]'
-                                : 'text-[#F7F4ED]'
+                                ? 'line-through text-[#64748B] dark:text-[#948E82]'
+                                : 'text-[#0F172A] dark:text-[#F7F4ED]'
                             }`}
                           >
                             {mask(selectedTask?.title)}
                           </h3>
                         </div>
-                        <div className="flex items-center gap-2.5 mt-2 flex-wrap text-[14px] text-[#C7C1B5]">
+                        <div className="flex items-center gap-2.5 mt-2 flex-wrap text-[14px] text-[#475569] dark:text-[#C7C1B5]">
                           {selectedTask && (() => {
                             const priority = getPriorityIndicator(selectedTask.priority);
                             return (
@@ -938,8 +938,8 @@ export function TasksView({
                               </span>
                             );
                           })()}
-                          <span className="text-[#F7F4ED]/20" aria-hidden="true">|</span>
-                          <span className="text-[#C7C1B5] font-semibold">분야: {mask(selectedTask?.category)}</span>
+                          <span className="text-[#CBD5E1] dark:text-[#F7F4ED]/20" aria-hidden="true">|</span>
+                          <span className="text-[#475569] dark:text-[#C7C1B5] font-semibold">분야: {mask(selectedTask?.category)}</span>
                         </div>
                       </div>
                     </div>
@@ -950,31 +950,31 @@ export function TasksView({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-[15px]">
-                    <div className="bg-[#211715] p-4 rounded-[6px] border border-[#F7F4ED]/12">
-                      <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">마감 기한</span>
-                      <span className="font-extrabold text-[#F7F4ED] flex items-center gap-1.5 font-mono tabular-nums">
-                        <Clock className="w-4 h-4 text-[#E2C38B]" />
+                    <div className="bg-white dark:bg-[#211715] p-4 rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/12">
+                      <span className="text-[#64748B] dark:text-[#948E82] block text-[13px] font-bold mb-1.5">마감 기한</span>
+                      <span className="font-extrabold text-[#0F172A] dark:text-[#F7F4ED] flex items-center gap-1.5 font-mono tabular-nums">
+                        <Clock className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
                         {selectedTask?.dueDate} {selectedTask?.dueTime || ''}
                       </span>
                     </div>
 
-                    <div className="bg-[#211715] p-4 rounded-[6px] border border-[#F7F4ED]/12">
-                      <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">담당자(스태프)</span>
-                      <span className="font-extrabold text-[#F7F4ED] flex items-center gap-1.5">
-                        <User className="w-4 h-4 text-[#E2C38B]" />
+                    <div className="bg-white dark:bg-[#211715] p-4 rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/12">
+                      <span className="text-[#64748B] dark:text-[#948E82] block text-[13px] font-bold mb-1.5">담당자(스태프)</span>
+                      <span className="font-extrabold text-[#0F172A] dark:text-[#F7F4ED] flex items-center gap-1.5">
+                        <User className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
                         {selectedTask?.assignee || '미지정'}
                       </span>
                     </div>
 
-                    <div className="bg-[#211715] p-4 rounded-[6px] border border-[#F7F4ED]/12">
-                      <span className="text-[#948E82] block text-[13px] font-bold mb-1.5">
+                    <div className="bg-white dark:bg-[#211715] p-4 rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/12">
+                      <span className="text-[#64748B] dark:text-[#948E82] block text-[13px] font-bold mb-1.5">
                         {selectedTask?.completedAt ? '완료 일시' : '상태'}
                       </span>
-                      <span className="font-bold text-[#F7F4ED] flex items-center gap-1.5 truncate">
+                      <span className="font-bold text-[#0F172A] dark:text-[#F7F4ED] flex items-center gap-1.5 truncate">
                         {selectedTask?.completedAt ? (
                           <>
-                            <CheckCircle2 className="w-4 h-4 text-[#6EE7B7]" />
-                            <span className="text-[13px] font-mono tabular-nums text-[#C7C1B5]">
+                            <CheckCircle2 className="w-4 h-4 text-[#15803D] dark:text-[#6EE7B7]" />
+                            <span className="text-[13px] font-mono tabular-nums text-[#475569] dark:text-[#C7C1B5]">
                               {new Date(selectedTask.completedAt).toLocaleString('ko-KR', {
                                 month: 'numeric',
                                 day: 'numeric',
@@ -992,35 +992,35 @@ export function TasksView({
 
                   {/* 연계 행사 카드 */}
                   {relatedEvent && (
-                    <div className="bg-[#211715] p-4 rounded-[6px] border border-[#F7F4ED]/12 text-[15px]">
-                      <div className="flex items-center gap-1.5 text-[#F7F4ED] font-bold mb-2 text-[14px]">
-                        <Calendar className="w-4 h-4 text-[#93C5FD]" />
+                    <div className="bg-white dark:bg-[#211715] p-4 rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/12 text-[15px]">
+                      <div className="flex items-center gap-1.5 text-[#0F172A] dark:text-[#F7F4ED] font-bold mb-2 text-[14px]">
+                        <Calendar className="w-4 h-4 text-[#1E3A8A] dark:text-[#93C5FD]" />
                         <span>연계된 행사 일정</span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 flex-wrap">
-                          <span className="font-mono tabular-nums text-[#E2C38B] bg-[#2B2519] border border-[#E2C38B]/40 px-2.5 py-0.5 rounded-[4px] font-bold text-[13px]">
+                          <span className="font-mono tabular-nums text-[#B45309] dark:text-[#E2C38B] bg-[#FFFBEB] dark:bg-[#2B2519] border border-[#FDE68A] dark:border-[#E2C38B]/40 px-2.5 py-0.5 rounded-[4px] font-bold text-[13px]">
                             {relatedEvent.date} {relatedEvent.startTime}~{relatedEvent.endTime}
                           </span>
-                          <span className="font-extrabold text-[#F7F4ED]">{mask(relatedEvent.title)}</span>
+                          <span className="font-extrabold text-[#0F172A] dark:text-[#F7F4ED]">{mask(relatedEvent.title)}</span>
                         </div>
-                        <span className="text-[#C7C1B5] text-[13px] font-medium">{mask(relatedEvent.location)}</span>
+                        <span className="text-[#475569] dark:text-[#C7C1B5] text-[13px] font-medium">{mask(relatedEvent.location)}</span>
                       </div>
                     </div>
                   )}
                 </div>
 
                 {/* 2. 마크다운 상세 업무 가이드 및 체크리스트 */}
-                <div className="bg-[#211715] rounded-[6px] border border-[#F7F4ED]/14 border-t-2 border-t-[#E2C38B]/60 overflow-hidden">
-                  <div className="px-6 py-4 bg-[#302422] border-b border-[#F7F4ED]/12 flex items-center justify-between">
-                    <h4 className="text-[14px] font-extrabold text-[#F7F4ED] uppercase tracking-wider flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-[#E2C38B]" />
+                <div className="bg-[#F8FAFC] dark:bg-[#211715] rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/14 border-t-2 border-t-[#1B4332]/70 dark:border-t-[#E2C38B]/60 overflow-hidden">
+                  <div className="px-6 py-4 bg-white dark:bg-[#302422] border-b border-[#E2E8F0] dark:border-[#F7F4ED]/12 flex items-center justify-between">
+                    <h4 className="text-[14px] font-extrabold text-[#0F172A] dark:text-[#F7F4ED] uppercase tracking-wider flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
                       상세 업무 가이드 및 체크리스트
                     </h4>
                     <button
                       type="button"
                       onClick={() => setIsEditing(true)}
-                      className="w-8 h-8 rounded-[4px] text-[#F7F4ED] bg-[#211715] hover:bg-[#3B2D2A] border border-[#F7F4ED]/20 hover:border-[#E2C38B] transition cursor-pointer flex items-center justify-center"
+                      className="w-8 h-8 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] bg-[#F8FAFC] dark:bg-[#211715] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] border border-[#CBD5E1] dark:border-[#F7F4ED]/20 hover:border-[#1B4332] dark:hover:border-[#E2C38B] transition cursor-pointer flex items-center justify-center"
                       title="상세 업무 가이드 편집"
                       aria-label="상세 업무 가이드 편집"
                     >
@@ -1028,7 +1028,7 @@ export function TasksView({
                     </button>
                   </div>
 
-                  <div className="p-6">
+                  <div className="p-6 bg-white dark:bg-transparent">
                     <UniversalRichEditor
                       content={selectedTask?.description || ''}
                       editable={false}

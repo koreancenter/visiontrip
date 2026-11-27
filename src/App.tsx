@@ -4,7 +4,6 @@ import {
   UserAccount,
   UserPermissions,
   AppStage,
-  PortalStep,
   DemoPersonaRole,
 } from './types';
 import { useAuthSession } from './hooks/useAuthSession';
@@ -98,7 +97,6 @@ export default function App() {
   // Layer 1 (Public Developer Product & Policy Portal) vs Layer 2 (Auth -> 3-Role App Workspace)
   const [appStage, setAppStage] = useState<AppStage>('portal');
   const [portalPage, setPortalPage] = useState<IntroPageId>('overview');
-  const [portalStep, setPortalStep] = useState<PortalStep>('welcome');
   const [portalReturnStage, setPortalReturnStage] = useState<AppStage | null>(null);
   const [justLoggedOut, setJustLoggedOut] = useState(false);
   const [loginInitialMode, setLoginInitialMode] = useState<'login' | 'register'>('login');
@@ -171,12 +169,11 @@ export default function App() {
   }, [currentTab, effectiveAccess.permissions.canManageProjects]);
 
   const handleOpenIntro = useCallback(
-    (page?: IntroPageId, step: PortalStep = 'welcome') => {
+    (page?: IntroPageId) => {
       if (appStage !== 'portal') {
         setPortalReturnStage(appStage);
       }
       setPortalPage(typeof page === 'string' ? page : 'overview');
-      setPortalStep(step);
       setAppStage('portal');
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -309,9 +306,9 @@ export default function App() {
   );
 
   const stageFallback = (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center py-24 text-[#C7C1B5] space-y-4">
-      <div className="w-8 h-8 border-2 border-[#E2C38B] border-t-transparent rounded-full animate-spin" />
-      <p className="text-[15px] font-medium tracking-tight text-[#F7F4ED] leading-relaxed">
+    <div className="min-h-[60vh] flex flex-col items-center justify-center py-24 text-[#64748B] dark:text-[#C7C1B5] space-y-4">
+      <div className="w-8 h-8 border-2 border-[#1B4332] dark:border-[#E2C38B] border-t-transparent rounded-full animate-spin" />
+      <p className="text-[15px] font-medium tracking-tight text-[#0F172A] dark:text-[#F7F4ED] leading-relaxed">
         {mask('화면을 준비하고 있습니다...')}
       </p>
     </div>
@@ -325,9 +322,7 @@ export default function App() {
           <IntroScreen
             isOpen={true}
             initialPage={portalPage}
-            initialStep={portalStep}
             onPageChange={setPortalPage}
-            onStepChange={setPortalStep}
             onStartDemo={handleStartDemo}
             onStartAsGuest={() => handleStartDemo('PROJECT_ADMIN')}
             onOpenLogin={(mode) => {
@@ -364,17 +359,10 @@ export default function App() {
             onLogin={handleLoginAndRoute}
             onRegisterLocalAccount={handleRegisterLocalAndRoute}
             onOpenSuperAdminRegister={() => auth.setIsSuperAdminModalOpen(true)}
-            onEnterDemo={() => handleOpenIntro('overview', 'demo')}
+            onEnterDemo={() => handleStartDemo('PROJECT_ADMIN')}
             onBackToPortal={() => {
               setPortalReturnStage(null);
               setPortalPage('overview');
-              setPortalStep('welcome');
-              setAppStage('portal');
-            }}
-            onBackToDemoGuide={() => {
-              setPortalReturnStage(null);
-              setPortalPage('overview');
-              setPortalStep('demo');
               setAppStage('portal');
             }}
             onLogout={handleLogoutAndReturnToPortal}
@@ -400,7 +388,7 @@ export default function App() {
             demoRole={auth.demoRole}
             onSwitchRole={handleSwitchDemoRole}
             onOpenLogin={() => auth.setIsLoginModalOpen(true)}
-            onBackToPortal={() => handleOpenIntro('overview', 'demo')}
+            onBackToPortal={() => handleOpenIntro('overview')}
           />
         )}
 
@@ -460,14 +448,14 @@ export default function App() {
 
   const mobileReturnBanner =
     auth.isMobileScreen && auth.viewModeOverride === 'desktop' ? (
-      <div className="bg-[#261C1A] border-b border-[#E2C38B]/40 px-4 py-2.5 flex items-center justify-between text-[14px] shrink-0 z-50">
-        <span className="text-[#F7F4ED] font-medium truncate pr-2">
+      <div className="bg-[#FFFBEB] dark:bg-[#261C1A] border-b border-[#FDE68A] dark:border-[#E2C38B]/40 px-4 py-2.5 flex items-center justify-between text-[14px] shrink-0 z-50">
+        <span className="text-[#0F172A] dark:text-[#F7F4ED] font-medium truncate pr-2">
           모바일 화면에서 전체 관리자 모드를 표시 중입니다.
         </span>
         <button
           type="button"
           onClick={() => auth.setViewModeOverride('mobile')}
-          className="px-3 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] text-[13px] font-bold transition cursor-pointer shrink-0"
+          className="px-3 py-1.5 rounded-[4px] bg-[#1B4332] hover:bg-[#143326] text-white dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] dark:text-[#1A1110] text-[13px] font-bold transition cursor-pointer shrink-0"
         >
           모바일 뷰 복귀
         </button>
@@ -482,7 +470,7 @@ export default function App() {
             demoRole={auth.demoRole}
             onSwitchRole={handleSwitchDemoRole}
             onOpenLogin={() => auth.setIsLoginModalOpen(true)}
-            onBackToPortal={() => handleOpenIntro('overview', 'demo')}
+            onBackToPortal={() => handleOpenIntro('overview')}
           />
         )}
         {mobileReturnBanner}
@@ -642,9 +630,9 @@ export default function App() {
       modals={desktopModals}
     >
       {data.loading ? (
-        <div className="flex flex-col items-center justify-center py-24 text-[#C7C1B5] space-y-4">
-          <div className="w-8 h-8 border-2 border-[#E2C38B] border-t-transparent rounded-full animate-spin" />
-          <p className="text-[15px] font-medium tracking-tight text-[#F7F4ED] leading-relaxed">
+        <div className="flex flex-col items-center justify-center py-24 text-[#64748B] dark:text-[#C7C1B5] space-y-4">
+          <div className="w-8 h-8 border-2 border-[#1B4332] dark:border-[#E2C38B] border-t-transparent rounded-full animate-spin" />
+          <p className="text-[15px] font-medium tracking-tight text-[#0F172A] dark:text-[#F7F4ED] leading-relaxed">
             {mask('비전트립 사역 데이터를 불러오는 중입니다...')}
           </p>
         </div>
@@ -655,9 +643,9 @@ export default function App() {
             if (!req || effectiveAccess.isSuperAdmin) return null;
             if (effectiveAccess.permissions[req.key]) return null;
             return (
-              <div className="mb-6 px-4 py-3 rounded-[4px] bg-[#261C1A] border border-[#F7F4ED]/16 flex flex-wrap items-center justify-between gap-3 text-[13.5px]">
-                <span className="text-[#F7F4ED] font-medium">
-                  <strong className="text-[#E2C38B]">열람 전용 ({SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]})</strong> ·{' '}
+              <div className="mb-6 px-4 py-3 rounded-[6px] bg-white dark:bg-[#261C1A] border border-[#E2E8F0] dark:border-[#F7F4ED]/16 flex flex-wrap items-center justify-between gap-3 text-[13.5px] shadow-xs dark:shadow-none">
+                <span className="text-[#0F172A] dark:text-[#F7F4ED] font-medium">
+                  <strong className="text-[#B45309] dark:text-[#E2C38B]">열람 전용 ({SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]})</strong> ·{' '}
                   {isDemoSession
                     ? `미리보기 중인 역할에서는 '${mask(req.label)}' 메뉴가 열람 전용으로 표시됩니다.`
                     : `현재 프로젝트에서 '${mask(req.label)}' 등록·수정 권한이 없습니다. (담당 프로젝트 관리자 또는 최고 관리자 권한 필요)`}
@@ -666,7 +654,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => auth.setIsLoginModalOpen(true)}
-                    className="px-3.5 py-1.5 rounded-[4px] bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[12.5px] font-bold text-[#1A1110] transition cursor-pointer whitespace-nowrap"
+                    className="px-3.5 py-1.5 rounded-[4px] bg-[#1B4332] hover:bg-[#143326] text-white dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] text-[12.5px] font-bold dark:text-[#1A1110] transition cursor-pointer whitespace-nowrap"
                   >
                     실제 계정 로그인
                   </button>

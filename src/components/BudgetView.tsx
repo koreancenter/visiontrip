@@ -122,24 +122,24 @@ export function BudgetView({
         title={mask('선교 재정 관리')}
         badge={`총 ${budget.length}건`}
         stats={
-          <div className="flex flex-wrap items-center gap-3 text-[14px] text-[#C7C1B5]">
+          <div className="flex flex-wrap items-center gap-3 text-[14px] text-[#475569] dark:text-[#C7C1B5]">
             <span>
               수입{' '}
-              <strong className="text-[#6EE7B7] font-extrabold font-mono tabular-nums">
+              <strong className="text-[#15803D] dark:text-[#6EE7B7] font-extrabold font-mono tabular-nums">
                 +₩{formatCurrency(totals.totalIncome)}
               </strong>
             </span>
-            <span className="text-[#F7F4ED]/20">|</span>
+            <span className="text-[#CBD5E1] dark:text-[#F7F4ED]/20">|</span>
             <span>
               지출{' '}
-              <strong className="text-[#FCA5A5] font-extrabold font-mono tabular-nums">
+              <strong className="text-[#B91C1C] dark:text-[#FCA5A5] font-extrabold font-mono tabular-nums">
                 -₩{formatCurrency(totals.totalExpense)}
               </strong>
             </span>
-            <span className="text-[#F7F4ED]/20">|</span>
+            <span className="text-[#CBD5E1] dark:text-[#F7F4ED]/20">|</span>
             <span>
               잔액{' '}
-              <strong className="font-extrabold font-mono tabular-nums text-[#F7F4ED]">
+              <strong className="font-extrabold font-mono tabular-nums text-[#0F172A] dark:text-[#F7F4ED]">
                 ₩{formatCurrency(totals.netBalance)}
               </strong>
             </span>
@@ -150,7 +150,7 @@ export function BudgetView({
             <button
               id="budget-export-csv-btn"
               onClick={handleExportCSV}
-              className="w-9 h-9 rounded-[4px] text-[#1A1110] bg-[#F7F4ED] hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-[#1B4332] hover:bg-[#143326] text-white dark:text-[#1A1110] dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
               title="엑셀(CSV) 다운로드"
               aria-label="엑셀(CSV) 다운로드"
             >
@@ -163,7 +163,7 @@ export function BudgetView({
                 setImportInitialText('');
                 setIsImportModalOpen(true);
               }}
-              className="w-9 h-9 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/22 transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] bg-[#F8FAFC] dark:bg-[#302422] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] border border-[#CBD5E1] dark:border-[#F7F4ED]/22 transition cursor-pointer flex items-center justify-center"
               title="데이터 가져오기"
               aria-label="데이터 가져오기"
             >
@@ -173,7 +173,7 @@ export function BudgetView({
             <button
               id="budget-print-btn"
               onClick={() => window.print()}
-              className="w-9 h-9 rounded-[4px] text-[#F7F4ED] bg-[#302422] hover:bg-[#3B2D2A] border border-[#F7F4ED]/22 transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] bg-[#F8FAFC] dark:bg-[#302422] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] border border-[#CBD5E1] dark:border-[#F7F4ED]/22 transition cursor-pointer flex items-center justify-center"
               title="장부 인쇄"
               aria-label="장부 인쇄"
             >
@@ -192,7 +192,7 @@ export function BudgetView({
       />
 
       {/* Spreadsheet / Ledger Container */}
-      <div className="bg-[#261C1A] border border-[#F7F4ED]/16 border-t-2 border-t-[#E2C38B]/80 rounded-[6px] overflow-hidden">
+      <div className="bg-white dark:bg-[#261C1A] border border-[#E2E8F0] dark:border-[#F7F4ED]/16 border-t-2 border-t-[#1B4332] dark:border-t-[#E2C38B]/80 rounded-[6px] shadow-xs dark:shadow-none overflow-hidden">
         {/* 1. Visual KPI Stats & Mobile-Optimized Collapsible Analytics */}
         <BudgetStats
           budget={budget}

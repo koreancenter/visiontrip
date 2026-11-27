@@ -277,13 +277,13 @@ export function BaseModal({
 
   const footerSection = hasFooter ? (
     <div
-      className={`shrink-0 border-t border-[#F7F4ED]/14 bg-[#211715] px-6 py-3.5 flex items-center justify-between gap-3 ${footerClassName}`}
+      className={`shrink-0 border-t border-[#E2E8F0] dark:border-[#F7F4ED]/14 bg-[#F8FAFC] dark:bg-[#211715] px-6 py-3.5 flex items-center justify-between gap-3 ${footerClassName}`}
     >
       {footer ? (
         footer
       ) : (
         <>
-          <div className="min-w-0 flex-1 text-xs text-[#948E82] truncate">
+          <div className="min-w-0 flex-1 text-xs text-[#64748B] dark:text-[#948E82] truncate">
             {footerHint}
           </div>
           {footerActions && (
@@ -307,7 +307,7 @@ export function BaseModal({
           transition={{ duration: 0.18, ease: 'easeOut' }}
           onMouseDown={handleBackdropMouseDown}
           onClick={handleBackdropClick}
-          className={`fixed inset-0 ${zIndexClass} bg-black/70 backdrop-blur-[3px] flex justify-center overflow-y-auto ${sizePreset.backdropLayout} ${backdropClassName}`}
+          className={`fixed inset-0 ${zIndexClass} bg-[#0F172A]/45 dark:bg-black/70 backdrop-blur-[3px] flex justify-center overflow-y-auto ${sizePreset.backdropLayout} ${backdropClassName}`}
         >
           <motion.div
             ref={shellRef}
@@ -322,15 +322,15 @@ export function BaseModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 6 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className={`w-full ${sizePreset.maxWidth} ${sizePreset.shellHeight} bg-[#261C1A] border border-[#F7F4ED]/18 rounded-xl shadow-2xl text-[#F7F4ED] flex flex-col overflow-hidden outline-none ${shellClassName}`}
+            className={`w-full ${sizePreset.maxWidth} ${sizePreset.shellHeight} bg-white dark:bg-[#261C1A] border border-[#E2E8F0] dark:border-[#F7F4ED]/18 rounded-xl shadow-2xl text-[#0F172A] dark:text-[#F7F4ED] flex flex-col overflow-hidden outline-none ${shellClassName}`}
           >
             {/* 1. Header (shrink-0) */}
             <div
-              className={`shrink-0 px-6 py-4 border-b border-[#F7F4ED]/14 bg-[#211715] flex items-center justify-between gap-4 ${headerClassName}`}
+              className={`shrink-0 px-6 py-4 border-b border-[#E2E8F0] dark:border-[#F7F4ED]/14 bg-[#F8FAFC] dark:bg-[#211715] flex items-center justify-between gap-4 ${headerClassName}`}
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 {icon && (
-                  <div className="shrink-0 w-9 h-9 rounded-lg bg-[#302422] border border-[#F7F4ED]/16 text-[#E2C38B] flex items-center justify-center">
+                  <div className="shrink-0 w-9 h-9 rounded-lg bg-[#ECFDF5] dark:bg-[#302422] border border-[#A7F3D0] dark:border-[#F7F4ED]/16 text-[#1B4332] dark:text-[#E2C38B] flex items-center justify-center">
                     {icon}
                   </div>
                 )}
@@ -338,7 +338,7 @@ export function BaseModal({
                   <div className="flex items-center gap-2 min-w-0">
                     <h2
                       id={titleId}
-                      className="text-lg font-bold tracking-tight text-[#F7F4ED] truncate leading-snug"
+                      className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F7F4ED] truncate leading-snug"
                     >
                       {title}
                     </h2>
@@ -347,7 +347,7 @@ export function BaseModal({
                   {subtitle && (
                     <p
                       id={subtitleId}
-                      className="text-xs text-[#948E82] truncate mt-0.5 leading-normal"
+                      className="text-xs text-[#64748B] dark:text-[#948E82] truncate mt-0.5 leading-normal"
                     >
                       {subtitle}
                     </p>
@@ -365,7 +365,7 @@ export function BaseModal({
                         if (!preventClose) onClose();
                       }}
                       disabled={preventClose}
-                      className="w-8 h-8 rounded-lg text-[#C7C1B5] hover:text-[#F7F4ED] hover:bg-[#302422] border border-transparent hover:border-[#F7F4ED]/20 transition cursor-pointer flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="w-8 h-8 rounded-lg text-[#64748B] dark:text-[#C7C1B5] hover:text-[#0F172A] dark:hover:text-[#F7F4ED] hover:bg-[#E2E8F0]/70 dark:hover:bg-[#302422] border border-transparent hover:border-[#CBD5E1] dark:hover:border-[#F7F4ED]/20 transition cursor-pointer flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
                       title={closeLabel}
                       aria-label={closeLabel}
                     >
@@ -378,7 +378,7 @@ export function BaseModal({
 
             {/* 2. SubHeader / Tabs (shrink-0, optional) */}
             {subHeader && (
-              <div className="shrink-0 bg-[#211715]">
+              <div className="shrink-0 bg-[#F8FAFC] dark:bg-[#211715]">
                 {subHeader}
               </div>
             )}
@@ -436,13 +436,13 @@ export function ModalIconActionButton({
     string
   > = {
     secondary:
-      'bg-[#302422] hover:bg-[#3B2D2A] text-[#F7F4ED] border border-[#F7F4ED]/20 hover:border-[#F7F4ED]/40',
+      'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] dark:bg-[#302422] dark:hover:bg-[#3B2D2A] dark:text-[#F7F4ED] dark:border-[#F7F4ED]/20 dark:hover:border-[#F7F4ED]/40',
     primary:
-      'bg-[#F7F4ED] hover:bg-[#FFFFFF] text-[#1A1110] font-bold border border-[#F7F4ED] shadow-sm',
+      'bg-[#1B4332] hover:bg-[#143326] text-white font-bold border border-[#1B4332] dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] dark:text-[#1A1110] dark:border-[#F7F4ED] shadow-sm',
     danger:
-      'bg-[#302422] hover:bg-[#2D1919] text-[#FCA5A5] border border-[#F7F4ED]/20 hover:border-[#FCA5A5]/50',
+      'bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] dark:bg-[#302422] dark:hover:bg-[#2D1919] dark:text-[#FCA5A5] dark:border-[#F7F4ED]/20 dark:hover:border-[#FCA5A5]/50',
     ghost:
-      'bg-transparent hover:bg-[#302422] text-[#C7C1B5] hover:text-[#F7F4ED] border border-transparent',
+      'bg-transparent hover:bg-[#F1F5F9] text-[#64748B] hover:text-[#0F172A] dark:hover:bg-[#302422] dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] border border-transparent',
   };
 
   return (
