@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { FileText, Plus, Sparkles } from 'lucide-react';
 import {
   OfficialDocument,
   ScheduleEvent,
@@ -9,10 +10,12 @@ import {
   Task,
 } from '../types';
 import { ViewHeader } from './ViewHeader';
+import { ActionableEmptyState } from './ActionableEmptyState';
 import { DocumentSidebar } from './documents/DocumentSidebar';
 import { DocumentPreview } from './documents/DocumentPreview';
 import { DocumentEditor } from './documents/DocumentEditor';
 import { DocumentEmailModal, EmailFormState } from './documents/DocumentEmailModal';
+import { DOCUMENT_TEMPLATES } from './documents/documentTemplates';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 
 interface DocumentsViewProps {
@@ -212,6 +215,44 @@ export function DocumentsView({
     setMobileShowDetail(true);
   };
 
+  // Open Create Mode pre-filled with Standard Template
+  const handleOpenCreateFromTemplate = () => {
+    if (isEditing && isDocDirty) {
+      if (!confirm('수정 중인 내용이 저장되지 않았습니다. 템플릿으로 새 공문 작성을 시작하시겠습니까?')) {
+        return;
+      }
+    }
+    const tpl = DOCUMENT_TEMPLATES[0];
+    const today = new Date().toISOString().slice(0, 10);
+    const randNum = Math.floor(1000 + Math.random() * 9000);
+    setEditingDoc(null);
+    setDocForm({
+      docNumber: `VT-CH-${today.slice(0, 4)}-${randNum}`,
+      title: tpl.title,
+      category: tpl.category,
+      targetType: tpl.targetType,
+      recipientName: tpl.recipientName,
+      recipientEmail: tpl.recipientEmail,
+      recipientPhone: '',
+      senderName: tpl.senderName,
+      senderContact: tpl.senderContact,
+      dispatchDate: today,
+      status: '초안',
+      content: tpl.content,
+      attachments: [...tpl.attachments],
+      notes: '',
+    });
+    setIsNewMode(true);
+    setIsEditing(true);
+    setMobileShowDetail(true);
+  };
+
+  const handleResetFilters = () => {
+    setSearchQuery('');
+    setCategoryFilter('전체');
+    setStatusFilter('전체');
+  };
+
   // Open Edit Mode
   const handleOpenEdit = (doc: OfficialDocument) => {
     setEditingDoc(doc);
@@ -363,67 +404,91 @@ export function DocumentsView({
         badge={`${safeDocs.length}건`}
       />
 
-      {/* Master-Detail Split Screen Layout */}
-      <div className="flex flex-col lg:flex-row items-start gap-6">
-        {/* LEFT PANEL: Master List Sidebar */}
-        <DocumentSidebar
-          documents={filteredDocs}
-          selectedDocId={selectedDoc?.id || ''}
-          onSelectDoc={(doc) => {
-            if (isEditing && isDocDirty) {
-              if (!confirm('수정 중인 내용이 저장되지 않았습니다. 다른 공문을 여시겠습니까?')) {
-                return;
+      {/* Empty State vs Master-Detail Split Screen Layout */}
+      {safeDocs.length === 0 && !isEditing ? (
+        <div className="bg-surface rounded-[6px] border border-line border-t-2 border-t-accent shadow-xs dark:shadow-none">
+          <ActionableEmptyState
+            icon={<FileText className="w-6 h-6" />}
+            title={mask('등록된 선교 공문이 없습니다')}
+            description={mask('현지 교회 협조 공문, 단원 파견확인서, 보호자 동의서, 대사관 비상연락 문서를 작성하고 이메일·메신저로 바로 발송하세요.')}
+            primaryAction={{
+              label: '첫 공문 작성하기',
+              onClick: handleOpenCreate,
+              icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
+            }}
+            secondaryAction={{
+              label: '표준 공문 템플릿 불러오기',
+              onClick: handleOpenCreateFromTemplate,
+              icon: <Sparkles className="w-4 h-4" />,
+            }}
+          />
+        </div>
+      ) : (
+        <div className="flex flex-col lg:flex-row items-start gap-6">
+          {/* LEFT PANEL: Master List Sidebar */}
+          <DocumentSidebar
+            documents={filteredDocs}
+            totalCount={safeDocs.length}
+            selectedDocId={selectedDoc?.id || ''}
+            onSelectDoc={(doc) => {
+              if (isEditing && isDocDirty) {
+                if (!confirm('수정 중인 내용이 저장되지 않았습니다. 다른 공문을 여시겠습니까?')) {
+                  return;
+                }
               }
-            }
-            setSelectedDocId(doc.id);
-            setIsEditing(false);
-            setIsNewMode(false);
-            setMobileShowDetail(true);
-          }}
-          onOpenCreate={handleOpenCreate}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          categoryFilter={categoryFilter}
-          onCategoryFilterChange={setCategoryFilter}
-          statusFilter={statusFilter}
-          onStatusFilterChange={setStatusFilter}
-          mobileShowDetail={mobileShowDetail}
-        />
+              setSelectedDocId(doc.id);
+              setIsEditing(false);
+              setIsNewMode(false);
+              setMobileShowDetail(true);
+            }}
+            onOpenCreate={handleOpenCreate}
+            onResetFilters={handleResetFilters}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            categoryFilter={categoryFilter}
+            onCategoryFilterChange={setCategoryFilter}
+            statusFilter={statusFilter}
+            onStatusFilterChange={setStatusFilter}
+            mobileShowDetail={mobileShowDetail}
+          />
 
-        {/* RIGHT PANEL: Word Processor Editor OR Letterhead Preview */}
-        {isEditing ? (
-          <DocumentEditor
-            isNewMode={isNewMode}
-            docForm={docForm}
-            setDocForm={setDocForm}
-            onSaveDoc={handleSaveDoc}
-            onCancelEdit={handleCancelEdit}
-            onDeleteDoc={handleDeleteDoc}
-            editingDocId={editingDoc?.id}
-            isSaving={isSaving}
-            saveNotice={saveNotice}
-            onBackToList={() => setMobileShowDetail(false)}
-            attendees={safeAttendees}
-            accommodations={safeAccommodations}
-            venues={safeVenues}
-            vendors={safeVendors}
-            tasks={safeTasks}
-          />
-        ) : (
-          <DocumentPreview
-            document={selectedDoc}
-            onOpenEdit={handleOpenEdit}
-            onDeleteDoc={handleDeleteDoc}
-            onOpenEmailModal={() => setIsEmailModalOpen(true)}
-            onPrint={handlePrint}
-            onCopyKakao={handleCopyKakao}
-            onSendWhatsApp={handleSendWhatsApp}
-            onBackToList={() => setMobileShowDetail(false)}
-            copiedKakao={copiedKakao}
-            saveNotice={saveNotice}
-          />
-        )}
-      </div>
+          {/* RIGHT PANEL: Word Processor Editor OR Letterhead Preview */}
+          {isEditing ? (
+            <DocumentEditor
+              isNewMode={isNewMode}
+              docForm={docForm}
+              setDocForm={setDocForm}
+              onSaveDoc={handleSaveDoc}
+              onCancelEdit={handleCancelEdit}
+              onDeleteDoc={handleDeleteDoc}
+              editingDocId={editingDoc?.id}
+              isSaving={isSaving}
+              saveNotice={saveNotice}
+              onBackToList={() => setMobileShowDetail(false)}
+              attendees={safeAttendees}
+              accommodations={safeAccommodations}
+              venues={safeVenues}
+              vendors={safeVendors}
+              tasks={safeTasks}
+            />
+          ) : (
+            <DocumentPreview
+              document={selectedDoc}
+              onOpenEdit={handleOpenEdit}
+              onDeleteDoc={handleDeleteDoc}
+              onOpenEmailModal={() => setIsEmailModalOpen(true)}
+              onPrint={handlePrint}
+              onCopyKakao={handleCopyKakao}
+              onSendWhatsApp={handleSendWhatsApp}
+              onBackToList={() => setMobileShowDetail(false)}
+              onOpenCreate={handleOpenCreate}
+              onOpenCreateFromTemplate={handleOpenCreateFromTemplate}
+              copiedKakao={copiedKakao}
+              saveNotice={saveNotice}
+            />
+          )}
+        </div>
+      )}
 
       {/* Direct Email Dispatch Modal */}
       {selectedDoc && (

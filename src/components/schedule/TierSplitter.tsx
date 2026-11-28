@@ -26,22 +26,22 @@ export function TierSplitter({
       aria-orientation="vertical"
     >
       {/* Background line */}
-      <div className="absolute inset-y-0 w-px bg-[#CBD5E1] dark:bg-[#F7F4ED]/14 group-hover:w-0.5 group-hover:bg-[#1B4332] dark:group-hover:bg-[#E2C38B] transition-colors" />
+      <div className="absolute inset-y-0 w-px bg-[#CBD5E1] dark:bg-accent group-hover:w-0.5 group-hover:bg-accent dark:group-hover:bg-accent transition-colors" />
 
       {/* Grip Indicator Handle */}
-      <div className="z-20 w-4 h-8 bg-white dark:bg-[#261C1A] border border-[#CBD5E1] dark:border-[#F7F4ED]/20 group-hover:border-[#1B4332] dark:group-hover:border-[#E2C38B] group-hover:bg-[#1B4332] dark:group-hover:bg-[#E2C38B] rounded-[4px] flex items-center justify-center text-[#64748B] dark:text-[#948E82] group-hover:text-white dark:group-hover:text-[#1A1110] transition-all pointer-events-none">
+      <div className="z-20 w-4 h-8 bg-surface border border-line-strong group-hover:border-accent dark:group-hover:border-accent group-hover:bg-accent dark:group-hover:bg-accent rounded-[4px] flex items-center justify-center text-ink-muted group-hover:text-accent-ink transition-all pointer-events-none">
         <GripVertical className="w-3 h-3" />
       </div>
 
       {/* Hover Floating Mini Quick Action Controls (+ / -) */}
-      <div className="absolute top-3 z-30 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1 pointer-events-auto bg-white dark:bg-[#261C1A] p-0.5 border border-[#CBD5E1] dark:border-[#E2C38B]/60 rounded-[4px] shadow-xl">
+      <div className="absolute top-3 z-30 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1 pointer-events-auto bg-surface p-0.5 border border-line-strong dark:border-accent rounded-[4px] shadow-xl">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onAdjustWidth(index, -5);
           }}
-          className="p-1 hover:bg-[#1B4332] hover:text-white text-[#0F172A] dark:hover:bg-[#E2C38B] dark:hover:text-[#1A1110] dark:text-[#F7F4ED] rounded-[3px] transition cursor-pointer"
+          className="p-1 hover:bg-accent hover:text-accent-ink text-ink dark:hover:bg-accent-hover rounded-[3px] transition cursor-pointer"
           title={`${leftTierName} 축소 / ${rightTierName} 확대`}
           aria-label={`${leftTierName} 축소 / ${rightTierName} 확대`}
         >
@@ -53,7 +53,7 @@ export function TierSplitter({
             e.stopPropagation();
             onAdjustWidth(index, 5);
           }}
-          className="p-1 hover:bg-[#1B4332] hover:text-white text-[#0F172A] dark:hover:bg-[#E2C38B] dark:hover:text-[#1A1110] dark:text-[#F7F4ED] rounded-[3px] transition cursor-pointer"
+          className="p-1 hover:bg-accent hover:text-accent-ink text-ink dark:hover:bg-accent-hover rounded-[3px] transition cursor-pointer"
           title={`${leftTierName} 확대 / ${rightTierName} 축소`}
           aria-label={`${leftTierName} 확대 / ${rightTierName} 축소`}
         >

@@ -19,6 +19,7 @@ import { SuperAdminRegisterModal } from './components/SuperAdminRegisterModal';
 import { PermissionsManageModal } from './components/PermissionsManageModal';
 import { IntroPageId } from './components/ViTAFooter';
 import { ViTALayout } from './components/ViTALayout';
+import { WorkspaceContentSkeleton, GateViewSkeleton } from './components/WorkspaceSkeleton';
 
 // Route & Stage Code Splitting (Mobile 3G/4G bundle size & battery optimization)
 const IntroScreen = lazy(() =>
@@ -305,14 +306,7 @@ export default function App() {
     />
   );
 
-  const stageFallback = (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center py-24 text-[#64748B] dark:text-[#C7C1B5] space-y-4">
-      <div className="w-8 h-8 border-2 border-[#1B4332] dark:border-[#E2C38B] border-t-transparent rounded-full animate-spin" />
-      <p className="text-[15px] font-medium tracking-tight text-[#0F172A] dark:text-[#F7F4ED] leading-relaxed">
-        {mask('화면을 준비하고 있습니다...')}
-      </p>
-    </div>
-  );
+  const stageFallback = <GateViewSkeleton />;
 
   // STAGE 1: Developer / Service Provider Public Product & Policy Portal
   if (appStage === 'portal') {
@@ -446,36 +440,7 @@ export default function App() {
   const activeProject =
     (data.projects || []).find((p) => p?.id === data.activeProjectId) || null;
 
-  const mobileReturnBanner =
-    auth.isMobileScreen && auth.viewModeOverride === 'desktop' ? (
-      <div className="bg-[#FFFBEB] dark:bg-[#261C1A] border-b border-[#FDE68A] dark:border-[#E2C38B]/40 px-4 py-2.5 flex items-center justify-between text-[14px] shrink-0 z-50">
-        <span className="text-[#0F172A] dark:text-[#F7F4ED] font-medium truncate pr-2">
-          모바일 화면에서 전체 관리자 모드를 표시 중입니다.
-        </span>
-        <button
-          type="button"
-          onClick={() => auth.setViewModeOverride('mobile')}
-          className="px-3 py-1.5 rounded-[4px] bg-[#1B4332] hover:bg-[#143326] text-white dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] dark:text-[#1A1110] text-[13px] font-bold transition cursor-pointer shrink-0"
-        >
-          모바일 뷰 복귀
-        </button>
-      </div>
-    ) : null;
-
-  const combinedTopBanner =
-    isDemoSession || mobileReturnBanner ? (
-      <>
-        {isDemoSession && (
-          <DemoSandboxBanner
-            demoRole={auth.demoRole}
-            onSwitchRole={handleSwitchDemoRole}
-            onOpenLogin={() => auth.setIsLoginModalOpen(true)}
-            onBackToPortal={() => handleOpenIntro('overview')}
-          />
-        )}
-        {mobileReturnBanner}
-      </>
-    ) : undefined;
+  const isMobileReturnMode = Boolean(auth.isMobileScreen && auth.viewModeOverride === 'desktop');
 
   const desktopHeader = (
     <Header
@@ -490,6 +455,9 @@ export default function App() {
       onOpenProjectSelector={() => auth.setIsProjectSelectorOpen(true)}
       currentUser={sessionUser}
       isDemoMode={isDemoSession}
+      demoRole={auth.demoRole}
+      onSwitchDemoRole={handleSwitchDemoRole}
+      onBackToPortal={() => handleOpenIntro('overview')}
       onOpenLogin={() => auth.setIsLoginModalOpen(true)}
       onEnterLoginFromDemo={() => auth.setIsLoginModalOpen(true)}
       onLogout={handleLogoutAndReturnToPortal}
@@ -500,6 +468,8 @@ export default function App() {
       pendingSyncCount={data.offlineSync.pendingCount}
       onManualSync={data.offlineSync.syncNow}
       onSwitchToMobileMode={() => auth.setViewModeOverride('mobile')}
+      isMobileReturnMode={isMobileReturnMode}
+      onReturnToMobile={() => auth.setViewModeOverride('mobile')}
       onRefreshData={data.loadData}
       isRefreshingData={data.loading}
       onTriggerCreateProject={handleTriggerCreateProject}
@@ -623,29 +593,23 @@ export default function App() {
   return (
     <ViTALayout
       contentWidth={currentTab === 'landing' ? 'full' : 'wide'}
-      topBanner={combinedTopBanner}
       header={desktopHeader}
       footerVariant="compact"
       onNavigateFooterPage={handleOpenIntro}
       modals={desktopModals}
     >
       {data.loading ? (
-        <div className="flex flex-col items-center justify-center py-24 text-[#64748B] dark:text-[#C7C1B5] space-y-4">
-          <div className="w-8 h-8 border-2 border-[#1B4332] dark:border-[#E2C38B] border-t-transparent rounded-full animate-spin" />
-          <p className="text-[15px] font-medium tracking-tight text-[#0F172A] dark:text-[#F7F4ED] leading-relaxed">
-            {mask('비전트립 사역 데이터를 불러오는 중입니다...')}
-          </p>
-        </div>
+        <WorkspaceContentSkeleton />
       ) : (
-        <Suspense fallback={stageFallback}>
+        <Suspense fallback={<WorkspaceContentSkeleton />}>
           {(() => {
             const req = TAB_PERMISSION_REQUIREMENTS[currentTab];
             if (!req || effectiveAccess.isSuperAdmin) return null;
             if (effectiveAccess.permissions[req.key]) return null;
             return (
-              <div className="mb-6 px-4 py-3 rounded-[6px] bg-white dark:bg-[#261C1A] border border-[#E2E8F0] dark:border-[#F7F4ED]/16 flex flex-wrap items-center justify-between gap-3 text-[13.5px] shadow-xs dark:shadow-none">
-                <span className="text-[#0F172A] dark:text-[#F7F4ED] font-medium">
-                  <strong className="text-[#B45309] dark:text-[#E2C38B]">열람 전용 ({SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]})</strong> ·{' '}
+              <div className="mb-6 px-4 py-3 rounded-[6px] bg-surface border border-line flex flex-wrap items-center justify-between gap-3 text-[13.5px] shadow-xs dark:shadow-none">
+                <span className="text-ink font-medium">
+                  <strong className="text-highlight">열람 전용 ({SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]})</strong> ·{' '}
                   {isDemoSession
                     ? `미리보기 중인 역할에서는 '${mask(req.label)}' 메뉴가 열람 전용으로 표시됩니다.`
                     : `현재 프로젝트에서 '${mask(req.label)}' 등록·수정 권한이 없습니다. (담당 프로젝트 관리자 또는 최고 관리자 권한 필요)`}
@@ -654,7 +618,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => auth.setIsLoginModalOpen(true)}
-                    className="px-3.5 py-1.5 rounded-[4px] bg-[#1B4332] hover:bg-[#143326] text-white dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] text-[12.5px] font-bold dark:text-[#1A1110] transition cursor-pointer whitespace-nowrap"
+                    className="px-3.5 py-1.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[12.5px] font-bold transition cursor-pointer whitespace-nowrap"
                   >
                     실제 계정 로그인
                   </button>
@@ -800,6 +764,7 @@ export default function App() {
             <AttendeesView
               attendees={data.attendees}
               accommodations={data.accommodations}
+              vehicles={data.vehicles}
               onAddAttendee={data.handleAddAttendee}
               onUpdateAttendee={data.handleUpdateAttendee}
               onDeleteAttendee={data.handleDeleteAttendee}

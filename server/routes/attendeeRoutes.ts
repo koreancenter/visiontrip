@@ -15,6 +15,8 @@ router.post('/attendees', requirePermission('canManageMembers'), (req: Request, 
   const newAttendee: Attendee = {
     id: 'att-' + Date.now(),
     name: body.name || '팀원',
+    englishName: body.englishName,
+    dateOfBirth: body.dateOfBirth,
     organization: body.organization || '',
     position: body.position || '',
     role: body.role || '팀원/청년',
@@ -23,8 +25,11 @@ router.post('/attendees', requirePermission('canManageMembers'), (req: Request, 
     status: body.status || '참여확정',
     accommodationId: body.accommodationId,
     roomNumber: body.roomNumber,
+    vehicleId: body.vehicleId,
     dietaryReq: body.dietaryReq,
+    passportNumber: body.passportNumber,
     passportExpiry: body.passportExpiry,
+    visaStatus: body.visaStatus,
     emergencyContact: body.emergencyContact,
     trainingStatus: body.trainingStatus || '훈련이수',
     notes: body.notes,
@@ -39,6 +44,14 @@ router.post('/attendees', requirePermission('canManageMembers'), (req: Request, 
     }
   }
 
+  // If assigned to vehicle, sync
+  if (newAttendee.vehicleId) {
+    const veh = store.vehicles.find((v) => v.id === newAttendee.vehicleId);
+    if (veh && !veh.assignedAttendeeIds.includes(newAttendee.id)) {
+      veh.assignedAttendeeIds.push(newAttendee.id);
+    }
+  }
+
   res.status(201).json(newAttendee);
 });
 
@@ -50,6 +63,7 @@ router.put('/attendees/:id', requirePermission('canManageMembers'), (req: Reques
   }
 
   const prevAccId = store.attendees[idx].accommodationId;
+  const prevVehId = store.attendees[idx].vehicleId;
   const updated = { ...store.attendees[idx], ...req.body, id };
   store.attendees[idx] = updated;
 
@@ -67,6 +81,20 @@ router.put('/attendees/:id', requirePermission('canManageMembers'), (req: Reques
     }
   }
 
+  // Sync vehicle change
+  if (prevVehId !== updated.vehicleId) {
+    if (prevVehId) {
+      const oldVeh = store.vehicles.find((v) => v.id === prevVehId);
+      if (oldVeh) oldVeh.assignedAttendeeIds = oldVeh.assignedAttendeeIds.filter((attId) => attId !== id);
+    }
+    if (updated.vehicleId) {
+      const newVeh = store.vehicles.find((v) => v.id === updated.vehicleId);
+      if (newVeh && !newVeh.assignedAttendeeIds.includes(id)) {
+        newVeh.assignedAttendeeIds.push(id);
+      }
+    }
+  }
+
   res.json(updated);
 });
 
@@ -75,6 +103,9 @@ router.delete('/attendees/:id', requirePermission('canManageMembers'), (req: Req
   store.attendees = store.attendees.filter((a) => a.id !== id);
   store.accommodations.forEach((acc) => {
     acc.assignedAttendeeIds = acc.assignedAttendeeIds.filter((attId) => attId !== id);
+  });
+  store.vehicles.forEach((veh) => {
+    veh.assignedAttendeeIds = veh.assignedAttendeeIds.filter((attId) => attId !== id);
   });
   res.json({ success: true, id });
 });

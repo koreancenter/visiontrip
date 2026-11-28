@@ -26,9 +26,27 @@
     <script>
       (function () {
         try {
-          if (localStorage.getItem('vita_theme_mode') === 'dark') {
+          var saved = localStorage.getItem('vita_theme_mode') || 'light';
+          var metaColors = {
+            light: '#FAF9F6',
+            dark: '#09090B',
+            spring: '#FDF8F8',
+            summer: '#F4F9FA',
+            autumn: '#FBF8F3',
+            winter: '#F8FAFC',
+          };
+          var mode = metaColors[saved] ? saved : 'light';
+          document.documentElement.setAttribute('data-theme', mode);
+          if (mode === 'dark') {
             document.documentElement.classList.add('dark');
             document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
+          }
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', metaColors[mode]);
           }
         } catch (e) {}
       })();

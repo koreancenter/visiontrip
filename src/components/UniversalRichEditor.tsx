@@ -144,7 +144,7 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
       Placeholder.configure({
         placeholder: mask(placeholder),
         emptyEditorClass:
-          'before:content-[attr(data-placeholder)] before:text-[#64748B] dark:before:text-[#948E82] before:opacity-70 before:float-left before:pointer-events-none before:h-0',
+          'before:content-[attr(data-placeholder)] before:text-ink-muted dark:before:text-ink-muted before:opacity-70 before:float-left before:pointer-events-none before:h-0',
       }),
       Markdown.configure({
         html: false,
@@ -156,7 +156,7 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
     editorProps: {
       attributes: {
         class:
-          'focus:outline-hidden prose max-w-none text-[#0F172A] dark:text-[#F7F4ED] text-[15px] sm:text-[16px] leading-relaxed p-6 min-h-full font-sans',
+          'focus:outline-hidden prose max-w-none text-ink text-[15px] sm:text-[16px] leading-relaxed p-6 min-h-full font-sans',
       },
     },
     onUpdate: ({ editor: ed }) => {
@@ -344,7 +344,7 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
 
   if (!editor) {
     return (
-      <div className="w-full h-48 bg-white dark:bg-[#211715] border border-[#E2E8F0] dark:border-[#F7F4ED]/14 rounded-[4px]" />
+      <div className="w-full h-48 bg-white dark:bg-sub border border-line rounded-[4px]" />
     );
   }
 
@@ -352,20 +352,20 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
     <div
       ref={editorRef}
       onKeyDown={handleEditorKeyDown}
-      className={`relative w-full border border-[#CBD5E1] dark:border-[#F7F4ED]/16 bg-white dark:bg-[#211715] text-[#0F172A] dark:text-[#F7F4ED] overflow-hidden focus-within:border-[#1B4332] dark:focus-within:border-[#E2C38B] transition flex flex-col ${className}`}
+      className={`relative w-full border border-line-strong bg-white dark:bg-sub text-ink overflow-hidden focus-within:border-accent transition flex flex-col ${className}`}
     >
       {/* 1. UNIFIED FIXED TOP MAIN TOOLBAR (ICON-ONLY BUTTONS) */}
       {editable && (
         <div
           id="universal-rich-editor-toolbar"
-          className="px-2.5 py-2 bg-[#F8FAFC] dark:bg-[#302422] border-b border-[#E2E8F0] dark:border-[#F7F4ED]/14 flex flex-wrap items-center justify-between gap-1.5 select-none shrink-0"
+          className="px-2.5 py-2 bg-elevated border-b border-line flex flex-wrap items-center justify-between gap-1.5 select-none shrink-0"
         >
           <div className="flex flex-wrap items-center gap-0.5">
             <button
               type="button"
               onClick={() => editor.chain().focus().undo().run()}
               disabled={!editor.can().undo()}
-              className="p-1.5 rounded-[4px] text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 hover:border-[#CBD5E1] dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A] border border-transparent dark:hover:border-[#F7F4ED]/20 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
+              className="p-1.5 rounded-[4px] text-ink-secondary hover:text-ink hover:bg-[#E2E8F0]/70 hover:border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong border border-transparent dark:hover:border-line-strong disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
               title="실행 취소 (Ctrl+Z)"
               aria-label="실행 취소"
             >
@@ -375,22 +375,22 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               type="button"
               onClick={() => editor.chain().focus().redo().run()}
               disabled={!editor.can().redo()}
-              className="p-1.5 rounded-[4px] text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 hover:border-[#CBD5E1] dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A] border border-transparent dark:hover:border-[#F7F4ED]/20 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
+              className="p-1.5 rounded-[4px] text-ink-secondary hover:text-ink hover:bg-[#E2E8F0]/70 hover:border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong border border-transparent dark:hover:border-line-strong disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
               title="다시 실행 (Ctrl+Y)"
               aria-label="다시 실행"
             >
               <Redo className="w-4 h-4" />
             </button>
 
-            <span className="w-px h-4 bg-[#CBD5E1] dark:bg-[#F7F4ED]/16 mx-1" />
+            <span className="w-px h-4 bg-[#CBD5E1] dark:bg-accent mx-1" />
 
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
               className={`p-1.5 rounded-[4px] transition cursor-pointer border ${
                 editor.isActive('heading', { level: 1 })
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] dark:bg-[#E2C38B] dark:text-[#1A1110] dark:border-[#E2C38B]'
-                  : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A]'
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'text-ink-secondary border-transparent hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
               }`}
               title="대제목 (H1)"
               aria-label="대제목"
@@ -402,8 +402,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
               className={`p-1.5 rounded-[4px] transition cursor-pointer border ${
                 editor.isActive('heading', { level: 2 })
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] dark:bg-[#E2C38B] dark:text-[#1A1110] dark:border-[#E2C38B]'
-                  : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A]'
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'text-ink-secondary border-transparent hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
               }`}
               title="중제목 (H2)"
               aria-label="중제목"
@@ -415,8 +415,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
               className={`p-1.5 rounded-[4px] transition cursor-pointer border ${
                 editor.isActive('heading', { level: 3 })
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] dark:bg-[#E2C38B] dark:text-[#1A1110] dark:border-[#E2C38B]'
-                  : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A]'
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'text-ink-secondary border-transparent hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
               }`}
               title="소제목 (H3)"
               aria-label="소제목"
@@ -424,15 +424,15 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               <Heading3 className="w-4 h-4" />
             </button>
 
-            <span className="w-px h-4 bg-[#CBD5E1] dark:bg-[#F7F4ED]/16 mx-1" />
+            <span className="w-px h-4 bg-[#CBD5E1] dark:bg-accent mx-1" />
 
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleBold().run()}
               className={`p-1.5 rounded-[4px] transition cursor-pointer border ${
                 editor.isActive('bold')
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] dark:bg-[#E2C38B] dark:text-[#1A1110] dark:border-[#E2C38B]'
-                  : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A]'
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'text-ink-secondary border-transparent hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
               }`}
               title="굵게 (Ctrl+B)"
               aria-label="굵게"
@@ -444,8 +444,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               onClick={() => editor.chain().focus().toggleItalic().run()}
               className={`p-1.5 rounded-[4px] transition cursor-pointer border ${
                 editor.isActive('italic')
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] dark:bg-[#E2C38B] dark:text-[#1A1110] dark:border-[#E2C38B]'
-                  : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A]'
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'text-ink-secondary border-transparent hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
               }`}
               title="기울임 (Ctrl+I)"
               aria-label="기울임"
@@ -457,8 +457,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               onClick={() => editor.chain().focus().toggleStrike().run()}
               className={`p-1.5 rounded-[4px] transition cursor-pointer border ${
                 editor.isActive('strike')
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] dark:bg-[#E2C38B] dark:text-[#1A1110] dark:border-[#E2C38B]'
-                  : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A]'
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'text-ink-secondary border-transparent hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
               }`}
               title="취소선"
               aria-label="취소선"
@@ -470,8 +470,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               onClick={() => editor.chain().focus().toggleCode().run()}
               className={`p-1.5 rounded-[4px] transition cursor-pointer border ${
                 editor.isActive('code')
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] dark:bg-[#E2C38B] dark:text-[#1A1110] dark:border-[#E2C38B]'
-                  : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A]'
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'text-ink-secondary border-transparent hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
               }`}
               title="인라인 코드"
               aria-label="인라인 코드"
@@ -479,15 +479,15 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               <Code className="w-4 h-4" />
             </button>
 
-            <span className="w-px h-4 bg-[#CBD5E1] dark:bg-[#F7F4ED]/16 mx-1" />
+            <span className="w-px h-4 bg-[#CBD5E1] dark:bg-accent mx-1" />
 
             <button
               type="button"
               onClick={() => editor.chain().focus().toggleBulletList().run()}
               className={`p-1.5 rounded-[4px] transition cursor-pointer border ${
                 editor.isActive('bulletList')
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] dark:bg-[#E2C38B] dark:text-[#1A1110] dark:border-[#E2C38B]'
-                  : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A]'
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'text-ink-secondary border-transparent hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
               }`}
               title="글머리 기호 목록"
               aria-label="글머리 기호 목록"
@@ -499,8 +499,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               onClick={() => editor.chain().focus().toggleOrderedList().run()}
               className={`p-1.5 rounded-[4px] transition cursor-pointer border ${
                 editor.isActive('orderedList')
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] dark:bg-[#E2C38B] dark:text-[#1A1110] dark:border-[#E2C38B]'
-                  : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A]'
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'text-ink-secondary border-transparent hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
               }`}
               title="번호 매기기 목록"
               aria-label="번호 매기기 목록"
@@ -512,8 +512,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               onClick={() => editor.chain().focus().toggleBlockquote().run()}
               className={`p-1.5 rounded-[4px] transition cursor-pointer border ${
                 editor.isActive('blockquote')
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] dark:bg-[#E2C38B] dark:text-[#1A1110] dark:border-[#E2C38B]'
-                  : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A]'
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'text-ink-secondary border-transparent hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
               }`}
               title="인용구 블록"
               aria-label="인용구 블록"
@@ -525,8 +525,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               onClick={() => editor.chain().focus().toggleCodeBlock().run()}
               className={`p-1.5 rounded-[4px] transition cursor-pointer border ${
                 editor.isActive('codeBlock')
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] dark:bg-[#E2C38B] dark:text-[#1A1110] dark:border-[#E2C38B]'
-                  : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A]'
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'text-ink-secondary border-transparent hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
               }`}
               title="코드 블록"
               aria-label="코드 블록"
@@ -534,12 +534,12 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
               <Code2 className="w-4 h-4" />
             </button>
 
-            <span className="w-px h-4 bg-[#CBD5E1] dark:bg-[#F7F4ED]/16 mx-1" />
+            <span className="w-px h-4 bg-[#CBD5E1] dark:bg-accent mx-1" />
 
             <button
               type="button"
               onClick={() => editor.chain().focus().setHorizontalRule().run()}
-              className="p-1.5 rounded-[4px] text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A] transition cursor-pointer"
+              className="p-1.5 rounded-[4px] text-ink-secondary hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong transition cursor-pointer"
               title="가로 구분선 삽입"
               aria-label="가로 구분선"
             >
@@ -548,21 +548,21 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
             <button
               type="button"
               onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
-              className="p-1.5 rounded-[4px] text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]/70 dark:text-[#C7C1B5] dark:hover:text-[#F7F4ED] dark:hover:bg-[#3B2D2A] transition cursor-pointer"
+              className="p-1.5 rounded-[4px] text-ink-secondary hover:text-ink hover:bg-[#E2E8F0]/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong transition cursor-pointer"
               title="서식 지우기"
               aria-label="서식 지우기"
             >
               <RemoveFormatting className="w-4 h-4" />
             </button>
 
-            <span className="w-px h-4 bg-[#CBD5E1] dark:bg-[#F7F4ED]/16 mx-1" />
+            <span className="w-px h-4 bg-[#CBD5E1] dark:bg-accent mx-1" />
 
             <button
               type="button"
               onClick={() => {
                 editor.chain().focus().insertContent('/').run();
               }}
-              className="p-1.5 rounded-[4px] text-white bg-[#1B4332] hover:bg-[#143326] dark:text-[#1A1110] dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
               title="데이터 멘션 삽입 ('/' 단축키: 참가자, 숙소, 장소, 거래처, 할 일)"
               aria-label="데이터 멘션 삽입"
             >
@@ -570,7 +570,7 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-[13px] text-[#64748B] dark:text-[#948E82] font-mono px-1.5 tabular-nums">
+          <div className="flex items-center gap-2 text-[13px] text-ink-muted font-mono px-1.5 tabular-nums">
             <span>{stats.characters}자</span>
             <span>·</span>
             <span>{stats.words}단어</span>
@@ -582,13 +582,13 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
       {editable && (
         <BubbleMenu
           editor={editor}
-          className="flex items-center gap-0.5 p-1 bg-white text-[#0F172A] border-[#CBD5E1] dark:bg-[#261C1A] dark:text-[#F7F4ED] border dark:border-[#E2C38B]/40 rounded-[6px] shadow-xl select-none"
+          className="flex items-center gap-0.5 p-1 bg-white text-ink border-line-strong dark:bg-surface dark:text-ink border dark:border-accent rounded-[6px] shadow-xl select-none"
         >
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleBold().run()}
-            className={`p-1.5 rounded-[4px] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] transition cursor-pointer ${
-              editor.isActive('bold') ? 'bg-[#1B4332] text-white dark:bg-[#E2C38B] dark:text-[#1A1110]' : 'text-[#0F172A] dark:text-[#F7F4ED]'
+            className={`p-1.5 rounded-[4px] hover:bg-surface-hover-strong transition cursor-pointer ${
+              editor.isActive('bold') ? 'bg-accent text-accent-ink' : 'text-ink'
             }`}
             title="굵게 (Ctrl+B)"
             aria-label="굵게"
@@ -598,8 +598,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleItalic().run()}
-            className={`p-1.5 rounded-[4px] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] transition cursor-pointer ${
-              editor.isActive('italic') ? 'bg-[#1B4332] text-white dark:bg-[#E2C38B] dark:text-[#1A1110]' : 'text-[#0F172A] dark:text-[#F7F4ED]'
+            className={`p-1.5 rounded-[4px] hover:bg-surface-hover-strong transition cursor-pointer ${
+              editor.isActive('italic') ? 'bg-accent text-accent-ink' : 'text-ink'
             }`}
             title="기울임 (Ctrl+I)"
             aria-label="기울임"
@@ -609,8 +609,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleStrike().run()}
-            className={`p-1.5 rounded-[4px] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] transition cursor-pointer ${
-              editor.isActive('strike') ? 'bg-[#1B4332] text-white dark:bg-[#E2C38B] dark:text-[#1A1110]' : 'text-[#0F172A] dark:text-[#F7F4ED]'
+            className={`p-1.5 rounded-[4px] hover:bg-surface-hover-strong transition cursor-pointer ${
+              editor.isActive('strike') ? 'bg-accent text-accent-ink' : 'text-ink'
             }`}
             title="취소선"
             aria-label="취소선"
@@ -620,8 +620,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleCode().run()}
-            className={`p-1.5 rounded-[4px] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] transition cursor-pointer ${
-              editor.isActive('code') ? 'bg-[#1B4332] text-white dark:bg-[#E2C38B] dark:text-[#1A1110]' : 'text-[#0F172A] dark:text-[#F7F4ED]'
+            className={`p-1.5 rounded-[4px] hover:bg-surface-hover-strong transition cursor-pointer ${
+              editor.isActive('code') ? 'bg-accent text-accent-ink' : 'text-ink'
             }`}
             title="인라인 코드"
             aria-label="인라인 코드"
@@ -629,13 +629,13 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
             <Code className="w-3.5 h-3.5" />
           </button>
 
-          <span className="w-px h-4 bg-[#CBD5E1] dark:bg-[#F7F4ED]/16 mx-0.5" />
+          <span className="w-px h-4 bg-[#CBD5E1] dark:bg-accent mx-0.5" />
 
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-            className={`p-1.5 rounded-[4px] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] transition cursor-pointer ${
-              editor.isActive('heading', { level: 2 }) ? 'bg-[#1B4332] text-white dark:bg-[#E2C38B] dark:text-[#1A1110]' : 'text-[#0F172A] dark:text-[#F7F4ED]'
+            className={`p-1.5 rounded-[4px] hover:bg-surface-hover-strong transition cursor-pointer ${
+              editor.isActive('heading', { level: 2 }) ? 'bg-accent text-accent-ink' : 'text-ink'
             }`}
             title="소제목 (H2)"
             aria-label="소제목"
@@ -645,8 +645,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleBulletList().run()}
-            className={`p-1.5 rounded-[4px] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] transition cursor-pointer ${
-              editor.isActive('bulletList') ? 'bg-[#1B4332] text-white dark:bg-[#E2C38B] dark:text-[#1A1110]' : 'text-[#0F172A] dark:text-[#F7F4ED]'
+            className={`p-1.5 rounded-[4px] hover:bg-surface-hover-strong transition cursor-pointer ${
+              editor.isActive('bulletList') ? 'bg-accent text-accent-ink' : 'text-ink'
             }`}
             title="글머리 기호 목록"
             aria-label="글머리 기호 목록"
@@ -656,8 +656,8 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
-            className={`p-1.5 rounded-[4px] hover:bg-[#F1F5F9] dark:hover:bg-[#3B2D2A] transition cursor-pointer ${
-              editor.isActive('blockquote') ? 'bg-[#1B4332] text-white dark:bg-[#E2C38B] dark:text-[#1A1110]' : 'text-[#0F172A] dark:text-[#F7F4ED]'
+            className={`p-1.5 rounded-[4px] hover:bg-surface-hover-strong transition cursor-pointer ${
+              editor.isActive('blockquote') ? 'bg-accent text-accent-ink' : 'text-ink'
             }`}
             title="인용구"
             aria-label="인용구"
@@ -669,11 +669,11 @@ export const UniversalRichEditor: React.FC<UniversalRichEditorProps> = ({
 
       {/* 3. TIPTAP EDITOR CONTENT CANVAS */}
       <div
-        className={`flex-1 overflow-y-auto custom-scrollbar ${editable ? 'bg-white dark:bg-[#211715]' : 'bg-transparent'} text-[#0F172A] dark:text-[#F7F4ED] transition-all duration-300 ease-out`}
+        className={`flex-1 overflow-y-auto custom-scrollbar ${editable ? 'bg-white dark:bg-sub' : 'bg-transparent'} text-ink transition-all duration-300 ease-out`}
         style={{ minHeight: isSlashOpen ? '480px' : minHeight }}
       >
         {!editable && (!content || content.trim() === '') ? (
-          <div className="py-12 px-6 text-center text-[#64748B] dark:text-[#948E82] text-[15px] leading-relaxed">
+          <div className="py-12 px-6 text-center text-ink-muted text-[15px] leading-relaxed">
             {emptyMessage}
           </div>
         ) : (

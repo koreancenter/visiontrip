@@ -7,26 +7,67 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-sub: var(--bg-sub);
+  --color-surface-hover: var(--bg-hover);
+  --color-surface-hover-strong: var(--bg-hover-strong);
+
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-ink: var(--accent-primary-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-border: var(--accent-soft-border);
+
+  --color-highlight: var(--accent-highlight);
+  --color-highlight-soft: var(--accent-highlight-soft);
+  --color-highlight-border: var(--accent-highlight-border);
+
+  --color-status-emerald: var(--status-emerald);
+  --color-status-emerald-soft: var(--status-emerald-soft);
+  --color-status-emerald-border: var(--status-emerald-border);
+
+  --color-status-coral: var(--status-coral);
+  --color-status-coral-soft: var(--status-coral-soft);
+  --color-status-coral-border: var(--status-coral-border);
+
+  --color-status-amber: var(--status-amber);
+  --color-status-amber-soft: var(--status-amber-soft);
+  --color-status-amber-border: var(--status-amber-border);
+
+  --color-status-blue: var(--status-blue);
+  --color-status-blue-soft: var(--status-blue-soft);
+  --color-status-blue-border: var(--status-blue-border);
+}
+
 /* ==========================================================================
-   Modern Mission Workspace (Light-First) + Night / Field Low-Light Mode (.dark)
-   - Default Light Mode:
-     * Canvas: Warm Off-White / Alabaster (#FAF9F6)
-     * Primary Surface: Pure White (#FFFFFF) with 1px borders (#E2E8F0)
-     * Elevated / Sub Surface: (#F8FAFC) & (#F1F5F9)
-     * Primary Text: Deep Slate / Navy (#0F172A)
-     * Secondary Body Text: (#334155), Muted Metadata: (#64748B)
-     * Primary Brand Accent: Deep Forest Green (#1B4332), Hover (#143326)
-     * Secondary Highlight / Status Badge: Muted Amber (#B45309)
-   - Night / Field Low-Light Mode (.dark):
-     * Preserved Light Black (#1A1110) & Champagne Editorial (#E2C38B) palette
+   ViTA 6-Theme Architectural Design Token System
+   1. Default Light Workspace (:root / [data-theme="light"])
+   2. Luxury Monochrome Black & White (.dark / [data-theme="dark"])
+   3. Korean Spring — 봄 · 매화 ([data-theme="spring"])
+   4. Korean Summer — 여름 · 청자 ([data-theme="summer"])
+   5. Korean Autumn — 가을 · 단풍 ([data-theme="autumn"])
+   6. Korean Winter — 겨울 · 설화 ([data-theme="winter"])
    ========================================================================== */
 
-:root {
+:root,
+[data-theme="light"] {
   --bg-canvas: #FAF9F6;
   --bg-surface: #FFFFFF;
   --bg-elevated: #F8FAFC;
   --bg-sub: #F1F5F9;
-  --bg-hover: #F1F5F9;
+  --bg-hover: #F8FAFC;
+  --bg-hover-strong: #F1F5F9;
+
   --border-subtle: #E2E8F0;
   --border-strong: #CBD5E1;
 
@@ -37,6 +78,12 @@
   --accent-primary: #1B4332;
   --accent-primary-hover: #143326;
   --accent-primary-ink: #FFFFFF;
+  --accent-soft: #ECFDF5;
+  --accent-soft-border: #A7F3D0;
+
+  --accent-highlight: #B45309;
+  --accent-highlight-soft: #FFFBEB;
+  --accent-highlight-border: #FDE68A;
   --accent-gold: #B45309;
 
   --focus-border: #1B4332;
@@ -44,14 +91,23 @@
   --selection-bg: rgba(27, 67, 50, 0.14);
 
   --status-emerald: #15803D;
+  --status-emerald-soft: #ECFDF5;
+  --status-emerald-border: #A7F3D0;
   --status-coral: #B91C1C;
+  --status-coral-soft: #FEF2F2;
+  --status-coral-border: #FECACA;
   --status-amber: #B45309;
+  --status-amber-soft: #FFFBEB;
+  --status-amber-border: #FDE68A;
+  --status-blue: #1E3A8A;
+  --status-blue-soft: #EFF6FF;
+  --status-blue-border: #BFDBFE;
 
   --scrollbar-track: #FAF9F6;
   --scrollbar-thumb: #CBD5E1;
   --scrollbar-thumb-hover: #94A3B8;
 
-  /* Alias & backward-compatibility tokens */
+  /* Backward-compatibility token aliases */
   --lux-canvas: var(--bg-canvas);
   --lux-surface: var(--bg-surface);
   --lux-surface-elevated: var(--bg-elevated);
@@ -60,15 +116,13 @@
   --lux-border: var(--border-subtle);
   --lux-hairline: var(--border-subtle);
   --lux-rule: var(--border-strong);
-
   --lux-text-primary: var(--text-primary);
   --lux-text-secondary: var(--text-secondary);
   --lux-text-muted: var(--text-muted);
   --lux-accent: var(--accent-primary);
   --lux-accent-hover: var(--accent-primary-hover);
-  --lux-gold: var(--accent-gold);
-  --lux-champagne: var(--accent-gold);
-
+  --lux-gold: var(--accent-highlight);
+  --lux-champagne: var(--accent-highlight);
   --sumi-canvas: var(--bg-canvas);
   --sumi-panel: var(--bg-surface);
   --sumi-card: var(--bg-surface);
@@ -76,7 +130,6 @@
   --sumi-hover: var(--bg-hover);
   --sumi-border: var(--border-subtle);
   --sumi-hairline: var(--border-subtle);
-
   --hanji-white: var(--text-primary);
   --hanji-ash: var(--text-secondary);
   --hanji-muted: var(--text-muted);
@@ -85,37 +138,260 @@
   color-scheme: light;
 }
 
-.dark {
-  --bg-canvas: #1A1110;
-  --bg-surface: #261C1A;
-  --bg-elevated: #302422;
-  --bg-sub: #211715;
-  --bg-hover: #3B2D2A;
-  --border-subtle: rgba(247, 244, 237, 0.16);
-  --border-strong: rgba(247, 244, 237, 0.32);
+/* 2. Luxury Monochrome Black & White Dark Mode */
+.dark,
+[data-theme="dark"] {
+  --bg-canvas: #09090B;
+  --bg-surface: #121215;
+  --bg-elevated: #18181B;
+  --bg-sub: #121215;
+  --bg-hover: #27272A;
+  --bg-hover-strong: #3F3F46;
 
-  --text-primary: #F7F4ED;
-  --text-secondary: #C7C1B5;
-  --text-muted: #948E82;
+  --border-subtle: #27272A;
+  --border-strong: #3F3F46;
 
-  --accent-primary: #F7F4ED;
-  --accent-primary-hover: #FFFFFF;
-  --accent-primary-ink: #1A1110;
-  --accent-gold: #E2C38B;
+  --text-primary: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #94949E;
 
-  --focus-border: #E2C38B;
-  --focus-ring: rgba(226, 195, 139, 0.28);
-  --selection-bg: rgba(226, 195, 139, 0.28);
+  --accent-primary: #FFFFFF;
+  --accent-primary-hover: #E4E4E7;
+  --accent-primary-ink: #09090B;
+  --accent-soft: #18181B;
+  --accent-soft-border: #3F3F46;
+
+  --accent-highlight: #FAFAFA;
+  --accent-highlight-soft: #18181B;
+  --accent-highlight-border: #3F3F46;
+  --accent-gold: #FAFAFA;
+
+  --focus-border: #FFFFFF;
+  --focus-ring: rgba(255, 255, 255, 0.22);
+  --selection-bg: rgba(255, 255, 255, 0.20);
 
   --status-emerald: #6EE7B7;
+  --status-emerald-soft: #121215;
+  --status-emerald-border: #27272A;
   --status-coral: #FCA5A5;
-  --status-amber: #FCD34D;
+  --status-coral-soft: #121215;
+  --status-coral-border: #3F3F46;
+  --status-amber: #E4E4E7;
+  --status-amber-soft: #18181B;
+  --status-amber-border: #3F3F46;
+  --status-blue: #93C5FD;
+  --status-blue-soft: #121215;
+  --status-blue-border: #27272A;
 
-  --scrollbar-track: #1A1110;
-  --scrollbar-thumb: #3B2D2A;
-  --scrollbar-thumb-hover: #948E82;
+  --scrollbar-track: #09090B;
+  --scrollbar-thumb: #27272A;
+  --scrollbar-thumb-hover: #3F3F46;
 
   color-scheme: dark;
+}
+
+/* 3. Korean Spring (봄 · 벚꽃): Soft Blossom Ivory, Azalea Rose & Fresh Sprout Green */
+[data-theme="spring"] {
+  --bg-canvas: #FDF8F8;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FDF2F6;
+  --bg-sub: #FCE7F3;
+  --bg-hover: #FDF2F6;
+  --bg-hover-strong: #FCE7F3;
+
+  --border-subtle: #FCE7F3;
+  --border-strong: #F4C7DF;
+
+  --text-primary: #1F172A;
+  --text-secondary: #47394A;
+  --text-muted: #6B576C;
+
+  --accent-primary: #BE185D;
+  --accent-primary-hover: #9D174D;
+  --accent-primary-ink: #FFFFFF;
+  --accent-soft: #FDF2F8;
+  --accent-soft-border: #FBCFE8;
+
+  --accent-highlight: #4D7C0F;
+  --accent-highlight-soft: #F7FEE7;
+  --accent-highlight-border: #BEF264;
+  --accent-gold: #4D7C0F;
+
+  --focus-border: #BE185D;
+  --focus-ring: rgba(190, 24, 93, 0.18);
+  --selection-bg: rgba(190, 24, 93, 0.14);
+
+  --status-emerald: #15803D;
+  --status-emerald-soft: #ECFDF5;
+  --status-emerald-border: #A7F3D0;
+  --status-coral: #B91C1C;
+  --status-coral-soft: #FEF2F2;
+  --status-coral-border: #FECACA;
+  --status-amber: #9A3412;
+  --status-amber-soft: #FFF7ED;
+  --status-amber-border: #FED7AA;
+  --status-blue: #1E3A8A;
+  --status-blue-soft: #EFF6FF;
+  --status-blue-border: #BFDBFE;
+
+  --scrollbar-track: #FDF8F8;
+  --scrollbar-thumb: #F4C7DF;
+  --scrollbar-thumb-hover: #DB9ABD;
+
+  color-scheme: light;
+}
+
+/* 4. Korean Summer (여름 · 동해): Crisp Coastal Mist, Deep East Sea Blue & Celadon Teal */
+[data-theme="summer"] {
+  --bg-canvas: #F4F9FA;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #ECFEFF;
+  --bg-sub: #E0F7FA;
+  --bg-hover: #ECFEFF;
+  --bg-hover-strong: #CFFAFE;
+
+  --border-subtle: #CFFAFE;
+  --border-strong: #99E6F0;
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #4E6873;
+
+  --accent-primary: #0369A1;
+  --accent-primary-hover: #075985;
+  --accent-primary-ink: #FFFFFF;
+  --accent-soft: #F0F9FF;
+  --accent-soft-border: #BAE6FD;
+
+  --accent-highlight: #0F766E;
+  --accent-highlight-soft: #F0FDFA;
+  --accent-highlight-border: #99F6E4;
+  --accent-gold: #0F766E;
+
+  --focus-border: #0369A1;
+  --focus-ring: rgba(3, 105, 161, 0.18);
+  --selection-bg: rgba(3, 105, 161, 0.14);
+
+  --status-emerald: #0F766E;
+  --status-emerald-soft: #F0FDFA;
+  --status-emerald-border: #99F6E4;
+  --status-coral: #B91C1C;
+  --status-coral-soft: #FEF2F2;
+  --status-coral-border: #FECACA;
+  --status-amber: #B45309;
+  --status-amber-soft: #FFFBEB;
+  --status-amber-border: #FDE68A;
+  --status-blue: #0369A1;
+  --status-blue-soft: #F0F9FF;
+  --status-blue-border: #BAE6FD;
+
+  --scrollbar-track: #F4F9FA;
+  --scrollbar-thumb: #99E6F0;
+  --scrollbar-thumb-hover: #67C7D6;
+
+  color-scheme: light;
+}
+
+/* 5. Korean Autumn (가을 · 단풍): Warm Hanji Paper, Autumn Maple Ochre & Persimmon Terracotta */
+[data-theme="autumn"] {
+  --bg-canvas: #FBF8F3;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FEF7EC;
+  --bg-sub: #FEF3C7;
+  --bg-hover: #FEF7EC;
+  --bg-hover-strong: #FDE68A;
+
+  --border-subtle: #FDE68A;
+  --border-strong: #E7C873;
+
+  --text-primary: #1C1917;
+  --text-secondary: #44403C;
+  --text-muted: #78695B;
+
+  --accent-primary: #B45309;
+  --accent-primary-hover: #92400E;
+  --accent-primary-ink: #FFFFFF;
+  --accent-soft: #FFFBEB;
+  --accent-soft-border: #FDE68A;
+
+  --accent-highlight: #9A3412;
+  --accent-highlight-soft: #FFF7ED;
+  --accent-highlight-border: #FED7AA;
+  --accent-gold: #9A3412;
+
+  --focus-border: #B45309;
+  --focus-ring: rgba(180, 83, 9, 0.18);
+  --selection-bg: rgba(180, 83, 9, 0.14);
+
+  --status-emerald: #15803D;
+  --status-emerald-soft: #ECFDF5;
+  --status-emerald-border: #A7F3D0;
+  --status-coral: #B91C1C;
+  --status-coral-soft: #FEF2F2;
+  --status-coral-border: #FECACA;
+  --status-amber: #9A3412;
+  --status-amber-soft: #FFF7ED;
+  --status-amber-border: #FED7AA;
+  --status-blue: #1E3A8A;
+  --status-blue-soft: #EFF6FF;
+  --status-blue-border: #BFDBFE;
+
+  --scrollbar-track: #FBF8F3;
+  --scrollbar-thumb: #E7C873;
+  --scrollbar-thumb-hover: #C9A44B;
+
+  color-scheme: light;
+}
+
+/* 6. Korean Winter (겨울 · 설원): Pure Snowfield White, Ink Slate & Winter Camellia */
+[data-theme="winter"] {
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F1F5F9;
+  --bg-sub: #E2E8F0;
+  --bg-hover: #F1F5F9;
+  --bg-hover-strong: #E2E8F0;
+
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #52627A;
+
+  --accent-primary: #1E293B;
+  --accent-primary-hover: #0F172A;
+  --accent-primary-ink: #FFFFFF;
+  --accent-soft: #F1F5F9;
+  --accent-soft-border: #CBD5E1;
+
+  --accent-highlight: #BE123C;
+  --accent-highlight-soft: #FFF1F2;
+  --accent-highlight-border: #FECDD3;
+  --accent-gold: #BE123C;
+
+  --focus-border: #1E293B;
+  --focus-ring: rgba(30, 41, 59, 0.18);
+  --selection-bg: rgba(30, 41, 59, 0.14);
+
+  --status-emerald: #15803D;
+  --status-emerald-soft: #ECFDF5;
+  --status-emerald-border: #A7F3D0;
+  --status-coral: #B91C1C;
+  --status-coral-soft: #FEF2F2;
+  --status-coral-border: #FECACA;
+  --status-amber: #B45309;
+  --status-amber-soft: #FFFBEB;
+  --status-amber-border: #FDE68A;
+  --status-blue: #1E3A8A;
+  --status-blue-soft: #EFF6FF;
+  --status-blue-border: #BFDBFE;
+
+  --scrollbar-track: #F8FAFC;
+  --scrollbar-thumb: #CBD5E1;
+  --scrollbar-thumb-hover: #94A3B8;
+
+  color-scheme: light;
 }
 
 /* Preserve clean layout gutter */
@@ -218,7 +494,7 @@ body {
   background-color: var(--bg-elevated);
 }
 
-/* Global Form Controls: High-Legibility Inputs in Light & Night Modes */
+/* Global Form Controls: High-Legibility Inputs Across All 6 Themes */
 input, select, textarea {
   background-color: var(--bg-surface);
   color: var(--text-primary);
@@ -228,7 +504,7 @@ input, select, textarea {
 
 .dark input, .dark select, .dark textarea {
   background-color: var(--bg-elevated);
-  border-color: rgba(247, 244, 237, 0.2);
+  border-color: var(--border-subtle);
 }
 
 input::placeholder, textarea::placeholder {

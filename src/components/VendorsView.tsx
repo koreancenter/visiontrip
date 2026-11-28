@@ -303,7 +303,7 @@ export function VendorsView({
         return (
           <span
             className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${
-              inverted ? 'text-white dark:text-[#F7F4ED]' : 'text-[#15803D] dark:text-[#6EE7B7]'
+              inverted ? 'text-white dark:text-ink' : 'text-[#15803D] dark:text-[#6EE7B7]'
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-[#15803D] dark:bg-[#6EE7B7]" />
@@ -314,7 +314,7 @@ export function VendorsView({
         return (
           <span
             className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-              inverted ? 'text-white dark:text-[#F7F4ED]' : 'text-[#1E3A8A] dark:text-[#93C5FD]'
+              inverted ? 'text-white dark:text-ink' : 'text-[#1E3A8A] dark:text-[#93C5FD]'
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-[#1E3A8A] dark:bg-[#93C5FD]" />
@@ -325,21 +325,17 @@ export function VendorsView({
         return (
           <span
             className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-              inverted ? 'text-[#CBD5E1] dark:text-[#C7C1B5]' : 'text-[#475569] dark:text-[#C7C1B5]'
+              inverted ? 'text-ink-secondary' : 'text-ink-secondary'
             }`}
           >
-            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-white dark:bg-[#F7F4ED]' : 'bg-[#64748B] dark:bg-[#948E82]'}`} />
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-accent-ink dark:bg-accent' : 'bg-ink-muted'}`} />
             사역완료
           </span>
         );
       case '후원조율중':
         return (
-          <span
-            className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-              inverted ? 'text-[#B45309] dark:text-[#FCD34D]' : 'text-[#B45309] dark:text-[#FCD34D]'
-            }`}
-          >
-            <span className="w-2 h-2 rounded-full bg-[#B45309] dark:bg-[#FCD34D]" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-status-amber">
+            <span className="w-2 h-2 rounded-full bg-status-amber" />
             후원조율중
           </span>
         );
@@ -359,17 +355,17 @@ export function VendorsView({
         title={mask('협력 선교사 / 현지 동역자 관리')}
         badge={`총 ${totalPartners}개처`}
         stats={
-          <div className="flex items-center gap-3 text-[14px] text-[#475569] dark:text-[#C7C1B5]">
+          <div className="flex items-center gap-3 text-[14px] text-ink-secondary">
             <span>
               협력확정{' '}
-              <strong className="text-[#0F172A] dark:text-[#F7F4ED] font-extrabold font-mono tabular-nums">
+              <strong className="text-ink font-extrabold font-mono tabular-nums">
                 {confirmedPartners}개처
               </strong>
             </span>
-            <span className="text-[#CBD5E1] dark:text-[#F7F4ED]/20">|</span>
+            <span className="text-[#CBD5E1] dark:text-ink">|</span>
             <span>
               {mask('사역 지원비/후원금')}{' '}
-              <strong className="text-[#1B4332] dark:text-[#E2C38B] font-extrabold font-mono tabular-nums">
+              <strong className="text-accent font-extrabold font-mono tabular-nums">
                 ₩{formatCurrency(totalSupport)}
               </strong>
             </span>
@@ -380,7 +376,7 @@ export function VendorsView({
             type="button"
             id="btn-new-vendor"
             onClick={handleNewClick}
-            className="w-9 h-9 rounded-[4px] text-white bg-[#1B4332] hover:bg-[#143326] dark:text-[#1A1110] dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] transition cursor-pointer flex items-center justify-center"
+            className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
             title={mask('신규 협력 선교사 등록')}
             aria-label={mask('신규 협력 선교사 등록')}
           >
@@ -393,66 +389,66 @@ export function VendorsView({
       <div className="flex flex-col lg:flex-row items-start gap-6">
         {/* LEFT PANEL: Master List */}
         <div
-          className={`w-full lg:w-[360px] lg:shrink-0 bg-white dark:bg-[#261C1A] rounded-[6px] border-x border-b border-[#E2E8F0] dark:border-[#F7F4ED]/16 border-t-2 border-t-[#1B4332] dark:border-t-[#E2C38B]/80 shadow-xs dark:shadow-none flex flex-col overflow-hidden ${
+          className={`w-full lg:w-[360px] lg:shrink-0 bg-surface rounded-[6px] border-x border-b border-line border-t-2 border-t-accent shadow-xs dark:shadow-none flex flex-col overflow-hidden ${
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          <div className="p-4 border-b border-[#E2E8F0] dark:border-[#F7F4ED]/14 bg-[#F8FAFC] dark:bg-[#211715] space-y-3">
+          <div className="p-4 border-b border-line bg-elevated space-y-3">
             <div className="relative">
-              <Search className="w-4 h-4 text-[#64748B] dark:text-[#948E82] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder={mask('선교사명, 단체명, 사역 지원 내용 검색...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] placeholder-[#64748B] dark:placeholder-[#948E82] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
+                className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-ink placeholder-ink-muted dark:placeholder-ink-muted focus:outline-hidden focus:border-accent"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-[13px]">
-              <div className="flex items-center gap-1.5 bg-white dark:bg-[#302422] px-2.5 py-2 rounded-[4px] border border-[#CBD5E1] dark:border-[#F7F4ED]/18">
-                <Filter className="w-3.5 h-3.5 text-[#64748B] dark:text-[#948E82] shrink-0" />
+              <div className="flex items-center gap-1.5 bg-surface dark:bg-elevated px-2.5 py-2 rounded-[4px] border border-line-strong">
+                <Filter className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="w-full bg-transparent border-0 text-[13px] font-medium text-[#0F172A] dark:text-[#F7F4ED] focus:outline-hidden cursor-pointer"
+                  className="w-full bg-transparent border-0 text-[13px] font-medium text-ink focus:outline-hidden cursor-pointer"
                 >
-                  <option value="전체" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('사역 구분')}: 전체</option>
-                  <option value="파송선교사" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('파송선교사')}</option>
-                  <option value="현지인목회자" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('현지인목회자')}</option>
-                  <option value="선교단체/센터" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('선교단체/센터')}</option>
-                  <option value="현지코디네이터" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">현지코디네이터</option>
-                  <option value="현지통역/스태프" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">현지통역/스태프</option>
+                  <option value="전체" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('사역 구분')}: 전체</option>
+                  <option value="파송선교사" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('파송선교사')}</option>
+                  <option value="현지인목회자" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('현지인목회자')}</option>
+                  <option value="선교단체/센터" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('선교단체/센터')}</option>
+                  <option value="현지코디네이터" className="bg-white text-ink dark:bg-surface dark:text-ink">현지코디네이터</option>
+                  <option value="현지통역/스태프" className="bg-white text-ink dark:bg-surface dark:text-ink">현지통역/스태프</option>
                 </select>
               </div>
 
-              <div className="flex items-center gap-1.5 bg-white dark:bg-[#302422] px-2.5 py-2 rounded-[4px] border border-[#CBD5E1] dark:border-[#F7F4ED]/18">
-                <Filter className="w-3.5 h-3.5 text-[#64748B] dark:text-[#948E82] shrink-0" />
+              <div className="flex items-center gap-1.5 bg-surface dark:bg-elevated px-2.5 py-2 rounded-[4px] border border-line-strong">
+                <Filter className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full bg-transparent border-0 text-[13px] font-medium text-[#0F172A] dark:text-[#F7F4ED] focus:outline-hidden cursor-pointer"
+                  className="w-full bg-transparent border-0 text-[13px] font-medium text-ink focus:outline-hidden cursor-pointer"
                 >
-                  <option value="전체" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">협력 상태: 전체</option>
-                  <option value="사역협력확정" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('사역협력확정')}</option>
-                  <option value="요청서검토" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">요청서검토</option>
-                  <option value="후원조율중" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">후원조율중</option>
-                  <option value="사역지원완료" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('사역지원완료')}</option>
+                  <option value="전체" className="bg-white text-ink dark:bg-surface dark:text-ink">협력 상태: 전체</option>
+                  <option value="사역협력확정" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('사역협력확정')}</option>
+                  <option value="요청서검토" className="bg-white text-ink dark:bg-surface dark:text-ink">요청서검토</option>
+                  <option value="후원조율중" className="bg-white text-ink dark:bg-surface dark:text-ink">후원조율중</option>
+                  <option value="사역지원완료" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('사역지원완료')}</option>
                 </select>
               </div>
             </div>
           </div>
 
           {/* Vendors List */}
-          <div className="flex flex-col divide-y divide-[#E2E8F0] dark:divide-[#F7F4ED]/10 max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
+          <div className="flex flex-col divide-y divide-line max-h-[calc(100vh-280px)] min-h-[420px] overflow-y-auto custom-scrollbar">
             {filteredVendors.length === 0 ? (
-              <div className="p-10 text-center text-[#64748B] dark:text-[#948E82] space-y-3 flex flex-col items-center">
-                <Globe className="w-9 h-9 mx-auto text-[#64748B]/50 dark:text-[#948E82]/50" />
-                <p className="text-[15px] font-semibold text-[#475569] dark:text-[#C7C1B5]">검색된 협력 선교사가 없습니다.</p>
+              <div className="p-10 text-center text-ink-muted space-y-3 flex flex-col items-center">
+                <Globe className="w-9 h-9 mx-auto text-ink-muted/50 dark:text-ink-muted" />
+                <p className="text-[15px] font-semibold text-ink-secondary">검색된 협력 선교사가 없습니다.</p>
                 <button
                   type="button"
                   onClick={handleNewClick}
-                  className="w-9 h-9 rounded-[4px] text-white bg-[#1B4332] hover:bg-[#143326] dark:text-[#1A1110] dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] transition cursor-pointer inline-flex items-center justify-center"
+                  className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center"
                   title="새 선교사/동역자 등록하기"
                   aria-label="새 선교사/동역자 등록하기"
                 >
@@ -470,20 +466,20 @@ export function VendorsView({
                     onClick={() => handleCardClick(v)}
                     className={`w-full min-h-[54px] px-4 py-3.5 text-left transition cursor-pointer select-none flex items-center ${
                       isSelected
-                        ? 'bg-[#ECFDF5] dark:bg-[#302422] text-[#0F172A] dark:text-[#F7F4ED] font-bold ring-1 ring-inset ring-[#1B4332]/25 dark:ring-[#E2C38B]/30'
-                        : 'bg-white dark:bg-[#261C1A] hover:bg-[#F8FAFC] dark:hover:bg-[#302422]/60 text-[#0F172A] dark:text-[#F7F4ED]'
+                        ? 'bg-accent-soft dark:bg-elevated text-ink font-bold ring-1 ring-inset ring-accent/25 dark:ring-accent/30'
+                        : 'bg-surface hover:bg-surface-hover text-ink'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2.5 w-full">
                       <div className="flex items-center gap-2 min-w-0">
                         <EditorialCategoryBadge category={v.category} />
                         <span
-                          className="font-bold text-[15px] truncate text-[#0F172A] dark:text-[#F7F4ED]"
+                          className="font-bold text-[15px] truncate text-ink"
                           title={mask(v.name)}
                         >
                           {mask(v.name)}
                         </span>
-                        <span className="text-[13px] font-medium shrink-0 hidden sm:inline text-[#64748B] dark:text-[#948E82]">
+                        <span className="text-[13px] font-medium shrink-0 hidden sm:inline text-ink-muted">
                           · {mask(v.category)}
                         </span>
                       </div>
@@ -499,18 +495,18 @@ export function VendorsView({
 
         {/* RIGHT PANEL: Details & Editor */}
         <div
-          className={`flex-1 w-full bg-white dark:bg-[#261C1A] rounded-[6px] border-x border-b border-[#E2E8F0] dark:border-[#F7F4ED]/16 border-t-2 border-t-[#1B4332] dark:border-t-[#E2C38B]/80 shadow-xs dark:shadow-none flex flex-col overflow-hidden min-h-[550px] ${
+          className={`flex-1 w-full bg-surface rounded-[6px] border-x border-b border-line border-t-2 border-t-accent shadow-xs dark:shadow-none flex flex-col overflow-hidden min-h-[550px] ${
             !mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
           {!selectedVendor && !isNewMode ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center text-[#64748B] dark:text-[#948E82] space-y-3">
-              <Handshake className="w-12 h-12 text-[#64748B]/50 dark:text-[#948E82]/50" />
-              <p className="text-[15px] font-bold text-[#0F172A] dark:text-[#F7F4ED]">선택된 협력 선교사가 없습니다.</p>
+            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center text-ink-muted space-y-3">
+              <Handshake className="w-12 h-12 text-ink-muted/50 dark:text-ink-muted" />
+              <p className="text-[15px] font-bold text-ink">선택된 협력 선교사가 없습니다.</p>
               <button
                 type="button"
                 onClick={handleStartNew}
-                className="w-10 h-10 bg-[#1B4332] hover:bg-[#143326] text-white dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] dark:text-[#1A1110] rounded-[4px] transition cursor-pointer flex items-center justify-center"
+                className="w-10 h-10 bg-accent hover:bg-accent-hover text-accent-ink rounded-[4px] transition cursor-pointer flex items-center justify-center"
                 title="신규 선교사/동역자 등록"
                 aria-label="신규 선교사/동역자 등록"
               >
@@ -520,26 +516,26 @@ export function VendorsView({
           ) : (
             <div className="flex-1 flex flex-col h-full overflow-hidden p-6 gap-6">
               {saveNotice && (
-                <div className="shrink-0 px-4 py-3 bg-[#ECFDF5] border border-[#A7F3D0] text-[#1B4332] dark:bg-[#2B2519] dark:border-[#E2C38B]/40 dark:text-[#F7F4ED] text-[14px] font-bold rounded-[4px] flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B] shrink-0 stroke-[2.5]" />
+                <div className="shrink-0 px-4 py-3 bg-accent-soft border border-accent-soft-border text-accent dark:bg-highlight-soft dark:border-accent dark:text-ink text-[14px] font-bold rounded-[4px] flex items-center gap-2">
+                  <Check className="w-4 h-4 text-accent shrink-0 stroke-[2.5]" />
                   <span>{saveNotice}</span>
                 </div>
               )}
 
               {error && (
-                <div className="shrink-0 px-4 py-3 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] dark:bg-[#2D1919] dark:border-[#FCA5A5]/40 dark:text-[#FCA5A5] text-[14px] font-semibold rounded-[4px] flex items-center gap-2">
+                <div className="shrink-0 px-4 py-3 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] dark:bg-status-coral-soft dark:border-[#FCA5A5]/40 dark:text-[#FCA5A5] text-[14px] font-semibold rounded-[4px] flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5] shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
 
               {/* View / Edit Header */}
-              <div className="shrink-0 flex items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0] dark:border-[#F7F4ED]/14">
+              <div className="shrink-0 flex items-center justify-between gap-3 pb-4 border-b border-line">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <button
                     type="button"
                     onClick={() => setMobileShowDetail(false)}
-                    className="lg:hidden p-2 rounded-[4px] text-[#475569] hover:text-[#0F172A] bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] dark:text-[#F7F4ED] dark:bg-[#302422] dark:hover:bg-[#3B2D2A] dark:border-[#F7F4ED]/20 transition cursor-pointer"
+                    className="lg:hidden p-2 rounded-[4px] text-ink-secondary hover:text-ink bg-white hover:bg-[#F1F5F9] border border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer"
                     title="목록으로 돌아가기"
                     aria-label="목록으로 돌아가기"
                   >
@@ -549,7 +545,7 @@ export function VendorsView({
                     {!isNewMode && selectedVendor && (
                       <EditorialCategoryBadge category={selectedVendor.category} />
                     )}
-                    <h2 className="text-[20px] sm:text-[24px] font-extrabold text-[#0F172A] dark:text-[#F7F4ED] tracking-tight truncate">
+                    <h2 className="text-[20px] sm:text-[24px] font-extrabold text-ink tracking-tight truncate">
                       {isNewMode ? mask('신규 협력 선교사 등록') : mask(selectedVendor?.name)}
                     </h2>
                     {!isNewMode && selectedVendor && (
@@ -574,9 +570,9 @@ export function VendorsView({
               {isEditing || isNewMode ? (
                 /* EDIT FORM */
                 <form onSubmit={handleSave} className="flex-1 flex flex-col overflow-y-auto custom-scrollbar gap-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-6 bg-[#F8FAFC] dark:bg-[#211715] border border-[#E2E8F0] dark:border-[#F7F4ED]/14 rounded-[6px] text-[15px]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-6 bg-elevated border border-line rounded-[6px] text-[15px]">
                     <div>
-                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">
+                      <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">
                         {mask('선교사 / 기관명')} <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
                       </label>
                       <input
@@ -585,96 +581,96 @@ export function VendorsView({
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
                         placeholder={mask('예: 박정우 파송선교사')}
-                        className="w-full px-3 py-2.5 bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] placeholder-[#64748B] dark:placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-ink placeholder-ink-muted dark:placeholder-ink-muted text-[15px] focus:outline-hidden focus:border-accent"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">{mask('사역자 구분')}</label>
+                      <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">{mask('사역자 구분')}</label>
                       <select
                         value={formCategory}
                         onChange={(e) => setFormCategory(e.target.value as Vendor['category'])}
-                        className="w-full px-3 py-2.5 bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] text-[15px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B] cursor-pointer"
+                        className="w-full px-3 py-2.5 bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-ink text-[15px] focus:outline-hidden focus:border-accent cursor-pointer"
                       >
-                        <option value="파송선교사" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('파송선교사')}</option>
-                        <option value="현지인목회자" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('현지인목회자')}</option>
-                        <option value="선교단체/센터" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('선교단체/센터')}</option>
-                        <option value="현지코디네이터" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">현지코디네이터</option>
-                        <option value="현지통역/스태프" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">현지통역/스태프</option>
-                        <option value="기타" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">기타</option>
+                        <option value="파송선교사" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('파송선교사')}</option>
+                        <option value="현지인목회자" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('현지인목회자')}</option>
+                        <option value="선교단체/센터" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('선교단체/센터')}</option>
+                        <option value="현지코디네이터" className="bg-white text-ink dark:bg-surface dark:text-ink">현지코디네이터</option>
+                        <option value="현지통역/스태프" className="bg-white text-ink dark:bg-surface dark:text-ink">현지통역/스태프</option>
+                        <option value="기타" className="bg-white text-ink dark:bg-surface dark:text-ink">기타</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">협력 상태</label>
+                      <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">협력 상태</label>
                       <select
                         value={formContractStatus}
                         onChange={(e) => setFormContractStatus(e.target.value as Vendor['contractStatus'])}
-                        className="w-full px-3 py-2.5 bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] text-[15px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B] cursor-pointer"
+                        className="w-full px-3 py-2.5 bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-ink text-[15px] focus:outline-hidden focus:border-accent cursor-pointer"
                       >
-                        <option value="사역협력확정" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('사역협력확정')}</option>
-                        <option value="요청서검토" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">요청서검토</option>
-                        <option value="후원조율중" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">후원조율중</option>
-                        <option value="사역지원완료" className="bg-white text-[#0F172A] dark:bg-[#261C1A] dark:text-[#F7F4ED]">{mask('사역지원완료')}</option>
+                        <option value="사역협력확정" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('사역협력확정')}</option>
+                        <option value="요청서검토" className="bg-white text-ink dark:bg-surface dark:text-ink">요청서검토</option>
+                        <option value="후원조율중" className="bg-white text-ink dark:bg-surface dark:text-ink">후원조율중</option>
+                        <option value="사역지원완료" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('사역지원완료')}</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">{mask('담당자/선교사 성명')}</label>
+                      <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">{mask('담당자/선교사 성명')}</label>
                       <input
                         type="text"
                         value={formContactPerson}
                         onChange={(e) => setFormContactPerson(e.target.value)}
                         placeholder={mask('박정우 선교사')}
-                        className="w-full px-3 py-2.5 bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] placeholder-[#64748B] dark:placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-ink placeholder-ink-muted dark:placeholder-ink-muted text-[15px] focus:outline-hidden focus:border-accent"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">비상 연락망 (WhatsApp)</label>
+                      <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">비상 연락망 (WhatsApp)</label>
                       <input
                         type="text"
                         value={formPhone}
                         onChange={(e) => setFormPhone(e.target.value)}
                         placeholder="+66-81-234-5678"
-                        className="w-full px-3 py-2.5 bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] placeholder-[#64748B] dark:placeholder-[#948E82] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-ink placeholder-ink-muted dark:placeholder-ink-muted text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-accent"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">이메일</label>
+                      <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">이메일</label>
                       <input
                         type="email"
                         value={formEmail}
                         onChange={(e) => setFormEmail(e.target.value)}
                         placeholder="missionary@gmail.com"
-                        className="w-full px-3 py-2.5 bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] placeholder-[#64748B] dark:placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-ink placeholder-ink-muted dark:placeholder-ink-muted text-[15px] focus:outline-hidden focus:border-accent"
                       />
                     </div>
 
                     <div className="sm:col-span-3">
-                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">{mask('사역 지원비 / 감사 후원금 (원)')}</label>
+                      <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">{mask('사역 지원비 / 감사 후원금 (원)')}</label>
                       <input
                         type="number"
                         value={formContractAmount}
                         onChange={(e) => setFormContractAmount(Number(e.target.value))}
-                        className="w-full px-3 py-2.5 bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-ink text-[15px] font-mono tabular-nums focus:outline-hidden focus:border-accent"
                       />
                     </div>
 
                     <div className="sm:col-span-3">
-                      <label className="block text-[13px] font-bold text-[#334155] dark:text-[#C7C1B5] mb-1.5">{mask('주요 협력 사역 지원 내용')}</label>
+                      <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">{mask('주요 협력 사역 지원 내용')}</label>
                       <input
                         type="text"
                         value={formDeliverables}
                         onChange={(e) => setFormDeliverables(e.target.value)}
                         placeholder={mask('예: 현지 선교센터 숙소 배정, VBS 현지 어린이 80명 모집, 현지어 통역 연계')}
-                        className="w-full px-3 py-2.5 bg-white dark:bg-[#302422] border border-[#CBD5E1] dark:border-[#F7F4ED]/18 rounded-[4px] text-[#0F172A] dark:text-[#F7F4ED] placeholder-[#64748B] dark:placeholder-[#948E82] text-[15px] focus:outline-hidden focus:border-[#1B4332] dark:focus:border-[#E2C38B]"
+                        className="w-full px-3 py-2.5 bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-ink placeholder-ink-muted dark:placeholder-ink-muted text-[15px] focus:outline-hidden focus:border-accent"
                       />
                     </div>
                   </div>
 
-                  <div className="flex-1 flex flex-col min-h-[260px] border border-[#E2E8F0] dark:border-[#F7F4ED]/18 rounded-[6px] overflow-hidden bg-white dark:bg-[#211715]">
+                  <div className="flex-1 flex flex-col min-h-[260px] border border-line rounded-[6px] overflow-hidden bg-white dark:bg-sub">
                     <UniversalRichEditor
                       content={formMemo}
                       onChange={setFormMemo}
@@ -690,41 +686,41 @@ export function VendorsView({
                 /* PREVIEW */
                 <div className="flex-1 overflow-y-auto custom-scrollbar space-y-6">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-[15px]">
-                    <div className="bg-[#F8FAFC] dark:bg-[#302422] p-4 rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/14 border-t-2 border-t-[#1B4332] dark:border-t-[#E2C38B]/60">
-                      <span className="text-[#64748B] dark:text-[#948E82] block text-[13px] font-bold mb-1.5">{mask('사역 구분')}</span>
-                      <span className="font-extrabold text-[#0F172A] dark:text-[#F7F4ED] flex items-center gap-1.5">
-                        <Building2 className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
+                    <div className="bg-elevated p-4 rounded-[6px] border border-line border-t-2 border-t-accent">
+                      <span className="text-ink-muted block text-[13px] font-bold mb-1.5">{mask('사역 구분')}</span>
+                      <span className="font-extrabold text-ink flex items-center gap-1.5">
+                        <Building2 className="w-4 h-4 text-accent" />
                         {mask(selectedVendor?.category)}
                       </span>
                     </div>
 
-                    <div className="bg-[#F8FAFC] dark:bg-[#302422] p-4 rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/14 border-t-2 border-t-[#1B4332] dark:border-t-[#E2C38B]/60">
-                      <span className="text-[#64748B] dark:text-[#948E82] block text-[13px] font-bold mb-1.5">{mask('선교사 성명')}</span>
-                      <span className="font-extrabold text-[#0F172A] dark:text-[#F7F4ED] flex items-center gap-1.5">
-                        <User className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
+                    <div className="bg-elevated p-4 rounded-[6px] border border-line border-t-2 border-t-accent">
+                      <span className="text-ink-muted block text-[13px] font-bold mb-1.5">{mask('선교사 성명')}</span>
+                      <span className="font-extrabold text-ink flex items-center gap-1.5">
+                        <User className="w-4 h-4 text-accent" />
                         {mask(selectedVendor?.contactPerson)}
                       </span>
                     </div>
 
-                    <div className="bg-[#F8FAFC] dark:bg-[#302422] p-4 rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/14 border-t-2 border-t-[#1B4332] dark:border-t-[#E2C38B]/60">
-                      <span className="text-[#64748B] dark:text-[#948E82] block text-[13px] font-bold mb-1.5">{mask('사역 지원비')}</span>
-                      <span className="font-extrabold text-[#0F172A] dark:text-[#F7F4ED] flex items-center gap-1.5 font-mono tabular-nums">
-                        <DollarSign className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
+                    <div className="bg-elevated p-4 rounded-[6px] border border-line border-t-2 border-t-accent">
+                      <span className="text-ink-muted block text-[13px] font-bold mb-1.5">{mask('사역 지원비')}</span>
+                      <span className="font-extrabold text-ink flex items-center gap-1.5 font-mono tabular-nums">
+                        <DollarSign className="w-4 h-4 text-accent" />
                         ₩{formatCurrency(selectedVendor?.contractAmount || 0)}
                       </span>
                     </div>
 
-                    <div className="bg-[#F8FAFC] dark:bg-[#302422] p-4 rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/14 border-t-2 border-t-[#1B4332] dark:border-t-[#E2C38B]/60">
-                      <span className="text-[#64748B] dark:text-[#948E82] block text-[13px] font-bold mb-1.5">협력 상태</span>
+                    <div className="bg-elevated p-4 rounded-[6px] border border-line border-t-2 border-t-accent">
+                      <span className="text-ink-muted block text-[13px] font-bold mb-1.5">협력 상태</span>
                       <div className="pt-0.5">{selectedVendor && getStatusBadge(selectedVendor.contractStatus)}</div>
                     </div>
                   </div>
 
-                  <div className="bg-[#F8FAFC] dark:bg-[#302422] p-6 rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/14 text-[15px] space-y-3">
-                    <div className="flex flex-wrap items-center gap-5 text-[#0F172A] dark:text-[#F7F4ED]">
+                  <div className="bg-elevated p-6 rounded-[6px] border border-line text-[15px] space-y-3">
+                    <div className="flex flex-wrap items-center gap-5 text-ink">
                       {selectedVendor?.phone && (
                         <div className="flex items-center gap-1.5">
-                          <Phone className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
+                          <Phone className="w-4 h-4 text-accent" />
                           <a href={`tel:${selectedVendor.phone}`} className="hover:underline font-mono tabular-nums font-semibold">
                             {selectedVendor.phone}
                           </a>
@@ -732,7 +728,7 @@ export function VendorsView({
                       )}
                       {selectedVendor?.email && (
                         <div className="flex items-center gap-1.5">
-                          <Mail className="w-4 h-4 text-[#1B4332] dark:text-[#E2C38B]" />
+                          <Mail className="w-4 h-4 text-accent" />
                           <a href={`mailto:${selectedVendor.email}`} className="hover:underline font-medium">
                             {selectedVendor.email}
                           </a>
@@ -741,16 +737,16 @@ export function VendorsView({
                     </div>
 
                     {selectedVendor?.deliverables && (
-                      <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#F7F4ED]/12">
-                        <span className="font-bold text-[#0F172A] dark:text-[#F7F4ED] block mb-1.5 text-[14px]">{mask('주요 협력 사역 내용')}:</span>
-                        <p className="text-[#334155] dark:text-[#C7C1B5] leading-relaxed">{mask(selectedVendor.deliverables)}</p>
+                      <div className="pt-3 border-t border-line">
+                        <span className="font-bold text-ink block mb-1.5 text-[14px]">{mask('주요 협력 사역 내용')}:</span>
+                        <p className="text-ink-secondary leading-relaxed">{mask(selectedVendor.deliverables)}</p>
                       </div>
                     )}
                   </div>
 
                   {/* Prayer Topic & Notes */}
-                  <div className="p-6 bg-[#F8FAFC] dark:bg-[#211715] rounded-[6px] border border-[#E2E8F0] dark:border-[#F7F4ED]/14 border-t-2 border-t-[#1B4332] dark:border-t-[#E2C38B]/60 min-h-[200px]">
-                    <h3 className="text-[14px] font-extrabold text-[#0F172A] dark:text-[#F7F4ED] mb-4 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[#E2E8F0] dark:border-[#F7F4ED]/12">
+                  <div className="p-6 bg-elevated rounded-[6px] border border-line border-t-2 border-t-accent min-h-[200px]">
+                    <h3 className="text-[14px] font-extrabold text-ink mb-4 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-line">
                       <Heart className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5]" />
                       {mask('선교사 기도제목 및 동역 메모')}
                     </h3>
@@ -763,7 +759,7 @@ export function VendorsView({
                         venues={venues}
                       />
                     ) : (
-                      <p className="text-[15px] text-[#64748B] dark:text-[#948E82] italic">등록된 선교사 기도제목이 없습니다.</p>
+                      <p className="text-[15px] text-ink-muted italic">등록된 선교사 기도제목이 없습니다.</p>
                     )}
                   </div>
                 </div>

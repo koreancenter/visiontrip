@@ -24,17 +24,17 @@ export function DemoSandboxBanner({
     <div
       role="region"
       aria-label="데모 체험 역할 전환 바"
-      className="w-full bg-[#1B4332] text-white dark:bg-[#0F0F0E] dark:text-[#F7F4ED] border-b border-[#143326] dark:border-[#F7F4ED]/16 no-print z-50"
+      className="w-full bg-accent text-accent-ink dark:bg-[#09090B] dark:text-ink border-b border-accent-hover dark:border-line-strong no-print z-50 h-[44px] max-h-[44px] flex items-center"
     >
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-1.5 sm:py-2 flex items-center justify-between gap-2 text-[12.5px] sm:text-[13px]">
+      <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 text-[12.5px]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="inline-flex items-center font-bold text-[#FDE68A] dark:text-[#E2C38B] whitespace-nowrap shrink-0">
+          <span className="inline-flex items-center font-bold text-accent-soft-border dark:text-accent whitespace-nowrap shrink-0">
             <span className="sm:hidden">데모</span>
-            <span className="hidden sm:inline">데모 체험 모드</span>
+            <span className="hidden sm:inline">데모 체험</span>
           </span>
-          <span className="hidden md:inline text-white/40 dark:text-[#948E82]" aria-hidden="true">·</span>
-          <span className="hidden md:inline text-white/85 dark:text-[#C7C1B5] truncate">
-            {mask('샘플 데이터로 역할별 화면을 미리 체험 중입니다 (서버 저장 제한)')}
+          <span className="hidden md:inline text-white/40 dark:text-ink-muted" aria-hidden="true">·</span>
+          <span className="hidden md:inline text-white/85 dark:text-ink-secondary truncate">
+            {mask('샘플 데이터 미리보기 (서버 저장 제한)')}
           </span>
         </div>
 
@@ -42,7 +42,7 @@ export function DemoSandboxBanner({
           <div
             role="group"
             aria-label="데모 체험 역할 선택"
-            className="inline-flex items-center rounded-[4px] border border-white/20 dark:border-[#F7F4ED]/16 bg-[#143326] dark:bg-[#261C1A] overflow-hidden"
+            className="inline-flex items-center rounded-[4px] border border-white/20 dark:border-line-strong bg-accent-hover dark:bg-surface overflow-hidden"
           >
             {ROLE_ORDER.map((role) => {
               const spec = DEMO_PERSONAS[role];
@@ -63,8 +63,8 @@ export function DemoSandboxBanner({
                   title={`${spec.shortLabel} 역할로 전환`}
                   className={`px-2 sm:px-2.5 py-1 min-h-[32px] text-[12px] sm:text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'bg-white text-[#1B4332] dark:bg-[#F7F4ED] dark:text-[#1A1110]'
-                      : 'text-white/80 hover:bg-white/10 hover:text-white dark:text-[#C7C1B5] dark:hover:bg-[#302422] dark:hover:text-[#F7F4ED]'
+                      ? 'bg-white text-accent dark:bg-accent dark:text-accent-ink'
+                      : 'text-white/80 hover:bg-white/10 hover:text-white dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -79,7 +79,7 @@ export function DemoSandboxBanner({
             onClick={onOpenLogin}
             title="실제 계정 로그인"
             aria-label="실제 계정 로그인"
-            className="h-8 px-2.5 sm:px-3 rounded-[4px] bg-white hover:bg-[#F8FAFC] text-[#1B4332] dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] dark:text-[#1A1110] text-[12px] sm:text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="h-8 px-2.5 sm:px-3 rounded-[4px] bg-white hover:bg-[#F8FAFC] text-accent dark:bg-accent dark:hover:bg-accent-hover dark:text-accent-ink text-[12px] sm:text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <LogIn className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">실제 로그인</span>
@@ -88,7 +88,7 @@ export function DemoSandboxBanner({
           <button
             type="button"
             onClick={onBackToPortal}
-            className="w-8 h-8 rounded-[4px] bg-[#143326] hover:bg-white/15 text-white/85 hover:text-[#FDE68A] border border-white/20 dark:bg-[#302422] dark:hover:bg-[#3B2D2A] dark:text-[#C7C1B5] dark:hover:text-[#E2C38B] dark:border-[#F7F4ED]/16 transition cursor-pointer flex items-center justify-center shrink-0"
+            className="w-8 h-8 rounded-[4px] bg-accent-hover hover:bg-white/15 text-accent-ink/85 hover:text-accent-ink border border-white/20 dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:hover:text-accent dark:border-line-strong transition cursor-pointer flex items-center justify-center shrink-0"
             title="메인 화면으로 돌아가기"
             aria-label="메인 화면으로 돌아가기"
           >

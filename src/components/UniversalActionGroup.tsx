@@ -63,11 +63,11 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
   return (
     <div
       id="universal-action-group"
-      className={`inline-flex items-center gap-1 p-1 bg-[#F8FAFC] dark:bg-[#211715] border border-[#CBD5E1] dark:border-[#F7F4ED]/16 rounded-[6px] shrink-0 select-none ${className}`}
+      className={`inline-flex items-center gap-1 p-1 bg-elevated border border-line-strong rounded-[6px] shrink-0 select-none ${className}`}
     >
       {/* Save Feedback Notice (Pure Typography) */}
       {saveFeedback && (
-        <span className="text-[13px] text-[#1B4332] dark:text-[#E2C38B] font-bold px-2 py-0.5">
+        <span className="text-[13px] text-accent font-bold px-2 py-0.5">
           {saveFeedback}
         </span>
       )}
@@ -85,8 +85,8 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
           aria-label={mode === 'edit' ? (cancelLabel || viewModeLabel) : (editLabel || editModeLabel)}
           className={`p-2 rounded-[4px] transition cursor-pointer flex items-center justify-center border ${
             mode === 'edit'
-              ? 'bg-[#ECFDF5] text-[#1B4332] border-[#A7F3D0] hover:bg-[#D1FAE5] dark:bg-[#E2C38B]/20 dark:text-[#E2C38B] dark:border-[#E2C38B]/50 dark:hover:bg-[#E2C38B]/30'
-              : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#1B4332]/50 hover:bg-[#F1F5F9] dark:bg-[#302422] dark:text-[#F7F4ED] dark:border-[#F7F4ED]/18 dark:hover:border-[#E2C38B]/60 dark:hover:bg-[#3B2D2A]'
+              ? 'bg-accent-soft text-accent border-accent-soft-border hover:bg-surface-hover-strong dark:border-accent dark:hover:bg-surface-hover-strong'
+              : 'bg-white text-ink border-line-strong hover:border-accent hover:bg-sub dark:bg-elevated dark:text-ink dark:border-line-strong dark:hover:border-accent dark:hover:bg-surface-hover-strong'
           }`}
         >
           {mode === 'edit' ? (
@@ -104,7 +104,7 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
           id="btn-action-save"
           onClick={onSave}
           disabled={isSaving || saveDisabled}
-          className="p-2 rounded-[4px] bg-[#1B4332] hover:bg-[#143326] text-white dark:bg-[#F7F4ED] dark:hover:bg-[#FFFFFF] dark:text-[#1A1110] transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center font-bold"
+          className="p-2 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center font-bold"
           title={saveLabel}
           aria-label={saveLabel}
         >
@@ -123,7 +123,7 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
           id="btn-action-delete"
           onClick={onDelete}
           disabled={deleteDisabled}
-          className="p-2 rounded-[4px] bg-white text-[#64748B] border-[#CBD5E1] hover:text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FECACA] dark:bg-[#302422] dark:text-[#C7C1B5] dark:hover:text-[#FCA5A5] dark:hover:bg-[#2D1919] dark:hover:border-[#FCA5A5]/45 border dark:border-[#F7F4ED]/18 transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center"
+          className="p-2 rounded-[4px] bg-white text-ink-muted border-line-strong hover:text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FECACA] dark:bg-elevated dark:text-ink-secondary dark:hover:text-[#FCA5A5] dark:hover:bg-[#271517] dark:hover:border-[#FCA5A5]/45 border dark:border-line-strong transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center"
           title={deleteTitle || deleteLabel}
           aria-label={deleteTitle || deleteLabel}
         >

@@ -23,6 +23,8 @@ export interface ScheduleEvent {
 export interface Attendee {
   id: string;
   name: string;           // 팀원 성명
+  englishName?: string;   // 여권 영문 성명
+  dateOfBirth?: string;   // 생년월일 (YYYY-MM-DD)
   organization: string;   // 소속 교회/부서 (예: 할렐루야교회 청년부, 대학선교회)
   position: string;       // 직분/역할 (예: 전도사, 청년회장, 조장, 부원)
   role: '인솔목회자/팀장' | '총무/행정' | '회계/재정' | '찬양/예배' | '사역팀(VBS/전도)' | '미디어/기록' | '의료/보건' | '통역/현지소통' | '팀원/청년';
@@ -31,8 +33,11 @@ export interface Attendee {
   status: '참여확정' | '등록대기' | '보류/취소' | '현지합류';
   accommodationId?: string; // 배정 숙소 ID
   roomNumber?: string;    // 배정 호실
+  vehicleId?: string;     // 배정 차량 ID
   dietaryReq?: string;    // 식단/알레르기/상비약
+  passportNumber?: string; // 여권 번호
   passportExpiry?: string; // 여권 만료일 (YYYY-MM-DD)
+  visaStatus?: '해당없음(무비자)' | '발급완료' | '신청진행중' | '미신청' | string; // 비자/입국 상태
   emergencyContact?: string; // 국내 비상연락처 (보호자/가족)
   trainingStatus?: '훈련이수' | '훈련중' | '미이수'; // 선교 사전 훈련 상태
   notes?: string;         // 개인 기도제목 및 특이사항
