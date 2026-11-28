@@ -147,9 +147,9 @@ export function ViTAFooter({
       className="w-full bg-canvas text-ink mt-auto no-print"
     >
       <div className={containerClass}>
-        <div className="border-t border-line pt-12 pb-10">
+        <div className="border-t border-line py-8">
           {/* Commercial SaaS 4-Column Footer Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8">
             {/* Column 1: Product Identity & Support Contact */}
             <div className="lg:col-span-4 space-y-4 min-w-0">
               <div className="space-y-1.5">
@@ -305,7 +305,7 @@ export function ViTAFooter({
           </div>
 
           {/* Bottom Colophon & Copyright Rule */}
-          <div className="mt-10 pt-5 border-t border-line flex items-center justify-between gap-4 text-[12px] text-ink-muted">
+          <div className="mt-7 pt-4 border-t border-line flex items-center justify-between gap-4 text-[12px] text-ink-muted">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
               <span className="tracking-wide">© 2026 K-Wave Mission Support Team. All rights reserved.</span>
               <span aria-hidden="true" className="hidden sm:inline text-line-strong">·</span>

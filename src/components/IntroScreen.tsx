@@ -338,6 +338,7 @@ export function IntroScreen({
   return (
     <ViTALayout
       contentWidth="editorial"
+      mainClassName="!pb-10 sm:!pb-12"
       header={introHeader}
       onNavigateFooterPage={navigateToPage}
       activeFooterPage={activePage}
@@ -365,11 +366,11 @@ export function IntroScreen({
 
       {/* ================= MAIN OVERVIEW PORTAL ================= */}
       {activePage === 'overview' && (
-        <div className="py-8 sm:py-12 space-y-14 sm:space-y-16">
+        <div className="py-6 sm:py-10 space-y-10 sm:space-y-12">
           {/* 1. Balanced Asymmetric Hero Section with Live Interactive Role UI Mockup */}
           <section
             aria-label="제품 핵심 소개 및 역할별 워크스페이스 미리보기"
-            className="pb-12 border-b border-line"
+            className="pb-10 border-b border-line"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
               {/* Left 6 Columns: Tight Copy & Direct Action Stack */}
@@ -1109,26 +1110,20 @@ export function IntroScreen({
             </div>
           </section>
 
-          {/* 3. Commercial SaaS Bottom Conversion & Readiness Strip */}
+          {/* 3. Compact Closing Action Banner */}
           <section
             aria-label="워크스페이스 시작하기"
-            className="rounded-[10px] bg-surface border border-line p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+            className="rounded-xl bg-surface border border-line p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
           >
-            <div className="space-y-2 max-w-2xl">
+            <div className="space-y-1.5 max-w-2xl">
               <h2
                 style={{ textWrap: 'balance' }}
-                className="text-[20px] sm:text-[23px] font-sans font-bold text-ink tracking-tight leading-snug break-keep"
+                className="text-[20px] sm:text-[22px] font-sans font-bold text-ink tracking-tight leading-snug break-keep"
               >
-                {mask('별도 서버 구축 없이, 지금 바로 팀의 여정을 구성해 보세요')}
+                {mask('다음 비전트립 준비, 지금 바로 시작해 보세요')}
               </h2>
-              <p className="text-[13.5px] text-ink-secondary flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <span>기기 우선 로컬 저장</span>
-                <span aria-hidden="true">·</span>
-                <span>MIT 오픈소스 무료 사용</span>
-                <span aria-hidden="true">·</span>
-                <span>설치형 PWA 오프라인 지원</span>
-                <span aria-hidden="true">·</span>
-                <span>6종 현장 테마</span>
+              <p className="text-[13.5px] sm:text-[14px] text-ink-secondary leading-relaxed break-keep">
+                {mask('설치 없이 브라우저에서 즉시 데모를 체험하거나 로컬 계정을 생성할 수 있습니다.')}
               </p>
             </div>
 
@@ -1138,7 +1133,7 @@ export function IntroScreen({
                 onClick={() => handleLaunchDemo(selectedRoleTab)}
                 className="h-11 px-5 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink text-[14px] font-semibold shadow-xs transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
               >
-                <span>데모 워크스페이스 체험</span>
+                <span>데모 워크스페이스 열기</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
