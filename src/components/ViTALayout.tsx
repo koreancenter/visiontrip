@@ -5,7 +5,7 @@ export type ViTAContentWidth = 'wide' | 'editorial' | 'narrow' | 'full';
 
 export const VITA_CONTENT_WIDTH_CLASSES: Record<ViTAContentWidth, string> = {
   wide: 'max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8',
-  editorial: 'max-w-[1160px] w-full mx-auto px-6 sm:px-10 lg:px-12 pb-20 sm:pb-24',
+  editorial: 'max-w-[1160px] w-full mx-auto px-4 sm:px-10 lg:px-12 pb-14 sm:pb-24',
   narrow: 'max-w-md w-full mx-auto my-auto py-8 px-4 sm:px-0',
   full: 'w-full',
 };
@@ -93,14 +93,15 @@ export function ViTALayout({
 export interface ViTABrandMarkProps {
   brandName: string;
   brandSub: string;
+  hideSubOnMobile?: boolean;
 }
 
 /**
  * Unified ViTA brand lockup used consistently across all portal, auth, and workspace headers.
  */
-export function ViTABrandMark({ brandName, brandSub }: ViTABrandMarkProps) {
+export function ViTABrandMark({ brandName, brandSub, hideSubOnMobile = false }: ViTABrandMarkProps) {
   return (
-    <div className="flex items-center gap-3 text-left min-w-0">
+    <div className="flex items-center gap-2.5 sm:gap-3 text-left min-w-0">
       <div className="w-8 h-8 rounded-[4px] bg-accent text-accent-ink group-hover:bg-accent-hover flex items-center justify-center font-serif lining-nums font-bold text-sm tracking-tight transition shrink-0">
         V
       </div>
@@ -108,7 +109,11 @@ export function ViTABrandMark({ brandName, brandSub }: ViTABrandMarkProps) {
         <span className="text-[15px] font-bold tracking-tight text-ink block leading-tight truncate">
           {brandName}
         </span>
-        <span className="text-[12.5px] text-ink-muted dark:text-ink-secondary tracking-wider uppercase font-serif italic block leading-tight truncate">
+        <span
+          className={`text-[12.5px] text-ink-muted dark:text-ink-secondary tracking-wider uppercase font-serif italic leading-tight truncate ${
+            hideSubOnMobile ? 'hidden sm:block' : 'block'
+          }`}
+        >
           {brandSub}
         </span>
       </div>
@@ -127,20 +132,20 @@ export interface ViTAPageHeroProps {
  */
 export function ViTAPageHero({ kicker, title, subtitle }: ViTAPageHeroProps) {
   return (
-    <div className="py-12 sm:py-16 border-b border-line-strong text-center">
+    <div className="py-8 sm:py-16 border-b border-line-strong text-center">
       {kicker && (
-        <p className="text-[13px] font-serif italic tracking-[0.14em] uppercase text-accent mb-3">
+        <p className="text-[12px] sm:text-[13px] font-serif italic tracking-[0.14em] uppercase text-accent mb-2.5 sm:mb-3">
           {kicker}
         </p>
       )}
       <h1
         style={{ textWrap: 'balance', fontVariantNumeric: 'lining-nums tabular-nums' }}
-        className="text-[32px] sm:text-[42px] lg:text-[46px] font-serif lining-nums font-semibold tracking-tight text-ink leading-[1.2] break-keep"
+        className="text-[26px] sm:text-[42px] lg:text-[46px] font-serif lining-nums font-semibold tracking-tight text-ink leading-[1.2] break-keep"
       >
         {title}
       </h1>
       {subtitle && (
-        <p className="text-[15.5px] sm:text-[16.5px] text-ink-secondary mt-4 max-w-2xl mx-auto leading-[1.75] break-keep">
+        <p className="text-[14.5px] sm:text-[16.5px] text-ink-secondary mt-3 sm:mt-4 max-w-2xl mx-auto leading-[1.65] sm:leading-[1.75] break-keep">
           {subtitle}
         </p>
       )}

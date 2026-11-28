@@ -286,15 +286,19 @@ export function IntroScreen({
   };
 
   const introHeader = (
-    <header className="w-full px-6 sm:px-10 lg:px-12 pt-4 sm:pt-7">
-      <div className="flex items-center justify-between gap-4 w-full max-w-[1160px] mx-auto pb-4 border-b border-line">
+    <header className="w-full px-4 sm:px-10 lg:px-12 pt-3 sm:pt-7">
+      <div className="flex items-center justify-between gap-2 sm:gap-4 w-full max-w-[1160px] mx-auto pb-3 sm:pb-4 border-b border-line">
         <button
           type="button"
           onClick={() => navigateToPage('overview')}
-          className="flex items-center text-left cursor-pointer group min-w-0"
+          className="flex items-center min-h-[44px] sm:min-h-0 text-left cursor-pointer group min-w-0"
           title={`${terms.brandName} 홈으로`}
         >
-          <ViTABrandMark brandName={terms.brandName} brandSub={terms.brandSub} />
+          <ViTABrandMark
+            brandName={terms.brandName}
+            brandSub={terms.brandSub}
+            hideSubOnMobile
+          />
         </button>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -304,10 +308,13 @@ export function IntroScreen({
             <button
               type="button"
               onClick={handleClosePage}
-              className="h-9 px-3.5 sm:px-4 rounded-[6px] bg-surface hover:bg-surface-hover border border-line-strong hover:border-accent text-ink text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-10 sm:h-9 px-3 sm:px-4 rounded-[6px] bg-surface hover:bg-surface-hover border border-line-strong hover:border-accent text-ink text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{isDemoSession ? '체험 화면으로 복귀' : '작업 화면으로 복귀'}</span>
+              <span className="sm:hidden">복귀</span>
+              <span className="hidden sm:inline">
+                {isDemoSession ? '체험 화면으로 복귀' : '작업 화면으로 복귀'}
+              </span>
             </button>
           )}
 
@@ -315,7 +322,7 @@ export function IntroScreen({
             <button
               type="button"
               onClick={onLogout}
-              className="h-9 px-3.5 sm:px-4 rounded-[6px] bg-surface hover:bg-status-coral-soft border border-line-strong hover:border-status-coral-border text-ink hover:text-status-coral text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-10 sm:h-9 px-3 sm:px-4 rounded-[6px] bg-surface hover:bg-status-coral-soft border border-line-strong hover:border-status-coral-border text-ink hover:text-status-coral text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>로그아웃</span>
@@ -324,7 +331,7 @@ export function IntroScreen({
             <button
               type="button"
               onClick={() => onOpenLogin('login')}
-              className="h-9 px-3.5 sm:px-4 rounded-[6px] bg-surface hover:bg-surface-hover border border-line-strong hover:border-accent text-ink text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-10 sm:h-9 px-3 sm:px-4 rounded-[6px] bg-surface hover:bg-surface-hover border border-line-strong hover:border-accent text-ink text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <LogIn className="w-3.5 h-3.5 text-accent" />
               <span>로그인</span>
@@ -338,7 +345,7 @@ export function IntroScreen({
   return (
     <ViTALayout
       contentWidth="editorial"
-      mainClassName="!pb-10 sm:!pb-12"
+      mainClassName="!pb-8 sm:!pb-12"
       header={introHeader}
       onNavigateFooterPage={navigateToPage}
       activeFooterPage={activePage}
@@ -346,11 +353,11 @@ export function IntroScreen({
       {/* Sub-page clean inline return link + centered editorial hero */}
       {activePage !== 'overview' && (
         <>
-          <div className="pt-6 sm:pt-8 flex items-center">
+          <div className="pt-4 sm:pt-8 flex items-center">
             <button
               type="button"
               onClick={() => navigateToPage('overview')}
-              className="text-[13.5px] font-semibold text-ink hover:text-accent hover:underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[44px] sm:min-h-0 text-[13.5px] font-semibold text-ink hover:text-accent hover:underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>{terms.brandName} 제품 소개 홈으로</span>
@@ -366,42 +373,49 @@ export function IntroScreen({
 
       {/* ================= MAIN OVERVIEW PORTAL ================= */}
       {activePage === 'overview' && (
-        <div className="py-6 sm:py-10 space-y-10 sm:space-y-12">
+        <div className="py-4 sm:py-10 space-y-8 sm:space-y-12">
           {/* 1. Balanced Asymmetric Hero Section with Live Interactive Role UI Mockup */}
           <section
             aria-label="제품 핵심 소개 및 역할별 워크스페이스 미리보기"
-            className="pb-10 border-b border-line"
+            className="pb-7 sm:pb-10 border-b border-line"
           >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
               {/* Left 6 Columns: Tight Copy & Direct Action Stack */}
-              <div className="lg:col-span-6 flex flex-col justify-center gap-6">
-                <div className="space-y-4">
-                  <div className="inline-flex items-center gap-2 self-start px-2.5 py-1 rounded-[5px] bg-elevated border border-line text-[12.5px] font-semibold text-accent">
+              <div className="lg:col-span-6 flex flex-col justify-center gap-4 sm:gap-6">
+                <div className="space-y-2.5 sm:space-y-4">
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 self-start px-2.5 py-1 rounded-[5px] bg-elevated border border-line text-[11.5px] sm:text-[12.5px] font-semibold text-accent">
                     <Layers className="w-3.5 h-3.5 shrink-0" />
                     <span>{mask('오프라인 우선 · 역할별 사역 운영 워크스페이스')}</span>
                   </div>
 
                   <h1
                     style={{ textWrap: 'balance' }}
-                    className="text-[30px] sm:text-[38px] lg:text-[42px] font-sans font-bold tracking-[-0.025em] text-ink leading-[1.22] break-keep"
+                    className="text-[26px] sm:text-[38px] lg:text-[42px] font-sans font-bold tracking-[-0.025em] text-ink leading-[1.2] sm:leading-[1.22] break-keep"
                   >
                     {mask('끊김 없는 여정과 팀워크를 위한 현장 운영 플랫폼')}
                   </h1>
 
-                  <p className="text-[15.5px] sm:text-[16.5px] text-ink-secondary leading-[1.7] max-w-xl break-keep">
-                    {mask(
-                      '총괄 단장, 실무팀장, 참여 팀원까지 역할에 맞는 화면을 나누고, 인터넷이 끊기는 이동 중에도 멈춤 없이 함께 일할 수 있는 올인원 사역 운영 공간입니다.'
-                    )}
+                  <p className="text-[14px] sm:text-[16.5px] text-ink-secondary leading-[1.55] sm:leading-[1.7] max-w-xl break-keep">
+                    <span className="md:hidden">
+                      {mask(
+                        '역할별 맞춤 화면과 오프라인 지원으로 현장에서 멈춤 없이 함께하는 올인원 운영 공간입니다.'
+                      )}
+                    </span>
+                    <span className="hidden md:inline">
+                      {mask(
+                        '총괄 단장, 실무팀장, 참여 팀원까지 역할에 맞는 화면을 나누고, 인터넷이 끊기는 이동 중에도 멈춤 없이 함께 일할 수 있는 올인원 사역 운영 공간입니다.'
+                      )}
+                    </span>
                   </p>
                 </div>
 
                 {/* Tight Primary & Secondary CTAs */}
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-3">
+                <div className="space-y-2.5 sm:space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
                     <button
                       type="button"
                       onClick={() => handleLaunchDemo(selectedRoleTab)}
-                      className="h-11 px-5 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink text-[14.5px] font-semibold shadow-xs transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                      className="w-full sm:w-auto min-h-[48px] sm:min-h-[44px] sm:h-11 px-5 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink text-[14.5px] font-semibold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
                     >
                       <span>데모 워크스페이스 체험</span>
                       <ArrowRight className="w-4 h-4" />
@@ -410,14 +424,14 @@ export function IntroScreen({
                     <button
                       type="button"
                       onClick={() => onOpenLogin('register')}
-                      className="h-11 px-5 rounded-[6px] bg-surface text-ink border border-line-strong hover:bg-surface-hover hover:border-accent text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                      className="w-full sm:w-auto min-h-[48px] sm:min-h-[44px] sm:h-11 px-5 rounded-[6px] bg-surface text-ink border border-line-strong hover:bg-surface-hover hover:border-accent text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
                     >
                       <UserPlus className="w-4 h-4 text-ink-secondary" />
                       <span>로컬 계정 만들기</span>
                     </button>
                   </div>
 
-                  <p className="text-[12.5px] text-ink-muted flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <p className="text-[12px] sm:text-[12.5px] text-ink-muted flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span>기기 우선 저장</span>
                     <span aria-hidden="true">·</span>
                     <span>제3자 트래킹 없음</span>
@@ -431,24 +445,24 @@ export function IntroScreen({
               <div className="lg:col-span-6">
                 <div className="w-full rounded-[10px] bg-surface border border-line-strong shadow-sm dark:shadow-none overflow-hidden flex flex-col">
                   {/* Window Chrome Header */}
-                  <div className="px-4 py-2.5 bg-elevated border-b border-line flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="px-3 sm:px-4 py-2 sm:py-2.5 bg-elevated border-b border-line flex items-center justify-between gap-2 sm:gap-3">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                       <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
                         <span className="w-2.5 h-2.5 rounded-full bg-line-strong" />
                         <span className="w-2.5 h-2.5 rounded-full bg-line-strong" />
                         <span className="w-2.5 h-2.5 rounded-full bg-line-strong" />
                       </div>
-                      <span className="text-[12px] font-mono text-ink-muted truncate">
+                      <span className="text-[11.5px] sm:text-[12px] font-mono text-ink-muted truncate">
                         {terms.brandName} / {mask(activeWelcomeRole.workspacePath)}
                       </span>
                     </div>
-                    <span className="text-[11.5px] font-medium text-ink-muted whitespace-nowrap shrink-0">
+                    <span className="text-[11px] sm:text-[11.5px] font-medium text-ink-muted whitespace-nowrap shrink-0">
                       역할별 UI 미리보기
                     </span>
                   </div>
 
                   {/* Role Segmented Switcher */}
-                  <div className="px-3 sm:px-4 py-2.5 bg-surface border-b border-line flex items-center justify-between gap-3">
+                  <div className="px-3 sm:px-4 py-2 sm:py-2.5 bg-surface border-b border-line flex items-center justify-between gap-3">
                     <div
                       role="tablist"
                       aria-label="역할별 화면 미리보기 선택"
@@ -463,7 +477,7 @@ export function IntroScreen({
                             role="tab"
                             aria-selected={isSelected}
                             onClick={() => setSelectedRoleTab(item.role)}
-                            className={`py-1.5 px-2.5 rounded-[4px] text-[12px] transition cursor-pointer whitespace-nowrap shrink-0 ${
+                            className={`min-h-[40px] sm:min-h-0 py-1.5 px-2 sm:px-2.5 rounded-[4px] text-[12px] transition cursor-pointer whitespace-nowrap shrink-0 ${
                               isSelected
                                 ? 'bg-accent text-accent-ink font-semibold shadow-2xs dark:shadow-none'
                                 : 'text-ink-secondary hover:text-ink hover:bg-surface font-medium'
@@ -481,7 +495,7 @@ export function IntroScreen({
                   </div>
 
                   {/* Dynamic Miniature UI Canvas — Locked height on desktop to prevent layout shift */}
-                  <div className="p-4 sm:p-5 bg-canvas/60 min-h-[340px] sm:h-[340px] overflow-hidden flex flex-col justify-center">
+                  <div className="p-3 sm:p-5 bg-canvas/60 min-h-[300px] sm:h-[340px] overflow-hidden flex flex-col justify-center">
                     <div className="grid grid-cols-1 grid-rows-1 items-center w-full">
                       {/* VIEW 1: 총괄 단장 (Executive View) */}
                       <div
@@ -655,7 +669,7 @@ export function IntroScreen({
                           </div>
 
                           {/* Room & Vehicle Assignment Status */}
-                          <div className="grid grid-cols-2 gap-2.5">
+                          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2 sm:gap-2.5">
                             <div className="rounded-[6px] bg-surface border border-line p-2.5 flex items-center justify-between gap-2">
                               <div className="min-w-0">
                                 <span className="text-[11px] text-ink-muted flex items-center gap-1">
@@ -845,7 +859,7 @@ export function IntroScreen({
                   </div>
 
                   {/* Preview Window Footer with Direct Role Launch Trigger */}
-                  <div className="px-4 py-3 bg-surface border-t border-line flex items-center justify-between gap-3">
+                  <div className="px-3 sm:px-4 py-2.5 sm:py-3 bg-surface border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
                     <span className="text-[12px] text-ink-secondary truncate min-w-0">
                       {mask(activeWelcomeRole.firstView)}
                     </span>
@@ -853,7 +867,7 @@ export function IntroScreen({
                     <button
                       type="button"
                       onClick={() => handleLaunchDemo(activeWelcomeRole.role)}
-                      className="text-[13px] font-semibold text-accent hover:text-accent-hover hover:underline underline-offset-4 transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                      className="min-h-[44px] sm:min-h-0 w-full sm:w-auto px-3 sm:px-0 rounded-[6px] sm:rounded-none bg-elevated sm:bg-transparent border border-line sm:border-0 text-[13px] font-semibold text-accent hover:text-accent-hover sm:hover:underline underline-offset-4 transition cursor-pointer inline-flex items-center justify-center sm:justify-end gap-1.5 whitespace-nowrap shrink-0"
                     >
                       <span>이 역할로 바로 체험하기</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -865,28 +879,28 @@ export function IntroScreen({
           </section>
 
           {/* 2. Polished 2x2 SaaS Bento Grid for the 4 Core Capabilities */}
-          <section aria-label="앱 핵심 특징 및 기능 요약" className="space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-line pb-5">
-              <div className="space-y-1.5">
-                <p className="text-[12.5px] font-semibold text-accent">
+          <section aria-label="앱 핵심 특징 및 기능 요약" className="space-y-6 sm:space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3 border-b border-line pb-4 sm:pb-5">
+              <div className="space-y-1">
+                <p className="text-[12px] sm:text-[12.5px] font-semibold text-accent">
                   현장 운영 아키텍처
                 </p>
                 <h2
                   style={{ textWrap: 'balance' }}
-                  className="text-[24px] sm:text-[28px] font-sans font-bold text-ink tracking-tight leading-snug"
+                  className="text-[22px] sm:text-[28px] font-sans font-bold text-ink tracking-tight leading-snug"
                 >
                   현장에 특화된 4대 핵심 기능
                 </h2>
               </div>
-              <p className="text-[13px] text-ink-muted whitespace-nowrap">
+              <p className="text-[12.5px] sm:text-[13px] text-ink-muted sm:whitespace-nowrap">
                 6종 테마 · 단축키 보안 전환(Alt+C) 기본 지원
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {/* Capability 01: Offline-First Sync Engine */}
               <div className="rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-colors">
-                <div className="h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-4 py-3 flex flex-col justify-between">
+                <div className="min-h-[88px] sm:h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col justify-between gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink truncate">
                       <Database className="w-3.5 h-3.5 text-accent shrink-0" />
@@ -1113,12 +1127,12 @@ export function IntroScreen({
           {/* 3. Compact Closing Action Banner */}
           <section
             aria-label="워크스페이스 시작하기"
-            className="rounded-xl bg-surface border border-line p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+            className="rounded-xl bg-surface border border-line p-5 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6"
           >
             <div className="space-y-1.5 max-w-2xl">
               <h2
                 style={{ textWrap: 'balance' }}
-                className="text-[20px] sm:text-[22px] font-sans font-bold text-ink tracking-tight leading-snug break-keep"
+                className="text-[19px] sm:text-[22px] font-sans font-bold text-ink tracking-tight leading-snug break-keep"
               >
                 {mask('다음 비전트립 준비, 지금 바로 시작해 보세요')}
               </h2>
@@ -1127,11 +1141,11 @@ export function IntroScreen({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto shrink-0">
               <button
                 type="button"
                 onClick={() => handleLaunchDemo(selectedRoleTab)}
-                className="h-11 px-5 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink text-[14px] font-semibold shadow-xs transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                className="w-full sm:w-auto min-h-[48px] sm:min-h-[44px] sm:h-11 px-5 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink text-[14px] font-semibold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
               >
                 <span>데모 워크스페이스 열기</span>
                 <ArrowRight className="w-4 h-4" />
@@ -1140,7 +1154,7 @@ export function IntroScreen({
               <button
                 type="button"
                 onClick={() => onOpenLogin('login')}
-                className="h-11 px-5 rounded-[6px] bg-surface hover:bg-surface-hover border border-line-strong hover:border-accent text-ink text-[14px] font-semibold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                className="w-full sm:w-auto min-h-[48px] sm:min-h-[44px] sm:h-11 px-5 rounded-[6px] bg-surface hover:bg-surface-hover border border-line-strong hover:border-accent text-ink text-[14px] font-semibold transition cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
               >
                 <LogIn className="w-4 h-4 text-accent" />
                 <span>로그인 / 계정 생성</span>
@@ -1406,7 +1420,26 @@ SOFTWARE.`}
             </button>
           </section>
 
-          <div className="border-t-2 border-t-accent border-b border-line overflow-x-auto bg-surface rounded-[4px] shadow-xs dark:shadow-none">
+          {/* Mobile Card List (< 768px) */}
+          <div className="md:hidden divide-y divide-line border-t-2 border-t-accent border-b border-line bg-surface rounded-[4px] shadow-xs dark:shadow-none">
+            {TECH_STACK_LIST.map((item) => (
+              <div key={item.name} className="p-4 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11.5px] font-medium text-ink-muted">{item.category}</span>
+                  <span className="text-[11.5px] font-mono tabular-nums text-highlight font-semibold shrink-0">
+                    {item.version} · {item.license}
+                  </span>
+                </div>
+                <p className="text-[15px] font-bold text-ink">{item.name}</p>
+                <p className="text-[13.5px] text-ink-secondary leading-relaxed break-keep">
+                  {item.purpose}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table (>= 768px) */}
+          <div className="hidden md:block border-t-2 border-t-accent border-b border-line overflow-x-auto bg-surface rounded-[4px] shadow-xs dark:shadow-none">
             <table className="w-full text-left border-collapse min-w-[720px]">
               <thead>
                 <tr className="bg-elevated border-b border-line text-[13.5px] font-bold text-ink">
@@ -1500,7 +1533,7 @@ SOFTWARE.`}
               <div className="pt-2 flex flex-wrap gap-3">
                 <a
                   href="mailto:admin@kwavemission.org"
-                  className="h-11 px-6 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink font-bold shadow-sm text-[14.5px] inline-flex items-center gap-2 transition"
+                  className="w-full sm:w-auto min-h-[48px] sm:min-h-[44px] sm:h-11 px-6 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink font-bold shadow-sm text-[14.5px] inline-flex items-center justify-center gap-2 transition"
                 >
                   <Mail className="w-4 h-4" />
                   <span>admin@kwavemission.org</span>
@@ -1523,14 +1556,14 @@ SOFTWARE.`}
                 <button
                   type="button"
                   onClick={() => navigateToPage('opensource')}
-                  className="h-11 px-5 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-line-strong dark:text-ink text-[14px] font-semibold transition cursor-pointer"
+                  className="min-h-[44px] sm:h-11 px-5 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-line-strong dark:text-ink text-[14px] font-semibold transition cursor-pointer"
                 >
                   MIT 라이선스 보기
                 </button>
                 <button
                   type="button"
                   onClick={() => navigateToPage('techstack')}
-                  className="text-[13.5px] font-medium text-ink-secondary hover:text-ink dark:text-ink-secondary dark:hover:text-ink hover:underline underline-offset-4 transition cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 inline-flex items-center text-[13.5px] font-medium text-ink-secondary hover:text-ink dark:text-ink-secondary dark:hover:text-ink hover:underline underline-offset-4 transition cursor-pointer"
                 >
                   사용 기술 스택 보기
                 </button>
