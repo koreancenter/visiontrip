@@ -1,19 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
 import {
   ArrowRight,
   ArrowLeft,
-  Eye,
   Lock,
   Mail,
   ExternalLink,
-  LayoutDashboard,
   UserPlus,
   WifiOff,
   Shield,
-  Compass,
   LogIn,
   LogOut,
+  CheckCircle2,
+  FileText,
+  Car,
+  Building2,
+  Database,
+  Layers,
+  Unlock,
+  Clock,
+  MapPin,
+  PhoneCall,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
@@ -100,8 +106,8 @@ interface WelcomeRolePreview {
   role: DemoPersonaRole;
   shortLabel: string;
   audience: string;
+  workspacePath: string;
   firstView: string;
-  benefits: readonly [string, string];
 }
 
 const WELCOME_ROLE_PREVIEWS: readonly WelcomeRolePreview[] = [
@@ -109,31 +115,22 @@ const WELCOME_ROLE_PREVIEWS: readonly WelcomeRolePreview[] = [
     role: 'SUPER_ADMIN',
     shortLabel: '총괄 단장',
     audience: '현지 선교사 · 파견 총괄자',
-    firstView: '다국가 일정·권한 통합 관제',
-    benefits: [
-      '여러 국가와 시기별 비전트립 일정을 한눈에 살피고 표준 양식으로 간편하게 이어갑니다.',
-      '프로젝트마다 팀장과 담당자를 지정해 민감한 명단과 재정 기록이 섞이지 않도록 보호합니다.',
-    ],
+    workspacePath: '총괄 관제 보드',
+    firstView: '다국가 파견 현황 · 팀 준비율 · 재정 통합 관제',
   },
   {
     role: 'PROJECT_ADMIN',
-    shortLabel: '실무 팀장',
+    shortLabel: '실무팀장',
     audience: '사역팀장 · 회계·물류 간사',
-    firstView: '사역 일정·숙소·차량·재정 장부',
-    benefits: [
-      '날짜별 사역 일정과 숙소 호실, 차량 탑승, 비상연락망을 누락 없이 빈틈없이 챙깁니다.',
-      '현지 기관 협조 공문과 환율·영수증 기반 결산 장부를 깔끔하게 정리해 팀과 나눕니다.',
-    ],
+    workspacePath: '현장 운영 보드',
+    firstView: '3-Tier 사역 일정 · 숙소·차량 배정 · 공식 문서',
   },
   {
     role: 'TEAM_MEMBER',
     shortLabel: '참여 팀원',
     audience: '비전트립 참가 성도 · 청년 팀원',
-    firstView: '내 일정·숙소·탑승 차량 안내',
-    benefits: [
-      '복잡한 관리 화면 없이 내게 배정된 일정, 숙소 호실, 차량과 개인 준비물만 차분히 확인합니다.',
-      '비행기 안이나 인터넷이 끊긴 지역에서도 기기에 저장된 여정과 비상연락처를 바로 열어봅니다.',
-    ],
+    workspacePath: '모바일 현장 컨시어지',
+    firstView: '오늘의 일정 · 내 숙소·차량 · 오프라인 비상연락망',
   },
 ];
 
@@ -238,7 +235,7 @@ export function IntroScreen({
   hasActiveSession = false,
   isDemoSession = false,
 }: IntroScreenProps) {
-  const { mask, terms } = useSecurityCamouflage();
+  const { isSecurityMode, toggleSecurityMode, mask, terms } = useSecurityCamouflage();
   const [activePage, setActivePage] = useState<IntroPageId>(initialPage);
   const [selectedRoleTab, setSelectedRoleTab] = useState<DemoPersonaRole>('SUPER_ADMIN');
 
@@ -289,7 +286,7 @@ export function IntroScreen({
   };
 
   const introHeader = (
-    <header className="w-full px-6 sm:px-10 lg:px-12 pt-4 sm:pt-8">
+    <header className="w-full px-6 sm:px-10 lg:px-12 pt-4 sm:pt-7">
       <div className="flex items-center justify-between gap-4 w-full max-w-[1160px] mx-auto pb-4 border-b border-line">
         <button
           type="button"
@@ -307,7 +304,7 @@ export function IntroScreen({
             <button
               type="button"
               onClick={handleClosePage}
-              className="h-9 px-4 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-line-strong text-[13px] font-semibold dark:text-ink transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-3.5 sm:px-4 rounded-[6px] bg-surface hover:bg-surface-hover border border-line-strong hover:border-accent text-ink text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{isDemoSession ? '체험 화면으로 복귀' : '작업 화면으로 복귀'}</span>
@@ -318,7 +315,7 @@ export function IntroScreen({
             <button
               type="button"
               onClick={onLogout}
-              className="h-9 px-4 rounded-[4px] bg-white hover:bg-[#FEF2F2] border border-line-strong hover:border-[#FECACA] text-ink hover:text-[#B91C1C] dark:bg-elevated dark:hover:bg-[#271517] dark:border-line-strong dark:hover:border-[#FCA5A5]/50 text-[13px] font-semibold dark:text-ink dark:hover:text-[#FCA5A5] transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-3.5 sm:px-4 rounded-[6px] bg-surface hover:bg-status-coral-soft border border-line-strong hover:border-status-coral-border text-ink hover:text-status-coral text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>로그아웃</span>
@@ -327,7 +324,7 @@ export function IntroScreen({
             <button
               type="button"
               onClick={() => onOpenLogin('login')}
-              className="h-9 px-4 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-line-strong text-[13px] font-semibold dark:text-ink transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-3.5 sm:px-4 rounded-[6px] bg-surface hover:bg-surface-hover border border-line-strong hover:border-accent text-ink text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <LogIn className="w-3.5 h-3.5 text-accent" />
               <span>로그인</span>
@@ -352,7 +349,7 @@ export function IntroScreen({
             <button
               type="button"
               onClick={() => navigateToPage('overview')}
-              className="text-[13.5px] font-semibold text-ink hover:text-accent dark:text-ink dark:hover:text-accent hover:underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="text-[13.5px] font-semibold text-ink hover:text-accent hover:underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>{terms.brandName} 제품 소개 홈으로</span>
@@ -368,241 +365,793 @@ export function IntroScreen({
 
       {/* ================= MAIN OVERVIEW PORTAL ================= */}
       {activePage === 'overview' && (
-        <div className="py-8 sm:py-10 space-y-10 sm:space-y-12">
-          <div className="space-y-12 sm:space-y-14">
-            {/* 7:5 Editorial Hero Split */}
-            <section
-              aria-label="앱 특징 및 핵심 소개"
-              className="pb-10 border-b border-line"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-                {/* Left 7 Columns */}
-                <div className="lg:col-span-7 flex flex-col justify-between space-y-7">
-                  <div className="space-y-4">
-                    <p className="text-[13px] font-serif italic tracking-[0.14em] uppercase text-accent">
-                      FIELD EDITION · ALL-IN-ONE
-                    </p>
-                    <h1
-                      style={{ textWrap: 'balance' }}
-                      className="text-[30px] sm:text-[42px] lg:text-[46px] font-serif lining-nums font-semibold tracking-tight text-ink leading-[1.22] break-keep"
-                    >
-                      {mask('끊김 없는 여정과 팀워크를 위한 현장 운영 플랫폼')}
-                    </h1>
-
-                    <p className="text-[15.5px] sm:text-[16.5px] text-ink-secondary leading-[1.75] max-w-2xl break-keep">
-                      {mask(
-                        '파견 단장, 실무 팀장, 참여 팀원까지 역할에 맞는 화면을 나누고, 인터넷이 끊기는 이동 중에도 멈춤 없이 함께 일할 수 있는 올인원 사역 운영 공간입니다.'
-                      )}
-                    </p>
+        <div className="py-8 sm:py-12 space-y-14 sm:space-y-16">
+          {/* 1. Balanced Asymmetric Hero Section with Live Interactive Role UI Mockup */}
+          <section
+            aria-label="제품 핵심 소개 및 역할별 워크스페이스 미리보기"
+            className="pb-12 border-b border-line"
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              {/* Left 6 Columns: Tight Copy & Direct Action Stack */}
+              <div className="lg:col-span-6 flex flex-col justify-center gap-6">
+                <div className="space-y-4">
+                  <div className="inline-flex items-center gap-2 self-start px-2.5 py-1 rounded-[5px] bg-elevated border border-line text-[12.5px] font-semibold text-accent">
+                    <Layers className="w-3.5 h-3.5 shrink-0" />
+                    <span>{mask('오프라인 우선 · 역할별 사역 운영 워크스페이스')}</span>
                   </div>
 
+                  <h1
+                    style={{ textWrap: 'balance' }}
+                    className="text-[30px] sm:text-[38px] lg:text-[42px] font-sans font-bold tracking-[-0.025em] text-ink leading-[1.22] break-keep"
+                  >
+                    {mask('끊김 없는 여정과 팀워크를 위한 현장 운영 플랫폼')}
+                  </h1>
+
+                  <p className="text-[15.5px] sm:text-[16.5px] text-ink-secondary leading-[1.7] max-w-xl break-keep">
+                    {mask(
+                      '총괄 단장, 실무팀장, 참여 팀원까지 역할에 맞는 화면을 나누고, 인터넷이 끊기는 이동 중에도 멈춤 없이 함께 일할 수 있는 올인원 사역 운영 공간입니다.'
+                    )}
+                  </p>
+                </div>
+
+                {/* Tight Primary & Secondary CTAs */}
+                <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={() => handleLaunchDemo(selectedRoleTab)}
-                      className="h-11 px-6 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[14.5px] font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                      className="h-11 px-5 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink text-[14.5px] font-semibold shadow-xs transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                     >
-                      <Compass className="w-4 h-4" />
-                      <span>둘러보기</span>
+                      <span>데모 워크스페이스 체험</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => onOpenLogin('register')}
-                      className="h-11 px-6 rounded-[4px] bg-white text-ink border border-line-strong hover:bg-[#F1F5F9] hover:border-accent dark:bg-elevated dark:text-ink dark:border-line-strong dark:hover:bg-surface-hover-strong dark:hover:border-line-strong text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                      className="h-11 px-5 rounded-[6px] bg-surface text-ink border border-line-strong hover:bg-surface-hover hover:border-accent text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                     >
-                      <UserPlus className="w-4 h-4" />
+                      <UserPlus className="w-4 h-4 text-ink-secondary" />
                       <span>로컬 계정 만들기</span>
                     </button>
                   </div>
+
+                  <p className="text-[12.5px] text-ink-muted flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span>기기 우선 저장</span>
+                    <span aria-hidden="true">·</span>
+                    <span>제3자 트래킹 없음</span>
+                    <span aria-hidden="true">·</span>
+                    <span>6종 현장 테마 및 보안 전환(Alt+C)</span>
+                  </p>
                 </div>
+              </div>
 
-                {/* Right 5 Columns: Role Journey Preview Card */}
-                <div className="lg:col-span-5 flex">
-                  <div className="w-full bg-surface border border-line border-t-2 border-t-accent rounded-[6px] p-6 flex flex-col justify-between space-y-5 shadow-xs dark:shadow-none">
-                    <div className="space-y-4">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="text-[12px] font-serif italic tracking-[0.12em] uppercase text-accent">
-                          ROLE JOURNEY
-                        </span>
-                        <span className="text-[12.5px] text-ink-muted">
-                          역할별 맞춤 화면
-                        </span>
+              {/* Right 6 Columns: Interactive Product UI Preview Window */}
+              <div className="lg:col-span-6">
+                <div className="w-full rounded-[10px] bg-surface border border-line-strong shadow-sm dark:shadow-none overflow-hidden flex flex-col">
+                  {/* Window Chrome Header */}
+                  <div className="px-4 py-2.5 bg-elevated border-b border-line flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                        <span className="w-2.5 h-2.5 rounded-full bg-line-strong" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-line-strong" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-line-strong" />
                       </div>
+                      <span className="text-[12px] font-mono text-ink-muted truncate">
+                        {terms.brandName} / {mask(activeWelcomeRole.workspacePath)}
+                      </span>
+                    </div>
+                    <span className="text-[11.5px] font-medium text-ink-muted whitespace-nowrap shrink-0">
+                      역할별 UI 미리보기
+                    </span>
+                  </div>
 
-                      {/* Interactive 3-Role Switcher */}
+                  {/* Role Segmented Switcher */}
+                  <div className="px-3 sm:px-4 py-2.5 bg-surface border-b border-line flex items-center justify-between gap-3">
+                    <div
+                      role="tablist"
+                      aria-label="역할별 화면 미리보기 선택"
+                      className="grid grid-cols-3 gap-1 p-1 rounded-[6px] bg-sub border border-line w-full sm:w-auto sm:min-w-[270px]"
+                    >
+                      {WELCOME_ROLE_PREVIEWS.map((item) => {
+                        const isSelected = selectedRoleTab === item.role;
+                        return (
+                          <button
+                            key={item.role}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSelected}
+                            onClick={() => setSelectedRoleTab(item.role)}
+                            className={`py-1.5 px-2.5 rounded-[4px] text-[12px] transition cursor-pointer whitespace-nowrap shrink-0 ${
+                              isSelected
+                                ? 'bg-accent text-accent-ink font-semibold shadow-2xs dark:shadow-none'
+                                : 'text-ink-secondary hover:text-ink hover:bg-surface font-medium'
+                            }`}
+                          >
+                            {item.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <span className="hidden sm:inline-block text-[11.5px] text-ink-muted truncate">
+                      {mask(activeWelcomeRole.audience)}
+                    </span>
+                  </div>
+
+                  {/* Dynamic Miniature UI Canvas — Locked height on desktop to prevent layout shift */}
+                  <div className="p-4 sm:p-5 bg-canvas/60 min-h-[340px] sm:h-[340px] overflow-hidden flex flex-col justify-center">
+                    <div className="grid grid-cols-1 grid-rows-1 items-center w-full">
+                      {/* VIEW 1: 총괄 단장 (Executive View) */}
                       <div
-                        role="tablist"
-                        aria-label="역할별 화면 미리보기 선택"
-                        className="grid grid-cols-3 gap-1 p-1 rounded-[4px] bg-[#F1F5F9] dark:bg-canvas border border-line"
+                        role="tabpanel"
+                        aria-hidden={activeWelcomeRole.role !== 'SUPER_ADMIN'}
+                        className={`col-start-1 row-start-1 w-full transition-[opacity,transform] duration-200 ease-out ${
+                          activeWelcomeRole.role === 'SUPER_ADMIN'
+                            ? 'opacity-100 translate-y-0 pointer-events-auto visible z-10'
+                            : 'opacity-0 translate-y-1 pointer-events-none invisible z-0'
+                        }`}
                       >
-                        {WELCOME_ROLE_PREVIEWS.map((item) => {
-                          const isSelected = selectedRoleTab === item.role;
-                          return (
-                            <button
-                              key={item.role}
-                              type="button"
-                              role="tab"
-                              aria-selected={isSelected}
-                              onClick={() => setSelectedRoleTab(item.role)}
-                              className={`py-2 px-2 rounded-[3px] text-[12.5px] transition cursor-pointer whitespace-nowrap truncate ${
-                                isSelected
-                                  ? 'bg-accent text-accent-ink font-bold shadow-xs dark:shadow-none'
-                                  : 'text-ink-secondary hover:text-ink hover:bg-white/70 dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover font-semibold'
-                              }`}
-                            >
-                              {item.shortLabel}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Selected Role Details */}
-                      <motion.div
-                        key={activeWelcomeRole.role}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.16, ease: 'easeOut' }}
-                        className="space-y-4 pt-1"
-                      >
-                        <div className="space-y-2 pb-4 border-b border-line">
-                          <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                            <span className="text-ink-muted shrink-0">주요 대상</span>
-                            <span className="text-ink-secondary font-medium text-right break-keep">
-                              {mask(activeWelcomeRole.audience)}
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2 px-1">
+                            <div className="min-w-0">
+                              <p className="text-[13.5px] font-bold text-ink truncate">
+                                {mask('2026 발리 여름 비전트립')}
+                              </p>
+                              <p className="text-[11.5px] text-ink-muted truncate">
+                                {mask('인도네시아 · 파송 팀원 18명')}
+                              </p>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-[4px] bg-status-emerald-soft border border-status-emerald-border text-status-emerald text-[11px] font-semibold whitespace-nowrap shrink-0">
+                              운영 정상
                             </span>
                           </div>
-                          <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
-                            <span className="text-ink-muted shrink-0">첫 화면</span>
-                            <span className="text-ink font-semibold text-right break-keep">
-                              {mask(activeWelcomeRole.firstView)}
+
+                          {/* Miniature KPI Summary Cards */}
+                          <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                            <div className="rounded-[6px] bg-surface border border-line p-2.5 sm:p-3 space-y-1">
+                              <span className="text-[11px] font-medium text-ink-muted block truncate">
+                                출국 일정
+                              </span>
+                              <span className="text-[15.5px] sm:text-[18px] font-mono tabular-nums font-bold text-ink block leading-tight">
+                                D-14
+                              </span>
+                              <span className="text-[10.5px] text-ink-secondary block truncate">
+                                {mask('사전훈련 3/4차')}
+                              </span>
+                            </div>
+
+                            <div className="rounded-[6px] bg-surface border border-line p-2.5 sm:p-3 space-y-1">
+                              <span className="text-[11px] font-medium text-ink-muted block truncate">
+                                팀 준비율
+                              </span>
+                              <span className="text-[15.5px] sm:text-[18px] font-mono tabular-nums font-bold text-status-emerald block leading-tight">
+                                94%
+                              </span>
+                              <span className="text-[10.5px] text-ink-secondary block truncate">
+                                여권·비자 17/18
+                              </span>
+                            </div>
+
+                            <div className="rounded-[6px] bg-surface border border-line p-2.5 sm:p-3 space-y-1">
+                              <span className="text-[11px] font-medium text-ink-muted block truncate">
+                                다국가 재정
+                              </span>
+                              <span className="text-[15.5px] sm:text-[18px] font-mono tabular-nums font-bold text-ink block leading-tight">
+                                82.4%
+                              </span>
+                              <span className="text-[10.5px] text-ink-secondary block truncate">
+                                KRW · IDR 집행
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Project Status Bar & Allocation List */}
+                          <div className="rounded-[6px] bg-surface border border-line p-3 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                              <span className="font-semibold text-ink">
+                                {mask('다국가 프로젝트 통합 현황')}
+                              </span>
+                              <span className="font-mono tabular-nums text-ink-muted">
+                                3개 프로젝트 활성
+                              </span>
+                            </div>
+
+                            <div className="w-full h-2 rounded-full bg-sub overflow-hidden flex">
+                              <div className="h-full bg-accent w-[62%]" />
+                              <div className="h-full bg-highlight w-[24%]" />
+                              <div className="h-full bg-line-strong w-[14%]" />
+                            </div>
+
+                            <div className="divide-y divide-line text-[11.5px]">
+                              <div className="py-1.5 flex items-center justify-between gap-2">
+                                <span className="font-medium text-ink truncate">
+                                  {mask('발리 여름 비전트립')}
+                                </span>
+                                <span className="font-mono tabular-nums text-ink-secondary shrink-0">
+                                  팀장 2 · 팀원 18 · <strong className="text-status-emerald">94%</strong>
+                                </span>
+                              </div>
+                              <div className="pt-1.5 flex items-center justify-between gap-2">
+                                <span className="font-medium text-ink truncate">
+                                  {mask('치앙마이 가을 답사팀')}
+                                </span>
+                                <span className="font-mono tabular-nums text-ink-secondary shrink-0">
+                                  팀장 1 · 팀원 7 · <strong className="text-ink">68%</strong>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* VIEW 2: 실무팀장 (Operations View) */}
+                      <div
+                        role="tabpanel"
+                        aria-hidden={activeWelcomeRole.role !== 'PROJECT_ADMIN'}
+                        className={`col-start-1 row-start-1 w-full transition-[opacity,transform] duration-200 ease-out ${
+                          activeWelcomeRole.role === 'PROJECT_ADMIN'
+                            ? 'opacity-100 translate-y-0 pointer-events-auto visible z-10'
+                            : 'opacity-0 translate-y-1 pointer-events-none invisible z-0'
+                        }`}
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2 px-1">
+                            <span className="text-[13px] font-bold text-ink truncate">
+                              {mask('3-Tier 사역 일정 · 현장 운영')}
+                            </span>
+                            <span className="text-[11px] font-mono tabular-nums text-ink-muted shrink-0">
+                              Day 3 · 2026.07.18
+                            </span>
+                          </div>
+
+                          {/* Miniature 3-Tier Ministry Schedule Timeline */}
+                          <div className="rounded-[6px] bg-surface border border-line p-3 space-y-2">
+                            <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="font-mono tabular-nums text-[11px] text-ink-muted shrink-0">
+                                  09:00
+                                </span>
+                                <span className="w-1.5 h-3.5 rounded-[1px] bg-accent shrink-0" />
+                                <span className="font-semibold text-ink truncate">
+                                  {mask('현지 협력교회 VBS 워크숍')}
+                                </span>
+                              </div>
+                              <span className="px-1.5 py-0.5 rounded-[3px] bg-status-emerald-soft text-status-emerald text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                                확정
+                              </span>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="font-mono tabular-nums text-[11px] text-ink-muted shrink-0">
+                                  14:00
+                                </span>
+                                <span className="w-1.5 h-3.5 rounded-[1px] bg-highlight shrink-0" />
+                                <span className="font-semibold text-ink truncate">
+                                  {mask('우붓 마을 방문 및 나눔 사역')}
+                                </span>
+                              </div>
+                              <span className="px-1.5 py-0.5 rounded-[3px] bg-status-blue-soft text-status-blue text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                                차량 2대
+                              </span>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="font-mono tabular-nums text-[11px] text-ink-muted shrink-0">
+                                  19:30
+                                </span>
+                                <span className="w-1.5 h-3.5 rounded-[1px] bg-line-strong shrink-0" />
+                                <span className="font-semibold text-ink truncate">
+                                  {mask('저녁 집회 & 팀 기도제목 나눔')}
+                                </span>
+                              </div>
+                              <span className="px-1.5 py-0.5 rounded-[3px] bg-status-amber-soft text-status-amber text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                                준비중
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Room & Vehicle Assignment Status */}
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <div className="rounded-[6px] bg-surface border border-line p-2.5 flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className="text-[11px] text-ink-muted flex items-center gap-1">
+                                  <Building2 className="w-3 h-3 shrink-0" />
+                                  <span>숙소 호실</span>
+                                </span>
+                                <span className="text-[12px] font-semibold text-ink tabular-nums block truncate mt-0.5">
+                                  101~106호 (18명)
+                                </span>
+                              </div>
+                              <span className="px-1.5 py-0.5 rounded-[3px] bg-status-emerald-soft border border-status-emerald-border text-status-emerald text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                                완료
+                              </span>
+                            </div>
+
+                            <div className="rounded-[6px] bg-surface border border-line p-2.5 flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className="text-[11px] text-ink-muted flex items-center gap-1">
+                                  <Car className="w-3 h-3 shrink-0" />
+                                  <span>차량 배차</span>
+                                </span>
+                                <span className="text-[12px] font-semibold text-ink block truncate mt-0.5">
+                                  {mask('1호 밴 · 2호 버스')}
+                                </span>
+                              </div>
+                              <span className="px-1.5 py-0.5 rounded-[3px] bg-status-blue-soft border border-status-blue-border text-status-blue text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                                기사 연동
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Official Document Status Row */}
+                          <div className="rounded-[6px] bg-surface border border-line px-3 py-2 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <FileText className="w-3.5 h-3.5 text-accent shrink-0" />
+                              <span className="text-[12px] font-medium text-ink truncate">
+                                {mask('발리 현지 기관 파송확인서 (국·영문)')}
+                              </span>
+                            </div>
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-status-emerald whitespace-nowrap shrink-0">
+                              <CheckCircle2 className="w-3 h-3" />
+                              <span>결재 완료 · PDF</span>
                             </span>
                           </div>
                         </div>
+                      </div>
 
-                        <ul className="space-y-3">
-                          {activeWelcomeRole.benefits.map((benefit, idx) => (
-                            <li key={benefit} className="flex items-start gap-2.5 text-[13.5px] leading-[1.65] text-ink-secondary break-keep">
-                              <span className="font-mono tabular-nums text-[12px] font-semibold text-highlight pt-0.5 shrink-0">
-                                0{idx + 1}
+                      {/* VIEW 3: 참여 팀원 (Two-Column Field Card Layout) */}
+                      <div
+                        role="tabpanel"
+                        aria-hidden={activeWelcomeRole.role !== 'TEAM_MEMBER'}
+                        className={`col-start-1 row-start-1 w-full transition-[opacity,transform] duration-200 ease-out ${
+                          activeWelcomeRole.role === 'TEAM_MEMBER'
+                            ? 'opacity-100 translate-y-0 pointer-events-auto visible z-10'
+                            : 'opacity-0 translate-y-1 pointer-events-none invisible z-0'
+                        }`}
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2 px-1">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-[13px] font-bold text-ink truncate">
+                                {mask('김민수 팀원 · 현장 브리핑')}
                               </span>
-                              <span>{mask(benefit)}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </motion.div>
-                    </div>
+                              <span className="hidden sm:inline text-[11px] font-mono tabular-nums text-ink-muted shrink-0">
+                                Day 3 · 08:30
+                              </span>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-[4px] bg-status-emerald-soft border border-status-emerald-border text-status-emerald text-[10.5px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                              <WifiOff className="w-3 h-3 shrink-0" />
+                              <span>오프라인 준비됨</span>
+                            </span>
+                          </div>
 
-                    <div className="pt-4 border-t border-line flex items-center justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={() => handleLaunchDemo(activeWelcomeRole.role)}
-                        className="text-[13px] font-semibold text-ink-secondary hover:text-ink dark:text-ink-secondary dark:hover:text-ink transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>이 시점으로 체험</span>
-                      </button>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-stretch">
+                            {/* Left Column: 오늘의 현장 브리핑 (Today's Schedule) */}
+                            <div className="rounded-[6px] bg-surface border border-line p-3 flex flex-col justify-between">
+                              <div className="flex items-center justify-between gap-2 pb-2 border-b border-line">
+                                <span className="text-[11.5px] font-bold text-ink">
+                                  {mask('오늘의 현장 브리핑')}
+                                </span>
+                                <span className="text-[10.5px] font-mono tabular-nums text-ink-muted">
+                                  Today&apos;s Schedule
+                                </span>
+                              </div>
 
-                      <button
-                        type="button"
-                        onClick={() => onOpenLogin('register')}
-                        className="text-[13px] font-semibold text-accent hover:text-accent-hover dark:text-accent dark:hover:text-ink hover:underline underline-offset-4 transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
-                      >
-                        <span>로컬 계정 만들기</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
+                              <div className="divide-y divide-line mt-1.5 flex-1 flex flex-col justify-between">
+                                <div className="py-1.5 first:pt-0 space-y-0.5">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-[10.5px] font-mono tabular-nums font-semibold text-accent inline-flex items-center gap-1">
+                                      <Clock className="w-2.5 h-2.5 shrink-0" />
+                                      09:00 – 12:00
+                                    </span>
+                                    <span className="text-[10px] font-semibold text-status-emerald">진행 예정</span>
+                                  </div>
+                                  <p className="text-[12px] font-semibold text-ink truncate">
+                                    {mask('K-Youth 문화 교류 & VBS')}
+                                  </p>
+                                  <p className="text-[10.5px] text-ink-muted truncate inline-flex items-center gap-1">
+                                    <MapPin className="w-2.5 h-2.5 shrink-0" />
+                                    <span>{mask('덴파사르 선교센터 1층')}</span>
+                                  </p>
+                                </div>
+
+                                <div className="py-1.5 space-y-0.5">
+                                  <span className="text-[10.5px] font-mono tabular-nums text-ink-muted block">
+                                    14:00 – 17:00
+                                  </span>
+                                  <p className="text-[11.5px] font-semibold text-ink truncate">
+                                    {mask('우붓 마을 방문 및 나눔 활동')}
+                                  </p>
+                                </div>
+
+                                <div className="pt-1.5 space-y-0.5">
+                                  <span className="text-[10.5px] font-mono tabular-nums text-ink-muted block">
+                                    19:30 – 21:00
+                                  </span>
+                                  <p className="text-[11.5px] font-semibold text-ink truncate">
+                                    {mask('저녁 집회 & 팀 기도제목 나눔')}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Right Column: 내 배정 숙소·차량 & 오프라인 준비 */}
+                            <div className="flex flex-col gap-2.5">
+                              <div className="rounded-[6px] bg-surface border border-line p-3 space-y-2 flex-1">
+                                <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-line">
+                                  <span className="text-[11.5px] font-bold text-ink">
+                                    내 배정 숙소 · 차량
+                                  </span>
+                                  <span className="text-[10.5px] font-semibold text-ink-muted">
+                                    배정 확정
+                                  </span>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-2 pt-0.5">
+                                  <div className="rounded-[4px] bg-elevated border border-line p-2 space-y-0.5">
+                                    <span className="text-[10px] text-ink-muted inline-flex items-center gap-1">
+                                      <Building2 className="w-2.5 h-2.5 shrink-0" />
+                                      <span>숙소 호실</span>
+                                    </span>
+                                    <span className="text-[13px] font-bold text-ink tabular-nums block">
+                                      204호
+                                    </span>
+                                    <span className="text-[10.5px] text-ink-secondary block truncate">
+                                      {mask('선교관 B동 · 2인실')}
+                                    </span>
+                                  </div>
+
+                                  <div className="rounded-[4px] bg-elevated border border-line p-2 space-y-0.5">
+                                    <span className="text-[10px] text-ink-muted inline-flex items-center gap-1">
+                                      <Car className="w-2.5 h-2.5 shrink-0" />
+                                      <span>탑승 차량</span>
+                                    </span>
+                                    <span className="text-[13px] font-bold text-ink block truncate">
+                                      {mask('1호차 밴')}
+                                    </span>
+                                    <span className="text-[10.5px] text-ink-secondary block truncate">
+                                      김팀장 · 08:20 출발
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="rounded-[6px] bg-surface border border-line p-3 space-y-1.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[11.5px] font-bold text-ink inline-flex items-center gap-1.5">
+                                    <PhoneCall className="w-3 h-3 text-accent shrink-0" />
+                                    <span>오프라인 준비 · 비상연락</span>
+                                  </span>
+                                  <span className="text-[10.5px] font-semibold text-status-emerald shrink-0">
+                                    로컬 저장됨
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-ink-secondary leading-snug truncate">
+                                  {mask('비상연락망 · 여권 사본 · 전체 일정표')}
+                                </p>
+                                <p className="text-[10.5px] text-ink-muted truncate">
+                                  {mask('인솔자 직통 +62-812-3456-7890')}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
+                  </div>
+
+                  {/* Preview Window Footer with Direct Role Launch Trigger */}
+                  <div className="px-4 py-3 bg-surface border-t border-line flex items-center justify-between gap-3">
+                    <span className="text-[12px] text-ink-secondary truncate min-w-0">
+                      {mask(activeWelcomeRole.firstView)}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchDemo(activeWelcomeRole.role)}
+                      className="text-[13px] font-semibold text-accent hover:text-accent-hover hover:underline underline-offset-4 transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                    >
+                      <span>이 역할로 바로 체험하기</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               </div>
-            </section>
+            </div>
+          </section>
 
-            {/* De-Boxed 4-Column Editorial Magazine Grid */}
-            <section aria-label="앱 핵심 특징 및 기능 요약" className="space-y-6">
-              <div className="flex items-end justify-between gap-4">
-                <div className="space-y-1">
-                  <p className="text-[12.5px] font-serif italic tracking-[0.14em] uppercase text-accent">
-                    CURATED CAPABILITIES
-                  </p>
-                  <h2 className="text-[22px] sm:text-[26px] font-serif lining-nums font-semibold text-ink tracking-tight">
-                    현장에 특화된 4대 핵심 기능
-                  </h2>
-                </div>
+          {/* 2. Polished 2x2 SaaS Bento Grid for the 4 Core Capabilities */}
+          <section aria-label="앱 핵심 특징 및 기능 요약" className="space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-line pb-5">
+              <div className="space-y-1.5">
+                <p className="text-[12.5px] font-semibold text-accent">
+                  현장 운영 아키텍처
+                </p>
+                <h2
+                  style={{ textWrap: 'balance' }}
+                  className="text-[24px] sm:text-[28px] font-sans font-bold text-ink tracking-tight leading-snug"
+                >
+                  현장에 특화된 4대 핵심 기능
+                </h2>
               </div>
+              <p className="text-[13px] text-ink-muted whitespace-nowrap">
+                6종 테마 · 단축키 보안 전환(Alt+C) 기본 지원
+              </p>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-                <div className="border-t border-line-strong pt-5 space-y-2.5">
-                  <div className="flex items-center justify-between text-[12px] text-ink-muted">
-                    <div className="inline-flex items-center gap-1.5">
-                      <span className="font-mono tabular-nums font-semibold text-highlight">01</span>
-                      <span className="font-serif italic tracking-[0.12em] uppercase">OFFLINE</span>
-                    </div>
-                    <WifiOff className="w-3.5 h-3.5 text-ink-secondary" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Capability 01: Offline-First Sync Engine */}
+              <div className="rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-colors">
+                <div className="h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-4 py-3 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink truncate">
+                      <Database className="w-3.5 h-3.5 text-accent shrink-0" />
+                      <span className="truncate">오프라인 저장소 준비됨 · 동기화 완료</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-status-emerald-soft border border-status-emerald-border text-status-emerald text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                      <WifiOff className="w-3 h-3 shrink-0" />
+                      <span>즉시 열람</span>
+                    </span>
                   </div>
-                  <h3 className="text-[16px] font-bold text-ink leading-snug break-keep">
-                    인터넷이 없어도 이어지는 기록
-                  </h3>
-                  <p className="text-[14px] text-ink-secondary leading-[1.75] break-keep">
-                    비행기 안이나 통신이 닿지 않는 지역에서도 기기에 안전하게 보관된 일정을 바로 열어보고, 연결이 복구되면 팀원들과 자동으로 맞춥니다.
-                  </p>
+
+                  <div className="rounded-[4px] bg-surface border border-line px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11.5px]">
+                    <span className="text-ink-secondary truncate">
+                      {mask('사역 일정 24건 · 팀원 명단 18명 · 회계 장부')}
+                    </span>
+                    <span className="font-semibold text-accent whitespace-nowrap shrink-0">
+                      복구 시 자동 병합
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-5 sm:p-6 space-y-2 flex-1 flex flex-col justify-between">
+                  <div className="space-y-1.5">
+                    <div className="text-[12px] font-semibold text-ink-muted tabular-nums">
+                      01 · 오프라인 우선 저장
+                    </div>
+                    <h3 className="text-[17px] font-bold text-ink leading-snug break-keep">
+                      인터넷이 끊겨도 멈추지 않는 현장 기록
+                    </h3>
+                    <p className="text-[14px] text-ink-secondary leading-[1.65] break-keep">
+                      비행기 안이나 통신 음영 지역에서도 기기에 보관된 일정·명단·장부를 지연 없이 열어보고, 연결이 복구되면 변경 내역을 자동으로 맞춥니다.
+                    </p>
+                  </div>
                   {!isInstalled && isIOS && (
-                    <p className="text-[12.5px] text-ink-secondary bg-surface border border-line rounded-[4px] px-3 py-1.5 mt-2">
-                      iOS: Safari 공유 → <strong className="text-ink">[홈 화면에 추가]</strong>
+                    <p className="text-[12px] text-ink-secondary pt-2 border-t border-line mt-2">
+                      iOS Safari: 공유 버튼 → <strong className="text-ink">[홈 화면에 추가]</strong>로 앱처럼 설치할 수 있습니다.
                     </p>
                   )}
                 </div>
+              </div>
 
-                <div className="border-t border-line-strong pt-5 space-y-2.5">
-                  <div className="flex items-center justify-between text-[12px] text-ink-muted">
-                    <div className="inline-flex items-center gap-1.5">
-                      <span className="font-mono tabular-nums font-semibold text-highlight">02</span>
-                      <span className="font-serif italic tracking-[0.12em] uppercase">PRIVACY</span>
-                    </div>
-                    <Lock className="w-3.5 h-3.5 text-ink-secondary" />
+              {/* Capability 02: Role-Based Privacy Isolation */}
+              <div className="rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-colors">
+                <div className="h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-4 py-3 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink truncate">
+                      <Lock className="w-3.5 h-3.5 text-accent shrink-0" />
+                      <span className="truncate">{mask('팀원 여권 · 비상연락망 접근 제어')}</span>
+                    </span>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] bg-status-blue-soft border border-status-blue-border text-status-blue text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                      권한별 격리
+                    </span>
                   </div>
-                  <h3 className="text-[16px] font-bold text-ink leading-snug break-keep">
-                    꼭 필요한 사람에게만 열리는 정보
-                  </h3>
-                  <p className="text-[14px] text-ink-secondary leading-[1.75] break-keep">
-                    로그인 전에는 팀원 명단이 외부에 노출되지 않으며, 로그인 후에도 각자 맡은 프로젝트와 역할에 꼭 필요한 정보만 보여줍니다.
-                  </p>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-[4px] bg-surface border border-line px-2.5 py-1.5 flex items-center justify-between gap-1.5 text-[11.5px]">
+                      <span className="inline-flex items-center gap-1 font-medium text-ink truncate">
+                        <Unlock className="w-3 h-3 text-status-emerald shrink-0" />
+                        <span>실무팀장</span>
+                      </span>
+                      <span className="font-mono tabular-nums text-status-emerald font-semibold shrink-0">
+                        M284****
+                      </span>
+                    </div>
+                    <div className="rounded-[4px] bg-surface border border-line px-2.5 py-1.5 flex items-center justify-between gap-1.5 text-[11.5px]">
+                      <span className="inline-flex items-center gap-1 font-medium text-ink-muted truncate">
+                        <Lock className="w-3 h-3 text-ink-muted shrink-0" />
+                        <span>참여 팀원</span>
+                      </span>
+                      <span className="font-mono tabular-nums text-ink-muted shrink-0">
+                        ••••••••
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="border-t border-line-strong pt-5 space-y-2.5">
-                  <div className="flex items-center justify-between text-[12px] text-ink-muted">
-                    <div className="inline-flex items-center gap-1.5">
-                      <span className="font-mono tabular-nums font-semibold text-highlight">03</span>
-                      <span className="font-serif italic tracking-[0.12em] uppercase">PROTECTION</span>
-                    </div>
-                    <Shield className="w-3.5 h-3.5 text-ink-secondary" />
+                <div className="p-5 sm:p-6 space-y-1.5 flex-1">
+                  <div className="text-[12px] font-semibold text-ink-muted tabular-nums">
+                    02 · 권한별 접근 격리
                   </div>
-                  <h3 className="text-[16px] font-bold text-ink leading-snug break-keep">
-                    {mask('원터치 보안 화면 전환 (Alt+C)')}
+                  <h3 className="text-[17px] font-bold text-ink leading-snug break-keep">
+                    꼭 필요한 사람에게만 열리는 민감 정보
                   </h3>
-                  <p className="text-[14px] text-ink-secondary leading-[1.75] break-keep">
-                    {mask('입국 심사나 공공장소 등 주변 시선이 조심스러운 순간, 단축키 한 번으로 화면 속 선교 용어를 자연스러운 문화교류 표현으로 바꿉니다.')}
-                  </p>
-                </div>
-
-                <div className="border-t border-line-strong pt-5 space-y-2.5">
-                  <div className="flex items-center justify-between text-[12px] text-ink-muted">
-                    <div className="inline-flex items-center gap-1.5">
-                      <span className="font-mono tabular-nums font-semibold text-highlight">04</span>
-                      <span className="font-serif italic tracking-[0.12em] uppercase">HARMONY</span>
-                    </div>
-                    <LayoutDashboard className="w-3.5 h-3.5 text-ink-secondary" />
-                  </div>
-                  <h3 className="text-[16px] font-bold text-ink leading-snug break-keep">
-                    {mask('일정·숙소·공문·재정의 조화')}
-                  </h3>
-                  <p className="text-[14px] text-ink-secondary leading-[1.75] break-keep">
-                    {mask('날짜별 사역 일정과 숙소·차량 배정, 협조 공문, 다국가 환율 회계 장부까지 흩어지기 쉬운 팀 운영을 한 권의 노트처럼 정리합니다.')}
+                  <p className="text-[14px] text-ink-secondary leading-[1.65] break-keep">
+                    로그인 전에는 팀원 명단과 개인정보가 일절 노출되지 않으며, 로그인 후에도 맡은 프로젝트와 역할 범위에 필요한 데이터만 엄격하게 분리해 보여줍니다.
                   </p>
                 </div>
               </div>
-            </section>
-          </div>
+
+              {/* Capability 03: One-Touch Security Camouflage (Alt+C) */}
+              <div className="rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-colors">
+                <div className="h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-4 py-3 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="inline-flex items-center gap-2 min-w-0">
+                      <button
+                        type="button"
+                        onClick={toggleSecurityMode}
+                        className="px-2 py-0.5 rounded-[4px] bg-surface border border-line-strong hover:border-accent font-mono text-[11px] font-semibold text-ink transition cursor-pointer shrink-0"
+                        title="클릭하여 보안 전환 테스트"
+                      >
+                        Alt + C
+                      </button>
+                      <span className="text-[12px] font-medium text-ink-secondary truncate">
+                        화면 용어 즉시 전환
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isSecurityMode}
+                      onClick={toggleSecurityMode}
+                      className={`px-2 py-0.5 rounded-[4px] border text-[10.5px] font-semibold transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                        isSecurityMode
+                          ? 'bg-highlight-soft border-highlight-border text-highlight'
+                          : 'bg-surface border-line-strong text-ink hover:border-accent'
+                      }`}
+                      title="클릭하여 보안 위장 모드 전환 테스트"
+                    >
+                      <Shield className="w-3 h-3 shrink-0" />
+                      <span>{isSecurityMode ? '위장 모드 ON' : '직접 전환하기'}</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={toggleSecurityMode}
+                    aria-label="보안 전환 미리보기 배지 전환"
+                    className={`w-full rounded-[4px] bg-surface border px-2.5 py-1.5 flex items-center justify-between gap-2 text-left transition-colors duration-200 cursor-pointer ${
+                      isSecurityMode
+                        ? 'border-highlight-border'
+                        : 'border-line hover:border-line-strong'
+                    }`}
+                  >
+                    <span className="grid grid-cols-1 grid-rows-1 items-center min-w-0 flex-1">
+                      <span
+                        className={`col-start-1 row-start-1 text-[11.5px] font-semibold text-ink truncate transition-[opacity,transform] duration-200 ease-out ${
+                          isSecurityMode
+                            ? 'opacity-0 -translate-y-1 pointer-events-none'
+                            : 'opacity-100 translate-y-0'
+                        }`}
+                      >
+                        비전트립 · 주일예배
+                      </span>
+                      <span
+                        className={`col-start-1 row-start-1 text-[11.5px] font-semibold text-highlight truncate transition-[opacity,transform] duration-200 ease-out ${
+                          isSecurityMode
+                            ? 'opacity-100 translate-y-0'
+                            : 'opacity-0 translate-y-1 pointer-events-none'
+                        }`}
+                      >
+                        한국문화 교류 캠프 · 문화 페스티벌
+                      </span>
+                    </span>
+
+                    <span
+                      className={`px-1.5 py-0.5 rounded-[3px] border text-[10px] font-semibold whitespace-nowrap shrink-0 transition-colors duration-200 ${
+                        isSecurityMode
+                          ? 'bg-highlight-soft border-highlight-border text-highlight'
+                          : 'bg-elevated border-line text-ink-muted'
+                      }`}
+                    >
+                      {isSecurityMode ? '보안 표기됨' : '기본 표기'}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="p-5 sm:p-6 space-y-1.5 flex-1">
+                  <div className="text-[12px] font-semibold text-ink-muted tabular-nums">
+                    03 · 원터치 보안 전환
+                  </div>
+                  <h3 className="text-[17px] font-bold text-ink leading-snug break-keep">
+                    {mask('원터치 보안 화면 전환 (Alt+C)')}
+                  </h3>
+                  <p className="text-[14px] text-ink-secondary leading-[1.65] break-keep">
+                    {mask('입국 심사나 공공장소 등 주변 시선이 조심스러운 순간, 단축키 한 번으로 선교 용어 전체를 자연스러운 문화교류 표현으로 즉시 바꿉니다.')}
+                  </p>
+                </div>
+              </div>
+
+              {/* Capability 04: Unified Operations */}
+              <div className="rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-colors">
+                <div className="h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-4 py-3 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink truncate">
+                      <FileText className="w-3.5 h-3.5 text-accent shrink-0" />
+                      <span className="truncate">{mask('Day 3 · 우붓 사역 통합 레코드')}</span>
+                    </span>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] bg-status-emerald-soft border border-status-emerald-border text-status-emerald text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                      실시간 연동
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-[11px]">
+                    <div className="rounded-[4px] bg-surface border border-line px-2 py-1.5 flex items-center justify-between gap-1 min-w-0">
+                      <span className="text-ink-muted truncate">{mask('일정')}</span>
+                      <span className="font-semibold text-ink tabular-nums shrink-0">14:00</span>
+                    </div>
+                    <div className="rounded-[4px] bg-surface border border-line px-2 py-1.5 flex items-center justify-between gap-1 min-w-0">
+                      <span className="text-ink-muted truncate">숙소</span>
+                      <span className="font-semibold text-ink tabular-nums shrink-0">101호</span>
+                    </div>
+                    <div className="rounded-[4px] bg-surface border border-line px-2 py-1.5 flex items-center justify-between gap-1 min-w-0">
+                      <span className="text-ink-muted truncate">공문·재정</span>
+                      <span className="font-semibold text-accent shrink-0">PDF</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-5 sm:p-6 space-y-1.5 flex-1">
+                  <div className="text-[12px] font-semibold text-ink-muted tabular-nums">
+                    04 · 통합 운영 워크스페이스
+                  </div>
+                  <h3 className="text-[17px] font-bold text-ink leading-snug break-keep">
+                    {mask('일정·숙소·공문·재정의 단일 연결')}
+                  </h3>
+                  <p className="text-[14px] text-ink-secondary leading-[1.65] break-keep">
+                    {mask('날짜별 사역 일정과 숙소·차량 배정, 협조 공문, 다국가 환율 회계 장부까지 여러 시트에 흩어지기 쉬운 팀 운영을 한곳에서 연결합니다.')}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. Commercial SaaS Bottom Conversion & Readiness Strip */}
+          <section
+            aria-label="워크스페이스 시작하기"
+            className="rounded-[10px] bg-surface border border-line p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+          >
+            <div className="space-y-2 max-w-2xl">
+              <h2
+                style={{ textWrap: 'balance' }}
+                className="text-[20px] sm:text-[23px] font-sans font-bold text-ink tracking-tight leading-snug break-keep"
+              >
+                {mask('별도 서버 구축 없이, 지금 바로 팀의 여정을 구성해 보세요')}
+              </h2>
+              <p className="text-[13.5px] text-ink-secondary flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <span>기기 우선 로컬 저장</span>
+                <span aria-hidden="true">·</span>
+                <span>MIT 오픈소스 무료 사용</span>
+                <span aria-hidden="true">·</span>
+                <span>설치형 PWA 오프라인 지원</span>
+                <span aria-hidden="true">·</span>
+                <span>6종 현장 테마</span>
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleLaunchDemo(selectedRoleTab)}
+                className="h-11 px-5 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink text-[14px] font-semibold shadow-xs transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+              >
+                <span>데모 워크스페이스 체험</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenLogin('login')}
+                className="h-11 px-5 rounded-[6px] bg-surface hover:bg-surface-hover border border-line-strong hover:border-accent text-ink text-[14px] font-semibold transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+              >
+                <LogIn className="w-4 h-4 text-accent" />
+                <span>로그인 / 계정 생성</span>
+              </button>
+            </div>
+          </section>
         </div>
       )}
 

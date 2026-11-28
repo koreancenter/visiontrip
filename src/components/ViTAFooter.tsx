@@ -23,7 +23,13 @@ interface RelatedSiteItem {
   url: string;
 }
 
-const FOOTER_NAV_ITEMS: readonly FooterNavItem[] = [
+const PRODUCT_NAV_ITEMS: readonly FooterNavItem[] = [
+  { id: 'overview', label: '제품 소개' },
+  { id: 'techstack', label: '기술 스택' },
+  { id: 'developer', label: '개발자·운영사' },
+];
+
+const POLICY_NAV_ITEMS: readonly FooterNavItem[] = [
   { id: 'privacy', label: '개인정보처리방침', highlight: true },
   { id: 'terms', label: '이용약관' },
   { id: 'opensource', label: '오픈소스 라이선스(MIT)' },
@@ -65,7 +71,7 @@ export function ViTAFooter({
   variant = 'full',
   contentWidth = 'editorial',
 }: ViTAFooterProps) {
-  const { mask } = useSecurityCamouflage();
+  const { mask, terms } = useSecurityCamouflage();
   const [isEcosystemOpen, setIsEcosystemOpen] = useState(false);
   const containerClass = FOOTER_CONTAINER_CLASSES[contentWidth];
 
@@ -122,7 +128,7 @@ export function ViTAFooter({
               <button
                 type="button"
                 onClick={handleScrollTop}
-                className="w-10 h-10 sm:w-9 sm:h-9 rounded-[4px] border border-line-strong hover:border-accent bg-white dark:bg-transparent hover:bg-surface-hover-strong text-ink-secondary hover:text-accent transition cursor-pointer flex items-center justify-center shrink-0"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-[6px] border border-line-strong hover:border-accent bg-surface hover:bg-surface-hover text-ink-secondary hover:text-accent transition cursor-pointer flex items-center justify-center shrink-0"
                 title="페이지 최상단으로 이동"
                 aria-label="페이지 최상단으로 이동"
               >
@@ -141,58 +147,61 @@ export function ViTAFooter({
       className="w-full bg-canvas text-ink mt-auto no-print"
     >
       <div className={containerClass}>
-        <div className="border-t border-line pt-10 pb-8 sm:pt-12 sm:pb-10">
-          {/* Minimalist 3-Column Editorial Colophon Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
-            {/* Column 1: Organization & Direct Inquiry */}
-            <div className="md:col-span-5 space-y-3 min-w-0">
-              <p className="text-[11.5px] font-serif italic tracking-[0.14em] uppercase text-accent">
-                K-WAVE MISSION
-              </p>
+        <div className="border-t border-line pt-12 pb-10">
+          {/* Commercial SaaS 4-Column Footer Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+            {/* Column 1: Product Identity & Support Contact */}
+            <div className="lg:col-span-4 space-y-4 min-w-0">
               <div className="space-y-1.5">
-                <p className="text-[15px] font-semibold text-ink tracking-tight">
-                  {mask('케이웨이브 미션 사역지원팀')}
-                </p>
-                <p className="text-[13.5px] text-ink-secondary tabular-nums leading-relaxed break-keep">
-                  <span>고유번호 106-82-76139</span>
-                  <span aria-hidden="true" className="mx-2 text-[#CBD5E1] dark:text-ink">·</span>
-                  <span>
-                    카카오톡 <strong className="font-medium text-ink">kwavemission</strong>
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-[4px] bg-accent text-accent-ink flex items-center justify-center font-serif lining-nums font-bold text-xs shrink-0">
+                    V
                   </span>
+                  <span className="text-[15.5px] font-bold tracking-tight text-ink">
+                    {terms.brandName}
+                  </span>
+                </div>
+                <p className="text-[13px] text-ink-secondary leading-relaxed break-keep">
+                  {mask('오프라인 우선 · 역할별 사역 운영 워크스페이스')}
                 </p>
               </div>
-              <div className="pt-1">
-                <span className="block text-[11.5px] text-ink-muted mb-0.5">
-                  {mask('사역 문의 및 지원')}
-                </span>
+
+              <div className="space-y-1 text-[13px] text-ink-secondary tabular-nums">
+                <p className="font-medium text-ink">
+                  {mask('케이웨이브 미션 사역지원팀')}
+                </p>
+                <p className="text-ink-muted">
+                  <span>고유번호 106-82-76139</span>
+                  <span aria-hidden="true" className="mx-2 text-line-strong">·</span>
+                  <span>카카오톡 kwavemission</span>
+                </p>
                 <a
                   href="mailto:admin@kwavemission.org"
-                  className="inline-flex items-center min-h-[44px] text-[17px] sm:text-[18px] font-serif lining-nums font-semibold tracking-tight text-ink hover:text-accent hover:underline underline-offset-4 tabular-nums break-all transition"
+                  className="inline-flex items-center gap-1 min-h-[36px] text-[13.5px] font-medium text-ink hover:text-accent hover:underline underline-offset-4 transition break-all"
                 >
-                  admin@kwavemission.org
+                  <span>admin@kwavemission.org</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                 </a>
               </div>
             </div>
 
-            {/* Column 2: Policies & License */}
-            <div className="md:col-span-3 space-y-2.5 min-w-0">
-              <p className="text-[11.5px] font-serif italic tracking-[0.14em] uppercase text-accent">
-                POLICIES &amp; LICENSE
+            {/* Column 2: Product & Architecture */}
+            <div className="lg:col-span-2 space-y-2.5 min-w-0">
+              <p className="text-[12px] font-semibold text-ink-muted">
+                제품 및 기술
               </p>
-              <nav aria-label="하단 정책 및 안내 메뉴" className="flex flex-col items-start">
-                {FOOTER_NAV_ITEMS.map((item) => {
+              <nav aria-label="제품 및 기술 안내" className="flex flex-col items-start">
+                {PRODUCT_NAV_ITEMS.map((item) => {
                   const isActive = activePage === item.id;
                   return (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => handleLinkClick(item.id)}
-                      className={`min-h-[42px] py-1.5 w-full sm:w-auto inline-flex items-center text-[14px] transition cursor-pointer text-left ${
+                      className={`min-h-[38px] py-1 inline-flex items-center text-[13.5px] transition cursor-pointer text-left whitespace-nowrap ${
                         isActive
                           ? 'text-accent font-semibold underline underline-offset-4'
-                          : item.highlight
-                          ? 'text-ink font-semibold hover:text-accent hover:underline underline-offset-4'
-                          : 'text-ink-secondary hover:text-ink font-normal'
+                          : 'text-ink-secondary hover:text-ink font-medium'
                       }`}
                     >
                       {mask(item.label)}
@@ -202,51 +211,90 @@ export function ViTAFooter({
               </nav>
             </div>
 
-            {/* Column 3: Ecosystem & Mobile-Friendly Related Sites */}
-            <div className="md:col-span-4 space-y-2.5 min-w-0">
-              <p className="text-[11.5px] font-serif italic tracking-[0.14em] uppercase text-accent">
-                ECOSYSTEM
+            {/* Column 3: Policies & License */}
+            <div className="lg:col-span-3 space-y-2.5 min-w-0">
+              <p className="text-[12px] font-semibold text-ink-muted">
+                정책 및 라이선스
+              </p>
+              <nav aria-label="하단 정책 및 안내 메뉴" className="flex flex-col items-start">
+                {POLICY_NAV_ITEMS.map((item) => {
+                  const isActive = activePage === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleLinkClick(item.id)}
+                      className={`min-h-[38px] py-1 inline-flex items-center text-[13.5px] transition cursor-pointer text-left whitespace-nowrap ${
+                        isActive
+                          ? 'text-accent font-semibold underline underline-offset-4'
+                          : item.highlight
+                          ? 'text-ink font-semibold hover:text-accent hover:underline underline-offset-4'
+                          : 'text-ink-secondary hover:text-ink font-medium'
+                      }`}
+                    >
+                      {mask(item.label)}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Column 4: Ecosystem & Related Sites */}
+            <div className="lg:col-span-3 space-y-2.5 min-w-0">
+              <p className="text-[12px] font-semibold text-ink-muted">
+                관련 에코시스템
               </p>
 
-              <div className="divide-y divide-line border-y border-line">
+              <div className="flex flex-col items-start">
                 <a
                   href="https://nettodot.org"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] py-2 w-full flex items-center justify-between gap-3 text-[14px] font-medium text-ink hover:text-accent transition group"
+                  className="min-h-[38px] py-1 w-full flex items-center justify-between gap-2 text-[13.5px] font-medium text-ink hover:text-accent transition group"
                   title="Net-to-Dot Movement (nettodot.org) 새 창으로 열기"
                 >
                   <span className="truncate">Net-to-Dot Movement</span>
-                  <ArrowUpRight className="w-4 h-4 text-ink-muted group-hover:text-accent transition shrink-0" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-ink-muted group-hover:text-accent transition shrink-0" />
                 </a>
 
-                <div>
+                <a
+                  href="https://report.kwavemission.org"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[38px] py-1 w-full flex items-center justify-between gap-2 text-[13.5px] font-medium text-ink-secondary hover:text-accent transition group"
+                  title="미션 리포트 앱 (report.kwavemission.org) 새 창으로 열기"
+                >
+                  <span className="truncate">미션 리포트 앱</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-ink-muted group-hover:text-accent transition shrink-0" />
+                </a>
+
+                <div className="w-full pt-1">
                   <button
                     type="button"
                     onClick={() => setIsEcosystemOpen((prev) => !prev)}
                     aria-expanded={isEcosystemOpen}
-                    className="min-h-[44px] py-2 w-full flex items-center justify-between gap-3 text-[14px] font-medium text-ink-secondary hover:text-ink transition cursor-pointer text-left"
+                    className="min-h-[38px] py-1 w-full flex items-center justify-between gap-2 text-[13px] font-medium text-ink-muted hover:text-ink transition cursor-pointer text-left"
                   >
-                    <span>관련 사이트 ({RELATED_SITES.length})</span>
+                    <span>관련 서비스 전체 보기 ({RELATED_SITES.length})</span>
                     <ChevronDown
-                      className={`w-4 h-4 text-ink-muted transition-transform duration-200 shrink-0 ${
+                      className={`w-4 h-4 transition-transform duration-200 shrink-0 ${
                         isEcosystemOpen ? 'rotate-180 text-accent' : ''
                       }`}
                     />
                   </button>
 
                   {isEcosystemOpen && (
-                    <div className="pb-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
+                    <div className="mt-2 pt-2 border-t border-line grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-y-0.5">
                       {RELATED_SITES.map((site) => (
                         <a
                           key={site.url}
                           href={site.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="min-h-[40px] py-1.5 flex items-center justify-between gap-2 text-[13.5px] text-ink-secondary hover:text-accent transition group"
+                          className="min-h-[34px] py-1 flex items-center justify-between gap-2 text-[12.5px] text-ink-secondary hover:text-accent transition group"
                         >
                           <span className="truncate">{site.label}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 text-ink-muted group-hover:text-accent shrink-0" />
+                          <ArrowUpRight className="w-3 h-3 text-ink-muted group-hover:text-accent shrink-0" />
                         </a>
                       ))}
                     </div>
@@ -257,17 +305,17 @@ export function ViTAFooter({
           </div>
 
           {/* Bottom Colophon & Copyright Rule */}
-          <div className="mt-8 pt-5 border-t border-line flex items-center justify-between gap-4 text-[12px] text-ink-muted">
+          <div className="mt-10 pt-5 border-t border-line flex items-center justify-between gap-4 text-[12px] text-ink-muted">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-              <span className="tracking-wide">© K-Wave Mission Support Team. All rights reserved.</span>
-              <span aria-hidden="true" className="hidden sm:inline text-[#CBD5E1] dark:text-ink">·</span>
+              <span className="tracking-wide">© 2026 K-Wave Mission Support Team. All rights reserved.</span>
+              <span aria-hidden="true" className="hidden sm:inline text-line-strong">·</span>
               <span className="hidden sm:inline">{mask('비전트립 ViTA')} · MIT License</span>
             </div>
 
             <button
               type="button"
               onClick={handleScrollTop}
-              className="w-10 h-10 sm:w-9 sm:h-9 rounded-[4px] border border-line-strong hover:border-accent bg-white dark:bg-transparent hover:bg-surface-hover-strong text-ink-secondary hover:text-accent transition cursor-pointer flex items-center justify-center shrink-0"
+              className="w-10 h-10 sm:w-9 sm:h-9 rounded-[6px] border border-line-strong hover:border-accent bg-surface hover:bg-surface-hover text-ink-secondary hover:text-accent transition cursor-pointer flex items-center justify-center shrink-0"
               title="페이지 최상단으로 이동"
               aria-label="페이지 최상단으로 이동"
             >
