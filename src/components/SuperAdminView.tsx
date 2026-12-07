@@ -46,7 +46,6 @@ import {
 } from '../utils/permissions';
 import { formatCurrency } from '../utils/format';
 import {
-  computeDDay,
   formatDateRangeDot,
   getProjectColor,
 } from '../utils/projectShowcase';
@@ -773,7 +772,6 @@ export function SuperAdminView({
                   safeProjects.map((project, idx) => {
                     const isActive = project.id === activeProjectId;
                     const projColor = getProjectColor(idx);
-                    const dday = computeDDay(project.startDate, project.endDate, project.status);
                     const projMemberships = safeMemberships.filter((m) => m.projectId === project.id);
                     const assignedManagers = safeUsers.filter((u) => {
                       if (isUserSuperAdmin(u)) return false;
@@ -798,12 +796,6 @@ export function SuperAdminView({
                                 aria-hidden="true"
                               />
                               <span>{mask(project.country)}</span>
-                            </span>
-                            <span aria-hidden="true" className="text-ink-muted">·</span>
-                            <span>{project.status}</span>
-                            <span aria-hidden="true" className="text-ink-muted">·</span>
-                            <span className="font-mono font-extrabold text-highlight tabular-nums">
-                              {dday.label}
                             </span>
                             <span aria-hidden="true" className="text-ink-muted">·</span>
                             <span className="font-mono tabular-nums text-ink-muted">

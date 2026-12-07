@@ -242,7 +242,7 @@ export interface MultiProjectCalendarEntry {
   events: ScheduleEvent[];
 }
 
-export type MainTabType = 'landing' | 'dashboard' | 'schedule' | 'documents' | 'attendees' | 'accommodations' | 'vehicles' | 'venues' | 'vendors' | 'tasks' | 'budget' | 'mypage' | 'permissions';
+export type MainTabType = 'dashboard' | 'schedule' | 'documents' | 'attendees' | 'accommodations' | 'vehicles' | 'venues' | 'vendors' | 'tasks' | 'budget' | 'mypage' | 'permissions';
 
 export type AppStage = 'portal' | 'login' | 'app';
 

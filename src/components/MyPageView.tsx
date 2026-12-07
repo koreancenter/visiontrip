@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   User,
   Calendar,
@@ -18,7 +18,7 @@ import {
   BookOpen,
   X,
   Save,
-  Smartphone,
+  ArrowLeft,
   ArrowRight,
   KeyRound,
 } from 'lucide-react';
@@ -32,6 +32,7 @@ import {
   VisionTripProject,
   MainTabType,
 } from '../types';
+import { ProjectWithStats } from '../services/api';
 import { ViewHeader } from './ViewHeader';
 import { EditorialCategoryBadge } from './EditorialCategoryBadge';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
@@ -41,11 +42,15 @@ import {
   SHORT_ROLE_LABELS,
   isUserSuperAdmin,
 } from '../utils/permissions';
+import { getProjectColor, formatDateRangeDot } from '../utils/projectShowcase';
 
 interface MyPageViewProps {
   currentUser: UserAccount;
   linkedAttendee?: Attendee | null;
   activeProject?: VisionTripProject | null;
+  joinedProjects?: ProjectWithStats[];
+  onActivateProject?: (projectId: string) => Promise<void>;
+  listResetSignal?: number;
   events: ScheduleEvent[];
   tasks: Task[];
   accommodations: Accommodation[];
@@ -58,7 +63,6 @@ interface MyPageViewProps {
   onOpenPermissionsManage?: () => void;
   onOpenSuperAdminConsole?: () => void;
   onNavigateTab?: (tab: MainTabType) => void;
-  onSwitchToMobileMode?: () => void;
   isDemoMode?: boolean;
   effectiveAccess?: EffectiveProjectAccess;
   canJoinViaCode?: boolean;
@@ -69,6 +73,9 @@ export function MyPageView({
   currentUser,
   linkedAttendee = null,
   activeProject = null,
+  joinedProjects = [],
+  onActivateProject,
+  listResetSignal = 0,
   events = [],
   tasks = [],
   accommodations = [],
@@ -81,18 +88,42 @@ export function MyPageView({
   onOpenPermissionsManage,
   onOpenSuperAdminConsole,
   onNavigateTab,
-  onSwitchToMobileMode,
   isDemoMode = false,
   effectiveAccess,
   canJoinViaCode = false,
   onOpenJoinProject,
 }: MyPageViewProps) {
   const { mask } = useSecurityCamouflage();
+  const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
+  const [activatingProjectId, setActivatingProjectId] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editPhone, setEditPhone] = useState(currentUser.phone || linkedAttendee?.phone || '');
   const [editPassword, setEditPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'schedule' | 'tasks' | 'lodging' | 'vehicle'>('all');
+
+  useEffect(() => {
+    setViewMode('list');
+  }, [listResetSignal]);
+
+  const projectList: VisionTripProject[] =
+    joinedProjects && joinedProjects.length > 0
+      ? joinedProjects
+      : activeProject
+      ? [activeProject]
+      : [];
+
+  const handleSelectJoinedProject = async (projectId: string) => {
+    try {
+      if (onActivateProject && projectId !== activeProject?.id) {
+        setActivatingProjectId(projectId);
+        await onActivateProject(projectId);
+      }
+      setViewMode('detail');
+    } finally {
+      setActivatingProjectId(null);
+    }
+  };
 
   const canManageTasks = effectiveAccess
     ? effectiveAccess.permissions.canManageTasks
@@ -168,6 +199,8 @@ export function MyPageView({
     }
   };
 
+  const showingDetail = viewMode === 'detail' && Boolean(activeProject);
+
   return (
     <div className="space-y-10 text-ink">
       <ViewHeader
@@ -175,28 +208,51 @@ export function MyPageView({
         icon={User}
         title={`${currentUser.name} 팀원의 마이페이지`}
         badge={mask(displayRoleLabel)}
-        subtitle={`${mask(currentUser.organization)} · ${mask('개인 배정 사역 및 과제 현황')}`}
+        subtitle={
+          showingDetail
+            ? `${mask(currentUser.organization)} · ${mask('개인 배정 사역 및 과제 현황')}`
+            : `${mask(currentUser.organization)} · ${mask('소속 비전트립 프로젝트 선택 및 합류')}`
+        }
         stats={
-          <div className="flex items-center gap-3 text-[14px] text-ink-secondary">
-            <span>
-              {mask('배정 사역:')} <strong className="text-ink font-bold">{myEvents.length}건</strong>
-            </span>
-            <span className="text-[#CBD5E1] dark:text-ink">|</span>
-            <span>
-              담당 과제: <strong className="text-ink font-bold">{myTasks.length}건</strong>
-            </span>
-            {myAccommodation && (
-              <>
-                <span className="text-[#CBD5E1] dark:text-ink">|</span>
-                <span>
-                  숙소: <strong className="text-ink font-bold">{mask(myAccommodation.name)} ({myAccommodation.roomNumber})</strong>
-                </span>
-              </>
-            )}
-          </div>
+          showingDetail ? (
+            <div className="flex items-center gap-3 text-[14px] text-ink-secondary">
+              <span>
+                {mask('배정 사역:')} <strong className="text-ink font-bold">{myEvents.length}건</strong>
+              </span>
+              <span className="text-[#CBD5E1] dark:text-ink">|</span>
+              <span>
+                담당 과제: <strong className="text-ink font-bold">{myTasks.length}건</strong>
+              </span>
+              {myAccommodation && (
+                <>
+                  <span className="text-[#CBD5E1] dark:text-ink">|</span>
+                  <span>
+                    숙소: <strong className="text-ink font-bold">{mask(myAccommodation.name)} ({myAccommodation.roomNumber})</strong>
+                  </span>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-3 text-[14px] text-ink-secondary">
+              <span>
+                {mask('소속 프로젝트:')} <strong className="text-ink font-bold">{projectList.length}개</strong>
+              </span>
+            </div>
+          )
         }
         actions={
           <div className="flex items-center gap-1.5">
+            {showingDetail && (
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+                title="소속 프로젝트 목록으로 돌아가기"
+                aria-label="소속 프로젝트 목록으로 돌아가기"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
             {isUserSuperAdmin(currentUser) && (onOpenSuperAdminConsole || onOpenPermissionsManage) && (
               <button
                 type="button"
@@ -208,17 +264,6 @@ export function MyPageView({
                 <ShieldCheck className="w-4 h-4 text-accent" />
               </button>
             )}
-            {onSwitchToMobileMode && (
-              <button
-                type="button"
-                onClick={onSwitchToMobileMode}
-                className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
-                title="모바일 현장 컨시어지 뷰로 전환"
-                aria-label="모바일 현장 컨시어지 뷰로 전환"
-              >
-                <Smartphone className="w-4 h-4 text-accent" />
-              </button>
-            )}
             {!isDemoMode && (
               <button
                 type="button"
@@ -228,6 +273,17 @@ export function MyPageView({
                 aria-label="개인 프로필 및 비상연락처 수정"
               >
                 <Pencil className="w-4 h-4" />
+              </button>
+            )}
+            {canJoinViaCode && onOpenJoinProject && (
+              <button
+                type="button"
+                onClick={onOpenJoinProject}
+                className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+                title="참여 코드로 프로젝트 합류"
+                aria-label="참여 코드로 프로젝트 합류"
+              >
+                <KeyRound className="w-4 h-4 text-accent" />
               </button>
             )}
             <button
@@ -252,74 +308,142 @@ export function MyPageView({
         }
       />
 
-      {/* Active Project Briefing Strip for Member Landing */}
-      {activeProject && (
+      {!showingDetail ? (
         <section
-          aria-label="참여 중인 비전트립 요약"
-          className="bg-surface border-t-2 border-t-accent border-x border-b border-line shadow-xs dark:shadow-none rounded-[6px] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+          aria-label="소속 비전트립 프로젝트 목록"
+          className="bg-surface border-t-2 border-t-accent border-x border-b border-line shadow-xs dark:shadow-none rounded-[6px] overflow-hidden"
         >
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-ink-secondary">
-              <span className="text-accent">{mask('참여 중인 프로젝트')}</span>
-              <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
-              <span className="text-ink">{mask(activeProject.country || activeProject.destination)}</span>
-              <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
-              <span className="font-mono tabular-nums">{activeProject.startDate} ~ {activeProject.endDate}</span>
-            </div>
-            <h2 className="text-[20px] sm:text-[22px] font-extrabold text-ink tracking-tight truncate">
-              {mask(activeProject.name)}
-            </h2>
-            {activeProject.leaderName && (
-              <p className="text-[13.5px] text-ink-secondary">
-                {mask('인솔 담당')}: <strong className="text-ink">{activeProject.leaderName}</strong>
-                {activeProject.leaderContact ? ` (${activeProject.leaderContact})` : ''}
+          {projectList.length === 0 ? (
+            <div className="py-16 px-6 text-center space-y-4">
+              <p className="text-[15px] text-ink-secondary">
+                {mask('현재 참여 중인 비전트립 프로젝트가 없습니다.')}
               </p>
-            )}
-          </div>
+              {canJoinViaCode && onOpenJoinProject && (
+                <button
+                  type="button"
+                  onClick={onOpenJoinProject}
+                  className="p-2.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center"
+                  title="참여 코드로 프로젝트 합류"
+                  aria-label="참여 코드로 프로젝트 합류"
+                >
+                  <KeyRound className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="divide-y divide-line">
+              {projectList.map((proj, idx) => {
+                const projColor = getProjectColor(idx);
+                const isActive = proj.id === activeProject?.id;
+                const isActivating = activatingProjectId === proj.id;
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {onNavigateTab && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab('schedule')}
-                  className="px-4 py-2 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <span>{mask('전체 사역 일정')}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab('landing')}
-                  className="px-4 py-2 rounded-[4px] bg-white hover:bg-[#F1F5F9] text-ink border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink border dark:border-line-strong dark:hover:border-accent text-[13.5px] font-bold transition cursor-pointer whitespace-nowrap"
-                >
-                  {mask('통합 캘린더')}
-                </button>
-              </>
-            )}
-            {canJoinViaCode && onOpenJoinProject && (
-              <button
-                type="button"
-                onClick={onOpenJoinProject}
-                className="px-4 py-2 rounded-[4px] bg-white hover:bg-[#F1F5F9] text-accent border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-accent border dark:border-line-strong text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
-              >
-                <KeyRound className="w-3.5 h-3.5" />
-                <span>+ 참여 코드로 프로젝트 합류</span>
-              </button>
-            )}
-            {onSwitchToMobileMode && (
-              <button
-                type="button"
-                onClick={onSwitchToMobileMode}
-                className="px-4 py-2 rounded-[4px] bg-accent-soft hover:bg-[#D1FAE5] text-accent border-accent-soft-border dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-accent border dark:border-accent dark:hover:border-accent text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
-              >
-                <Smartphone className="w-3.5 h-3.5" />
-                <span>모바일 컨시어지 뷰</span>
-              </button>
-            )}
-          </div>
+                return (
+                  <button
+                    key={proj.id}
+                    type="button"
+                    onClick={() => handleSelectJoinedProject(proj.id)}
+                    disabled={Boolean(activatingProjectId)}
+                    className={`w-full text-left px-5 py-4 sm:px-6 sm:py-5 hover:bg-surface-hover transition cursor-pointer flex items-center justify-between gap-4 group disabled:opacity-60 ${
+                      isActive ? 'bg-accent-soft/20 dark:bg-elevated/35' : ''
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] font-bold text-ink-secondary">
+                        <span className="inline-flex items-center gap-1.5 text-ink">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: projColor.dot }}
+                            aria-hidden="true"
+                          />
+                          <span>{mask(proj.country || proj.destination)}</span>
+                        </span>
+                        <span aria-hidden="true" className="text-ink-muted">·</span>
+                        <span className="font-mono tabular-nums text-ink-muted">
+                          {formatDateRangeDot(proj.startDate, proj.endDate)}
+                        </span>
+                        {isActive && (
+                          <span className="px-1.5 py-0.5 rounded-[3px] bg-accent text-accent-ink text-[11px] font-bold">
+                            선택됨
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="text-[17px] sm:text-[18px] font-extrabold text-ink tracking-tight group-hover:text-accent transition break-keep">
+                        {mask(proj.name)}
+                      </h3>
+
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-secondary">
+                        <span>{mask(proj.destination)}</span>
+                        {proj.leaderName && (
+                          <>
+                            <span aria-hidden="true" className="text-ink-muted">·</span>
+                            <span>
+                              {mask('인솔 담당')}: <strong className="text-ink">{proj.leaderName}</strong>
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="w-9 h-9 rounded-[4px] border border-line-strong bg-elevated group-hover:bg-accent group-hover:border-accent group-hover:text-accent-ink text-ink-secondary flex items-center justify-center transition shrink-0">
+                      <ArrowRight className={`w-4 h-4 ${isActivating ? 'animate-pulse' : ''}`} />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
-      )}
+      ) : (
+        <>
+          {/* Active Project Briefing Strip for Member Detail */}
+          {activeProject && (
+            <section
+              aria-label="참여 중인 비전트립 요약"
+              className="bg-surface border-t-2 border-t-accent border-x border-b border-line shadow-xs dark:shadow-none rounded-[6px] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+            >
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-ink-secondary">
+                  <span className="text-accent">{mask('참여 중인 프로젝트')}</span>
+                  <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
+                  <span className="text-ink">{mask(activeProject.country || activeProject.destination)}</span>
+                  <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
+                  <span className="font-mono tabular-nums">{activeProject.startDate} ~ {activeProject.endDate}</span>
+                </div>
+                <h2 className="text-[20px] sm:text-[22px] font-extrabold text-ink tracking-tight truncate">
+                  {mask(activeProject.name)}
+                </h2>
+                {activeProject.leaderName && (
+                  <p className="text-[13.5px] text-ink-secondary">
+                    {mask('인솔 담당')}: <strong className="text-ink">{activeProject.leaderName}</strong>
+                    {activeProject.leaderContact ? ` (${activeProject.leaderContact})` : ''}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+                  title="소속 프로젝트 목록으로 돌아가기"
+                  aria-label="소속 프로젝트 목록으로 돌아가기"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                {onNavigateTab && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab('schedule')}
+                    className="px-4 py-2 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <span>{mask('전체 사역 일정')}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
 
       {/* Main Profile Info Card */}
       <div className="bg-surface border-t-2 border-t-accent border-x border-b border-line shadow-xs dark:shadow-none rounded-[6px] p-6">
@@ -708,6 +832,8 @@ export function MyPageView({
             </div>
           )}
         </div>
+      )}
+        </>
       )}
 
       {/* Profile Edit Modal */}

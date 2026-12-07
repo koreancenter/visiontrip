@@ -22,7 +22,6 @@ import {
   Check,
   Clock,
   AlertTriangle,
-  Wallet,
   KeyRound,
 } from 'lucide-react';
 import {
@@ -324,28 +323,6 @@ export function ProjectDashboardView({
   const pendingTasksCount = Math.max(0, totalTasksCount - completedTasksCount);
   const tasksRate = totalTasksCount > 0 ? Math.round((completedTasksCount / totalTasksCount) * 100) : 0;
 
-  const totalBudgetIncome = useMemo(
-    () => budget.reduce((sum, b) => sum + (Number(b.income) || 0), 0),
-    [budget]
-  );
-  const totalBudgetExpense = useMemo(
-    () => budget.reduce((sum, b) => sum + (Number(b.expense) || 0), 0),
-    [budget]
-  );
-  const budgetBalance = totalBudgetIncome - totalBudgetExpense;
-  const estimatedBudget = project?.estimatedBudget || 0;
-  const budgetExecutionRate = estimatedBudget > 0 ? Math.round((totalBudgetExpense / estimatedBudget) * 100) : 0;
-
-  const budgetHealth = useMemo(() => {
-    if (budgetBalance < 0 || (estimatedBudget > 0 && budgetExecutionRate > 100)) {
-      return { label: '예산 초과 주의', tone: 'danger' as const };
-    }
-    if (estimatedBudget > 0 && budgetExecutionRate >= 85) {
-      return { label: '집행률 상승 주의', tone: 'warning' as const };
-    }
-    return { label: '재정 건전 · 안정', tone: 'healthy' as const };
-  }, [budgetBalance, estimatedBudget, budgetExecutionRate]);
-
   // Upcoming Events (sorted by date/time, max 5)
   const upcomingEvents = useMemo(() => {
     return [...events]
@@ -566,9 +543,9 @@ export function ProjectDashboardView({
         )}
       </section>
 
-      {/* 2. TOP-LEVEL PRIORITY SPOTLIGHT ROW (Higher Contrast & Weight: D-Day, Urgent Tasks, Budget Health) */}
+      {/* 2. TOP-LEVEL PRIORITY SPOTLIGHT ROW (Higher Contrast & Weight: D-Day, Urgent Tasks) */}
       <section
-        className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch"
+        className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch"
         aria-label={mask('최우선 사역 현황')}
       >
         {/* PRIORITY CARD 1: D-DAY COUNTDOWN (High-Contrast Anchor Card) */}
@@ -730,85 +707,6 @@ export function ProjectDashboardView({
               <div
                 className="h-full bg-accent dark:bg-[#6EE7B7] transition-all duration-300"
                 style={{ width: `${Math.min(100, tasksRate)}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* PRIORITY CARD 3: BUDGET HEALTH SPOTLIGHT (High-Contrast Financial Card) */}
-        <div
-          className={`bg-surface border-t-[3px] ${
-            budgetHealth.tone === 'danger'
-              ? 'border-t-[#B91C1C] dark:border-t-[#FCA5A5]'
-              : budgetHealth.tone === 'warning'
-              ? 'border-t-status-amber'
-              : 'border-t-[#15803D] dark:border-t-[#6EE7B7]'
-          } border-x border-b border-line-strong rounded-[8px] p-6 shadow-sm dark:shadow-none flex flex-col justify-between gap-4`}
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 text-[13px] font-bold text-ink-secondary">
-                <Wallet className="w-4 h-4 text-highlight shrink-0" />
-                <span>{mask('선교 재정 건전성')}</span>
-              </div>
-              <div className="mt-2 flex items-baseline gap-2.5 flex-wrap">
-                <span className="text-[28px] sm:text-[30px] font-extrabold text-ink font-mono tabular-nums leading-none">
-                  {formatCurrency(budgetBalance)}
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigateTab('budget')}
-              className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-accent dark:text-ink flex items-center justify-center transition cursor-pointer shrink-0"
-              title={mask('선교 재정 장부로 이동')}
-              aria-label={mask('선교 재정 장부로 이동')}
-            >
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[5px] bg-elevated border border-line">
-            <span className="text-[12.5px] font-semibold text-ink-secondary">재정 상태</span>
-            <span
-              className={`text-[12.5px] font-extrabold ${
-                budgetHealth.tone === 'danger'
-                  ? 'text-[#B91C1C] dark:text-[#FCA5A5]'
-                  : budgetHealth.tone === 'warning'
-                  ? 'text-status-amber'
-                  : 'text-[#15803D] dark:text-[#6EE7B7]'
-              }`}
-            >
-              {budgetHealth.label}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 text-[13px] font-mono tabular-nums">
-            <div className="px-3 py-2 rounded-[5px] bg-elevated">
-              <span className="text-[11.5px] font-sans text-ink-muted block">누적 수입</span>
-              <span className="font-bold text-[#15803D] dark:text-[#6EE7B7]">+{formatCurrency(totalBudgetIncome)}</span>
-            </div>
-            <div className="px-3 py-2 rounded-[5px] bg-elevated">
-              <span className="text-[11.5px] font-sans text-ink-muted block">누적 지출</span>
-              <span className="font-bold text-[#B91C1C] dark:text-[#FCA5A5]">-{formatCurrency(totalBudgetExpense)}</span>
-            </div>
-          </div>
-
-          <div className="pt-2 border-t border-line">
-            <div className="flex items-center justify-between text-[12.5px] text-ink-secondary font-medium tabular-nums mb-1.5">
-              <span>목표 {formatCurrency(estimatedBudget)}</span>
-              <span>집행률 <strong className="text-ink">{budgetExecutionRate}%</strong></span>
-            </div>
-            <div className="w-full h-1.5 bg-line dark:bg-elevated rounded-full overflow-hidden">
-              <div
-                className={`h-full transition-all duration-300 ${
-                  budgetHealth.tone === 'danger'
-                    ? 'bg-[#B91C1C] dark:bg-[#FCA5A5]'
-                    : budgetHealth.tone === 'warning'
-                    ? 'bg-status-amber'
-                    : 'bg-[#15803D] dark:bg-[#6EE7B7]'
-                }`}
-                style={{ width: `${Math.min(100, budgetExecutionRate)}%` }}
               />
             </div>
           </div>

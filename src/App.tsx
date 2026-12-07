@@ -29,9 +29,6 @@ const IntroScreen = lazy(() =>
 const LoginView = lazy(() =>
   import('./components/auth/LoginView').then((m) => ({ default: m.LoginView }))
 );
-const ViTALandingView = lazy(() =>
-  import('./components/ViTALandingView').then((m) => ({ default: m.ViTALandingView }))
-);
 const ProjectDashboardView = lazy(() =>
   import('./components/ProjectDashboardView').then((m) => ({ default: m.ProjectDashboardView }))
 );
@@ -110,6 +107,7 @@ export default function App() {
   // Top-nav project action & join modal state
   const [triggerCreateProject, setTriggerCreateProject] = useState(false);
   const [isJoinProjectModalOpen, setIsJoinProjectModalOpen] = useState(false);
+  const [myPageListResetNonce, setMyPageListResetNonce] = useState(0);
 
   // Global unsaved changes state across tab switching
   const [isDirty, setIsDirty] = useState(false);
@@ -236,14 +234,14 @@ export default function App() {
   );
 
   // Enforce strict role-scoped routes:
-  // - SUPER_ADMIN: unified onto 'permissions' (통합 콘솔); no standalone 'dashboard', 'landing', or 'mypage'.
+  // - SUPER_ADMIN: unified onto 'permissions' (통합 콘솔); no standalone 'dashboard' or 'mypage'.
   // - Non-SUPER_ADMIN: never allowed on 'permissions'.
   // - MEMBER: restricted to participant tabs only.
   useEffect(() => {
     if (!sessionUser) return;
     if (
       effectiveAccess.isSuperAdmin &&
-      (currentTab === 'dashboard' || currentTab === 'landing' || currentTab === 'mypage')
+      (currentTab === 'dashboard' || currentTab === 'mypage')
     ) {
       setCurrentTab('permissions');
       return;
@@ -278,7 +276,7 @@ export default function App() {
   const handleTabChange = (targetTab: MainTabType) => {
     const resolvedTarget: MainTabType =
       effectiveAccess.isSuperAdmin &&
-      (targetTab === 'dashboard' || targetTab === 'landing' || targetTab === 'mypage')
+      (targetTab === 'dashboard' || targetTab === 'mypage')
         ? 'permissions'
         : targetTab;
 
@@ -289,6 +287,9 @@ export default function App() {
       MEMBER_RESTRICTED_TABS.has(resolvedTarget)
     ) {
       return;
+    }
+    if (resolvedTarget === 'mypage') {
+      setMyPageListResetNonce((n) => n + 1);
     }
     if (resolvedTarget === currentTab) return;
     if (isDirty) {
@@ -711,9 +712,7 @@ export default function App() {
       <UnsavedChangesModal
         isOpen={Boolean(pendingTab)}
         targetName={
-          pendingTab === 'landing'
-            ? mask('메인 홈 · 통합 캘린더')
-            : pendingTab === 'dashboard'
+          pendingTab === 'dashboard'
             ? mask('사역 대시보드')
             : pendingTab === 'mypage'
             ? '내 트립 (마이페이지)'
@@ -817,7 +816,7 @@ export default function App() {
 
   return (
     <ViTALayout
-      contentWidth={currentTab === 'landing' ? 'full' : 'wide'}
+      contentWidth="wide"
       header={desktopHeader}
       footerVariant="compact"
       onNavigateFooterPage={handleOpenIntro}
@@ -858,22 +857,6 @@ export default function App() {
               </div>
             );
           })()}
-
-          {currentTab === 'landing' && (
-            <ViTALandingView
-              allProjectsCalendar={visibleCalendar}
-              projects={visibleProjects}
-              activeProject={activeProject}
-              activeProjectId={effectiveProjectId || ''}
-              onActivateProject={data.handleActivateProject}
-              onNavigateTab={handleTabChange}
-              onTriggerCreateProject={handleTriggerCreateProject}
-              onOpenJoinProject={() => setIsJoinProjectModalOpen(true)}
-              onOpenIntro={handleOpenIntro}
-              canManageProjects={effectiveAccess.permissions.canManageProjects && !isDemoSession}
-              canJoinViaCode={canJoinViaCode}
-            />
-          )}
 
           {currentTab === 'dashboard' && (
             <ProjectDashboardView
@@ -917,6 +900,9 @@ export default function App() {
                 ) || null
               }
               activeProject={activeProject}
+              joinedProjects={visibleProjects}
+              onActivateProject={data.handleActivateProject}
+              listResetSignal={myPageListResetNonce}
               events={scopedEvents}
               tasks={scopedTasks}
               accommodations={scopedAccommodations}
@@ -929,7 +915,6 @@ export default function App() {
               onOpenPermissionsManage={() => auth.setIsPermissionsModalOpen(true)}
               onOpenSuperAdminConsole={() => handleTabChange('permissions')}
               onNavigateTab={handleTabChange}
-              onSwitchToMobileMode={() => auth.setViewModeOverride('mobile')}
               isDemoMode={isDemoSession}
               effectiveAccess={effectiveAccess}
               canJoinViaCode={canJoinViaCode}

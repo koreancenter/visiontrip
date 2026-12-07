@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import {
-  Home,
   LayoutDashboard,
   Calendar,
   Users,
@@ -211,14 +210,13 @@ export function Header({
   const effectiveRoleLabel = SHORT_ROLE_LABELS[effectiveRole];
   const roleStatusPillLabel = ROLE_PERMISSION_STATUS_PILLS[effectiveRole];
 
-  // Domain 1 sub-views (Unified 통합 콘솔 for SUPER_ADMIN; Dashboard/Home/MyTrip for PROJECT_ADMIN)
+  // Domain 1 sub-views (Unified 통합 콘솔 for SUPER_ADMIN; Dashboard/MyTrip for PROJECT_ADMIN)
   const dashboardSubTabs = useMemo<{ id: MainTabType; label: string; icon: typeof LayoutDashboard }[]>(() => {
     if (isSuperAdmin) {
       return [{ id: 'permissions', label: '통합 콘솔', icon: ShieldCheck }];
     }
     const items: { id: MainTabType; label: string; icon: typeof LayoutDashboard }[] = [
       { id: 'dashboard', label: '대시보드', icon: LayoutDashboard },
-      { id: 'landing', label: '통합 캘린더 · 홈', icon: Home },
     ];
     if (currentUser) {
       items.push({ id: 'mypage', label: '내 트립', icon: User });
@@ -235,12 +233,10 @@ export function Header({
   const isDashboardDomainActive =
     currentTab === 'dashboard' ||
     currentTab === 'permissions' ||
-    currentTab === 'landing' ||
     currentTab === 'mypage';
 
   const activeDashboardLabel = useMemo(() => {
     if (currentTab === 'permissions' || isSuperAdmin) return '통합 콘솔';
-    if (currentTab === 'landing') return '통합 홈';
     if (currentTab === 'mypage') return isTeamMemberOnly ? '내 트립' : '대시보드';
     return '대시보드';
   }, [currentTab, isSuperAdmin, isTeamMemberOnly]);
@@ -526,7 +522,7 @@ export function Header({
                               }
                               onTabChange(
                                 isSuperAdmin
-                                  ? currentTab === 'dashboard' || currentTab === 'landing' || currentTab === 'mypage'
+                                  ? currentTab === 'dashboard' || currentTab === 'mypage'
                                     ? 'permissions'
                                     : currentTab
                                   : isTeamMemberOnly

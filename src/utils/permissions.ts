@@ -325,7 +325,7 @@ export function getVisibleProjectsForUser<T extends Pick<VisionTripProject, 'id'
 
 export function getDefaultTabForRole(
   role?: EffectiveProjectRole | UserRole | null
-): 'permissions' | 'dashboard' | 'mypage' | 'landing' {
+): 'permissions' | 'dashboard' | 'mypage' {
   if (role === 'SUPER_ADMIN') return 'permissions';
   if (role === 'PROJECT_ADMIN') return 'dashboard';
   if (role === 'MEMBER' || role === 'USER') return 'mypage';
