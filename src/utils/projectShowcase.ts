@@ -119,7 +119,11 @@ export function formatDateWithWeekdayKo(dateStr: string): string {
   return `${y}년 ${m}월 ${d}일 (${wd})`;
 }
 
-export function computeDDay(startDate?: string, endDate?: string): {
+export function computeDDay(
+  startDate?: string,
+  endDate?: string,
+  _status?: VisionTripProject['status']
+): {
   label: string;
   isOngoing: boolean;
   isPast: boolean;
@@ -140,11 +144,17 @@ export function computeDDay(startDate?: string, endDate?: string): {
   }
 
   if (todayMidnight >= startMidnight && todayMidnight <= endMidnight) {
-    return { label: '진행중', isOngoing: true, isPast: false, diffDays: 0 };
+    const dayNum = Math.max(1, Math.round((todayMidnight - startMidnight) / 86400000) + 1);
+    return {
+      label: dayNum === 1 ? 'D-DAY' : `DAY ${dayNum}`,
+      isOngoing: true,
+      isPast: false,
+      diffDays: 0,
+    };
   }
   if (todayMidnight > endMidnight) {
-    const daysAgo = Math.round((todayMidnight - endMidnight) / 86400000);
-    return { label: '완료', isOngoing: false, isPast: true, diffDays: -daysAgo };
+    const daysAgo = Math.max(1, Math.round((todayMidnight - endMidnight) / 86400000));
+    return { label: `D+${daysAgo}`, isOngoing: false, isPast: true, diffDays: -daysAgo };
   }
   const diffDays = Math.ceil((startMidnight - todayMidnight) / 86400000);
   return {

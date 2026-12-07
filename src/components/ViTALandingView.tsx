@@ -201,7 +201,7 @@ export function ViTALandingView({
               const { project } = entry;
               const imgSrc = getProjectShowcaseImage(project, idx);
               const color = getProjectColor(idx);
-              const dday = computeDDay(project.startDate, project.endDate);
+              const dday = computeDDay(project.startDate, project.endDate, project.status);
               const isFailed = failedImages[`hero-${project.id}`];
 
               return (
@@ -483,7 +483,7 @@ export function ViTALandingView({
 
               <div className="grid grid-cols-2 gap-3 flex-1">
                 {normalizedEntries.slice(0, 4).map((entry, idx) => {
-                  const dday = computeDDay(entry.project.startDate, entry.project.endDate);
+                  const dday = computeDDay(entry.project.startDate, entry.project.endDate, entry.project.status);
                   const color = getProjectColor(idx);
                   return (
                     <button

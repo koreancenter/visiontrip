@@ -88,7 +88,7 @@ export function LoginModal({
     if (targetUser.role === 'SUPER_ADMIN' || targetUser.isSuperAdmin) {
       setIdentifier(targetUser.email || targetUser.name);
       setPassword('');
-      setError('최고 관리자 계정은 비밀번호를 직접 입력해야 합니다.');
+      setError('관리자 계정은 비밀번호를 직접 입력해야 합니다.');
       return;
     }
 
@@ -129,7 +129,7 @@ export function LoginModal({
       }
       subtitle={
         isCallerSuperAdmin
-          ? '최고 관리자 권한으로 계정을 전환하거나 새로 로그인합니다'
+          ? '관리자 권한으로 계정을 전환하거나 새로 로그인합니다'
           : isDemoMode
           ? '실제 계정으로 로그인하거나 데모 체험용 계정을 선택합니다'
           : '성명 또는 이메일과 비밀번호/PIN으로 로그인합니다'
@@ -174,7 +174,7 @@ export function LoginModal({
                 onOpenSuperAdminRegister();
               }}
               icon={<ShieldCheck className="w-4 h-4" />}
-              label="최고 관리자 신규 등록/수정 열기"
+              label="관리자 신규 등록/수정 열기"
               className="w-8 h-8"
             />
           </div>
@@ -266,9 +266,9 @@ export function LoginModal({
                         >
                           ·{' '}
                           {user.role === 'SUPER_ADMIN'
-                            ? '최고 관리자'
+                            ? '관리자'
                             : Object.values(user.projectRoles || {}).includes('PROJECT_ADMIN')
-                            ? mask('프로젝트 관리자')
+                            ? mask('팀 리더')
                             : '일반 사용자'}
                         </span>
                       </div>

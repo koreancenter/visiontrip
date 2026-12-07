@@ -66,13 +66,13 @@ export function JoinProjectModal({
     try {
       const result = await onJoinProject(normalized);
       const joinedName = result?.project?.name || normalized;
-      setSuccessMsg(`"${mask(joinedName)}" 프로젝트에 참여 멤버로 합류했습니다.`);
+      setSuccessMsg(`"${mask(joinedName)}" 프로젝트에 팀 멤버로 합류했습니다.`);
       window.setTimeout(() => {
         onClose();
       }, 650);
     } catch (err: any) {
       setErrorMsg(
-        err?.message || '유효하지 않은 참여 코드입니다. 프로젝트 관리자에게 코드를 확인해주세요.'
+        err?.message || '유효하지 않은 참여 코드입니다. 팀 리더에게 코드를 확인해주세요.'
       );
     } finally {
       setIsSubmitting(false);
@@ -86,10 +86,10 @@ export function JoinProjectModal({
       size="md"
       icon={<KeyRound className="w-4 h-4 text-accent" />}
       title={mask('참여 코드로 프로젝트 합류')}
-      subtitle="최고 관리자 또는 프로젝트 관리자에게 전달받은 6자리 참여 코드를 입력하세요"
+      subtitle="관리자 또는 팀 리더에게 전달받은 6자리 참여 코드를 입력하세요"
       onSubmit={handleSubmit}
       footerHint={
-        <span>합류 시 기본 권한은 참여 멤버(열람 전용)로 배정됩니다.</span>
+        <span>합류 시 기본 권한은 팀 멤버(열람 전용)로 배정됩니다.</span>
       }
       footerActions={
         <>

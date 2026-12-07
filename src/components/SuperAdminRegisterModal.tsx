@@ -68,7 +68,7 @@ export function SuperAdminRegisterModal({
       });
       onClose();
     } catch (err: any) {
-      setError(err.message || '최고 관리자 등록에 실패했습니다.');
+      setError(err.message || '관리자 등록에 실패했습니다.');
     } finally {
       setIsSubmitting(false);
     }
@@ -80,13 +80,13 @@ export function SuperAdminRegisterModal({
       onClose={onClose}
       size="md"
       icon={<ShieldCheck className="w-4 h-4 text-accent" />}
-      title={currentSuperAdmin ? '최고 관리자 정보 변경' : mask('비전트립 최고 관리자 등록')}
+      title={currentSuperAdmin ? '관리자 정보 변경' : mask('비전트립 관리자 등록')}
       subtitle="시스템 총괄 및 팀원 권한 제어 권한 부여"
       onSubmit={handleSubmit}
       preventClose={isSubmitting}
       closeOnBackdrop={!isSubmitting}
       closeOnEsc={!isSubmitting}
-      footerHint="최고 관리자 계정은 모든 프로젝트 및 권한을 관리합니다."
+      footerHint="관리자 계정은 모든 프로젝트 및 권한을 관리합니다."
       footerActions={
         <>
           <ModalIconActionButton
@@ -101,7 +101,7 @@ export function SuperAdminRegisterModal({
             variant="primary"
             disabled={isSubmitting}
             icon={<Save className={`w-4 h-4 ${isSubmitting ? 'animate-spin' : ''}`} />}
-            label="최고 관리자 등록 저장"
+            label="관리자 등록 저장"
           />
         </>
       }
@@ -114,7 +114,7 @@ export function SuperAdminRegisterModal({
         )}
 
         <div className="bg-accent-soft dark:bg-elevated border border-accent-soft-border dark:border-transparent border-l-4 border-l-accent rounded-r-xl px-4 py-3 text-ink-secondary leading-relaxed text-[13px]">
-          최고 관리자는 프로젝트 신규 생성·삭제, 팀원별 세부 접근 권한(재정, 숙소, 차량, 일정 등) 부여 및 시스템 설정을 총괄합니다.
+          관리자는 프로젝트 신규 생성·삭제, 팀원별 세부 접근 권한(재정, 숙소, 차량, 일정 등) 부여 및 시스템 설정을 총괄합니다.
         </div>
 
         <div>

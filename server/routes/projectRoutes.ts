@@ -126,7 +126,7 @@ router.post('/projects/join', requireAuth, (req: AuthenticatedRequest, res: Resp
       alreadyJoined: result.alreadyJoined,
       message: result.alreadyJoined
         ? `'${result.project.name}' 프로젝트에 이미 참여 중입니다.`
-        : `'${result.project.name}' 프로젝트에 참여 멤버로 합류했습니다.`,
+        : `'${result.project.name}' 프로젝트에 팀 멤버로 합류했습니다.`,
       project: result.project,
       membership: result.membership,
       activeProjectId: result.project.id,
@@ -209,7 +209,7 @@ router.put('/projects/:id/memberships/:userId', requireAuth, (req: Authenticated
 
   if (!callerIsSuper && !callerIsProjectAdmin) {
     return res.status(403).json({
-      error: '프로젝트 관리자 또는 최고 관리자만 팀원 정보를 수정할 수 있습니다.',
+      error: '팀 리더 또는 최고 관리자만 팀원 정보를 수정할 수 있습니다.',
       code: 'FORBIDDEN',
     });
   }
@@ -232,7 +232,7 @@ router.put('/projects/:id/memberships/:userId', requireAuth, (req: Authenticated
 
   if (projectRole !== undefined && !callerIsSuper) {
     return res.status(403).json({
-      error: '프로젝트 관리자 승격 및 참여 멤버 강등은 최고 관리자(SUPER_ADMIN)만 수행할 수 있습니다.',
+      error: '팀 리더 승격 및 팀 멤버 강등은 최고 관리자(SUPER_ADMIN)만 수행할 수 있습니다.',
       code: 'FORBIDDEN',
     });
   }

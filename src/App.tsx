@@ -235,9 +235,19 @@ export default function App() {
     []
   );
 
-  // Prevent non-SUPER_ADMIN users from staying on global permissions console or admin-only tabs for MEMBER
+  // Enforce strict role-scoped routes:
+  // - SUPER_ADMIN: unified onto 'permissions' (통합 콘솔); no standalone 'dashboard', 'landing', or 'mypage'.
+  // - Non-SUPER_ADMIN: never allowed on 'permissions'.
+  // - MEMBER: restricted to participant tabs only.
   useEffect(() => {
     if (!sessionUser) return;
+    if (
+      effectiveAccess.isSuperAdmin &&
+      (currentTab === 'dashboard' || currentTab === 'landing' || currentTab === 'mypage')
+    ) {
+      setCurrentTab('permissions');
+      return;
+    }
     if (currentTab === 'permissions' && !effectiveAccess.isSuperAdmin) {
       setCurrentTab(
         effectiveAccess.effectiveRole === 'PROJECT_ADMIN' ? 'dashboard' : 'mypage'
@@ -266,30 +276,39 @@ export default function App() {
   }, [auth.isPermissionsModalOpen, effectiveAccess.isSuperAdmin, auth.setIsPermissionsModalOpen]);
 
   const handleTabChange = (targetTab: MainTabType) => {
-    if (targetTab === 'permissions' && !effectiveAccess.isSuperAdmin) return;
+    const resolvedTarget: MainTabType =
+      effectiveAccess.isSuperAdmin &&
+      (targetTab === 'dashboard' || targetTab === 'landing' || targetTab === 'mypage')
+        ? 'permissions'
+        : targetTab;
+
+    if (resolvedTarget === 'permissions' && !effectiveAccess.isSuperAdmin) return;
     if (
       effectiveAccess.effectiveRole === 'MEMBER' &&
       !effectiveAccess.isSuperAdmin &&
-      MEMBER_RESTRICTED_TABS.has(targetTab)
+      MEMBER_RESTRICTED_TABS.has(resolvedTarget)
     ) {
       return;
     }
-    if (targetTab === currentTab) return;
+    if (resolvedTarget === currentTab) return;
     if (isDirty) {
-      setPendingTab(targetTab);
+      setPendingTab(resolvedTarget);
     } else {
-      setCurrentTab(targetTab);
-      data.fetchTabData(targetTab);
+      setCurrentTab(resolvedTarget);
+      data.fetchTabData(resolvedTarget);
     }
   };
 
   const handleTriggerCreateProject = useCallback(() => {
     if (!effectiveAccess.permissions.canManageProjects) return;
-    if (currentTab !== 'dashboard') {
-      setCurrentTab('dashboard');
+    const createHostTab: MainTabType = effectiveAccess.isSuperAdmin
+      ? 'permissions'
+      : 'dashboard';
+    if (currentTab !== createHostTab) {
+      setCurrentTab(createHostTab);
     }
     setTriggerCreateProject(true);
-  }, [currentTab, effectiveAccess.permissions.canManageProjects]);
+  }, [currentTab, effectiveAccess.permissions.canManageProjects, effectiveAccess.isSuperAdmin]);
 
   const handleOpenIntro = useCallback(
     (page?: IntroPageId) => {
@@ -717,7 +736,7 @@ export default function App() {
             : pendingTab === 'budget'
             ? mask('선교 재정')
             : pendingTab === 'permissions'
-            ? '최고 관리자 콘솔'
+            ? '통합 콘솔'
             : '선택한 메뉴'
         }
         onStay={() => setPendingTab(null)}
@@ -753,12 +772,12 @@ export default function App() {
         onOpenCreateProject={() => {
           if (!effectiveAccess.permissions.canManageProjects || isDemoSession) return;
           auth.setIsProjectSelectorOpen(false);
-          setCurrentTab('dashboard');
+          setCurrentTab(effectiveAccess.isSuperAdmin ? 'permissions' : 'dashboard');
           setTriggerCreateProject(true);
         }}
         onNavigateToDashboard={() => {
           auth.setIsProjectSelectorOpen(false);
-          setCurrentTab('dashboard');
+          setCurrentTab(effectiveAccess.isSuperAdmin ? 'permissions' : 'dashboard');
         }}
       />
 
@@ -825,7 +844,7 @@ export default function App() {
                   <strong className="text-highlight">열람 전용 ({SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]})</strong> ·{' '}
                   {isDemoSession
                     ? `미리보기 중인 역할에서는 '${mask(req.label)}' 메뉴가 열람 전용으로 표시됩니다.`
-                    : `현재 프로젝트에서 '${mask(req.label)}' 등록·수정 권한이 없습니다. (담당 프로젝트 관리자 또는 최고 관리자 권한 필요)`}
+                    : `현재 프로젝트에서 '${mask(req.label)}' 등록·수정 권한이 없습니다. (팀 리더 또는 관리자 권한 필요)`}
                 </span>
                 {isDemoSession && (
                   <button
@@ -924,10 +943,15 @@ export default function App() {
               users={auth.allUsers || []}
               projects={data.projects || []}
               projectMemberships={data.projectMemberships || []}
+              allProjectsCalendar={visibleCalendar}
               activeProjectId={effectiveProjectId || data.activeProjectId}
               onActivateProject={data.handleActivateProject}
               onNavigateTab={handleTabChange}
               onTriggerCreateProject={handleTriggerCreateProject}
+              onCreateProject={data.handleCreateProject}
+              onUpdateProject={data.handleUpdateProject}
+              triggerCreateModal={triggerCreateProject}
+              onResetTriggerCreate={() => setTriggerCreateProject(false)}
               onDuplicateProject={data.handleDuplicateProject}
               onDeleteProject={data.handleDeleteProject}
               onUpdatePermissions={auth.handleUpdatePermissions}
@@ -944,6 +968,8 @@ export default function App() {
 
           {currentTab === 'schedule' && (
             <ScheduleView
+              projectId={effectiveProjectId || activeProject?.id}
+              projectStartDate={activeProject?.startDate}
               events={scopedEvents}
               venues={scopedVenues}
               vendors={scopedVendors}

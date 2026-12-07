@@ -296,13 +296,16 @@ export function ProjectDashboardView({
     }
 
     const daysSinceEnd = end ? Math.max(1, Math.round((today.getTime() - end.getTime()) / msPerDay)) : 0;
+    const isCompletedStatus = !project?.status || project.status === '완료';
     return {
-      label: `완료 +${daysSinceEnd}`,
-      headline: '파견 사역 일정 완료',
+      label: isCompletedStatus ? `완료 +${daysSinceEnd}` : `D+${daysSinceEnd}`,
+      headline: isCompletedStatus
+        ? '파견 사역 일정 완료'
+        : `${project.status} (일정 +${daysSinceEnd}일 경과)`,
       detail: `${project?.startDate} ~ ${project?.endDate || project?.startDate}`,
       durationText,
     };
-  }, [project?.startDate, project?.endDate]);
+  }, [project?.startDate, project?.endDate, project?.status]);
 
   // Statistics calculations
   const confirmedAttendees = useMemo(
@@ -555,10 +558,10 @@ export function ProjectDashboardView({
             {effectiveAccess.isReadOnlyForProject
               ? `열람 전용 모드 (${SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]}${
                   effectiveAccess.duty ? ` · ${effectiveAccess.duty}` : ''
-                }) · 일정과 명단을 열람할 수 있으며 편집 권한은 프로젝트 관리자에게 있습니다.`
+                }) · 일정과 명단을 열람할 수 있으며 편집 권한은 팀 리더에게 있습니다.`
               : `담당 권한: ${SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]}${
                   effectiveAccess.duty ? ` (${effectiveAccess.duty})` : ''
-                } · 프로젝트 신설·복제·삭제 및 권한 승격은 최고 관리자 전용입니다.`}
+                } · 프로젝트 신설·복제·삭제 및 권한 승격은 관리자 전용입니다.`}
           </div>
         )}
       </section>
@@ -684,12 +687,12 @@ export function ProjectDashboardView({
                       className="w-4.5 h-4.5 rounded-[3px] border border-[#94A3B8] dark:border-line-strong bg-surface hover:border-accent flex items-center justify-center shrink-0 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                       title={
                         !canToggleTasks
-                          ? '과제 완료 처리는 담당 관리자만 가능합니다'
+                          ? '과제 완료 처리는 팀 리더만 가능합니다'
                           : '과제 완료 처리'
                       }
                       aria-label={
                         !canToggleTasks
-                          ? '과제 완료 처리는 담당 관리자만 가능합니다'
+                          ? '과제 완료 처리는 팀 리더만 가능합니다'
                           : `${mask(tsk.title)} 완료 처리`
                       }
                     >

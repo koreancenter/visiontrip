@@ -3,10 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  X,
   Calendar as CalendarIcon,
-  MapPin,
-  Clock,
   ArrowRight,
   Users,
 } from 'lucide-react';
@@ -27,6 +24,8 @@ interface ViTAMultiProjectCalendarProps {
   activeProjectId: string;
   onSelectProjectAndNavigate: (projectId: string, tab: MainTabType) => Promise<void> | void;
   onNavigateTab: (tab: MainTabType) => void;
+  primaryActionTab?: MainTabType;
+  primaryActionLabel?: string;
 }
 
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const;
@@ -36,6 +35,8 @@ export function ViTAMultiProjectCalendar({
   activeProjectId,
   onSelectProjectAndNavigate,
   onNavigateTab,
+  primaryActionTab = 'dashboard',
+  primaryActionLabel = '프로젝트 열기',
 }: ViTAMultiProjectCalendarProps) {
   const { mask } = useSecurityCamouflage();
 
@@ -56,7 +57,6 @@ export function ViTAMultiProjectCalendar({
   const [viewMonth, setViewMonth] = useState<number>(() => (Number(initialDate.slice(5, 7)) || 9) - 1); // 0-indexed
   const [filterProjectId, setFilterProjectId] = useState<string>('ALL');
   const [listScope, setListScope] = useState<'day' | 'month'>('day');
-  const [isPopoverOpen, setIsPopoverOpen] = useState<boolean>(true);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   // Project -> consistent color map based on original order
@@ -99,7 +99,6 @@ export function ViTAMultiProjectCalendar({
     }
     setSelectedDate(dateStr);
     setListScope('day');
-    setIsPopoverOpen(true);
   };
 
   // Build 42-cell (or 35-cell) calendar grid
@@ -177,77 +176,58 @@ export function ViTAMultiProjectCalendar({
   const displayedCards = listScope === 'day' ? selectedDayMatches : monthWideMatches;
 
   return (
-    <section aria-labelledby="vita-calendar-heading" className="w-full">
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-4 border-b border-line">
-        <div>
-          <p className="text-[13px] font-bold tracking-wider text-highlight uppercase mb-1">
-            {mask('MULTI-PROJECT MISSION CALENDAR')}
-          </p>
-          <h2
-            id="vita-calendar-heading"
-            className="text-[24px] sm:text-[30px] font-extrabold tracking-tight text-ink leading-tight"
-          >
-            {mask('통합 비전트립 캘린더 · 다중 프로젝트 일정')}
-          </h2>
-        </div>
+    <section aria-labelledby="vita-calendar-heading" className="w-full space-y-5">
+      {/* Minimalist Section Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-line">
+        <h2
+          id="vita-calendar-heading"
+          className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-ink leading-tight"
+        >
+          {mask('통합 캘린더')}
+        </h2>
 
-        {/* Quick Project Filter & Month Jump Controls */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setFilterProjectId('ALL')}
-            className={`px-3 py-1.5 rounded-[4px] text-[13px] font-bold border transition cursor-pointer whitespace-nowrap shrink-0 ${
-              filterProjectId === 'ALL'
-                ? 'bg-accent text-accent-ink border-accent'
-                : 'bg-white text-ink-secondary border-line-strong hover:text-ink hover:border-[#94A3B8] dark:bg-elevated dark:text-ink-secondary dark:border-line-strong dark:hover:text-ink dark:hover:border-line-strong'
-            }`}
-          >
-            전체 ({entries.length})
-          </button>
-          {entries.map((entry, idx) => {
-            const color = getProjectColor(idx);
-            const isSelected = filterProjectId === entry.project.id;
-            const shortLabel = entry.project.country || entry.project.name.slice(0, 8);
-            const ymLabel = entry.project.startDate ? entry.project.startDate.slice(0, 7).replace('-', '.') : '';
+        {/* Project Region Dropdown Filter */}
+        <select
+          value={filterProjectId}
+          onChange={(e) => {
+            const nextId = e.target.value;
+            setFilterProjectId(nextId);
+            if (nextId !== 'ALL') {
+              const target = entries.find((item) => item.project.id === nextId);
+              if (target?.project.startDate) {
+                jumpToDate(target.project.startDate);
+              }
+            }
+          }}
+          aria-label="프로젝트 지역 필터"
+          className="h-9 min-w-[190px] px-3 rounded-[4px] bg-surface dark:bg-elevated border border-line-strong text-[13px] font-semibold text-ink focus:outline-none focus:border-accent cursor-pointer"
+        >
+          <option value="ALL" className="bg-white text-ink dark:bg-surface dark:text-ink">
+            전체 프로젝트 ({entries.length})
+          </option>
+          {entries.map((entry) => {
+            const shortLabel = entry.project.country || entry.project.name.slice(0, 10);
+            const ymLabel = entry.project.startDate
+              ? entry.project.startDate.slice(0, 7).replace('-', '.')
+              : '';
             return (
-              <button
+              <option
                 key={entry.project.id}
-                type="button"
-                onClick={() => {
-                  if (isSelected) {
-                    setFilterProjectId('ALL');
-                  } else {
-                    setFilterProjectId(entry.project.id);
-                    if (entry.project.startDate) {
-                      jumpToDate(entry.project.startDate);
-                    }
-                  }
-                }}
-                className={`px-3 py-1.5 rounded-[4px] text-[13px] font-bold border transition cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
-                  isSelected
-                    ? 'bg-accent-soft text-accent border-accent dark:bg-accent-soft dark:text-accent dark:border-accent'
-                    : 'bg-white text-ink border-line-strong hover:border-[#94A3B8] dark:bg-elevated dark:text-ink dark:border-line-strong dark:hover:border-line-strong'
-                }`}
-                title={`${mask(entry.project.name)} (${ymLabel}) 일정으로 이동`}
+                value={entry.project.id}
+                className="bg-white text-ink dark:bg-surface dark:text-ink"
               >
-                <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: color.dot }}
-                  aria-hidden="true"
-                />
-                <span>{mask(shortLabel)}</span>
-                {ymLabel && <span className="text-[12px] text-ink-muted font-mono tabular-nums">{ymLabel}</span>}
-              </button>
+                {mask(shortLabel)}
+                {ymLabel ? ` · ${ymLabel}` : ''}
+              </option>
             );
           })}
-        </div>
+        </select>
       </div>
 
       {/* Main 2-Column ViTA Calendar Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-[410px_1fr] gap-8 items-start">
-        {/* LEFT COLUMN: Monthly Calendar Grid + Floating Date Popover */}
-        <div className="bg-surface border border-line border-t-2 border-t-accent rounded-[6px] p-5 sm:p-6 shadow-xs dark:shadow-none">
+      <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6 items-start">
+        {/* LEFT COLUMN: Monthly Calendar Grid */}
+        <div className="bg-surface border border-line rounded-[6px] p-5 shadow-xs dark:shadow-none">
           {/* Month Header Bar (< YYYY. MM > and +) */}
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-3">
@@ -332,7 +312,6 @@ export function ViTAMultiProjectCalendar({
                   onClick={() => {
                     setSelectedDate(cell.dateStr!);
                     setListScope('day');
-                    setIsPopoverOpen(true);
                   }}
                   aria-label={`${cell.dateStr}, 진행 프로젝트 및 일정 ${matchCount}건`}
                   aria-pressed={isSelected}
@@ -386,90 +365,8 @@ export function ViTAMultiProjectCalendar({
             })}
           </div>
 
-          {/* ViTA Attached Date Detail Popover Box */}
-          {isPopoverOpen && (
-            <div
-              className="mt-4 bg-elevated border border-line-strong dark:border-accent rounded-[6px] p-4 shadow-sm dark:shadow-xl"
-              role="region"
-              aria-label={`${formatDateWithWeekdayKo(selectedDate)} 요약`}
-            >
-              <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-line">
-                <div className="text-[14px] font-extrabold text-accent tabular-nums">
-                  {formatDateWithWeekdayKo(selectedDate)}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsPopoverOpen(false)}
-                  className="w-7 h-7 rounded-[4px] flex items-center justify-center text-ink-muted hover:text-ink hover:bg-[#E2E8F0] dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong transition cursor-pointer"
-                  title="날짜 요약 닫기"
-                  aria-label="날짜 요약 닫기"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {selectedDayMatches.length === 0 ? (
-                <div className="py-3 text-[13px] text-ink-secondary flex items-center justify-between gap-2">
-                  <span>선택한 날짜에 배정된 프로젝트 일정이 없습니다.</span>
-                  {monthWideMatches.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setListScope('month')}
-                      className="text-accent font-bold underline underline-offset-4 shrink-0 cursor-pointer"
-                    >
-                      월간 보기
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <ul className="space-y-2.5 max-h-52 overflow-y-auto pr-1 custom-scrollbar">
-                  {selectedDayMatches.map((m) => (
-                    <li key={`pop-${m.entry.project.id}`} className="text-[13px]">
-                      <button
-                        type="button"
-                        onClick={() => onSelectProjectAndNavigate(m.entry.project.id, 'schedule')}
-                        className="w-full text-left hover:bg-[#E2E8F0]/60 dark:hover:bg-surface-hover-strong rounded-[4px] p-1.5 -mx-1.5 transition cursor-pointer flex items-start gap-2"
-                      >
-                        <span
-                          className="w-2 h-2 rounded-full mt-1.5 shrink-0"
-                          style={{ backgroundColor: m.color.dot }}
-                          aria-hidden="true"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold text-ink truncate">
-                            [{mask(m.entry.project.country)}] {mask(m.entry.project.name)}
-                          </div>
-                          {m.dayEvents.length > 0 ? (
-                            <div className="text-[12.5px] text-ink-secondary mt-0.5 space-y-0.5">
-                              {m.dayEvents.slice(0, 2).map((evt) => (
-                                <div key={evt.id} className="truncate tabular-nums">
-                                  {evt.startTime ? `${evt.startTime} ` : ''}
-                                  {mask(evt.title)}
-                                </div>
-                              ))}
-                              {m.dayEvents.length > 2 && (
-                                <div className="text-[12px] font-semibold text-highlight">
-                                  외 {m.dayEvents.length - 2}건 더보기
-                                </div>
-                              )}
-                            </div>
-                          ) : (
-                            <div className="text-[12px] text-ink-muted mt-0.5 tabular-nums">
-                              사역 기간 진행 중 ({formatDateRangeDot(m.entry.project.startDate, m.entry.project.endDate)})
-                            </div>
-                          )}
-                        </div>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-
           {/* Legend Strip */}
-          <div className="mt-4 pt-3 border-t border-line flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-ink-muted">
-            <span className="font-bold text-ink-secondary">프로젝트 색상 범례</span>
+          <div className="mt-4 pt-3 border-t border-line flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[11.5px] text-ink-muted">
             {entries.map((entry, idx) => {
               const color = getProjectColor(idx);
               return (
@@ -488,35 +385,35 @@ export function ViTAMultiProjectCalendar({
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Multi-Project Horizontal Card Stack */}
-        <div className="space-y-4">
+        {/* RIGHT COLUMN: Minimalist Project List for Selected Date / Month */}
+        <div className="space-y-3.5">
           {/* Right Toolbar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-line rounded-[6px] px-5 py-3.5 shadow-xs dark:shadow-none">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-surface border border-line rounded-[6px] px-4 py-2.5 shadow-xs dark:shadow-none">
+            <div className="flex items-center gap-2 min-w-0">
               <CalendarIcon className="w-4 h-4 text-accent shrink-0" />
-              <span className="text-[15px] font-extrabold text-ink truncate tabular-nums">
+              <span className="text-[14px] font-bold text-ink truncate tabular-nums">
                 {listScope === 'day'
-                  ? `${formatDateWithWeekdayKo(selectedDate)} · 해당 프로젝트 ${displayedCards.length}건`
-                  : `${viewYear}년 ${viewMonth + 1}월 전체 프로젝트 · ${displayedCards.length}건`}
+                  ? `${formatDateWithWeekdayKo(selectedDate)} · ${displayedCards.length}건`
+                  : `${viewYear}년 ${viewMonth + 1}월 전체 · ${displayedCards.length}건`}
               </span>
             </div>
 
-            <div className="flex items-center gap-1 p-1 bg-sub border border-line rounded-[6px] shrink-0 self-start sm:self-auto">
+            <div className="flex items-center gap-1 p-1 bg-sub border border-line rounded-[5px] shrink-0">
               <button
                 type="button"
                 onClick={() => setListScope('day')}
-                className={`px-3 py-1 rounded-[4px] text-[13px] font-bold transition cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-[4px] text-[12.5px] font-bold transition cursor-pointer whitespace-nowrap ${
                   listScope === 'day'
                     ? 'bg-accent text-accent-ink'
                     : 'text-ink-secondary hover:text-ink dark:text-ink-secondary dark:hover:text-ink'
                 }`}
               >
-                선택일 보기
+                선택일
               </button>
               <button
                 type="button"
                 onClick={() => setListScope('month')}
-                className={`px-3 py-1 rounded-[4px] text-[13px] font-bold transition cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-[4px] text-[12.5px] font-bold transition cursor-pointer whitespace-nowrap ${
                   listScope === 'month'
                     ? 'bg-accent text-accent-ink'
                     : 'text-ink-secondary hover:text-ink dark:text-ink-secondary dark:hover:text-ink'
@@ -527,32 +424,29 @@ export function ViTAMultiProjectCalendar({
             </div>
           </div>
 
-          {/* Project Cards */}
+          {/* Minimalist Project Cards */}
           {displayedCards.length === 0 ? (
-            <div className="bg-surface border border-line rounded-[6px] p-10 text-center space-y-4 shadow-xs dark:shadow-none">
-              <p className="text-[16px] font-bold text-ink">
+            <div className="bg-surface border border-line rounded-[6px] p-8 text-center space-y-3.5 shadow-xs dark:shadow-none">
+              <p className="text-[15px] font-bold text-ink">
                 {listScope === 'day'
                   ? `${formatDateWithWeekdayKo(selectedDate)}에는 예정된 사역 일정이 없습니다.`
                   : `${viewYear}년 ${viewMonth + 1}월에 등록된 비전트립 프로젝트가 없습니다.`}
               </p>
-              <p className="text-[14px] text-ink-secondary">
-                상단 프로젝트 필터를 클릭하거나 캘린더의 점(•)이 표시된 날짜를 선택하면 여러 프로젝트의 일정을 한눈에 확인할 수 있습니다.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 {listScope === 'day' && monthWideMatches.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setListScope('month')}
-                    className="px-4 py-2 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[14px] font-bold transition cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[13px] font-bold transition cursor-pointer"
                   >
-                    {viewYear}년 {viewMonth + 1}월 전체 프로젝트 보기 ({monthWideMatches.length}건)
+                    {viewYear}년 {viewMonth + 1}월 전체 보기 ({monthWideMatches.length}건)
                   </button>
                 )}
                 {entries[0]?.project.startDate && (
                   <button
                     type="button"
                     onClick={() => jumpToDate(initialDate)}
-                    className="px-4 py-2 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent text-[14px] font-bold transition cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent text-[13px] font-bold transition cursor-pointer"
                   >
                     가장 가까운 사역일로 이동
                   </button>
@@ -560,8 +454,8 @@ export function ViTAMultiProjectCalendar({
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
-              {displayedCards.map(({ entry, color, dayEvents, isWithinTripWindow }) => {
+            <div className="space-y-3">
+              {displayedCards.map(({ entry, color }) => {
                 const { project } = entry;
                 const globalIndex = entries.findIndex((e) => e.project.id === project.id);
                 const imageUrl = getProjectShowcaseImage(project, globalIndex);
@@ -571,117 +465,83 @@ export function ViTAMultiProjectCalendar({
                 return (
                   <article
                     key={`card-${project.id}`}
-                    className="bg-surface border border-line hover:border-accent rounded-[6px] shadow-xs dark:shadow-none transition grid grid-cols-1 md:grid-cols-[165px_1fr_170px] gap-5 p-5 sm:p-6"
+                    className="bg-surface border border-line hover:border-accent rounded-[6px] shadow-xs dark:shadow-none transition flex flex-col sm:flex-row items-stretch justify-between gap-4 p-4 sm:p-5"
                   >
-                    {/* Left Column: Category / Country / Group */}
-                    <div className="flex flex-col justify-between border-b md:border-b-0 md:border-r border-line pb-3 md:pb-0 md:pr-4">
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2 text-[13px] font-extrabold text-ink">
-                          <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0"
-                            style={{ backgroundColor: color.dot }}
-                            aria-hidden="true"
-                          />
-                          <span>{mask(project.country)}</span>
+                    {/* Main Project Info */}
+                    <div className="flex flex-col justify-between min-w-0 flex-1 gap-3">
+                      <div className="space-y-2">
+                        {/* Single-Line Meta Strip */}
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-bold text-ink-secondary">
+                          <span className="inline-flex items-center gap-1.5 text-ink">
+                            <span
+                              className="w-2 h-2 rounded-full shrink-0"
+                              style={{ backgroundColor: color.dot }}
+                              aria-hidden="true"
+                            />
+                            <span>{mask(project.country)}</span>
+                          </span>
                           <span aria-hidden="true" className="text-ink-muted">·</span>
-                          <span className="text-ink-secondary font-bold">{project.status}</span>
+                          <span>{project.status}</span>
+                          {project.targetGroup && (
+                            <>
+                              <span aria-hidden="true" className="text-ink-muted">·</span>
+                              <span className="font-medium truncate">{mask(project.targetGroup)}</span>
+                            </>
+                          )}
+                          <span aria-hidden="true" className="text-ink-muted">·</span>
+                          <span className="inline-flex items-center gap-1 font-medium tabular-nums">
+                            <Users className="w-3 h-3 text-ink-muted" />
+                            목표 {project.targetAttendeesCount}명
+                          </span>
+                          {isCurrentWorkspace && (
+                            <span className="px-1.5 py-0.5 rounded-[3px] bg-accent-soft text-accent border border-accent-soft-border text-[11px] font-bold">
+                              현재 작업
+                            </span>
+                          )}
                         </div>
-                        <p className="text-[13px] text-ink-secondary font-medium leading-snug">
-                          {mask(project.targetGroup)}
-                        </p>
-                      </div>
 
-                      <div className="mt-3 pt-2 border-t border-line text-[12.5px] text-ink-secondary tabular-nums space-y-0.5">
-                        <div className="flex items-center gap-1.5">
-                          <Users className="w-3.5 h-3.5 text-ink-muted" />
-                          <span>목표 {project.targetAttendeesCount}명</span>
-                        </div>
-                        {isCurrentWorkspace && (
-                          <div className="text-[12px] font-extrabold text-accent">
-                            현재 작업 프로젝트
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Center Column: Title, Specs, Day Events, CTAs */}
-                    <div className="flex flex-col justify-between min-w-0">
-                      <div>
-                        <h3 className="text-[19px] sm:text-[21px] font-extrabold tracking-tight text-ink leading-snug break-keep">
+                        <h3 className="text-[17px] sm:text-[18px] font-extrabold tracking-tight text-ink leading-snug break-keep">
                           {mask(project.name)}
                         </h3>
 
-                        <dl className="mt-3 space-y-1 text-[14px] text-ink-secondary">
+                        <dl className="space-y-1 text-[13.5px] text-ink-secondary">
                           <div className="flex items-baseline gap-3">
-                            <dt className="w-12 shrink-0 text-ink-muted font-bold text-[13px]">장소</dt>
-                            <dd className="truncate font-medium flex items-center gap-1.5 text-ink">
-                              <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
-                              <span className="truncate">{mask(project.destination)}</span>
+                            <dt className="w-10 shrink-0 text-ink-muted font-bold text-[12.5px]">장소</dt>
+                            <dd className="truncate font-medium text-ink">
+                              {mask(project.destination)}
                             </dd>
                           </div>
                           <div className="flex items-baseline gap-3">
-                            <dt className="w-12 shrink-0 text-ink-muted font-bold text-[13px]">기간</dt>
-                            <dd className="font-semibold tabular-nums text-ink">
+                            <dt className="w-10 shrink-0 text-ink-muted font-bold text-[12.5px]">기간</dt>
+                            <dd className="font-semibold tabular-nums text-ink font-mono text-[13px]">
                               {formatDateRangeDot(project.startDate, project.endDate)}
                             </dd>
                           </div>
                         </dl>
-
-                        {/* Matched Events on Selected Date or Month */}
-                        {dayEvents.length > 0 ? (
-                          <div className="mt-3 pt-2.5 border-t border-line space-y-1">
-                            <p className="text-[12.5px] font-bold text-highlight">
-                              {listScope === 'day' ? '선택일 세부 일정' : `${viewMonth + 1}월 주요 일정 (${dayEvents.length}건)`}
-                            </p>
-                            {dayEvents.slice(0, 2).map((evt) => (
-                              <div
-                                key={evt.id}
-                                className="text-[13px] text-ink-secondary flex items-center gap-2 truncate tabular-nums"
-                              >
-                                <Clock className="w-3.5 h-3.5 text-ink-muted shrink-0" />
-                                <span className="font-mono text-[12px] text-ink-muted shrink-0">
-                                  {listScope === 'month' ? `${evt.date.slice(5).replace('-', '.')} ` : ''}
-                                  {evt.startTime || ''}
-                                </span>
-                                <span className="truncate font-medium text-ink">{mask(evt.title)}</span>
-                              </div>
-                            ))}
-                            {dayEvents.length > 2 && (
-                              <p className="text-[12px] text-ink-muted font-medium">
-                                외 {dayEvents.length - 2}건의 사역 일정 등록됨
-                              </p>
-                            )}
-                          </div>
-                        ) : (
-                          isWithinTripWindow && (
-                            <p className="mt-3 pt-2.5 border-t border-line text-[13px] text-ink-secondary line-clamp-1">
-                              {mask(project.description || project.theme)}
-                            </p>
-                          )
-                        )}
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
                         <button
                           type="button"
-                          onClick={() => onSelectProjectAndNavigate(project.id, 'dashboard')}
-                          className="px-4 py-2 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                          onClick={() => onSelectProjectAndNavigate(project.id, primaryActionTab)}
+                          title={primaryActionLabel}
+                          aria-label={primaryActionLabel}
+                          className="w-8 h-8 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center shrink-0"
                         >
-                          <span>프로젝트 열기</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onSelectProjectAndNavigate(project.id, 'schedule')}
-                          className="px-4 py-2 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent text-[13.5px] font-bold transition cursor-pointer whitespace-nowrap"
+                          className="h-8 px-3 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent text-[12.5px] font-bold transition cursor-pointer whitespace-nowrap"
                         >
                           일정표 보기 ({entry.events?.length || project.stats?.totalEvents || 0}건)
                         </button>
                       </div>
                     </div>
 
-                    {/* Right Column: Thumbnail */}
-                    <div className="relative bg-[#F1F5F9] dark:bg-canvas overflow-hidden border border-line rounded-[4px] aspect-[4/3] md:aspect-auto md:h-full min-h-[120px]">
+                    {/* Clean Minimalist Thumbnail */}
+                    <div className="relative bg-[#F1F5F9] dark:bg-canvas overflow-hidden border border-line rounded-[4px] w-full sm:w-[136px] shrink-0 aspect-[16/9] sm:aspect-auto min-h-[104px]">
                       {!isImageFailed ? (
                         <img
                           src={imageUrl}
@@ -692,15 +552,9 @@ export function ViTAMultiProjectCalendar({
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-sub to-line dark:from-surface dark:to-elevated flex flex-col items-center justify-center p-3 text-center text-ink">
-                          <CalendarIcon className="w-6 h-6 text-accent mb-1.5" />
-                          <span className="text-[12px] font-bold leading-tight">{mask(project.country)}</span>
+                          <CalendarIcon className="w-5 h-5 text-accent mb-1" />
+                          <span className="text-[11.5px] font-bold leading-tight">{mask(project.country)}</span>
                         </div>
-                      )}
-
-                      {(selectedDate === todayStr || isWithinTripWindow) && (
-                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-[4px] bg-[#09090B]/85 text-[#FAFAFA] border border-white/25 text-[11px] font-extrabold tracking-tight backdrop-blur-sm">
-                          {selectedDate === todayStr ? 'TODAY' : 'ACTIVE'}
-                        </span>
                       )}
                     </div>
                   </article>

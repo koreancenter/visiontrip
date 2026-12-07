@@ -283,7 +283,7 @@ class EventOpsStore {
       userId,
       projectId: project.id,
       projectRole: isUserSuperAdmin(user) ? 'PROJECT_ADMIN' : 'MEMBER',
-      duty: isUserSuperAdmin(user) ? '총괄 단장' : '참여 팀원',
+      duty: isUserSuperAdmin(user) ? '최고 관리자' : '팀 멤버',
       joinedAt: new Date().toISOString(),
     };
     this.projectMemberships.push(newMembership);
@@ -339,7 +339,7 @@ class EventOpsStore {
     }
 
     if (updates.duty !== undefined) {
-      membership.duty = String(updates.duty).trim() || '참여 팀원';
+      membership.duty = String(updates.duty).trim() || '팀 멤버';
     }
 
     this.syncUserProjectCache(targetUserId);
@@ -741,7 +741,7 @@ class EventOpsStore {
             userId,
             projectId: pid,
             projectRole: cleanRole,
-            duty: cleanRole === 'PROJECT_ADMIN' ? '프로젝트 관리자' : '참여 팀원',
+            duty: cleanRole === 'PROJECT_ADMIN' ? '팀 리더' : '팀 멤버',
             joinedAt: new Date().toISOString(),
           });
         }
@@ -765,7 +765,7 @@ class EventOpsStore {
             userId,
             projectId: pid,
             projectRole: 'PROJECT_ADMIN',
-            duty: '프로젝트 관리자',
+            duty: '팀 리더',
             joinedAt: new Date().toISOString(),
           });
         }

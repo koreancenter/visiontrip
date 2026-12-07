@@ -102,8 +102,8 @@ export function MyPageView({
         effectiveAccess.duty ? ` (${effectiveAccess.duty})` : ''
       }`
     : isUserSuperAdmin(currentUser)
-    ? '최고 관리자'
-    : '참여 멤버';
+    ? '관리자'
+    : '팀 멤버';
 
   const myEvents = (events || []).filter((e) => {
     if (!e?.assignedStaff) return false;
@@ -202,8 +202,8 @@ export function MyPageView({
                 type="button"
                 onClick={onOpenSuperAdminConsole || onOpenPermissionsManage}
                 className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
-                title={onOpenSuperAdminConsole ? '최고 관리자 통합 콘솔 열기' : '팀원 권한 부여 관리'}
-                aria-label={onOpenSuperAdminConsole ? '최고 관리자 통합 콘솔 열기' : '팀원 권한 부여 관리'}
+                title={onOpenSuperAdminConsole ? '관리자 통합 콘솔 열기' : '팀원 권한 부여 관리'}
+                aria-label={onOpenSuperAdminConsole ? '관리자 통합 콘솔 열기' : '팀원 권한 부여 관리'}
               >
                 <ShieldCheck className="w-4 h-4 text-accent" />
               </button>
@@ -559,14 +559,14 @@ export function MyPageView({
                           className="mt-0.5 text-ink-secondary hover:text-ink dark:text-ink-secondary dark:hover:text-ink transition cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
                           title={
                             !canManageTasks
-                              ? '과제 상태 변경은 담당 관리자만 가능합니다'
+                              ? '과제 상태 변경은 팀 리더만 가능합니다'
                               : t.status === '완료'
                               ? '미완료로 변경'
                               : '완료로 표시'
                           }
                           aria-label={
                             !canManageTasks
-                              ? '과제 상태 변경은 담당 관리자만 가능합니다'
+                              ? '과제 상태 변경은 팀 리더만 가능합니다'
                               : t.status === '완료'
                               ? '미완료로 변경'
                               : '완료로 표시'

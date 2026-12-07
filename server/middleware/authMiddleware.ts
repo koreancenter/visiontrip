@@ -146,7 +146,7 @@ export function requirePermission(permissionKey: keyof UserPermissions) {
 
     if (!access.hasExplicitProjectScope) {
       return res.status(403).json({
-        error: '선택한 프로젝트에 대한 관리자 권한이 없습니다. 참여 멤버는 열람 전용입니다.',
+        error: '선택한 프로젝트에 대한 관리자 권한이 없습니다. 팀 멤버는 열람 전용입니다.',
         code: 'FORBIDDEN_PROJECT_SCOPE',
       });
     }

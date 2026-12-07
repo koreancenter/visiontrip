@@ -96,7 +96,7 @@ export function SummaryBar({ summary, loading }: SummaryBarProps) {
             )}
 
             <div className="flex flex-col">
-              <span className="text-[13px] font-medium text-ink-muted">{mask('참여 팀원')}</span>
+              <span className="text-[13px] font-medium text-ink-muted">{mask('팀 멤버')}</span>
               <strong className="text-ink font-bold font-mono tabular-nums text-[15px] mt-1">
                 {summary.confirmedAttendees} / {summary.totalAttendees}명
               </strong>

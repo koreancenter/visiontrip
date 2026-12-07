@@ -1372,7 +1372,7 @@ export const initialCebuDocuments: OfficialDocument[] = [
     title: '해외선교 단체 여행자보험 증권 및 비상연락망',
     category: '여행자보험',
     targetType: '전체팀원/학부모',
-    recipientName: '세부 비전트립 참여 팀원 및 보호자 귀하',
+    recipientName: '세부 비전트립 팀 멤버 및 보호자 귀하',
     recipientEmail: 'cebu-team@visionchurch.kr',
     senderName: '세부 비전트립 총무 김실무',
     senderContact: '010-9123-8821',

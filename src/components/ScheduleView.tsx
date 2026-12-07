@@ -23,6 +23,8 @@ import { useCamouflage } from '../context/CamouflageContext';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
 
 interface ScheduleViewProps {
+  projectId?: string;
+  projectStartDate?: string;
   events: ScheduleEvent[];
   venues: Venue[];
   vendors: Vendor[];
@@ -53,7 +55,30 @@ const WEEKDAY_HEADERS = [
   { label: '일', isSunday: true, isSaturday: false },
 ];
 
+function isValidDateStr(d?: string | null): d is string {
+  return Boolean(d && /^\d{4}-\d{2}-\d{2}$/.test(d));
+}
+
+function resolveProjectAnchorDate(
+  projectStartDate: string | undefined,
+  events: ScheduleEvent[],
+  fallbackToday: string
+): string {
+  if (isValidDateStr(projectStartDate)) {
+    return projectStartDate;
+  }
+  const datedEvents = (events || [])
+    .filter((e) => e && !e.isArchived && isValidDateStr(e.date))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (datedEvents.length > 0) {
+    return datedEvents[0].date;
+  }
+  return fallbackToday;
+}
+
 export function ScheduleView({
+  projectId,
+  projectStartDate,
   events = [],
   venues = [],
   vendors = [],
@@ -71,15 +96,54 @@ export function ScheduleView({
   canEdit = true,
 }: ScheduleViewProps) {
   const { mask } = useCamouflage();
-  const safeEvents = Array.isArray(events) ? events : [];
+  const safeEvents = useMemo(() => (Array.isArray(events) ? events : []), [events]);
 
-  // Current reference year and month (Default to Sep 2026 per current context)
-  const [currentYear, setCurrentYear] = useState(2026);
-  const [currentMonth, setCurrentMonth] = useState(8); // 8 is September (0-indexed)
+  const todayStr = useMemo(() => formatDateStr(new Date()), []);
+  const currentTimeStr = useMemo(() => {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  }, []);
 
-  const [selectedDay, setSelectedDay] = useState<string>('2026-09-07');
+  const initialAnchorDate = useMemo(
+    () => resolveProjectAnchorDate(projectStartDate, safeEvents, todayStr),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  // Current reference year and month synced to the active project's schedule window
+  const [currentYear, setCurrentYear] = useState<number>(() => Number(initialAnchorDate.slice(0, 4)));
+  const [currentMonth, setCurrentMonth] = useState<number>(() => Number(initialAnchorDate.slice(5, 7)) - 1);
+
+  const [selectedDay, setSelectedDay] = useState<string>(initialAnchorDate);
   const [activeEventId, setActiveEventId] = useState<string | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+
+  const lastSyncedKeyRef = useRef<string>(`${projectId || ''}|${projectStartDate || ''}`);
+  const waitingForEventsFallbackRef = useRef<boolean>(!isValidDateStr(projectStartDate) && safeEvents.length === 0);
+
+  useEffect(() => {
+    const syncKey = `${projectId || ''}|${projectStartDate || ''}`;
+    const keyChanged = lastSyncedKeyRef.current !== syncKey;
+    const shouldLateSyncEvents =
+      waitingForEventsFallbackRef.current && !isValidDateStr(projectStartDate) && safeEvents.length > 0;
+
+    if (!keyChanged && !shouldLateSyncEvents) return;
+
+    lastSyncedKeyRef.current = syncKey;
+    waitingForEventsFallbackRef.current = !isValidDateStr(projectStartDate) && safeEvents.length === 0;
+
+    const anchor = resolveProjectAnchorDate(projectStartDate, safeEvents, todayStr);
+    const [y, m] = anchor.split('-').map(Number);
+    if (y && m) {
+      setCurrentYear(y);
+      setCurrentMonth(m - 1);
+      setSelectedDay(anchor);
+    }
+    if (keyChanged) {
+      setActiveEventId(null);
+      setIsDrawerOpen(false);
+    }
+  }, [projectId, projectStartDate, safeEvents, todayStr]);
 
   // Unsaved changes tracking in EventDocumentEditor
   const [isEditorDirty, setIsEditorDirty] = useState(false);
@@ -150,9 +214,6 @@ export function ScheduleView({
   const [editFocusTrigger, setEditFocusTrigger] = useState(0);
   const [previewTrigger, setPreviewTrigger] = useState(0);
   const [eventToDelete, setEventToDelete] = useState<ScheduleEvent | null>(null);
-
-  const todayStr = '2026-09-07';
-  const currentTimeStr = '11:34';
 
   const [autoCompleteOnLoad, setAutoCompleteOnLoad] = useState<boolean>(() => {
     try {
@@ -522,7 +583,7 @@ export function ScheduleView({
           className="px-4 py-2.5 rounded-[6px] bg-elevated border border-line text-[13px] font-medium text-ink-secondary flex items-center gap-2"
         >
           <Eye className="w-4 h-4 text-ink-muted shrink-0" />
-          <span>참여 멤버 열람 전용 화면입니다. 일정이나 배정 수정은 프로젝트 관리자에게 문의하세요.</span>
+          <span>팀 멤버 열람 전용 화면입니다. 일정이나 배정 수정은 팀 리더에게 문의하세요.</span>
         </div>
       )}
 
@@ -601,6 +662,21 @@ export function ScheduleView({
               <ChevronRight className="w-4 h-4" />
             </button>
 
+            {isValidDateStr(projectStartDate) && (
+              <button
+                type="button"
+                id="btn-goto-project-start"
+                onClick={() =>
+                  interceptNavigation('사역 시작일 보기', () => {
+                    handleSelectDateAndSync(projectStartDate);
+                  })
+                }
+                className="ml-1 px-3 py-1.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[13.5px] font-bold transition cursor-pointer whitespace-nowrap"
+              >
+                사역 시작일 ({projectStartDate.slice(5)})
+              </button>
+            )}
+
             <button
               type="button"
               id="btn-goto-today"
@@ -609,7 +685,11 @@ export function ScheduleView({
                   handleSelectDateAndSync(todayStr);
                 })
               }
-              className="ml-1 px-3.5 py-1.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[14px] font-bold transition cursor-pointer"
+              className={`px-3 py-1.5 rounded-[4px] text-[13.5px] font-bold transition cursor-pointer whitespace-nowrap ${
+                isValidDateStr(projectStartDate)
+                  ? 'bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink'
+                  : 'ml-1 bg-accent hover:bg-accent-hover text-accent-ink'
+              }`}
             >
               오늘 ({todayStr.slice(5)})
             </button>

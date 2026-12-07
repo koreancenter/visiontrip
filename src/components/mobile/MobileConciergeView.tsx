@@ -26,6 +26,9 @@ import {
   ChevronDown,
   Zap,
   KeyRound,
+  Users,
+  Search,
+  Building2,
 } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { useFieldPower } from '../../context/FieldPowerContext';
@@ -110,6 +113,9 @@ export function MobileConciergeView({
   onOpenJoinProject,
 }: MobileConciergeViewProps) {
   const { isCamouflage, toggleCamouflage, mask, terms } = useSecurityCamouflage();
+  const isAdminFieldView = Boolean(
+    effectiveAccess?.isSuperAdmin || effectiveAccess?.effectiveRole === 'PROJECT_ADMIN'
+  );
   const canManageTasks = effectiveAccess
     ? effectiveAccess.permissions.canManageTasks
     : false;
@@ -130,10 +136,16 @@ export function MobileConciergeView({
   const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
   const [showAllRoommates, setShowAllRoommates] = useState(false);
   const [showAllCoPassengers, setShowAllCoPassengers] = useState(false);
+  const [adminLogisticsScope, setAdminLogisticsScope] = useState<'all' | 'mine'>('all');
+  const [expandedAccId, setExpandedAccId] = useState<string | null>(null);
+  const [expandedVehId, setExpandedVehId] = useState<string | null>(null);
+  const [taskFilterScope, setTaskFilterScope] = useState<'all' | 'pending' | 'mine'>('all');
+  const [memberContactQuery, setMemberContactQuery] = useState('');
   const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
   const [isMoreSheetOpen, setIsMoreSheetOpen] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskCategory, setNewTaskCategory] = useState<Task['category']>('물품/패킹');
+  const [newTaskAssignee, setNewTaskAssignee] = useState<string>('공통');
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSInstallGuide, setShowIOSInstallGuide] = useState(false);
 
@@ -226,7 +238,7 @@ export function MobileConciergeView({
     );
   }, [myVehicle, attendees, linkedAttendee]);
 
-  // Filter tasks (User assigned or general)
+  // Filter tasks (Admin sees all project tasks with filter; Member sees myTasks)
   const myTasks = useMemo(() => {
     if (!currentUser && !linkedAttendee) return tasks;
     const userName = currentUser?.name || linkedAttendee?.name || '';
@@ -236,10 +248,59 @@ export function MobileConciergeView({
     });
   }, [tasks, currentUser, linkedAttendee]);
 
-  const pendingTaskCount = useMemo(
-    () => myTasks.filter((t) => t && t.status !== '완료').length,
-    [myTasks]
-  );
+  const displayedTasks = useMemo(() => {
+    if (!isAdminFieldView) return myTasks;
+    if (taskFilterScope === 'pending') {
+      return tasks.filter((t) => t && t.status !== '완료');
+    }
+    if (taskFilterScope === 'mine') {
+      return myTasks;
+    }
+    return tasks;
+  }, [isAdminFieldView, tasks, myTasks, taskFilterScope]);
+
+  const pendingTaskCount = useMemo(() => {
+    const source = isAdminFieldView ? tasks : myTasks;
+    return source.filter((t) => t && t.status !== '완료').length;
+  }, [isAdminFieldView, tasks, myTasks]);
+
+  const logisticsTotals = useMemo(() => {
+    const totalAccCapacity = (accommodations || []).reduce(
+      (sum, a) => sum + (Number(a?.capacity) || 0),
+      0
+    );
+    const totalAccAssigned = (accommodations || []).reduce(
+      (sum, a) => sum + (a?.assignedAttendeeIds?.length || 0),
+      0
+    );
+    const totalVehCapacity = (vehicles || []).reduce(
+      (sum, v) => sum + (Number(v?.capacity) || 0),
+      0
+    );
+    const totalVehAssigned = (vehicles || []).reduce(
+      (sum, v) => sum + (v?.assignedAttendeeIds?.length || 0),
+      0
+    );
+    return {
+      totalAccCapacity,
+      totalAccAssigned,
+      totalVehCapacity,
+      totalVehAssigned,
+    };
+  }, [accommodations, vehicles]);
+
+  const filteredDirectoryAttendees = useMemo(() => {
+    const q = memberContactQuery.trim().toLowerCase();
+    const list = (attendees || []).filter(Boolean);
+    if (!q) return list;
+    return list.filter(
+      (a) =>
+        (a.name || '').toLowerCase().includes(q) ||
+        (a.role || '').toLowerCase().includes(q) ||
+        (a.position || '').toLowerCase().includes(q) ||
+        (a.phone || '').toLowerCase().includes(q)
+    );
+  }, [attendees, memberContactQuery]);
 
   // Active or upcoming spotlight event for 1-second scan on Today tab
   const spotlightEvent = useMemo(() => {
@@ -261,9 +322,12 @@ export function MobileConciergeView({
       title: newTaskTitle.trim(),
       category: newTaskCategory,
       status: '대기',
-      assignee: currentUser?.name || linkedAttendee?.name || '공통',
+      assignee: isAdminFieldView
+        ? newTaskAssignee || '공통'
+        : currentUser?.name || linkedAttendee?.name || '공통',
     });
     setNewTaskTitle('');
+    setNewTaskAssignee('공통');
     setIsNewTaskModalOpen(false);
   };
 
@@ -285,6 +349,14 @@ export function MobileConciergeView({
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5 text-[12px] font-bold text-ink-secondary truncate">
                 <span className="text-ink">{terms.brandName}</span>
+                <span aria-hidden="true">·</span>
+                <span className={isAdminFieldView ? 'text-accent font-extrabold' : 'text-ink-secondary'}>
+                  {isAdminFieldView
+                    ? effectiveAccess?.isSuperAdmin
+                      ? '현장 운영 (관리자)'
+                      : '현장 운영 (팀 리더)'
+                    : '팀 멤버 현장 뷰'}
+                </span>
                 <span aria-hidden="true">·</span>
                 <span className={!isOnline ? 'text-[#B91C1C] dark:text-[#FCA5A5]' : serverStatus === 'connected' ? 'text-[#15803D] dark:text-[#6EE7B7]' : 'text-ink-secondary'}>
                   {!isOnline ? '오프라인' : isSyncing ? '동기화 중' : '온라인'}
@@ -404,9 +476,73 @@ export function MobileConciergeView({
 
       {/* Main Tab Content (Compact Mobile Spacing for Fast Field Scanning) */}
       <main className="flex-1 px-3.5 sm:px-4 py-4 sm:py-6 max-w-lg mx-auto w-full space-y-5">
+        {/* Admin Multi-Project Quick Switcher Strip */}
+        {isAdminFieldView && projects.length > 1 && onActivateProject && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" aria-label="프로젝트 빠른 전환">
+            {projects.map((proj) => {
+              const isSelected = proj.id === activeProject?.id;
+              return (
+                <button
+                  key={proj.id}
+                  type="button"
+                  onClick={() => !isSelected && onActivateProject(proj.id)}
+                  className={`px-3 py-1.5 rounded-lg border text-[12px] font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-accent text-accent-ink border-accent'
+                      : 'bg-surface text-ink-secondary border-line-strong hover:border-accent hover:text-ink'
+                  }`}
+                >
+                  {mask(proj.country ? `${proj.country} · ${proj.name.slice(0, 10)}` : proj.name.slice(0, 14))}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* ==================== 1. TODAY TAB ==================== */}
         {activeTab === 'today' && (
           <div className="space-y-4">
+            {/* Admin Operational Snapshot Strip */}
+            {isAdminFieldView && (
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('emergency')}
+                  className="p-2.5 rounded-xl bg-surface border border-line hover:border-accent text-left transition cursor-pointer"
+                >
+                  <span className="text-[11px] font-bold text-ink-muted block">확정 팀원</span>
+                  <span className="text-[16px] font-extrabold text-ink font-mono tabular-nums mt-0.5 block">
+                    {attendees.filter((a) => a.status === '참여확정').length}
+                    <span className="text-[12px] font-semibold text-ink-muted">/{attendees.length}명</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('logistics')}
+                  className="p-2.5 rounded-xl bg-surface border border-line hover:border-accent text-left transition cursor-pointer"
+                >
+                  <span className="text-[11px] font-bold text-ink-muted block">숙소·차량</span>
+                  <span className="text-[16px] font-extrabold text-ink font-mono tabular-nums mt-0.5 block">
+                    {accommodations.length}
+                    <span className="text-[12px] font-semibold text-ink-muted">숙 · </span>
+                    {vehicles.length}
+                    <span className="text-[12px] font-semibold text-ink-muted">차</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('tasks')}
+                  className="p-2.5 rounded-xl bg-surface border border-line hover:border-accent text-left transition cursor-pointer"
+                >
+                  <span className="text-[11px] font-bold text-ink-muted block">미완료 과제</span>
+                  <span className="text-[16px] font-extrabold text-accent font-mono tabular-nums mt-0.5 block">
+                    {pendingTaskCount}
+                    <span className="text-[12px] font-semibold text-ink-muted">/{tasks.length}건</span>
+                  </span>
+                </button>
+              </div>
+            )}
+
             {/* Compact Horizontal Day Scroller Carousel */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
               {uniqueDates.map((dateStr, idx) => {
@@ -635,9 +771,261 @@ export function MobileConciergeView({
           </div>
         )}
 
-        {/* ==================== 2. LOGISTICS TAB (내 배정) ==================== */}
+        {/* ==================== 2. LOGISTICS TAB (Admin: 전체 현장 배정 / Member: 내 배정) ==================== */}
         {activeTab === 'logistics' && (
           <div className="space-y-4">
+            {/* Admin Scope Switcher + User ID Strip */}
+            {isAdminFieldView && (
+              <div className="flex items-center justify-between gap-2 p-1.5 rounded-xl bg-surface border border-line">
+                <button
+                  type="button"
+                  onClick={() => setAdminLogisticsScope('all')}
+                  className={`flex-1 py-2 px-3 rounded-lg text-[13px] font-bold transition cursor-pointer ${
+                    adminLogisticsScope === 'all'
+                      ? 'bg-accent text-accent-ink'
+                      : 'text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  전체 현장 배정 ({accommodations.length + vehicles.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAdminLogisticsScope('mine')}
+                  className={`flex-1 py-2 px-3 rounded-lg text-[13px] font-bold transition cursor-pointer ${
+                    adminLogisticsScope === 'mine'
+                      ? 'bg-accent text-accent-ink'
+                      : 'text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  내 배정 보기
+                </button>
+              </div>
+            )}
+
+            {isAdminFieldView && adminLogisticsScope === 'all' ? (
+              <div className="space-y-4">
+                {/* Admin All-Logistics Totals */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="p-4 rounded-xl bg-surface border border-line space-y-1">
+                    <span className="text-[12.5px] font-extrabold text-ink-secondary flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-accent" />
+                      <span>숙소 배정 현황</span>
+                    </span>
+                    <p className="text-[20px] font-extrabold text-ink font-mono tabular-nums">
+                      {logisticsTotals.totalAccAssigned}
+                      <span className="text-[13px] font-semibold text-ink-muted">
+                        /{logisticsTotals.totalAccCapacity}명
+                      </span>
+                    </p>
+                    <p className="text-[12px] text-ink-muted">총 {accommodations.length}개 숙소 운영</p>
+                  </div>
+                  <div className="p-4 rounded-xl bg-surface border border-line space-y-1">
+                    <span className="text-[12.5px] font-extrabold text-ink-secondary flex items-center gap-1.5">
+                      <Car className="w-3.5 h-3.5 text-accent" />
+                      <span>차량 탑승 현황</span>
+                    </span>
+                    <p className="text-[20px] font-extrabold text-ink font-mono tabular-nums">
+                      {logisticsTotals.totalVehAssigned}
+                      <span className="text-[13px] font-semibold text-ink-muted">
+                        /{logisticsTotals.totalVehCapacity}명
+                      </span>
+                    </p>
+                    <p className="text-[12px] text-ink-muted">총 {vehicles.length}대 차량 운행</p>
+                  </div>
+                </div>
+
+                {/* All Accommodations List */}
+                <div className="space-y-2.5">
+                  <h2 className="text-[15px] font-extrabold text-ink flex items-center gap-1.5 px-0.5">
+                    <Bed className="w-4 h-4 text-accent" />
+                    <span>숙소별 배정 명단 ({accommodations.length}곳)</span>
+                  </h2>
+                  {accommodations.length === 0 ? (
+                    <div className="p-6 rounded-xl bg-surface border border-line text-center text-[13.5px] text-ink-muted">
+                      등록된 숙소가 없습니다.
+                    </div>
+                  ) : (
+                    accommodations.map((acc) => {
+                      const assignedMembers = attendees.filter((a) =>
+                        acc.assignedAttendeeIds?.includes(a.id)
+                      );
+                      const isExpanded = expandedAccId === acc.id;
+                      return (
+                        <div
+                          key={acc.id}
+                          className="rounded-xl bg-surface border border-line p-4 space-y-2.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h3 className="text-[15.5px] font-extrabold text-ink truncate">
+                                  {mask(acc.name)}
+                                </h3>
+                                <span className="text-[12px] font-mono font-bold px-2 py-0.5 rounded bg-accent-soft text-accent border border-accent-soft-border">
+                                  {assignedMembers.length}/{acc.capacity}명
+                                </span>
+                              </div>
+                              {acc.address && (
+                                <p className="text-[13px] text-ink-secondary truncate mt-0.5">
+                                  {mask(acc.address)}
+                                </p>
+                              )}
+                            </div>
+                            {acc.address && (
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(acc.address, '숙소 주소')}
+                                className="w-10 h-10 rounded-xl bg-elevated border border-line-strong text-ink-secondary hover:text-ink flex items-center justify-center shrink-0 cursor-pointer"
+                                title="숙소 주소 복사"
+                                aria-label="숙소 주소 복사"
+                              >
+                                <Copy className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setExpandedAccId(isExpanded ? null : acc.id)}
+                            className="w-full pt-2 border-t border-line flex items-center justify-between text-[13px] font-bold text-ink-secondary hover:text-ink cursor-pointer"
+                          >
+                            <span>배정 인원 {assignedMembers.length}명 보기</span>
+                            <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                          </button>
+
+                          {isExpanded && (
+                            <div className="space-y-1.5 pt-1">
+                              {assignedMembers.length === 0 ? (
+                                <p className="text-[12.5px] text-ink-muted">아직 배정된 인원이 없습니다.</p>
+                              ) : (
+                                assignedMembers.map((m) => (
+                                  <div
+                                    key={m.id}
+                                    className="flex items-center justify-between px-3 py-2 rounded-lg bg-elevated border border-line text-[13.5px]"
+                                  >
+                                    <div className="min-w-0">
+                                      <span className="font-bold text-ink">{m.name}</span>
+                                      {m.roomNumber && (
+                                        <span className="ml-2 text-[11.5px] font-mono text-accent font-bold">
+                                          {m.roomNumber}
+                                        </span>
+                                      )}
+                                      <span className="ml-2 text-[12px] text-ink-muted">{mask(m.role)}</span>
+                                    </div>
+                                    {m.phone && (
+                                      <a
+                                        href={`tel:${m.phone}`}
+                                        className="w-9 h-9 rounded-lg bg-surface border border-line-strong text-accent flex items-center justify-center shrink-0"
+                                        title={`${m.name} 전화`}
+                                        aria-label={`${m.name} 전화`}
+                                      >
+                                        <Phone className="w-3.5 h-3.5" />
+                                      </a>
+                                    )}
+                                  </div>
+                                ))
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* All Vehicles List */}
+                <div className="space-y-2.5 pt-1">
+                  <h2 className="text-[15px] font-extrabold text-ink flex items-center gap-1.5 px-0.5">
+                    <Car className="w-4 h-4 text-accent" />
+                    <span>차량별 탑승·기사 연락망 ({vehicles.length}대)</span>
+                  </h2>
+                  {vehicles.length === 0 ? (
+                    <div className="p-6 rounded-xl bg-surface border border-line text-center text-[13.5px] text-ink-muted">
+                      등록된 차량이 없습니다.
+                    </div>
+                  ) : (
+                    vehicles.map((veh) => {
+                      const passengers = attendees.filter((a) =>
+                        veh.assignedAttendeeIds?.includes(a.id)
+                      );
+                      const isExpanded = expandedVehId === veh.id;
+                      return (
+                        <div
+                          key={veh.id}
+                          className="rounded-xl bg-surface border border-line p-4 space-y-2.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h3 className="text-[15.5px] font-extrabold text-ink truncate">
+                                  {mask(veh.name)}
+                                </h3>
+                                <span className="text-[12px] font-mono font-bold px-2 py-0.5 rounded bg-accent-soft text-accent border border-accent-soft-border">
+                                  {passengers.length}/{veh.capacity}명
+                                </span>
+                              </div>
+                              <p className="text-[13px] text-ink-secondary mt-0.5">
+                                {veh.licensePlate ? `${veh.licensePlate} · ` : ''}
+                                {veh.driverName ? `${veh.driverName} 기사` : mask(veh.model)}
+                              </p>
+                            </div>
+                            {veh.driverContact && (
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <a
+                                  href={`https://wa.me/${veh.driverContact.replace(/[^0-9]/g, '')}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="w-10 h-10 rounded-xl bg-elevated border border-line-strong text-ink-secondary hover:text-accent flex items-center justify-center"
+                                  title="기사 WhatsApp"
+                                  aria-label="기사 WhatsApp"
+                                >
+                                  <MessageCircle className="w-4 h-4" />
+                                </a>
+                                <a
+                                  href={`tel:${veh.driverContact}`}
+                                  className="w-10 h-10 rounded-xl bg-accent text-accent-ink flex items-center justify-center"
+                                  title="기사 전화"
+                                  aria-label="기사 전화"
+                                >
+                                  <Phone className="w-4 h-4" />
+                                </a>
+                              </div>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setExpandedVehId(isExpanded ? null : veh.id)}
+                            className="w-full pt-2 border-t border-line flex items-center justify-between text-[13px] font-bold text-ink-secondary hover:text-ink cursor-pointer"
+                          >
+                            <span>탑승자 {passengers.length}명 보기</span>
+                            <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                          </button>
+
+                          {isExpanded && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {passengers.length === 0 ? (
+                                <p className="text-[12.5px] text-ink-muted">탑승 배정 인원이 없습니다.</p>
+                              ) : (
+                                passengers.map((p) => (
+                                  <span
+                                    key={p.id}
+                                    className="px-2.5 py-1 rounded-lg bg-elevated border border-line text-[12.5px] font-semibold text-ink"
+                                  >
+                                    {p.name}
+                                  </span>
+                                ))
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            ) : (
+              <>
             {/* Compact User ID Strip */}
             <div className="p-4 rounded-xl bg-surface border border-line flex items-center justify-between gap-2 shadow-xs dark:shadow-none">
               <div className="flex items-center gap-3 min-w-0">
@@ -930,17 +1318,22 @@ export function MobileConciergeView({
                 <p className="text-[15px] text-ink-muted dark:text-ink-secondary">배정된 차량 정보가 없습니다.</p>
               )}
             </div>
+              </>
+            )}
           </div>
         )}
 
-        {/* ==================== 3. TASKS TAB (내 과제 & 체크리스트) ==================== */}
+        {/* ==================== 3. TASKS TAB (Admin: 프로젝트 전체 과제 / Member: 내 준비물) ==================== */}
         {activeTab === 'tasks' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-2.5 border-b border-line">
               <div>
-                <h2 className="text-[18px] font-extrabold text-ink">준비 과제 & 물품</h2>
+                <h2 className="text-[18px] font-extrabold text-ink">
+                  {isAdminFieldView ? '프로젝트 전체 과제' : '준비 과제 & 물품'}
+                </h2>
                 <span className="text-[13.5px] font-bold text-ink-secondary font-mono tabular-nums">
-                  완료 {myTasks.filter((t) => t.status === '완료').length} / {myTasks.length}건
+                  완료 {(isAdminFieldView ? tasks : myTasks).filter((t) => t.status === '완료').length} /{' '}
+                  {(isAdminFieldView ? tasks : myTasks).length}건
                 </span>
               </div>
 
@@ -950,22 +1343,48 @@ export function MobileConciergeView({
                   type="button"
                   onClick={() => setIsNewTaskModalOpen(true)}
                   className="w-11 h-11 rounded-xl bg-accent hover:bg-accent-hover border border-accent text-white dark:bg-accent dark:hover:bg-accent-hover dark:border-line-strong dark:text-accent-ink flex items-center justify-center transition cursor-pointer shadow-xs dark:shadow-none"
-                  title="새 준비 과제 또는 물품 등록"
-                  aria-label="새 준비 과제 또는 물품 등록"
+                  title="새 과제 또는 물품 등록"
+                  aria-label="새 과제 또는 물품 등록"
                 >
                   <Plus className="w-5 h-5 stroke-[2.25]" />
                 </button>
               )}
             </div>
 
+            {isAdminFieldView && (
+              <div className="flex items-center gap-1.5">
+                {[
+                  { id: 'all' as const, label: `전체 (${tasks.length})` },
+                  {
+                    id: 'pending' as const,
+                    label: `미완료 (${tasks.filter((t) => t.status !== '완료').length})`,
+                  },
+                  { id: 'mine' as const, label: `내 담당 (${myTasks.length})` },
+                ].map((flt) => (
+                  <button
+                    key={flt.id}
+                    type="button"
+                    onClick={() => setTaskFilterScope(flt.id)}
+                    className={`px-3 py-1.5 rounded-lg border text-[12.5px] font-bold transition cursor-pointer ${
+                      taskFilterScope === flt.id
+                        ? 'bg-accent text-accent-ink border-accent'
+                        : 'bg-surface text-ink-secondary border-line-strong hover:text-ink'
+                    }`}
+                  >
+                    {flt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {/* Tasks List */}
             <div className="space-y-3">
-              {myTasks.length === 0 ? (
+              {displayedTasks.length === 0 ? (
                 <div className="py-12 text-center rounded-xl bg-surface border border-line text-ink-muted dark:text-ink-secondary text-[15px] font-medium p-4 shadow-xs dark:shadow-none">
                   등록된 과제나 물품이 없습니다.
                 </div>
               ) : (
-                myTasks.map((task) => {
+                displayedTasks.map((task) => {
                   const isDone = task.status === '완료';
 
                   return (
@@ -985,14 +1404,14 @@ export function MobileConciergeView({
                         className="w-11 h-11 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center shrink-0 cursor-pointer transition disabled:opacity-45 disabled:cursor-not-allowed"
                         title={
                           !canManageTasks
-                            ? '과제 완료 처리는 담당 관리자만 가능합니다'
+                            ? '과제 완료 처리는 팀 리더만 가능합니다'
                             : isDone
                             ? '완료 취소'
                             : '과제 완료 처리'
                         }
                         aria-label={
                           !canManageTasks
-                            ? '과제 완료 처리는 담당 관리자만 가능합니다'
+                            ? '과제 완료 처리는 팀 리더만 가능합니다'
                             : isDone
                             ? '완료 취소'
                             : '과제 완료 처리'
@@ -1040,15 +1459,75 @@ export function MobileConciergeView({
           </div>
         )}
 
-        {/* ==================== 4. EMERGENCY TAB (비상 연락망) ==================== */}
+        {/* ==================== 4. EMERGENCY & DIRECTORY TAB ==================== */}
         {activeTab === 'emergency' && (
           <div className="space-y-6">
             <div className="pb-3 border-b border-line">
-              <h2 className="text-[20px] font-bold text-ink">현지 비상 연락망</h2>
+              <h2 className="text-[20px] font-bold text-ink">
+                {isAdminFieldView ? '팀 연락망 & 현지 비상망' : '현지 비상 연락망'}
+              </h2>
               <span className="text-[13.5px] font-medium text-ink-secondary">
-                위급 상황 발생 시 즉시 연락 바랍니다
+                {isAdminFieldView
+                  ? '현장 팀원·협력 선교사·사역지 연락처에 즉시 연결합니다'
+                  : '위급 상황 발생 시 즉시 연락 바랍니다'}
               </span>
             </div>
+
+            {/* Admin Quick Team Member Contact Directory */}
+            {isAdminFieldView && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13.5px] font-extrabold text-accent flex items-center gap-1.5">
+                    <Users className="w-4 h-4" />
+                    <span>프로젝트 팀원 연락망 ({attendees.length}명)</span>
+                  </span>
+                </div>
+                <div className="relative">
+                  <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={memberContactQuery}
+                    onChange={(e) => setMemberContactQuery(e.target.value)}
+                    placeholder="이름, 직책, 연락처 검색..."
+                    className="w-full h-10 pl-9 pr-3 rounded-xl bg-surface border border-line-strong text-[13.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+                  />
+                </div>
+                <div className="space-y-2 max-h-72 overflow-y-auto pr-0.5">
+                  {filteredDirectoryAttendees.length === 0 ? (
+                    <p className="text-[13px] text-ink-muted py-3 text-center">검색 결과가 없습니다.</p>
+                  ) : (
+                    filteredDirectoryAttendees.map((att) => (
+                      <div
+                        key={att.id}
+                        className="p-3 rounded-xl bg-surface border border-line flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[14.5px] font-bold text-ink truncate">{att.name}</span>
+                            <span className="text-[11.5px] font-semibold text-accent shrink-0">
+                              {mask(att.position || att.role)}
+                            </span>
+                          </div>
+                          <p className="text-[12.5px] font-mono text-ink-secondary truncate mt-0.5">
+                            {att.phone || '연락처 미등록'}
+                          </p>
+                        </div>
+                        {att.phone && (
+                          <a
+                            href={`tel:${att.phone}`}
+                            className="w-10 h-10 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink flex items-center justify-center shrink-0 transition"
+                            title={`${att.name} 전화 걸기`}
+                            aria-label={`${att.name} 전화 걸기`}
+                          >
+                            <Phone className="w-4 h-4" />
+                          </a>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Leader Emergency Card */}
             {activeProject?.leaderName && (
@@ -1212,6 +1691,23 @@ export function MobileConciergeView({
               <option value="기타" className="bg-white text-ink dark:bg-surface dark:text-ink">기타</option>
             </select>
           </div>
+          {isAdminFieldView && (
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">담당자 배정</label>
+              <select
+                value={newTaskAssignee}
+                onChange={(e) => setNewTaskAssignee(e.target.value)}
+                className="w-full h-11 px-3.5 text-[15px] rounded-xl bg-surface dark:bg-elevated border border-line-strong text-ink focus:outline-none focus:border-accent"
+              >
+                <option value="공통" className="bg-white text-ink dark:bg-surface dark:text-ink">전체 공통</option>
+                {attendees.map((att) => (
+                  <option key={att.id} value={att.name} className="bg-white text-ink dark:bg-surface dark:text-ink">
+                    {att.name} ({mask(att.position || att.role)})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       </BaseModal>
 
@@ -1429,7 +1925,13 @@ export function MobileConciergeView({
                   >
                     <span className="flex items-center gap-2.5">
                       <Monitor className="w-4 h-4 text-accent" />
-                      <span>전체 관리자 데스크탑 모드로 전환</span>
+                      <span>
+                        {effectiveAccess?.isSuperAdmin
+                          ? '통합 콘솔 데스크탑 모드로 전환'
+                          : isAdminFieldView
+                          ? '팀 리더 데스크탑 모드로 전환'
+                          : '데스크탑 모드로 전환'}
+                      </span>
                     </span>
                   </button>
                 </div>
@@ -1543,7 +2045,9 @@ export function MobileConciergeView({
               <span aria-hidden="true" className="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-accent" />
             )}
             <Bed className="w-5 h-5" />
-            <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">숙소·차량</span>
+            <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
+              {isAdminFieldView ? '현장 배정' : '숙소·차량'}
+            </span>
           </button>
 
           {/* Tab 3: Tasks */}
@@ -1558,12 +2062,16 @@ export function MobileConciergeView({
             }`}
             title={
               pendingTaskCount > 0
-                ? `내 준비물 (미완료 ${pendingTaskCount}건)`
+                ? `${isAdminFieldView ? '전체 과제' : '내 준비물'} (미완료 ${pendingTaskCount}건)`
+                : isAdminFieldView
+                ? '전체 과제'
                 : '내 준비물'
             }
             aria-label={
               pendingTaskCount > 0
-                ? `내 준비물 미완료 ${pendingTaskCount}건`
+                ? `${isAdminFieldView ? '전체 과제' : '내 준비물'} 미완료 ${pendingTaskCount}건`
+                : isAdminFieldView
+                ? '전체 과제'
                 : '내 준비물'
             }
           >
@@ -1578,7 +2086,9 @@ export function MobileConciergeView({
                 </span>
               )}
             </div>
-            <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">내 준비물</span>
+            <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
+              {isAdminFieldView ? '전체 과제' : '내 준비물'}
+            </span>
           </button>
 
           {/* Tab 4: Emergency */}
@@ -1591,14 +2101,16 @@ export function MobileConciergeView({
                 ? 'text-accent'
                 : 'text-ink-muted hover:text-ink dark:text-ink-secondary dark:hover:text-ink'
             }`}
-            title={mask('비상연락')}
-            aria-label={mask('비상연락')}
+            title={mask(isAdminFieldView ? '팀·비상망' : '비상연락')}
+            aria-label={mask(isAdminFieldView ? '팀·비상망' : '비상연락')}
           >
             {activeTab === 'emergency' && (
               <span aria-hidden="true" className="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-accent" />
             )}
             <Phone className="w-5 h-5" />
-            <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">비상연락</span>
+            <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
+              {isAdminFieldView ? '팀·비상망' : '비상연락'}
+            </span>
           </button>
         </div>
       </nav>

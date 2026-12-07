@@ -61,30 +61,30 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<EffectiveProjectRole, UserPermissi
 };
 
 export const ROLE_LABELS: Record<EffectiveProjectRole | UserRole, string> = {
-  SUPER_ADMIN: '최고 관리자',
+  SUPER_ADMIN: '관리자',
   USER: '일반 사용자',
-  PROJECT_ADMIN: '프로젝트 관리자',
-  MEMBER: '참여 멤버',
+  PROJECT_ADMIN: '팀 리더',
+  MEMBER: '팀 멤버',
   GUEST: '게스트',
 };
 
 export const SHORT_ROLE_LABELS: Record<EffectiveProjectRole | UserRole, string> = {
-  SUPER_ADMIN: '최고 관리자',
+  SUPER_ADMIN: '관리자',
   USER: '일반 사용자',
-  PROJECT_ADMIN: '프로젝트 관리자',
-  MEMBER: '참여 멤버',
+  PROJECT_ADMIN: '팀 리더',
+  MEMBER: '팀 멤버',
   GUEST: '게스트',
 };
 
 export const PROJECT_ROLE_LABELS: Record<ProjectRole, string> = {
-  PROJECT_ADMIN: '프로젝트 관리자',
-  MEMBER: '참여 멤버',
+  PROJECT_ADMIN: '팀 리더',
+  MEMBER: '팀 멤버',
 };
 
 export const ROLE_PERMISSION_STATUS_PILLS: Record<EffectiveProjectRole, string> = {
-  SUPER_ADMIN: '최고 관리자 · 전체 프로젝트 및 권한 총괄',
-  PROJECT_ADMIN: '프로젝트 관리자 · 담당 프로젝트 편집 가능',
-  MEMBER: '참여 멤버 · 열람 전용 모드',
+  SUPER_ADMIN: '관리자 · 전체 프로젝트 및 권한 총괄',
+  PROJECT_ADMIN: '팀 리더 · 담당 프로젝트 편집 가능',
+  MEMBER: '팀 멤버 · 열람 전용 모드',
   GUEST: '게스트 · 열람 전용 모드',
 };
 
@@ -97,7 +97,7 @@ export const PERMISSION_DEFINITIONS: {
   {
     key: 'canManageProjects',
     label: '프로젝트 생성·수정·삭제',
-    description: '비전트립 프로젝트 신설, 복제, 삭제 및 전체 총괄 (최고 관리자 고유 권한)',
+    description: '비전트립 프로젝트 신설, 복제, 삭제 및 전체 총괄 (관리자 고유 권한)',
     superAdminOnly: true,
   },
   {
@@ -227,7 +227,7 @@ export function resolveEffectiveProjectAccess(
       isReadOnlyForProject: false,
       isMemberOfProject: true,
       membership: superMembership,
-      duty: superMembership?.duty || '총괄 단장',
+      duty: superMembership?.duty || '관리자',
       managedProjectIds: ['*'],
     };
   }
@@ -286,7 +286,7 @@ export function resolveEffectiveProjectAccess(
       isReadOnlyForProject: false,
       isMemberOfProject: true,
       membership,
-      duty: membership?.duty || '프로젝트 관리자',
+      duty: membership?.duty || '팀 리더',
       managedProjectIds,
     };
   }
@@ -344,9 +344,9 @@ export interface DemoPersonaSpec {
 export const DEMO_PERSONAS: Record<DemoPersonaRole, DemoPersonaSpec> = {
   SUPER_ADMIN: {
     role: 'SUPER_ADMIN',
-    label: '이총괄 (최고 관리자)',
-    shortLabel: '이총괄 · 최고 관리자',
-    subtitle: '전체 프로젝트 열람 · 초대코드 생성 · 프로젝트 관리자 승격/강등',
+    label: '이총괄 (관리자)',
+    shortLabel: '이총괄 · 관리자',
+    subtitle: '전체 프로젝트 열람 · 초대코드 생성 · 팀 리더 승격/강등',
     targetTab: 'permissions',
     fallbackUser: {
       id: 'user-super-admin',
@@ -365,8 +365,8 @@ export const DEMO_PERSONAS: Record<DemoPersonaRole, DemoPersonaSpec> = {
   },
   PROJECT_ADMIN: {
     role: 'PROJECT_ADMIN',
-    label: '김실무 (세부 프로젝트 관리자)',
-    shortLabel: '김실무 · 프로젝트 관리자',
+    label: '김실무 (팀 리더)',
+    shortLabel: '김실무 · 팀 리더',
     subtitle: '2026 필리핀 세부 비전트립 소속 · 사역직책/일정/재정/체크리스트 관리',
     targetTab: 'dashboard',
     fallbackUser: {
@@ -388,8 +388,8 @@ export const DEMO_PERSONAS: Record<DemoPersonaRole, DemoPersonaSpec> = {
   },
   MEMBER: {
     role: 'MEMBER',
-    label: '박팀원 (세부 참여 멤버)',
-    shortLabel: '박팀원 · 참여 멤버',
+    label: '박팀원 (팀 멤버)',
+    shortLabel: '박팀원 · 팀 멤버',
     subtitle: '2026 필리핀 세부 비전트립 소속 · 열람 전용 및 참여코드 프로젝트 합류',
     targetTab: 'mypage',
     fallbackUser: {

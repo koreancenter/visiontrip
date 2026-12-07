@@ -87,7 +87,7 @@ export function PermissionsManageModal({
 
   const handleTogglePermission = (key: keyof UserPermissions) => {
     if (key === 'canManageProjects' && role !== 'SUPER_ADMIN') {
-      setMessage('오류: 프로젝트 총괄 권한은 최고 관리자(SUPER_ADMIN) 역할에서만 허용됩니다.');
+      setMessage('오류: 프로젝트 총괄 권한은 관리자(SUPER_ADMIN) 역할에서만 허용됩니다.');
       return;
     }
     setPermissions((prev) => ({
@@ -163,7 +163,7 @@ export function PermissionsManageModal({
         preventClose={isSubmitting || isResettingPin}
         icon={<ShieldCheck className="w-4 h-4 text-accent" />}
         title="팀원 권한 및 프로젝트별 접근 범위 관리"
-        subtitle="기본 역할 지정, 프로젝트별 관리자(Project Admin) 매핑 및 세부 기능 권한 제어"
+        subtitle="기본 역할 지정, 팀 리더(Project Admin) 매핑 및 세부 기능 권한 제어"
         bodyClassName="overflow-hidden"
         headerActions={
           onOpenFullConsole ? (
@@ -174,7 +174,7 @@ export function PermissionsManageModal({
                 onOpenFullConsole();
               }}
               icon={<ExternalLink className="w-4 h-4" />}
-              label="최고 관리자 전체 콘솔 페이지로 열기"
+              label="관리자 통합 콘솔 페이지로 열기"
               className="w-8 h-8"
             />
           ) : undefined
@@ -248,9 +248,9 @@ export function PermissionsManageModal({
                         }`}
                       >
                         {u.role === 'SUPER_ADMIN'
-                          ? '최고'
+                          ? '관리자'
                           : Object.values(u.projectRoles || {}).some((r) => r === 'PROJECT_ADMIN')
-                          ? '관리'
+                          ? '리더'
                           : '일반'}
                       </span>
                     </div>
@@ -280,7 +280,7 @@ export function PermissionsManageModal({
                       <span>{selectedUser.name}</span>
                       {isUserSuperAdmin(selectedUser) && (
                         <span className="px-2 py-0.5 text-[11px] font-bold bg-accent-soft text-accent border border-accent-soft-border rounded-md">
-                          최고 관리자
+                          관리자
                         </span>
                       )}
                     </h4>
@@ -306,8 +306,8 @@ export function PermissionsManageModal({
                     onChange={(e) => handleApplyRolePreset(e.target.value as UserRole)}
                     className="w-full h-10 px-3.5 bg-surface dark:bg-elevated border border-line-strong rounded-xl text-sm text-ink font-semibold cursor-pointer focus:outline-none focus:border-accent"
                   >
-                    <option value="SUPER_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">최고 관리자 (SUPER_ADMIN · 모든 프로젝트 생성/삭제 및 전역 권한)</option>
-                    <option value="USER" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('일반 사용자 (USER · 프로젝트별 관리자/참여 멤버 배정)')}</option>
+                    <option value="SUPER_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">관리자 (SUPER_ADMIN · 모든 프로젝트 생성/삭제 및 전역 권한)</option>
+                    <option value="USER" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('일반 사용자 (USER · 팀 리더/팀 멤버 배정)')}</option>
                   </select>
                 </div>
 
@@ -318,14 +318,14 @@ export function PermissionsManageModal({
                       <span className="font-bold text-xs text-ink-secondary">프로젝트별 소속 및 역할</span>
                       <span className="text-xs text-ink-muted">
                         {role === 'SUPER_ADMIN'
-                          ? '최고 관리자는 전체 프로젝트 자동 허용'
+                          ? '관리자는 전체 프로젝트 자동 허용'
                           : '미소속 프로젝트는 목록에서 숨겨집니다'}
                       </span>
                     </div>
 
                     {role === 'SUPER_ADMIN' ? (
                       <div className="px-3.5 py-2.5 bg-accent-soft dark:bg-elevated border border-accent-soft-border dark:border-line-strong rounded-xl text-xs text-accent dark:text-ink-secondary font-medium">
-                        최고 관리자 계정은 모든 비전트립 프로젝트에 대해 전역 제어 권한을 가집니다.
+                        관리자 계정은 모든 비전트립 프로젝트에 대해 전역 제어 권한을 가집니다.
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -351,8 +351,8 @@ export function PermissionsManageModal({
                                 className="h-8 px-2.5 bg-white dark:bg-sub border border-line-strong rounded-lg text-xs font-semibold text-ink shrink-0 cursor-pointer focus:border-accent focus:outline-none"
                               >
                                 <option value="NONE" className="bg-white text-ink dark:bg-surface dark:text-ink">미소속</option>
-                                <option value="MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">참여 멤버 (열람전용)</option>
-                                <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">프로젝트 관리자 (편집)</option>
+                                <option value="MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">팀 멤버 (열람전용)</option>
+                                <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">팀 리더 (편집)</option>
                               </select>
                             </div>
                           );

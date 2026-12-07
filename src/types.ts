@@ -219,8 +219,8 @@ export interface UserAccount {
   attendeeId?: string;              // 연계된 팀원 ID (Attendee)
   organization: string;             // 소속 교회/부서
   phone: string;                    // 비상 연락처
-  isSuperAdmin?: boolean;           // 최고 관리자 여부
-  managedProjectIds?: string[];     // 프로젝트 관리자(PROJECT_ADMIN) 소속 프로젝트 ID 목록
+  isSuperAdmin?: boolean;           // 관리자 여부
+  managedProjectIds?: string[];     // 팀 리더(PROJECT_ADMIN) 소속 프로젝트 ID 목록
   projectRoles?: Record<string, ProjectRole>; // 프로젝트별 부여 역할 매핑
   createdAt: string;
 }

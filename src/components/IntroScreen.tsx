@@ -113,21 +113,21 @@ interface WelcomeRolePreview {
 const WELCOME_ROLE_PREVIEWS: readonly WelcomeRolePreview[] = [
   {
     role: 'SUPER_ADMIN',
-    shortLabel: '총괄 단장',
-    audience: '현지 선교사 · 파견 총괄자',
-    workspacePath: '총괄 관제 보드',
-    firstView: '다국가 파견 현황 · 팀 준비율 · 재정 통합 관제',
+    shortLabel: '관리자',
+    audience: '교회 · 선교단체 관리자',
+    workspacePath: '통합 콘솔',
+    firstView: '전체 비전트립 통합 현황 · 다중 캘린더 · 권한 관리',
   },
   {
     role: 'PROJECT_ADMIN',
-    shortLabel: '실무팀장',
+    shortLabel: '팀 리더',
     audience: '사역팀장 · 회계·물류 간사',
     workspacePath: '현장 운영 보드',
     firstView: '3-Tier 사역 일정 · 숙소·차량 배정 · 공식 문서',
   },
   {
     role: 'MEMBER',
-    shortLabel: '참여 팀원',
+    shortLabel: '팀 멤버',
     audience: '비전트립 참가 성도 · 청년 팀원',
     workspacePath: '모바일 현장 컨시어지',
     firstView: '오늘의 일정 · 내 숙소·차량 · 오프라인 비상연락망',
@@ -135,9 +135,9 @@ const WELCOME_ROLE_PREVIEWS: readonly WelcomeRolePreview[] = [
 ];
 
 const DEMO_CTA_LABELS: Record<DemoPersonaRole, string> = {
-  SUPER_ADMIN: '총괄 단장 시점으로 데모 시작',
-  PROJECT_ADMIN: '실무팀장 시점으로 데모 시작',
-  MEMBER: '참여 팀원 시점으로 데모 시작',
+  SUPER_ADMIN: '관리자 시점으로 데모 시작',
+  PROJECT_ADMIN: '팀 리더 시점으로 데모 시작',
+  MEMBER: '팀 멤버 시점으로 데모 시작',
 };
 
 interface TechStackRow {
@@ -579,7 +579,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
           <section className="space-y-1">
             <h3 className="text-[14px] font-bold text-ink">제3조 (계정 관리 및 프로젝트 역할)</h3>
             <p>
-              이용자는 본인의 계정 및 참여 코드를 안전하게 관리해야 하며, 프로젝트 관리자 및 참여 멤버 권한은 최고 관리자의 범위 내에서 부여됩니다.
+              이용자는 본인의 계정 및 참여 코드를 안전하게 관리해야 하며, 팀 리더 및 팀 멤버 권한은 관리자의 범위 내에서 부여됩니다.
             </p>
           </section>
           <section className="space-y-1">
@@ -864,7 +864,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                   {/* Locked-Height Dynamic Miniature UI Canvas */}
                   <div className="p-5 bg-canvas/60 h-[340px] overflow-hidden flex flex-col justify-center">
                     <div className="grid grid-cols-1 grid-rows-1 items-center w-full">
-                      {/* VIEW 1: 총괄 단장 (Executive View) */}
+                      {/* VIEW 1: 관리자 (Executive View) */}
                       <div
                         role="tabpanel"
                         aria-hidden={activeWelcomeRole.role !== 'SUPER_ADMIN'}
@@ -967,7 +967,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                         </div>
                       </div>
 
-                      {/* VIEW 2: 실무팀장 (Operations View) */}
+                      {/* VIEW 2: 팀 리더 (Operations View) */}
                       <div
                         role="tabpanel"
                         aria-hidden={activeWelcomeRole.role !== 'PROJECT_ADMIN'}
@@ -1084,7 +1084,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                         </div>
                       </div>
 
-                      {/* VIEW 3: 참여 멤버 (Two-Column Field Card Layout) */}
+                      {/* VIEW 3: 팀 멤버 (Two-Column Field Card Layout) */}
                       <div
                         role="tabpanel"
                         aria-hidden={activeWelcomeRole.role !== 'MEMBER'}
@@ -1358,7 +1358,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
             <div className="space-y-3">
               <h3 className="text-[18px] font-bold text-ink">제3조 (용어의 정의)</h3>
               <ol className="list-decimal pl-6 space-y-2 text-[16px] text-ink-secondary leading-[1.85]">
-                <li>"이용자"란 본 약관에 따라 서비스에 접속하여 최고 관리자, 프로젝트 관리자, 참여 멤버 계정 또는 미리보기 체험 모드로 기능을 이용하는 자를 말합니다.</li>
+                <li>"이용자"란 본 약관에 따라 서비스에 접속하여 관리자, 팀 리더, 팀 멤버 계정 또는 미리보기 체험 모드로 기능을 이용하는 자를 말합니다.</li>
                 <li>"프로젝트"란 특정 파견 일정, 팀원 명단, 숙소·차량 물류, 공문 및 재정 장부를 묶어 관리하는 단일 운영 단위를 말합니다.</li>
                 <li>"로컬 보관 데이터"란 네트워크 단절 환경에서도 작업이 가능하도록 이용자 기기에 저장되는 사본 데이터를 말합니다.</li>
               </ol>
@@ -1386,7 +1386,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
               </h3>
               <ol className="list-decimal pl-6 space-y-2 text-[16px] text-ink-secondary leading-[1.85]">
                 <li>이용자는 본인의 계정 정보 및 관리자 권한을 제3자에게 무단 대여하거나 유출하지 않도록 주의해야 합니다.</li>
-                <li>팀원별 역할 권한 부여 및 해제는 프로젝트 최고 관리자 또는 권한 위임자의 책임 하에 관리됩니다.</li>
+                <li>팀원별 역할 권한 부여 및 해제는 프로젝트 관리자 또는 권한 위임자의 책임 하에 관리됩니다.</li>
               </ol>
             </div>
 

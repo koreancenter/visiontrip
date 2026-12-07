@@ -7,7 +7,6 @@ import {
   Plus,
   Copy,
   Trash2,
-  ArrowRight,
   Search,
   Key,
   Save,
@@ -18,6 +17,10 @@ import {
   X,
   RefreshCw,
   KeyRound,
+  Calendar,
+  List,
+  Pencil,
+  Users as UsersIcon,
 } from 'lucide-react';
 import {
   UserAccount,
@@ -26,12 +29,14 @@ import {
   ProjectRole,
   ProjectMembership,
   VisionTripProject,
+  MultiProjectCalendarEntry,
   MainTabType,
 } from '../types';
 import { ProjectWithStats } from '../services/api';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 import { ViewHeader } from './ViewHeader';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
+import { ViTAMultiProjectCalendar } from './ViTAMultiProjectCalendar';
 import {
   DEFAULT_ROLE_PERMISSIONS,
   PERMISSION_DEFINITIONS,
@@ -40,6 +45,11 @@ import {
   isUserSuperAdmin,
 } from '../utils/permissions';
 import { formatCurrency } from '../utils/format';
+import {
+  computeDDay,
+  formatDateRangeDot,
+  getProjectColor,
+} from '../utils/projectShowcase';
 
 interface SuperAdminViewProps {
   currentUser: UserAccount | null;
@@ -49,10 +59,19 @@ interface SuperAdminViewProps {
   })[];
   projects: ProjectWithStats[];
   projectMemberships?: ProjectMembership[];
+  allProjectsCalendar?: MultiProjectCalendarEntry[];
   activeProjectId: string;
   onActivateProject: (id: string) => Promise<void>;
   onNavigateTab: (tab: MainTabType) => void;
   onTriggerCreateProject: () => void;
+  onCreateProject?: (
+    data: Partial<VisionTripProject>,
+    copyFromActive?: boolean,
+    activateNow?: boolean
+  ) => Promise<void>;
+  onUpdateProject?: (id: string, updates: Partial<VisionTripProject>) => Promise<void>;
+  triggerCreateModal?: boolean;
+  onResetTriggerCreate?: () => void;
   onDuplicateProject: (id: string, customName?: string) => Promise<void>;
   onDeleteProject: (id: string) => Promise<void>;
   onUpdatePermissions: (
@@ -85,10 +104,15 @@ export function SuperAdminView({
   users = [],
   projects = [],
   projectMemberships = [],
+  allProjectsCalendar = [],
   activeProjectId,
   onActivateProject,
   onNavigateTab,
   onTriggerCreateProject,
+  onCreateProject,
+  onUpdateProject,
+  triggerCreateModal = false,
+  onResetTriggerCreate,
   onDuplicateProject,
   onDeleteProject,
   onUpdatePermissions,
@@ -105,9 +129,11 @@ export function SuperAdminView({
   const isSuperAdmin = isUserSuperAdmin(currentUser);
 
   const [section, setSection] = useState<ConsoleSection>('projects');
+  const [projectsViewMode, setProjectsViewMode] = useState<'list' | 'calendar'>('list');
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<'ALL' | UserRole>('ALL');
   const [selectedUserId, setSelectedUserId] = useState<string>(users[0]?.id || '');
+  const [copiedCodeProjectId, setCopiedCodeProjectId] = useState<string | null>(null);
 
   // Editable permission draft state for selected user
   const [draftRole, setDraftRole] = useState<UserRole>('USER');
@@ -118,10 +144,45 @@ export function SuperAdminView({
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  // Stacked confirmation modals (no window.confirm)
+  // Stacked confirmation & Project Create/Edit modals
   const [pinResetTarget, setPinResetTarget] = useState<UserAccount | null>(null);
   const [deleteProjectTarget, setDeleteProjectTarget] = useState<VisionTripProject | null>(null);
   const [isActionRunning, setIsActionRunning] = useState(false);
+
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isSubmittingProject, setIsSubmittingProject] = useState(false);
+  const [createName, setCreateName] = useState('');
+  const [createCountry, setCreateCountry] = useState('인도네시아');
+  const [createDestination, setCreateDestination] = useState('');
+  const [createTargetGroup, setCreateTargetGroup] = useState('청년선교부');
+  const [createStartDate, setCreateStartDate] = useState('');
+  const [createEndDate, setCreateEndDate] = useState('');
+  const [createLeaderName, setCreateLeaderName] = useState('');
+  const [createLeaderContact, setCreateLeaderContact] = useState('');
+  const [createTheme, setCreateTheme] = useState('');
+  const [createDescription, setCreateDescription] = useState('');
+  const [createCopyActive, setCreateCopyActive] = useState(false);
+
+  const [editProjectTarget, setEditProjectTarget] = useState<VisionTripProject | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editCountry, setEditCountry] = useState('');
+  const [editStatus, setEditStatus] = useState<VisionTripProject['status']>('준비중');
+  const [editDestination, setEditDestination] = useState('');
+  const [editStartDate, setEditStartDate] = useState('');
+  const [editEndDate, setEditEndDate] = useState('');
+  const [editLeaderName, setEditLeaderName] = useState('');
+  const [editLeaderContact, setEditLeaderContact] = useState('');
+  const [editTargetAttendees, setEditTargetAttendees] = useState(15);
+  const [editEstimatedBudget, setEditEstimatedBudget] = useState(15000000);
+  const [editTheme, setEditTheme] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+
+  useEffect(() => {
+    if (triggerCreateModal) {
+      setIsCreateModalOpen(true);
+      onResetTriggerCreate?.();
+    }
+  }, [triggerCreateModal, onResetTriggerCreate]);
 
   const safeUsers = useMemo(() => (Array.isArray(users) ? users : []), [users]);
   const safeProjects = useMemo(() => (Array.isArray(projects) ? projects : []), [projects]);
@@ -129,6 +190,16 @@ export function SuperAdminView({
     () => (Array.isArray(projectMemberships) ? projectMemberships : []),
     [projectMemberships]
   );
+
+  const normalizedCalendarEntries = useMemo<MultiProjectCalendarEntry[]>(() => {
+    if (allProjectsCalendar && allProjectsCalendar.length > 0) {
+      return allProjectsCalendar;
+    }
+    return safeProjects.map((p) => ({
+      project: p,
+      events: [],
+    }));
+  }, [allProjectsCalendar, safeProjects]);
 
   const selectedUser = useMemo(
     () => safeUsers.find((u) => u.id === selectedUserId) || safeUsers[0] || null,
@@ -173,9 +244,34 @@ export function SuperAdminView({
       return hasMembershipAdmin || hasMappedAdmin;
     }).length;
 
+    const totalConfirmed = safeProjects.reduce(
+      (sum, p) => sum + (p.stats?.confirmedAttendees ?? 0),
+      0
+    );
+    const totalTarget = safeProjects.reduce(
+      (sum, p) => sum + (p.targetAttendeesCount ?? 0),
+      0
+    );
+    const totalEvents = safeProjects.reduce(
+      (sum, p) => sum + (p.stats?.totalEvents ?? 0),
+      0
+    );
+    const totalBalance = safeProjects.reduce(
+      (sum, p) => sum + (p.stats?.currentBudgetBalance ?? 0),
+      0
+    );
+    const activeTripCount = safeProjects.filter(
+      (p) => p.status === '진행중' || p.status === '준비중'
+    ).length;
+
     return {
       totalProjects: safeProjects.length,
+      activeTripCount,
       totalUsers: safeUsers.length,
+      totalConfirmed,
+      totalTarget,
+      totalEvents,
+      totalBalance,
       projectManagers,
       superAdmins,
     };
@@ -191,7 +287,7 @@ export function SuperAdminView({
     if (key === 'canManageProjects' && draftRole !== 'SUPER_ADMIN') {
       setStatusMessage({
         type: 'error',
-        text: '프로젝트 생성·수정·삭제 권한은 최고 관리자(SUPER_ADMIN) 역할에만 부여됩니다.',
+        text: '프로젝트 생성·수정·삭제 권한은 관리자(SUPER_ADMIN) 역할에만 부여됩니다.',
       });
       return;
     }
@@ -219,7 +315,7 @@ export function SuperAdminView({
     if (!isDemoMode) return false;
     setStatusMessage({
       type: 'error',
-      text: `데모 체험 모드에서는 '${actionLabel}' 변경이 서버에 저장되지 않습니다. 실제 최고 관리자 계정으로 로그인해 주세요.`,
+      text: `데모 체험 모드에서는 '${actionLabel}' 변경이 서버에 저장되지 않습니다. 실제 관리자 계정으로 로그인해 주세요.`,
     });
     return true;
   };
@@ -304,15 +400,151 @@ export function SuperAdminView({
     }
   };
 
+  const handleCopyInviteCode = async (projectId: string, inviteCode: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(inviteCode);
+      }
+      setCopiedCodeProjectId(projectId);
+      setStatusMessage({
+        type: 'success',
+        text: `초대 참여 코드(${inviteCode})가 클립보드에 복사되었습니다.`,
+      });
+      window.setTimeout(() => {
+        setCopiedCodeProjectId((curr) => (curr === projectId ? null : curr));
+      }, 2000);
+    } catch {
+      setStatusMessage({
+        type: 'success',
+        text: `프로젝트 참여 코드: ${inviteCode}`,
+      });
+    }
+  };
+
+  const handleOpenEditProject = (project: VisionTripProject) => {
+    setEditProjectTarget(project);
+    setEditName(project.name || '');
+    setEditCountry(project.country || '');
+    setEditStatus(project.status || '준비중');
+    setEditDestination(project.destination || '');
+    setEditStartDate(project.startDate || '');
+    setEditEndDate(project.endDate || '');
+    setEditLeaderName(project.leaderName || '');
+    setEditLeaderContact(project.leaderContact || '');
+    setEditTargetAttendees(project.targetAttendeesCount || 15);
+    setEditEstimatedBudget(project.estimatedBudget || 0);
+    setEditTheme(project.theme || '');
+    setEditDescription(project.description || '');
+  };
+
+  const handleSaveEditProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editProjectTarget || !onUpdateProject) return;
+    if (blockIfDemoMode('프로젝트 정보 수정')) {
+      setEditProjectTarget(null);
+      return;
+    }
+    try {
+      setIsSubmittingProject(true);
+      await onUpdateProject(editProjectTarget.id, {
+        name: editName.trim(),
+        country: editCountry.trim(),
+        status: editStatus,
+        destination: editDestination.trim(),
+        startDate: editStartDate,
+        endDate: editEndDate,
+        leaderName: editLeaderName.trim(),
+        leaderContact: editLeaderContact.trim(),
+        targetAttendeesCount: Number(editTargetAttendees) || 0,
+        estimatedBudget: Number(editEstimatedBudget) || 0,
+        theme: editTheme.trim(),
+        description: editDescription.trim(),
+      });
+      setStatusMessage({
+        type: 'success',
+        text: `'${editName.trim()}' 프로젝트 정보가 저장되었습니다.`,
+      });
+      setEditProjectTarget(null);
+    } catch (err: any) {
+      setStatusMessage({
+        type: 'error',
+        text: err?.message || '프로젝트 수정 중 오류가 발생했습니다.',
+      });
+    } finally {
+      setIsSubmittingProject(false);
+    }
+  };
+
+  const handleSaveCreateProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!createName.trim()) return;
+    if (!onCreateProject) {
+      setIsCreateModalOpen(false);
+      onTriggerCreateProject();
+      return;
+    }
+    if (blockIfDemoMode('신규 프로젝트 등록')) {
+      setIsCreateModalOpen(false);
+      return;
+    }
+    try {
+      setIsSubmittingProject(true);
+      await onCreateProject(
+        {
+          name: createName.trim(),
+          country: createCountry.trim(),
+          destination: createDestination.trim(),
+          targetGroup: createTargetGroup.trim(),
+          startDate: createStartDate,
+          endDate: createEndDate,
+          leaderName: createLeaderName.trim(),
+          leaderContact: createLeaderContact.trim(),
+          theme: createTheme.trim(),
+          description: createDescription.trim(),
+          status: '준비중',
+          targetAttendeesCount: 15,
+          estimatedBudget: 15000000,
+        },
+        createCopyActive,
+        true
+      );
+      setStatusMessage({
+        type: 'success',
+        text: `'${createName.trim()}' 비전트립 프로젝트가 개설되었습니다.`,
+      });
+      setIsCreateModalOpen(false);
+      setCreateName('');
+      setCreateDestination('');
+      setCreateLeaderName('');
+      setCreateLeaderContact('');
+      setCreateTheme('');
+      setCreateDescription('');
+    } catch (err: any) {
+      setStatusMessage({
+        type: 'error',
+        text: err?.message || '프로젝트 생성 중 오류가 발생했습니다.',
+      });
+    } finally {
+      setIsSubmittingProject(false);
+    }
+  };
+
+  const handleSelectProjectAndJump = async (projectId: string, tab: MainTabType) => {
+    if (projectId && projectId !== activeProjectId) {
+      await onActivateProject(projectId);
+    }
+    onNavigateTab(tab === 'dashboard' ? 'schedule' : tab);
+  };
+
   // Unauthorized fallback screen
   if (!isSuperAdmin) {
     return (
       <div className="space-y-8 pb-12">
         <ViewHeader
           id="super-admin-restricted-header"
-          title="최고 관리자 콘솔"
+          title="통합 콘솔"
           badge="ACCESS RESTRICTED"
-          subtitle="전체 프로젝트 및 계정별 권한 범위 총괄 영역"
+          subtitle="전체 프로젝트 및 계정별 권한 범위 관리 영역"
         />
         <div className="bg-surface border-t-2 border-t-accent border border-line shadow-xs dark:shadow-none rounded-[6px] p-10 text-center space-y-5">
           <div className="w-14 h-14 mx-auto bg-accent-soft border border-accent-soft-border text-accent dark:bg-elevated dark:border-line-strong rounded-[6px] flex items-center justify-center dark:text-accent">
@@ -320,12 +552,12 @@ export function SuperAdminView({
           </div>
           <div className="space-y-2 max-w-lg mx-auto">
             <h3 className="text-[22px] font-extrabold text-ink tracking-tight">
-              최고 관리자(SUPER_ADMIN) 전용 페이지입니다
+              관리자(SUPER_ADMIN) 전용 페이지입니다
             </h3>
             <p className="text-[15px] text-ink-secondary leading-relaxed break-keep">
               {currentUser
-                ? `현재 로그인된 '${currentUser.name}'(${SHORT_ROLE_LABELS[currentUser.role]}) 계정은 최고 관리자 권한이 없습니다. 프로젝트별 관리자 권한 수정이나 신규 프로젝트 개설은 최고 관리자 계정으로 로그인 후 이용해 주세요.`
-                : '현재 게스트 열람 모드입니다. 최고 관리자 계정으로 로그인하면 전체 프로젝트와 팀원 권한 범위를 관리할 수 있습니다.'}
+                ? `현재 로그인된 '${currentUser.name}'(${SHORT_ROLE_LABELS[currentUser.role]}) 계정은 관리자 권한이 없습니다. 팀 리더 권한 수정이나 신규 프로젝트 개설은 관리자 계정으로 로그인 후 이용해 주세요.`
+                : '현재 게스트 열람 모드입니다. 관리자 계정으로 로그인하면 전체 프로젝트와 팀원 권한 범위를 관리할 수 있습니다.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -334,7 +566,7 @@ export function SuperAdminView({
               onClick={onOpenLogin}
               className="px-5 py-2.5 bg-accent hover:bg-accent-hover text-accent-ink rounded-[4px] text-[14px] font-bold transition cursor-pointer whitespace-nowrap"
             >
-              최고 관리자 계정 로그인
+              관리자 계정 로그인
             </button>
             <button
               type="button"
@@ -350,20 +582,71 @@ export function SuperAdminView({
   }
 
   return (
-    <div className="space-y-10 pb-12 text-ink">
-      {/* Page Header */}
+    <div className="space-y-6 pb-12 text-ink">
+      {/* Minimalist Page Header */}
       <ViewHeader
         id="super-admin-console-header"
         icon={ShieldCheck}
-        title="최고 관리자 통합 콘솔"
-        badge="SUPER ADMIN"
-        subtitle="전체 비전트립 프로젝트 총괄 및 프로젝트별 관리자(Project Admin) 권한 배정"
+        title="통합 콘솔"
+        subtitle="교회·단체의 모든 비전트립 현황, 통합 캘린더 및 프로젝트별 권한 관리"
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="통합 콘솔 섹션">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={section === 'projects'}
+                onClick={() => setSection('projects')}
+                title="전체 비전트립"
+                aria-label="전체 비전트립"
+                className={`w-9 h-9 rounded-[4px] border transition cursor-pointer inline-flex items-center justify-center ${
+                  section === 'projects'
+                    ? 'bg-accent text-accent-ink border-accent'
+                    : 'bg-white text-ink-secondary border-line-strong hover:text-ink hover:bg-sub dark:bg-elevated dark:text-ink-secondary dark:border-line-strong dark:hover:text-ink dark:hover:bg-surface-hover-strong'
+                }`}
+              >
+                <FolderKanban className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={section === 'users'}
+                onClick={() => setSection('users')}
+                title="계정 · 권한 관리"
+                aria-label="계정 · 권한 관리"
+                className={`w-9 h-9 rounded-[4px] border transition cursor-pointer inline-flex items-center justify-center ${
+                  section === 'users'
+                    ? 'bg-accent text-accent-ink border-accent'
+                    : 'bg-white text-ink-secondary border-line-strong hover:text-ink hover:bg-sub dark:bg-elevated dark:text-ink-secondary dark:border-line-strong dark:hover:text-ink dark:hover:bg-surface-hover-strong'
+                }`}
+              >
+                <Users className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={section === 'security'}
+                onClick={() => setSection('security')}
+                title="시스템 설정"
+                aria-label="시스템 설정"
+                className={`w-9 h-9 rounded-[4px] border transition cursor-pointer inline-flex items-center justify-center ${
+                  section === 'security'
+                    ? 'bg-accent text-accent-ink border-accent'
+                    : 'bg-white text-ink-secondary border-line-strong hover:text-ink hover:bg-sub dark:bg-elevated dark:text-ink-secondary dark:border-line-strong dark:hover:text-ink dark:hover:bg-surface-hover-strong'
+                }`}
+              >
+                <Settings className="w-4 h-4" />
+              </button>
+            </div>
+
+            <span className="h-5 w-px bg-line mx-0.5 hidden sm:inline-block" aria-hidden="true" />
+
             <button
               type="button"
               onClick={onRefresh}
-              className="w-9 h-9 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong text-ink-secondary hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer"
+              className="w-9 h-9 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong text-ink-secondary hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer shrink-0"
               title="콘솔 데이터 새로고침"
               aria-label="콘솔 데이터 새로고침"
             >
@@ -371,279 +654,296 @@ export function SuperAdminView({
             </button>
             <button
               type="button"
-              onClick={onTriggerCreateProject}
-              className="px-4 py-2 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[14px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              onClick={() =>
+                onCreateProject ? setIsCreateModalOpen(true) : onTriggerCreateProject()
+              }
+              className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink flex items-center justify-center transition cursor-pointer shrink-0"
+              title={mask('새 프로젝트 개설')}
+              aria-label={mask('새 프로젝트 개설')}
             >
               <Plus className="w-4 h-4" />
-              <span>{mask('새 프로젝트 개설')}</span>
             </button>
           </div>
         }
       />
 
-      {isDemoMode && (
-        <div className="p-4 bg-highlight-soft border border-highlight-border dark:bg-highlight-soft dark:border-accent rounded-[6px] flex flex-wrap items-center justify-between gap-3 text-[13.5px]">
-          <span className="text-ink font-medium">
-            <strong className="text-highlight">데모 체험 모드 (최고 관리자 미리보기)</strong> · 전체 프로젝트 구조와 RBAC 권한 설정 UI를 자유롭게 탐색할 수 있습니다. 실제 저장·삭제·초기화는 실제 로그인 후 동작합니다.
-          </span>
-          <button
-            type="button"
-            onClick={onOpenLogin}
-            className="px-3.5 py-1.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[12.5px] font-bold transition cursor-pointer whitespace-nowrap"
-          >
-            실제 최고 관리자 로그인
-          </button>
-        </div>
-      )}
-
-      {/* 4-Column Executive KPI Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" aria-label="시스템 총괄 지표">
-        <div className="p-5 sm:p-6 bg-surface border-t-2 border-t-accent border-x border-b border-line shadow-xs dark:shadow-none rounded-[6px]">
-          <span className="text-[13px] font-bold text-ink-secondary block">전체 프로젝트</span>
-          <div className="mt-2 text-[28px] font-extrabold text-ink font-mono tabular-nums">
+      {/* Slim 4-Column Executive KPI Strip */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="교회·단체 비전트립 통합 지표">
+        <div className="px-4 py-3.5 bg-surface border border-line rounded-[6px] flex items-baseline justify-between gap-2">
+          <span className="text-[12.5px] font-bold text-ink-secondary">비전트립</span>
+          <div className="text-[22px] font-extrabold text-ink font-mono tabular-nums">
             {kpis.totalProjects}
-            <span className="text-[15px] font-semibold text-ink-muted ml-1">개</span>
+            <span className="text-[12px] font-semibold text-ink-muted ml-1">
+              개 (진행 {kpis.activeTripCount})
+            </span>
           </div>
-          <p className="text-[13px] text-ink-muted mt-2">최고 관리자 일괄 제어 가능</p>
         </div>
 
-        <div className="p-5 sm:p-6 bg-surface border-t-2 border-t-accent border-x border-b border-line shadow-xs dark:shadow-none rounded-[6px]">
-          <span className="text-[13px] font-bold text-ink-secondary block">등록 계정 / 팀원</span>
-          <div className="mt-2 text-[28px] font-extrabold text-ink font-mono tabular-nums">
-            {kpis.totalUsers}
-            <span className="text-[15px] font-semibold text-ink-muted ml-1">명</span>
+        <div className="px-4 py-3.5 bg-surface border border-line rounded-[6px] flex items-baseline justify-between gap-2">
+          <span className="text-[12.5px] font-bold text-ink-secondary">파송 인원</span>
+          <div className="text-[22px] font-extrabold text-ink font-mono tabular-nums">
+            {kpis.totalConfirmed}
+            <span className="text-[12px] font-semibold text-ink-muted ml-1">
+              / {kpis.totalTarget}명
+            </span>
           </div>
-          <p className="text-[13px] text-ink-muted mt-2">PBKDF2·HMAC 토큰 인증 연동</p>
         </div>
 
-        <div className="p-5 sm:p-6 bg-surface border-t-2 border-t-accent border-x border-b border-line shadow-xs dark:shadow-none rounded-[6px]">
-          <span className="text-[13px] font-bold text-ink-secondary block">프로젝트별 담당 관리자</span>
-          <div className="mt-2 text-[28px] font-extrabold text-ink font-mono tabular-nums">
+        <div className="px-4 py-3.5 bg-surface border border-line rounded-[6px] flex items-baseline justify-between gap-2">
+          <span className="text-[12.5px] font-bold text-ink-secondary">통합 잔액</span>
+          <div className="text-[19px] sm:text-[21px] font-extrabold text-accent font-mono tabular-nums truncate">
+            {formatCurrency(kpis.totalBalance)}
+          </div>
+        </div>
+
+        <div className="px-4 py-3.5 bg-surface border border-line rounded-[6px] flex items-baseline justify-between gap-2">
+          <span className="text-[12.5px] font-bold text-ink-secondary">팀 리더 · 관리자</span>
+          <div className="text-[22px] font-extrabold text-ink font-mono tabular-nums">
             {kpis.projectManagers}
-            <span className="text-[15px] font-semibold text-ink-muted ml-1">명</span>
+            <span className="text-[12px] font-semibold text-ink-muted ml-1">
+              / {kpis.superAdmins}명
+            </span>
           </div>
-          <p className="text-[13px] text-ink-muted mt-2">배정된 프로젝트 범위 내 편집 허용</p>
-        </div>
-
-        <div className="p-5 sm:p-6 bg-surface border-t-2 border-t-accent border-x border-b border-line shadow-xs dark:shadow-none rounded-[6px]">
-          <span className="text-[13px] font-bold text-ink-secondary block">최고 관리자 (SUPER)</span>
-          <div className="mt-2 text-[28px] font-extrabold text-accent font-mono tabular-nums">
-            {kpis.superAdmins}
-            <span className="text-[15px] font-semibold text-ink-muted ml-1">명</span>
-          </div>
-          <p className="text-[13px] text-ink-muted mt-2">현재 접속: {currentUser?.name}</p>
         </div>
       </section>
 
-      {/* Console Sub-Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="최고 관리자 콘솔 섹션">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={section === 'projects'}
-            onClick={() => setSection('projects')}
-            className={`px-4 py-2.5 text-[14px] font-bold rounded-[4px] border transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap ${
-              section === 'projects'
-                ? 'bg-accent text-accent-ink border-accent'
-                : 'bg-white text-ink-secondary border-line-strong hover:text-ink hover:bg-sub dark:text-ink-secondary dark:border-line-strong dark:hover:text-ink dark:hover:bg-surface-hover-strong'
-            }`}
-          >
-            <FolderKanban className="w-4 h-4" />
-            <span>전 프로젝트 & 담당 관리자 현황</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={section === 'users'}
-            onClick={() => setSection('users')}
-            className={`px-4 py-2.5 text-[14px] font-bold rounded-[4px] border transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap ${
-              section === 'users'
-                ? 'bg-accent text-accent-ink border-accent'
-                : 'bg-white text-ink-secondary border-line-strong hover:text-ink hover:bg-sub dark:text-ink-secondary dark:border-line-strong dark:hover:text-ink dark:hover:bg-surface-hover-strong'
-            }`}
-          >
-            <Users className="w-4 h-4" />
-            <span>계정별 프로젝트 범위 & RBAC 권한</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={section === 'security'}
-            onClick={() => setSection('security')}
-            className={`px-4 py-2.5 text-[14px] font-bold rounded-[4px] border transition cursor-pointer inline-flex items-center gap-2 whitespace-nowrap ${
-              section === 'security'
-                ? 'bg-accent text-accent-ink border-accent'
-                : 'bg-white text-ink-secondary border-line-strong hover:text-ink hover:bg-sub dark:text-ink-secondary dark:border-line-strong dark:hover:text-ink dark:hover:bg-surface-hover-strong'
-            }`}
-          >
-            <Settings className="w-4 h-4" />
-            <span>최고 관리자 계정 & 시스템 초기화</span>
-          </button>
-        </div>
-
-        {statusMessage && (
-          <div
-            className={`px-3.5 py-2 text-[13px] font-semibold rounded-[4px] border ${
-              statusMessage.type === 'error'
-                ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA] dark:bg-status-coral-soft dark:text-[#FCA5A5] dark:border-[#FCA5A5]/40'
-                : 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] dark:bg-status-emerald-soft dark:text-[#6EE7B7] dark:border-[#6EE7B7]/35'
-            }`}
-          >
-            {statusMessage.text}
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 1: ALL PROJECTS & PROJECT ADMINS MATRIX */}
-      {section === 'projects' && (
-        <section className="space-y-6" aria-label="전 프로젝트 총괄 목록">
-          <div className="bg-surface border-t-2 border-t-accent border-x border-b border-line rounded-[6px] divide-y divide-line overflow-hidden shadow-xs dark:shadow-none">
-            {safeProjects.length === 0 ? (
-              <div className="py-16 text-center text-[15px] text-ink-muted">
-                등록된 프로젝트가 없습니다. 상단의 '새 프로젝트 개설' 버튼을 눌러 생성하세요.
+      {/* View Toggle & Status Message Bar */}
+      {(section === 'projects' || statusMessage) && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            {statusMessage && (
+              <div
+                className={`px-3 py-1.5 text-[12.5px] font-semibold rounded-[4px] border ${
+                  statusMessage.type === 'error'
+                    ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA] dark:bg-status-coral-soft dark:text-[#FCA5A5] dark:border-[#FCA5A5]/40'
+                    : 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] dark:bg-status-emerald-soft dark:text-[#6EE7B7] dark:border-[#6EE7B7]/35'
+                }`}
+              >
+                {statusMessage.text}
               </div>
-            ) : (
-              safeProjects.map((project) => {
-                const isActive = project.id === activeProjectId;
-                const projMemberships = safeMemberships.filter((m) => m.projectId === project.id);
-                const assignedManagers = safeUsers.filter((u) => {
-                  if (isUserSuperAdmin(u)) return false;
-                  const mem = projMemberships.find((m) => m.userId === u.id);
-                  if (mem) return mem.projectRole === 'PROJECT_ADMIN';
-                  return u.projectRoles?.[project.id] === 'PROJECT_ADMIN';
-                });
-
-                return (
-                  <div
-                    key={project.id}
-                    className="p-6 hover:bg-surface-hover transition flex flex-col lg:flex-row lg:items-center justify-between gap-6"
-                  >
-                    <div className="min-w-0 flex-1 space-y-2.5">
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-bold text-ink-secondary">
-                        {isActive && (
-                          <span className="px-2 py-0.5 rounded-[3px] bg-accent-soft text-accent border border-accent-soft-border text-[12px] font-extrabold">
-                            현재 작업 중
-                          </span>
-                        )}
-                        <span className="text-ink">{mask(project.country)}</span>
-                        <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
-                        <span>{project.status}</span>
-                        <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
-                        <span className="font-mono tabular-nums text-ink-muted">
-                          {project.startDate} ~ {project.endDate}
-                        </span>
-                        {project.inviteCode && (
-                          <>
-                            <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-accent-soft text-accent border border-accent-soft-border font-mono text-[12px] font-extrabold">
-                              <KeyRound className="w-3 h-3" />
-                              {project.inviteCode}
-                            </span>
-                          </>
-                        )}
-                      </div>
-
-                      <h3 className="text-[20px] font-extrabold text-ink tracking-tight break-keep">
-                        {mask(project.name)}
-                      </h3>
-
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-ink-secondary font-mono tabular-nums">
-                        <span>거점: <strong className="text-ink font-sans">{mask(project.destination)}</strong></span>
-                        <span>일정 <strong className="text-ink">{project.stats?.totalEvents ?? 0}</strong>건</span>
-                        <span>소속계정 <strong className="text-ink">{projMemberships.length}</strong>명</span>
-                        <span>확정팀원 <strong className="text-ink">{project.stats?.confirmedAttendees ?? 0}</strong>/{project.targetAttendeesCount}명</span>
-                        <span>예산잔액 <strong className="text-accent">{formatCurrency(project.stats?.currentBudgetBalance ?? 0)}</strong></span>
-                      </div>
-
-                      {/* Assigned Project Admins Strip */}
-                      <div className="pt-2 flex flex-wrap items-center gap-2 text-[13px]">
-                        <span className="font-bold text-ink-secondary">배정 관리자:</span>
-                        {assignedManagers.length === 0 ? (
-                          <span className="text-ink-muted">
-                            개별 지정 없음 (최고 관리자만 편집 가능)
-                          </span>
-                        ) : (
-                          assignedManagers.map((mgr) => {
-                            const mem = projMemberships.find((m) => m.userId === mgr.id);
-                            return (
-                              <button
-                                key={mgr.id}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedUserId(mgr.id);
-                                  setSection('users');
-                                }}
-                                className="px-2.5 py-1 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong hover:border-accent text-ink font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
-                                title={`${mgr.name}의 프로젝트 권한 편집`}
-                              >
-                                <span>{mgr.name}</span>
-                                <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
-                                <span className="text-accent text-[12px]">
-                                  {mem?.duty ? `${SHORT_ROLE_LABELS.PROJECT_ADMIN} (${mem.duty})` : SHORT_ROLE_LABELS.PROJECT_ADMIN}
-                                </span>
-                              </button>
-                            );
-                          })
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Action Group (Strictly Icon-Only per RULE[AGENTS_md] for small icon actions) */}
-                    <div className="flex items-center gap-2 shrink-0 self-start lg:self-center">
-                      <button
-                        type="button"
-                        onClick={() => setSection('users')}
-                        className="px-3.5 py-2 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong text-ink text-[13px] font-bold transition cursor-pointer whitespace-nowrap"
-                      >
-                        관리자 배정
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await onActivateProject(project.id);
-                          onNavigateTab('dashboard');
-                        }}
-                        className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink flex items-center justify-center transition cursor-pointer shadow-xs dark:shadow-none"
-                        title="이 프로젝트 대시보드 열기"
-                        aria-label="이 프로젝트 대시보드 열기"
-                      >
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (blockIfDemoMode('프로젝트 복제')) return;
-                          onDuplicateProject(project.id);
-                        }}
-                        className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong text-ink-secondary dark:text-ink flex items-center justify-center transition cursor-pointer"
-                        title="프로젝트 복제"
-                        aria-label="프로젝트 복제"
-                      >
-                        <Copy className="w-4 h-4" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setDeleteProjectTarget(project)}
-                        disabled={safeProjects.length <= 1}
-                        className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-[#FEF2F2] dark:hover:bg-[#271517] border border-line-strong hover:border-[#FECACA] dark:hover:border-[#FCA5A5]/50 text-ink-secondary hover:text-[#B91C1C] dark:hover:text-[#FCA5A5] flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
-                        title={safeProjects.length <= 1 ? '최소 1개의 프로젝트는 유지되어야 합니다' : '프로젝트 삭제'}
-                        aria-label="프로젝트 삭제"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
             )}
           </div>
-        </section>
+
+          {section === 'projects' && (
+            <div className="inline-flex items-center p-1 rounded-[5px] bg-elevated border border-line gap-1 ml-auto" role="group" aria-label="보기 전환">
+              <button
+                type="button"
+                onClick={() => setProjectsViewMode('list')}
+                title="목록 보기"
+                aria-label="목록 보기"
+                aria-pressed={projectsViewMode === 'list'}
+                className={`w-8 h-8 rounded-[4px] transition cursor-pointer inline-flex items-center justify-center ${
+                  projectsViewMode === 'list'
+                    ? 'bg-accent text-accent-ink'
+                    : 'text-ink-secondary hover:text-ink'
+                }`}
+              >
+                <List className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setProjectsViewMode('calendar')}
+                title="통합 캘린더"
+                aria-label="통합 캘린더"
+                aria-pressed={projectsViewMode === 'calendar'}
+                className={`w-8 h-8 rounded-[4px] transition cursor-pointer inline-flex items-center justify-center ${
+                  projectsViewMode === 'calendar'
+                    ? 'bg-accent text-accent-ink'
+                    : 'text-ink-secondary hover:text-ink'
+                }`}
+              >
+                <Calendar className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* SECTION 1: ALL VISION TRIPS (TOGGLED BETWEEN COMPACT DIRECTORY LIST & INTEGRATED CALENDAR) */}
+      {section === 'projects' && (
+        <div>
+          {projectsViewMode === 'list' ? (
+            <section className="space-y-3" aria-label="전체 비전트립 프로젝트 목록">
+              <div className="bg-surface border border-line rounded-[6px] divide-y divide-line overflow-hidden shadow-xs dark:shadow-none">
+                {safeProjects.length === 0 ? (
+                  <div className="py-14 text-center text-[14.5px] text-ink-muted">
+                    등록된 프로젝트가 없습니다. 상단의 '새 프로젝트 개설' 버튼을 눌러 생성하세요.
+                  </div>
+                ) : (
+                  safeProjects.map((project, idx) => {
+                    const isActive = project.id === activeProjectId;
+                    const projColor = getProjectColor(idx);
+                    const dday = computeDDay(project.startDate, project.endDate, project.status);
+                    const projMemberships = safeMemberships.filter((m) => m.projectId === project.id);
+                    const assignedManagers = safeUsers.filter((u) => {
+                      if (isUserSuperAdmin(u)) return false;
+                      const mem = projMemberships.find((m) => m.userId === u.id);
+                      if (mem) return mem.projectRole === 'PROJECT_ADMIN';
+                      return u.projectRoles?.[project.id] === 'PROJECT_ADMIN';
+                    });
+
+                    return (
+                      <div
+                        key={project.id}
+                        className={`px-4 py-3.5 sm:px-5 sm:py-4 hover:bg-surface-hover transition flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 ${
+                          isActive ? 'bg-accent-soft/20 dark:bg-elevated/35' : ''
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] font-bold text-ink-secondary">
+                            <span className="inline-flex items-center gap-1.5 text-ink">
+                              <span
+                                className="w-2 h-2 rounded-full shrink-0"
+                                style={{ backgroundColor: projColor.dot }}
+                                aria-hidden="true"
+                              />
+                              <span>{mask(project.country)}</span>
+                            </span>
+                            <span aria-hidden="true" className="text-ink-muted">·</span>
+                            <span>{project.status}</span>
+                            <span aria-hidden="true" className="text-ink-muted">·</span>
+                            <span className="font-mono font-extrabold text-highlight tabular-nums">
+                              {dday.label}
+                            </span>
+                            <span aria-hidden="true" className="text-ink-muted">·</span>
+                            <span className="font-mono tabular-nums text-ink-muted">
+                              {formatDateRangeDot(project.startDate, project.endDate)}
+                            </span>
+                            {project.inviteCode && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-accent-soft text-accent border border-accent-soft-border font-mono text-[11.5px] font-extrabold">
+                                <span>{project.inviteCode}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyInviteCode(project.id, project.inviteCode)}
+                                  title={`참여 코드 ${project.inviteCode} 복사`}
+                                  aria-label={`참여 코드 ${project.inviteCode} 복사`}
+                                  className="w-4 h-4 rounded-[2px] hover:bg-accent hover:text-accent-ink flex items-center justify-center transition cursor-pointer"
+                                >
+                                  {copiedCodeProjectId === project.id ? (
+                                    <Check className="w-3 h-3" />
+                                  ) : (
+                                    <KeyRound className="w-3 h-3" />
+                                  )}
+                                </button>
+                              </span>
+                            )}
+                            {isActive && (
+                              <span className="px-1.5 py-0.5 rounded-[3px] bg-accent text-accent-ink text-[11px] font-bold">
+                                선택됨
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                            <h3 className="text-[17px] font-extrabold text-ink tracking-tight break-keep">
+                              {mask(project.name)}
+                            </h3>
+                            <span className="text-[12.5px] text-ink-secondary font-mono tabular-nums">
+                              일정 {project.stats?.totalEvents ?? 0} · 확정 {project.stats?.confirmedAttendees ?? 0}/{project.targetAttendeesCount}명 · 잔액{' '}
+                              <strong className="text-accent">{formatCurrency(project.stats?.currentBudgetBalance ?? 0)}</strong>
+                              {' · '}
+                              팀 리더:{' '}
+                              <strong className="text-ink font-sans">
+                                {assignedManagers.length > 0
+                                  ? assignedManagers.map((m) => m.name).join(', ')
+                                  : '미지정'}
+                              </strong>
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Operational Quick Jumps & Icon-Only Actions */}
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0 self-start lg:self-center">
+                          <div className="inline-flex items-center rounded-[4px] border border-line-strong bg-elevated overflow-hidden">
+                            <button
+                              type="button"
+                              onClick={() => handleSelectProjectAndJump(project.id, 'schedule')}
+                              className="px-2.5 py-1.5 text-[12px] font-bold text-ink hover:bg-accent hover:text-accent-ink transition cursor-pointer whitespace-nowrap"
+                            >
+                              일정
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSelectProjectAndJump(project.id, 'attendees')}
+                              className="px-2.5 py-1.5 text-[12px] font-bold text-ink border-l border-line-strong hover:bg-accent hover:text-accent-ink transition cursor-pointer whitespace-nowrap"
+                            >
+                              팀원
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSelectProjectAndJump(project.id, 'budget')}
+                              className="px-2.5 py-1.5 text-[12px] font-bold text-ink border-l border-line-strong hover:bg-accent hover:text-accent-ink transition cursor-pointer whitespace-nowrap"
+                            >
+                              재정
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (assignedManagers[0]) setSelectedUserId(assignedManagers[0].id);
+                              setSection('users');
+                            }}
+                            className="w-8 h-8 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong hover:border-accent text-ink-secondary dark:text-ink flex items-center justify-center transition cursor-pointer"
+                            title="팀 리더 및 권한 배정"
+                            aria-label="팀 리더 및 권한 배정"
+                          >
+                            <UsersIcon className="w-3.5 h-3.5" />
+                          </button>
+
+                          {onUpdateProject && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditProject(project)}
+                              className="w-8 h-8 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong hover:border-accent text-ink-secondary dark:text-ink flex items-center justify-center transition cursor-pointer"
+                              title="프로젝트 정보 수정"
+                              aria-label="프로젝트 정보 수정"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (blockIfDemoMode('프로젝트 복제')) return;
+                              onDuplicateProject(project.id);
+                            }}
+                            className="w-8 h-8 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong text-ink-secondary dark:text-ink flex items-center justify-center transition cursor-pointer"
+                            title="프로젝트 복제"
+                            aria-label="프로젝트 복제"
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setDeleteProjectTarget(project)}
+                            disabled={safeProjects.length <= 1}
+                            className="w-8 h-8 rounded-[4px] bg-elevated hover:bg-[#FEF2F2] dark:hover:bg-[#271517] border border-line-strong hover:border-[#FECACA] dark:hover:border-[#FCA5A5]/50 text-ink-secondary hover:text-[#B91C1C] dark:hover:text-[#FCA5A5] flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                            title={safeProjects.length <= 1 ? '최소 1개의 프로젝트는 유지되어야 합니다' : '프로젝트 삭제'}
+                            aria-label="프로젝트 삭제"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </section>
+          ) : (
+            <ViTAMultiProjectCalendar
+              entries={normalizedCalendarEntries}
+              activeProjectId={activeProjectId}
+              onSelectProjectAndNavigate={handleSelectProjectAndJump}
+              onNavigateTab={(tab) => onNavigateTab(tab === 'dashboard' ? 'schedule' : tab)}
+              primaryActionTab="attendees"
+              primaryActionLabel="팀원 · 현황 보기"
+            />
+          )}
+        </div>
       )}
 
       {/* SECTION 2: PER-USER PROJECT SCOPE & GRANULAR PERMISSION MATRIX */}
@@ -670,7 +970,7 @@ export function SuperAdminView({
                 className="w-full h-9 px-3 bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-[13px] font-semibold text-ink focus:outline-none focus:border-accent"
               >
                 <option value="ALL" className="bg-white text-ink dark:bg-surface dark:text-ink">전체 계정 ({safeUsers.length}명)</option>
-                <option value="SUPER_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">최고 관리자 (SUPER_ADMIN)</option>
+                <option value="SUPER_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">관리자 (SUPER_ADMIN)</option>
                 <option value="USER" className="bg-white text-ink dark:bg-surface dark:text-ink">일반 사용자 (USER)</option>
               </select>
             </div>
@@ -757,7 +1057,7 @@ export function SuperAdminView({
                         if (isDemoMode) {
                           setStatusMessage({
                             type: 'error',
-                            text: '데모 체험 중에는 상단 역할 전환 바에서 최고 관리자·프로젝트 관리자·참여 멤버 화면을 전환할 수 있습니다.',
+                            text: '데모 체험 중에는 상단 역할 전환 바에서 관리자·팀 리더·팀 멤버 화면을 전환할 수 있습니다.',
                           });
                           return;
                         }
@@ -792,8 +1092,8 @@ export function SuperAdminView({
                     onChange={(e) => handleApplyRolePreset(e.target.value as UserRole)}
                     className="w-full h-11 px-3.5 bg-surface dark:bg-elevated border border-line-strong focus:border-accent rounded-[4px] text-[14.5px] font-bold text-ink focus:outline-none cursor-pointer"
                   >
-                    <option value="SUPER_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">최고 관리자 (SUPER_ADMIN · 모든 프로젝트 생성/삭제 및 전역 권한)</option>
-                    <option value="USER" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('일반 사용자 (USER · 프로젝트별 관리자 또는 참여 멤버 역할 배정)')}</option>
+                    <option value="SUPER_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">관리자 (SUPER_ADMIN · 모든 프로젝트 생성/삭제 및 전역 권한)</option>
+                    <option value="USER" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('일반 사용자 (USER · 팀 리더 또는 팀 멤버 역할 배정)')}</option>
                   </select>
                 </div>
 
@@ -810,7 +1110,7 @@ export function SuperAdminView({
 
                   {draftRole === 'SUPER_ADMIN' ? (
                     <div className="p-4 bg-accent-soft dark:bg-elevated border border-accent-soft-border rounded-[4px] text-[14px] text-ink leading-relaxed">
-                      <strong className="text-accent">최고 관리자(SUPER_ADMIN)</strong> 등급은 모든 프로젝트({safeProjects.length}개)에 대한 생성·복제·삭제 및 전체 운영 제어 권한이 자동으로 적용됩니다.
+                      <strong className="text-accent">관리자(SUPER_ADMIN)</strong> 등급은 모든 프로젝트({safeProjects.length}개)에 대한 생성·복제·삭제 및 전체 운영 제어 권한이 자동으로 적용됩니다.
                     </div>
                   ) : (
                     <div className="border border-line rounded-[4px] divide-y divide-line overflow-hidden">
@@ -850,8 +1150,8 @@ export function SuperAdminView({
                               }`}
                             >
                               <option value="NONE" className="bg-white text-ink dark:bg-surface dark:text-ink">미소속</option>
-                              <option value="MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">참여 멤버 (열람 전용)</option>
-                              <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">프로젝트 관리자 (편집 가능)</option>
+                              <option value="MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">팀 멤버 (열람 전용)</option>
+                              <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">팀 리더 (편집 가능)</option>
                             </select>
                           </div>
                         );
@@ -917,10 +1217,11 @@ export function SuperAdminView({
                     type="button"
                     onClick={handleSaveUserPermissions}
                     disabled={isSaving}
-                    className="px-6 py-2.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[14px] font-extrabold transition cursor-pointer inline-flex items-center gap-2 disabled:opacity-50 whitespace-nowrap shadow-xs dark:shadow-none"
+                    title="권한 및 프로젝트 범위 저장"
+                    aria-label="권한 및 프로젝트 범위 저장"
+                    className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50 shadow-xs dark:shadow-none shrink-0"
                   >
                     <Save className={`w-4 h-4 ${isSaving ? 'animate-spin' : ''}`} />
-                    <span>권한 및 프로젝트 범위 저장</span>
                   </button>
                 </div>
               </>
@@ -935,16 +1236,16 @@ export function SuperAdminView({
 
       {/* SECTION 3: SYSTEM SECURITY & SEED RESTORATION */}
       {section === 'security' && (
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6" aria-label="최고 관리자 보안 및 초기화">
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6" aria-label="관리자 보안 및 초기화">
           <div className="bg-surface border-t-2 border-t-accent border-x border-b border-line rounded-[6px] p-6 space-y-5 flex flex-col justify-between shadow-xs dark:shadow-none">
             <div className="space-y-3">
-              <h3 className="text-[20px] font-extrabold text-ink">최고 관리자 계정 및 비밀번호 설정</h3>
+              <h3 className="text-[20px] font-extrabold text-ink">관리자 계정 및 비밀번호 설정</h3>
               <p className="text-[14.5px] text-ink-secondary leading-relaxed break-keep">
-                최고 관리자 성명, 공식 이메일, 소속 및 마스터 비밀번호를 변경합니다. 최고 관리자는 시스템 내 유일한 전역 권한을 보유합니다.
+                관리자 성명, 공식 이메일, 소속 및 마스터 비밀번호를 변경합니다. 관리자는 시스템 내 유일한 전역 권한을 보유합니다.
               </p>
               <div className="p-4 bg-elevated border border-line rounded-[4px] text-[14px] space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-ink-muted">현재 최고 관리자</span>
+                  <span className="text-ink-muted">현재 관리자</span>
                   <strong className="text-ink">{currentUser?.name}</strong>
                 </div>
                 <div className="flex justify-between">
@@ -964,7 +1265,7 @@ export function SuperAdminView({
                 onClick={onOpenSuperAdminRegister}
                 className="px-5 py-2.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[14px] font-bold transition cursor-pointer whitespace-nowrap shadow-xs dark:shadow-none"
               >
-                최고 관리자 계정 정보 수정
+                관리자 계정 정보 수정
               </button>
             </div>
           </div>
@@ -988,10 +1289,11 @@ export function SuperAdminView({
                   onResetData();
                 }}
                 disabled={isResetting}
-                className="px-5 py-2.5 rounded-[4px] bg-[#FEF2F2] hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white dark:bg-status-coral-soft dark:hover:bg-[#FCA5A5] dark:text-[#FCA5A5] dark:hover:text-accent-ink border border-[#FECACA] dark:border-[#FCA5A5]/45 text-[14px] font-bold transition cursor-pointer inline-flex items-center gap-2 disabled:opacity-40 whitespace-nowrap"
+                title="초기 샘플 데이터 복원 실행"
+                aria-label="초기 샘플 데이터 복원 실행"
+                className="w-9 h-9 rounded-[4px] bg-[#FEF2F2] hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white dark:bg-status-coral-soft dark:hover:bg-[#FCA5A5] dark:text-[#FCA5A5] dark:hover:text-accent-ink border border-[#FECACA] dark:border-[#FCA5A5]/45 transition cursor-pointer inline-flex items-center justify-center disabled:opacity-40"
               >
                 <RotateCcw className={`w-4 h-4 ${isResetting ? 'animate-spin' : ''}`} />
-                <span>초기 샘플 데이터 복원 실행</span>
               </button>
             </div>
           </div>
@@ -1067,6 +1369,323 @@ export function SuperAdminView({
           정말로 <strong className="text-ink">'{deleteProjectTarget?.name}'</strong> 프로젝트를 삭제하시겠습니까?
           이 작업은 되돌릴 수 없습니다.
         </p>
+      </BaseModal>
+
+      {/* Create Project Modal */}
+      <BaseModal
+        isOpen={isCreateModalOpen}
+        onClose={() => !isSubmittingProject && setIsCreateModalOpen(false)}
+        size="lg"
+        fixedBodyHeight="h-[min(480px,64dvh)]"
+        onSubmit={handleSaveCreateProject}
+        preventClose={isSubmittingProject}
+        icon={<Plus className="w-4 h-4" />}
+        title={mask('새 비전트립 프로젝트 등록')}
+        subtitle="신규 파견 일정과 사역지 기본 구성을 등록합니다"
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => setIsCreateModalOpen(false)}
+              disabled={isSubmittingProject}
+              icon={<X className="w-4 h-4" />}
+              label="취소"
+            />
+            <ModalIconActionButton
+              type="submit"
+              variant="primary"
+              disabled={isSubmittingProject}
+              icon={<Plus className="w-4 h-4" />}
+              label="프로젝트 등록"
+            />
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-ink-secondary mb-1.5">프로젝트 명칭 *</label>
+            <input
+              type="text"
+              required
+              placeholder={mask('예: 2026 인도네시아 발리 케이웨이브 미션 선교센터 비전트립')}
+              value={createName}
+              onChange={(e) => setCreateName(e.target.value)}
+              className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">파견 국가 *</label>
+              <input
+                type="text"
+                required
+                placeholder="예: 인도네시아, 태국, 캄보디아"
+                value={createCountry}
+                onChange={(e) => setCreateCountry(e.target.value)}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">파견 부서 및 대상</label>
+              <input
+                type="text"
+                value={createTargetGroup}
+                onChange={(e) => setCreateTargetGroup(e.target.value)}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-ink-secondary mb-1.5">{mask('사역지 및 거점 센터')} *</label>
+            <input
+              type="text"
+              required
+              placeholder={mask('예: 발리 케이웨이브 미션 선교센터')}
+              value={createDestination}
+              onChange={(e) => setCreateDestination(e.target.value)}
+              className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">파견 시작일</label>
+              <input
+                type="date"
+                value={createStartDate}
+                onChange={(e) => setCreateStartDate(e.target.value)}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">파견 종료일</label>
+              <input
+                type="date"
+                value={createEndDate}
+                onChange={(e) => setCreateEndDate(e.target.value)}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent font-mono tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">책임자 / 인솔자</label>
+              <input
+                type="text"
+                placeholder={mask('예: 김선우 목사')}
+                value={createLeaderName}
+                onChange={(e) => setCreateLeaderName(e.target.value)}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">인솔자 연락처</label>
+              <input
+                type="text"
+                placeholder="010-0000-0000"
+                value={createLeaderContact}
+                onChange={(e) => setCreateLeaderContact(e.target.value)}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent font-mono tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-ink-secondary mb-1.5">{mask('주제 말씀 / 성경 구절')}</label>
+            <input
+              type="text"
+              placeholder={mask('예: 일어나라 빛을 발하라 (사 60:1)')}
+              value={createTheme}
+              onChange={(e) => setCreateTheme(e.target.value)}
+              className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+            />
+          </div>
+
+          <div className="flex items-center gap-2.5 pt-1">
+            <input
+              type="checkbox"
+              id="superadmin-create-copy-active-checkbox"
+              checked={createCopyActive}
+              onChange={(e) => setCreateCopyActive(e.target.checked)}
+              className="accent-accent cursor-pointer w-4 h-4"
+            />
+            <label htmlFor="superadmin-create-copy-active-checkbox" className="text-xs font-medium text-ink-secondary cursor-pointer">
+              현재 활성 프로젝트의 기본 일정 및 템플릿 항목 복사
+            </label>
+          </div>
+        </div>
+      </BaseModal>
+
+      {/* Edit Project Modal */}
+      <BaseModal
+        isOpen={Boolean(editProjectTarget)}
+        onClose={() => !isSubmittingProject && setEditProjectTarget(null)}
+        size="lg"
+        fixedBodyHeight="h-[min(480px,64dvh)]"
+        onSubmit={handleSaveEditProject}
+        preventClose={isSubmittingProject}
+        icon={<Pencil className="w-4 h-4" />}
+        title={mask('비전트립 프로젝트 정보 수정')}
+        subtitle="프로젝트 기본 정보 및 일정·목표 예산을 편집합니다"
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => setEditProjectTarget(null)}
+              disabled={isSubmittingProject}
+              icon={<X className="w-4 h-4" />}
+              label="취소"
+            />
+            <ModalIconActionButton
+              type="submit"
+              variant="primary"
+              disabled={isSubmittingProject}
+              icon={<Save className="w-4 h-4" />}
+              label="변경사항 저장"
+            />
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-ink-secondary mb-1.5">프로젝트 명칭 *</label>
+            <input
+              type="text"
+              required
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">파견 국가 *</label>
+              <input
+                type="text"
+                required
+                value={editCountry}
+                onChange={(e) => setEditCountry(e.target.value)}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">진행 상태</label>
+              <select
+                value={editStatus}
+                onChange={(e) => setEditStatus(e.target.value as VisionTripProject['status'])}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent"
+              >
+                <option value="계획단계" className="bg-white text-ink dark:bg-surface dark:text-ink">계획단계</option>
+                <option value="준비중" className="bg-white text-ink dark:bg-surface dark:text-ink">준비중</option>
+                <option value="진행중" className="bg-white text-ink dark:bg-surface dark:text-ink">진행중</option>
+                <option value="완료" className="bg-white text-ink dark:bg-surface dark:text-ink">완료</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-ink-secondary mb-1.5">{mask('사역지 및 거점 센터')} *</label>
+            <input
+              type="text"
+              required
+              value={editDestination}
+              onChange={(e) => setEditDestination(e.target.value)}
+              className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">파견 시작일 *</label>
+              <input
+                type="date"
+                required
+                value={editStartDate}
+                onChange={(e) => setEditStartDate(e.target.value)}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">파견 종료일 *</label>
+              <input
+                type="date"
+                required
+                value={editEndDate}
+                onChange={(e) => setEditEndDate(e.target.value)}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent font-mono tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">책임자 / 인솔자</label>
+              <input
+                type="text"
+                value={editLeaderName}
+                onChange={(e) => setEditLeaderName(e.target.value)}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">인솔자 연락처</label>
+              <input
+                type="text"
+                value={editLeaderContact}
+                onChange={(e) => setEditLeaderContact(e.target.value)}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent font-mono tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">목표 파견 팀원 수 (명)</label>
+              <input
+                type="number"
+                min="1"
+                value={editTargetAttendees}
+                onChange={(e) => setEditTargetAttendees(Number(e.target.value))}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1.5">목표 예산 (원)</label>
+              <input
+                type="number"
+                min="0"
+                step="100000"
+                value={editEstimatedBudget}
+                onChange={(e) => setEditEstimatedBudget(Number(e.target.value))}
+                className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent font-mono tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-ink-secondary mb-1.5">{mask('주제 말씀 / 성경 구절')}</label>
+            <input
+              type="text"
+              value={editTheme}
+              onChange={(e) => setEditTheme(e.target.value)}
+              className="w-full h-10 px-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-ink-secondary mb-1.5">{mask('사역 비전 및 개요')}</label>
+            <textarea
+              rows={3}
+              value={editDescription}
+              onChange={(e) => setEditDescription(e.target.value)}
+              className="w-full p-3.5 bg-elevated border border-line-strong rounded-[6px] text-sm text-ink focus:outline-none focus:border-accent resize-none"
+            />
+          </div>
+        </div>
       </BaseModal>
     </div>
   );

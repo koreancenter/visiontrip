@@ -250,7 +250,7 @@ export function AttendeesView({
     const nextDuty = (dutyDrafts[userId] || '').trim();
     try {
       setSavingMembershipUserId(userId);
-      await onUpdateMembership(userId, { duty: nextDuty || '참여 멤버' });
+      await onUpdateMembership(userId, { duty: nextDuty || '팀 멤버' });
       showNotification(`${memberName}님의 사역 직책이 저장되었습니다.`);
     } catch (err: any) {
       showNotification(err?.message || '사역 직책 저장에 실패했습니다.');
@@ -795,7 +795,7 @@ export function AttendeesView({
           ) : (
             <span
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] bg-elevated border border-line text-[12px] font-bold text-ink-secondary"
-              title="참여 멤버 열람 전용"
+              title="팀 멤버 열람 전용"
             >
               <Eye className="w-3.5 h-3.5 text-ink-muted" />
               <span>열람 전용</span>
@@ -811,7 +811,7 @@ export function AttendeesView({
           className="px-4 py-2.5 rounded-[6px] bg-elevated border border-line text-[13px] font-medium text-ink-secondary flex items-center gap-2"
         >
           <Eye className="w-4 h-4 text-ink-muted shrink-0" />
-          <span>참여 멤버 열람 전용 화면입니다. 일정이나 배정 수정은 프로젝트 관리자에게 문의하세요.</span>
+          <span>팀 멤버 열람 전용 화면입니다. 일정이나 배정 수정은 팀 리더에게 문의하세요.</span>
         </div>
       )}
 
@@ -841,10 +841,10 @@ export function AttendeesView({
             </div>
             <p className="text-[12.5px] text-ink-secondary mt-1">
               {isSuperAdmin
-                ? '최고 관리자는 합류한 계정을 프로젝트 관리자로 승격하거나 참여 멤버로 조정하고 사역 직책을 관리할 수 있습니다.'
+                ? '관리자는 합류한 계정을 팀 리더로 승격하거나 팀 멤버로 조정하고 사역 직책을 관리할 수 있습니다.'
                 : canManageMembers
-                ? '프로젝트 관리자는 소속 팀원의 사역 직책을 편집할 수 있습니다. (권한 승격·강등은 최고 관리자 전용)'
-                : '참여 멤버 계정은 현재 프로젝트의 구성원과 사역 직책을 열람 전용으로 확인할 수 있습니다.'}
+                ? '팀 리더는 소속 팀원의 사역 직책을 편집할 수 있습니다. (권한 승격·강등은 관리자 전용)'
+                : '팀 멤버 계정은 현재 프로젝트의 구성원과 사역 직책을 열람 전용으로 확인할 수 있습니다.'}
             </p>
           </div>
           {superAdminSupervisors.length > 0 && (
@@ -854,7 +854,7 @@ export function AttendeesView({
                 <span
                   key={sup.id}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-highlight-soft text-highlight border border-highlight-border font-bold"
-                  title={`${sup.name} (${sup.email}) · 최고 관리자`}
+                  title={`${sup.name} (${sup.email}) · 관리자`}
                 >
                   <ShieldCheck className="w-3 h-3" />
                   <span>{sup.name}</span>
@@ -899,7 +899,7 @@ export function AttendeesView({
                           <span>{name}</span>
                           {isSuper && (
                             <span className="px-1.5 py-0.5 rounded bg-highlight-soft text-highlight border border-highlight-border text-[10.5px] font-bold">
-                              최고 관리자
+                              관리자
                             </span>
                           )}
                         </div>
@@ -927,10 +927,10 @@ export function AttendeesView({
                             }`}
                           >
                             <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">
-                              프로젝트 관리자
+                              팀 리더
                             </option>
                             <option value="MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">
-                              참여 멤버
+                              팀 멤버
                             </option>
                           </select>
                         ) : (
@@ -944,7 +944,7 @@ export function AttendeesView({
                             }`}
                           >
                             {isSuper
-                              ? '최고 관리자'
+                              ? '관리자'
                               : PROJECT_ROLE_LABELS[membership.projectRole]}
                           </span>
                         )}
@@ -987,7 +987,7 @@ export function AttendeesView({
                           </div>
                         ) : (
                           <span className="font-semibold text-ink">
-                            {mask(membership.duty || '참여 멤버')}
+                            {mask(membership.duty || '팀 멤버')}
                           </span>
                         )}
                       </td>

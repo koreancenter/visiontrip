@@ -858,7 +858,7 @@ export const api = {
       userId,
       projectId: project.id,
       projectRole: 'MEMBER',
-      duty: '참여 팀원',
+      duty: '팀 멤버',
       joinedAt: new Date().toISOString(),
     };
     memberships.push(membership);
@@ -867,7 +867,7 @@ export const api = {
     return {
       success: true,
       alreadyJoined: false,
-      message: `'${project.name}' 프로젝트에 참여 멤버로 합류했습니다.`,
+      message: `'${project.name}' 프로젝트에 팀 멤버로 합류했습니다.`,
       project,
       membership,
       activeProjectId: project.id,

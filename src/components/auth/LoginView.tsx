@@ -372,9 +372,9 @@ export function LoginView({
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                       {[
-                        { label: '이총괄 · 최고관리자', id: 'director@visionchurch.kr', pw: 'admin' },
-                        { label: '김실무 · 세부 관리자', id: 'manager@visionchurch.kr', pw: '1234' },
-                        { label: '박팀원 · 세부 멤버', id: 'member@visionchurch.kr', pw: '1234' },
+                        { label: '이총괄 · 관리자', id: 'director@visionchurch.kr', pw: 'admin' },
+                        { label: '김실무 · 팀 리더', id: 'manager@visionchurch.kr', pw: '1234' },
+                        { label: '박팀원 · 팀 멤버', id: 'member@visionchurch.kr', pw: '1234' },
                       ].map((demo) => (
                         <button
                           key={demo.id}
@@ -443,7 +443,7 @@ export function LoginView({
                             <p className="text-[13.5px] font-bold text-ink truncate">
                               {acc.name}{' '}
                               <span className="text-[12px] font-semibold text-ink-secondary">
-                                · {acc.role === 'SUPER_ADMIN' ? '최고 관리자' : '일반 사용자'}
+                                · {acc.role === 'SUPER_ADMIN' ? '관리자' : '일반 사용자'}
                               </span>
                             </p>
                             <p className="text-[12px] font-mono text-ink-muted dark:text-ink-secondary truncate">
@@ -594,7 +594,7 @@ export function LoginView({
               >
                 <span className="inline-flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-accent" />
-                  <span>신규 교회·단체 최고 관리자 개설</span>
+                  <span>신규 교회·단체 관리자 개설</span>
                 </span>
                 <ArrowRight className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
               </button>
