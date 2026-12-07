@@ -1,6 +1,6 @@
-import { Compass, LogIn, ShieldCheck, LayoutDashboard, User } from 'lucide-react';
+import { Compass, LogIn, ShieldCheck, LayoutDashboard, User, Eye } from 'lucide-react';
 import { DemoPersonaRole } from '../types';
-import { DEMO_PERSONAS } from '../utils/permissions';
+import { DEMO_PERSONAS, ROLE_PERMISSION_STATUS_PILLS } from '../utils/permissions';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 
 interface DemoSandboxBannerProps {
@@ -19,6 +19,7 @@ export function DemoSandboxBanner({
   onBackToPortal,
 }: DemoSandboxBannerProps) {
   const { mask } = useSecurityCamouflage();
+  const statusPillText = ROLE_PERMISSION_STATUS_PILLS[demoRole];
 
   return (
     <div
@@ -32,9 +33,18 @@ export function DemoSandboxBanner({
             <span className="sm:hidden">데모</span>
             <span className="hidden sm:inline">데모 체험</span>
           </span>
-          <span className="hidden md:inline text-white/40 dark:text-ink-muted" aria-hidden="true">·</span>
-          <span className="hidden md:inline text-white/85 dark:text-ink-secondary truncate">
-            {mask('샘플 데이터 미리보기 (서버 저장 제한)')}
+          <span
+            id="demo-banner-role-pill"
+            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-white dark:bg-elevated dark:border-line-strong dark:text-ink text-[11.5px] font-semibold truncate"
+          >
+            {demoRole === 'SUPER_ADMIN' ? (
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            ) : demoRole === 'PROJECT_ADMIN' ? (
+              <LayoutDashboard className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <Eye className="w-3.5 h-3.5 shrink-0" />
+            )}
+            <span className="truncate">{mask(statusPillText)}</span>
           </span>
         </div>
 

@@ -81,6 +81,13 @@ export const PROJECT_ROLE_LABELS: Record<ProjectRole, string> = {
   MEMBER: '참여 멤버',
 };
 
+export const ROLE_PERMISSION_STATUS_PILLS: Record<EffectiveProjectRole, string> = {
+  SUPER_ADMIN: '최고 관리자 · 전체 프로젝트 및 권한 총괄',
+  PROJECT_ADMIN: '프로젝트 관리자 · 담당 프로젝트 편집 가능',
+  MEMBER: '참여 멤버 · 열람 전용 모드',
+  GUEST: '게스트 · 열람 전용 모드',
+};
+
 export const PERMISSION_DEFINITIONS: {
   key: keyof UserPermissions;
   label: string;
@@ -340,7 +347,7 @@ export const DEMO_PERSONAS: Record<DemoPersonaRole, DemoPersonaSpec> = {
     label: '이총괄 (최고 관리자)',
     shortLabel: '이총괄 · 최고 관리자',
     subtitle: '전체 프로젝트 열람 · 초대코드 생성 · 프로젝트 관리자 승격/강등',
-    targetTab: 'dashboard',
+    targetTab: 'permissions',
     fallbackUser: {
       id: 'user-super-admin',
       email: 'director@visionchurch.kr',
@@ -384,7 +391,7 @@ export const DEMO_PERSONAS: Record<DemoPersonaRole, DemoPersonaSpec> = {
     label: '박팀원 (세부 참여 멤버)',
     shortLabel: '박팀원 · 참여 멤버',
     subtitle: '2026 필리핀 세부 비전트립 소속 · 열람 전용 및 참여코드 프로젝트 합류',
-    targetTab: 'attendees',
+    targetTab: 'mypage',
     fallbackUser: {
       id: 'user-member-cebu',
       email: 'member@visionchurch.kr',

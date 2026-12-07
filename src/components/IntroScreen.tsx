@@ -33,6 +33,7 @@ interface IntroScreenProps {
   onPageChange?: (page: IntroPageId) => void;
   onStartAsGuest?: () => void;
   onStartDemo?: (role?: DemoPersonaRole) => void;
+  onEnterDemo?: (role?: DemoPersonaRole) => void;
   onOpenLogin: (mode?: 'login' | 'register') => void;
   onLogout?: () => void;
   onOpenSuperAdminRegister?: () => void;
@@ -132,6 +133,12 @@ const WELCOME_ROLE_PREVIEWS: readonly WelcomeRolePreview[] = [
     firstView: '오늘의 일정 · 내 숙소·차량 · 오프라인 비상연락망',
   },
 ];
+
+const DEMO_CTA_LABELS: Record<DemoPersonaRole, string> = {
+  SUPER_ADMIN: '총괄 단장 시점으로 데모 시작',
+  PROJECT_ADMIN: '실무팀장 시점으로 데모 시작',
+  MEMBER: '참여 팀원 시점으로 데모 시작',
+};
 
 interface TechStackRow {
   category: string;
@@ -269,6 +276,7 @@ export function IntroScreen({
   onPageChange,
   onStartAsGuest,
   onStartDemo,
+  onEnterDemo,
   onOpenLogin,
   onLogout,
   onClose,
@@ -278,7 +286,7 @@ export function IntroScreen({
 }: IntroScreenProps) {
   const { mask, terms } = useSecurityCamouflage();
   const [activePage, setActivePage] = useState<IntroPageId>(initialPage);
-  const [selectedRoleTab, setSelectedRoleTab] = useState<DemoPersonaRole>('SUPER_ADMIN');
+  const [selectedRole, setSelectedRole] = useState<DemoPersonaRole>('PROJECT_ADMIN');
   const [mobilePolicyModal, setMobilePolicyModal] = useState<'terms' | 'privacy' | 'opensource' | null>(null);
 
   useEffect(() => {
@@ -301,7 +309,7 @@ export function IntroScreen({
   const currentPageDef = PAGES.find((p) => p.id === activePage) || PAGES[0];
 
   const activeWelcomeRole =
-    WELCOME_ROLE_PREVIEWS.find((r) => r.role === selectedRoleTab) || WELCOME_ROLE_PREVIEWS[0];
+    WELCOME_ROLE_PREVIEWS.find((r) => r.role === selectedRole) || WELCOME_ROLE_PREVIEWS[1];
 
   const navigateToPage = (page: IntroPageId) => {
     setActivePage(page);
@@ -317,8 +325,10 @@ export function IntroScreen({
     }
   };
 
-  const handleLaunchDemo = (role: DemoPersonaRole = 'PROJECT_ADMIN') => {
-    if (onStartDemo) {
+  const handleLaunchDemo = (role: DemoPersonaRole = selectedRole) => {
+    if (onEnterDemo) {
+      onEnterDemo(role);
+    } else if (onStartDemo) {
       onStartDemo(role);
     } else if (onStartAsGuest) {
       onStartAsGuest();
@@ -681,10 +691,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
               <div className="space-y-2.5">
                 <button
                   type="button"
-                  onClick={() => handleLaunchDemo('PROJECT_ADMIN')}
+                  onClick={() => handleLaunchDemo(selectedRole)}
                   className="w-full h-12 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink text-[15px] font-bold flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer whitespace-nowrap"
                 >
-                  <span>데모로 바로 둘러보기</span>
+                  <span>{DEMO_CTA_LABELS[selectedRole]}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
 
@@ -796,10 +806,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                 <div className="flex items-center gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={() => handleLaunchDemo(selectedRoleTab)}
+                    id="intro-start-demo-btn"
+                    onClick={() => handleLaunchDemo(selectedRole)}
                     className="h-11 px-5 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink text-[14.5px] font-bold inline-flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <span>데모로 바로 둘러보기</span>
+                    <span>{DEMO_CTA_LABELS[selectedRole]}</span>
                     <ArrowRight className="w-4 h-4 shrink-0" />
                   </button>
 
@@ -825,14 +836,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                       className="grid grid-cols-3 gap-1 p-1 rounded-[6px] bg-sub border border-line min-w-[270px]"
                     >
                       {WELCOME_ROLE_PREVIEWS.map((item) => {
-                        const isSelected = selectedRoleTab === item.role;
+                        const isSelected = selectedRole === item.role;
                         return (
                           <button
                             key={item.role}
                             type="button"
                             role="tab"
                             aria-selected={isSelected}
-                            onClick={() => setSelectedRoleTab(item.role)}
+                            onClick={() => setSelectedRole(item.role)}
                             className={`py-1.5 px-2.5 rounded-[4px] text-xs transition cursor-pointer whitespace-nowrap shrink-0 ${
                               isSelected
                                 ? 'bg-accent text-accent-ink font-semibold shadow-2xs dark:shadow-none'

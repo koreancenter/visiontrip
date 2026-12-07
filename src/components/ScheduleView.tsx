@@ -10,6 +10,7 @@ import {
   AlertTriangle,
   X,
   Trash2,
+  Eye,
 } from 'lucide-react';
 import { ScheduleEvent, Venue, Vendor, Attendee, Accommodation, Task } from '../types';
 import { ViewHeader } from './ViewHeader';
@@ -513,6 +514,17 @@ export function ScheduleView({
           )
         }
       />
+
+      {!canEdit && (
+        <div
+          role="status"
+          id="schedule-readonly-notice"
+          className="px-4 py-2.5 rounded-[6px] bg-elevated border border-line text-[13px] font-medium text-ink-secondary flex items-center gap-2"
+        >
+          <Eye className="w-4 h-4 text-ink-muted shrink-0" />
+          <span>참여 멤버 열람 전용 화면입니다. 일정이나 배정 수정은 프로젝트 관리자에게 문의하세요.</span>
+        </div>
+      )}
 
       {/* Top Feedback Toast Banner */}
       <AnimatePresence>

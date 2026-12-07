@@ -79,6 +79,7 @@ import {
   isUserSuperAdmin,
   SHORT_ROLE_LABELS,
   getDefaultTabForRole,
+  resolveDemoUserAccount,
 } from './utils/permissions';
 
 const TAB_PERMISSION_REQUIREMENTS: Partial<
@@ -219,14 +220,44 @@ export default function App() {
     }
   }, [visibleProjects, data.activeProjectId, data.handleActivateProject]);
 
-  // Prevent non-SUPER_ADMIN users from staying on global permissions console or modal
+  const MEMBER_RESTRICTED_TABS = useMemo<Set<MainTabType>>(
+    () =>
+      new Set<MainTabType>([
+        'permissions',
+        'dashboard',
+        'budget',
+        'accommodations',
+        'vehicles',
+        'venues',
+        'vendors',
+        'tasks',
+      ]),
+    []
+  );
+
+  // Prevent non-SUPER_ADMIN users from staying on global permissions console or admin-only tabs for MEMBER
   useEffect(() => {
-    if (currentTab === 'permissions' && sessionUser && !effectiveAccess.isSuperAdmin) {
+    if (!sessionUser) return;
+    if (currentTab === 'permissions' && !effectiveAccess.isSuperAdmin) {
       setCurrentTab(
         effectiveAccess.effectiveRole === 'PROJECT_ADMIN' ? 'dashboard' : 'mypage'
       );
+      return;
     }
-  }, [currentTab, sessionUser, effectiveAccess.isSuperAdmin, effectiveAccess.effectiveRole]);
+    if (
+      effectiveAccess.effectiveRole === 'MEMBER' &&
+      !effectiveAccess.isSuperAdmin &&
+      MEMBER_RESTRICTED_TABS.has(currentTab)
+    ) {
+      setCurrentTab('mypage');
+    }
+  }, [
+    currentTab,
+    sessionUser,
+    effectiveAccess.isSuperAdmin,
+    effectiveAccess.effectiveRole,
+    MEMBER_RESTRICTED_TABS,
+  ]);
 
   useEffect(() => {
     if (auth.isPermissionsModalOpen && !effectiveAccess.isSuperAdmin) {
@@ -236,6 +267,13 @@ export default function App() {
 
   const handleTabChange = (targetTab: MainTabType) => {
     if (targetTab === 'permissions' && !effectiveAccess.isSuperAdmin) return;
+    if (
+      effectiveAccess.effectiveRole === 'MEMBER' &&
+      !effectiveAccess.isSuperAdmin &&
+      MEMBER_RESTRICTED_TABS.has(targetTab)
+    ) {
+      return;
+    }
     if (targetTab === currentTab) return;
     if (isDirty) {
       setPendingTab(targetTab);
@@ -280,10 +318,32 @@ export default function App() {
     setAppStage('login');
   }, [portalReturnStage, sessionUser]);
 
+  const syncActiveProjectForRole = useCallback(
+    (role: DemoPersonaRole) => {
+      const personaUser = resolveDemoUserAccount(role, auth.allUsers || []);
+      const roleVisible = getVisibleProjectsForUser(
+        personaUser,
+        data.projects || [],
+        data.projectMemberships || []
+      );
+      if (
+        roleVisible.length > 0 &&
+        !roleVisible.some((p) => p?.id === data.activeProjectId)
+      ) {
+        void data.handleActivateProject(roleVisible[0].id);
+      }
+    },
+    [auth.allUsers, data]
+  );
+
   const handleStartDemo = useCallback(
     (role: DemoPersonaRole = 'PROJECT_ADMIN') => {
       setJustLoggedOut(false);
+      setIsDirty(false);
+      saveFnRef.current = null;
+      setPendingTab(null);
       auth.enterDemoMode(role);
+      syncActiveProjectForRole(role);
       const defaultTab = getDefaultTabForRole(role);
       setCurrentTab(defaultTab);
       data.fetchTabData(defaultTab);
@@ -293,17 +353,21 @@ export default function App() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
-    [auth, data]
+    [auth, data, syncActiveProjectForRole]
   );
 
   const handleSwitchDemoRole = useCallback(
     (role: DemoPersonaRole) => {
+      setIsDirty(false);
+      saveFnRef.current = null;
+      setPendingTab(null);
       auth.switchDemoRole(role);
+      syncActiveProjectForRole(role);
       const defaultTab = getDefaultTabForRole(role);
       setCurrentTab(defaultTab);
       data.fetchTabData(defaultTab);
     },
-    [auth, data]
+    [auth, data, syncActiveProjectForRole]
   );
 
   const resolveLandingTabForUser = useCallback(
@@ -428,6 +492,7 @@ export default function App() {
             initialPage={portalPage}
             onPageChange={setPortalPage}
             onStartDemo={handleStartDemo}
+            onEnterDemo={handleStartDemo}
             onStartAsGuest={() => handleStartDemo('PROJECT_ADMIN')}
             onOpenLogin={(mode) => {
               setPortalReturnStage(null);
@@ -744,6 +809,13 @@ export default function App() {
       ) : (
         <Suspense fallback={<WorkspaceContentSkeleton />}>
           {(() => {
+            if (
+              currentTab === 'schedule' ||
+              currentTab === 'attendees' ||
+              currentTab === 'documents'
+            ) {
+              return null;
+            }
             const req = TAB_PERMISSION_REQUIREMENTS[currentTab];
             if (!req || effectiveAccess.isSuperAdmin) return null;
             if (effectiveAccess.permissions[req.key]) return null;

@@ -31,6 +31,7 @@ import {
   Zap,
   FolderKanban,
   KeyRound,
+  Eye,
 } from 'lucide-react';
 import {
   MainTabType,
@@ -58,6 +59,7 @@ import {
   EffectiveProjectAccess,
   SHORT_ROLE_LABELS,
   DEMO_PERSONAS,
+  ROLE_PERMISSION_STATUS_PILLS,
   isUserSuperAdmin,
 } from '../utils/permissions';
 
@@ -206,6 +208,7 @@ export function Header({
     ? effectiveAccess.permissions.canManageProjects
     : isSuperAdmin;
   const effectiveRoleLabel = SHORT_ROLE_LABELS[effectiveRole];
+  const roleStatusPillLabel = ROLE_PERMISSION_STATUS_PILLS[effectiveRole];
 
   // Domain 1 sub-views (Dashboard / SuperAdmin Console / Integrated Calendar / My Trip)
   const dashboardSubTabs = useMemo<{ id: MainTabType; label: string; icon: typeof LayoutDashboard }[]>(() => {
@@ -305,84 +308,86 @@ export function Header({
         results.push({
           id: `doc-${doc.id}`,
           tab: 'documents',
-          categoryLabel: '선교 문서·안내',
+          categoryLabel: isTeamMemberOnly ? '안내 문서' : '선교 문서·안내',
           title: mask(doc.title),
           subtitle: `${doc.docNumber} · ${mask(doc.recipientName)}`,
         });
       }
     }
 
-    for (const task of searchableData.tasks || []) {
-      if (!task) continue;
-      if (
-        (task.title || '').toLowerCase().includes(q) ||
-        (task.assignee || '').toLowerCase().includes(q) ||
-        (task.category || '').toLowerCase().includes(q)
-      ) {
-        results.push({
-          id: `task-${task.id}`,
-          tab: 'tasks',
-          categoryLabel: '준비 과제',
-          title: mask(task.title),
-          subtitle: `${task.dueDate}${task.assignee ? ` · ${task.assignee}` : ''}`,
-        });
+    if (!isTeamMemberOnly) {
+      for (const task of searchableData.tasks || []) {
+        if (!task) continue;
+        if (
+          (task.title || '').toLowerCase().includes(q) ||
+          (task.assignee || '').toLowerCase().includes(q) ||
+          (task.category || '').toLowerCase().includes(q)
+        ) {
+          results.push({
+            id: `task-${task.id}`,
+            tab: 'tasks',
+            categoryLabel: '준비 과제',
+            title: mask(task.title),
+            subtitle: `${task.dueDate}${task.assignee ? ` · ${task.assignee}` : ''}`,
+          });
+        }
       }
-    }
 
-    for (const acc of searchableData.accommodations || []) {
-      if (!acc) continue;
-      if ((acc.name || '').toLowerCase().includes(q) || (acc.roomNumber || '').toLowerCase().includes(q)) {
-        results.push({
-          id: `acc-${acc.id}`,
-          tab: 'accommodations',
-          categoryLabel: '숙소',
-          title: acc.roomNumber ? `${acc.name} (${acc.roomNumber})` : acc.name,
-          subtitle: `${acc.roomType} · ${acc.status}`,
-        });
+      for (const acc of searchableData.accommodations || []) {
+        if (!acc) continue;
+        if ((acc.name || '').toLowerCase().includes(q) || (acc.roomNumber || '').toLowerCase().includes(q)) {
+          results.push({
+            id: `acc-${acc.id}`,
+            tab: 'accommodations',
+            categoryLabel: '숙소',
+            title: acc.roomNumber ? `${acc.name} (${acc.roomNumber})` : acc.name,
+            subtitle: `${acc.roomType} · ${acc.status}`,
+          });
+        }
       }
-    }
 
-    for (const veh of searchableData.vehicles || []) {
-      if (!veh) continue;
-      if ((veh.name || '').toLowerCase().includes(q) || (veh.driverName || '').toLowerCase().includes(q)) {
-        results.push({
-          id: `veh-${veh.id}`,
-          tab: 'vehicles',
-          categoryLabel: '차량',
-          title: mask(veh.name),
-          subtitle: `${veh.driverName || '기사 미정'} · ${veh.status}`,
-        });
+      for (const veh of searchableData.vehicles || []) {
+        if (!veh) continue;
+        if ((veh.name || '').toLowerCase().includes(q) || (veh.driverName || '').toLowerCase().includes(q)) {
+          results.push({
+            id: `veh-${veh.id}`,
+            tab: 'vehicles',
+            categoryLabel: '차량',
+            title: mask(veh.name),
+            subtitle: `${veh.driverName || '기사 미정'} · ${veh.status}`,
+          });
+        }
       }
-    }
 
-    for (const ven of searchableData.venues || []) {
-      if (!ven) continue;
-      if ((ven.name || '').toLowerCase().includes(q) || (ven.managerName || '').toLowerCase().includes(q)) {
-        results.push({
-          id: `ven-${ven.id}`,
-          tab: 'venues',
-          categoryLabel: '예배·사역지',
-          title: mask(ven.name),
-          subtitle: `${mask(ven.facilityType)} · ${ven.status}`,
-        });
+      for (const ven of searchableData.venues || []) {
+        if (!ven) continue;
+        if ((ven.name || '').toLowerCase().includes(q) || (ven.managerName || '').toLowerCase().includes(q)) {
+          results.push({
+            id: `ven-${ven.id}`,
+            tab: 'venues',
+            categoryLabel: '예배·사역지',
+            title: mask(ven.name),
+            subtitle: `${mask(ven.facilityType)} · ${ven.status}`,
+          });
+        }
       }
-    }
 
-    for (const vnd of searchableData.vendors || []) {
-      if (!vnd) continue;
-      if ((vnd.name || '').toLowerCase().includes(q) || (vnd.contactPerson || '').toLowerCase().includes(q)) {
-        results.push({
-          id: `vnd-${vnd.id}`,
-          tab: 'vendors',
-          categoryLabel: '현지 협력처',
-          title: mask(vnd.name),
-          subtitle: `${mask(vnd.category)} · ${mask(vnd.contactPerson)}`,
-        });
+      for (const vnd of searchableData.vendors || []) {
+        if (!vnd) continue;
+        if ((vnd.name || '').toLowerCase().includes(q) || (vnd.contactPerson || '').toLowerCase().includes(q)) {
+          results.push({
+            id: `vnd-${vnd.id}`,
+            tab: 'vendors',
+            categoryLabel: '현지 협력처',
+            title: mask(vnd.name),
+            subtitle: `${mask(vnd.category)} · ${mask(vnd.contactPerson)}`,
+          });
+        }
       }
     }
 
     return results.slice(0, 8);
-  }, [globalSearch, searchableData, mask]);
+  }, [globalSearch, searchableData, mask, isTeamMemberOnly]);
 
   const handleSelectSearchMatch = (match: SearchMatchItem) => {
     onTabChange(match.tab);
@@ -446,12 +451,14 @@ export function Header({
   }, [isMobileDrawerOpen]);
 
   const activeMobileLabel = useMemo(() => {
+    if (currentTab === 'mypage') return '내 트립';
     if (currentTab === 'schedule') return '사역 일정';
     if (currentTab === 'attendees') return '선교 팀원';
+    if (currentTab === 'documents' && isTeamMemberOnly) return '안내 문서';
     if (currentTab === 'budget') return '선교 재정';
     if (currentLogisticsDocsTab) return currentLogisticsDocsTab.label;
     return activeDashboardLabel;
-  }, [currentTab, currentLogisticsDocsTab, activeDashboardLabel]);
+  }, [currentTab, currentLogisticsDocsTab, activeDashboardLabel, isTeamMemberOnly]);
 
   return (
     <header className="bg-white dark:bg-canvas sticky top-0 z-40 no-print">
@@ -1237,238 +1244,299 @@ export function Header({
             <ViTABrandMark brandName={terms.brandName} brandSub={terms.brandSub} />
           </button>
 
-          {/* Desktop & Tablet (>= md): 5 Clear Operational Domains */}
+          {/* Desktop & Tablet (>= md): Role-Tailored Primary Navigation */}
           <nav
             className="hidden md:flex items-center gap-1 lg:gap-2 h-full"
-            aria-label={mask('5대 운영 도메인 내비게이션')}
+            aria-label={isTeamMemberOnly ? '참여 멤버 워크스페이스 내비게이션' : mask('5대 운영 도메인 내비게이션')}
           >
-            {/* 1. Dashboard (대시보드 / 총괄 콘솔 + sub-views popover) */}
-            <div className="relative h-full flex items-center shrink-0" ref={dashboardDropdownRef}>
-              <div
-                className={`relative flex items-center rounded-[6px] transition ${
-                  isDashboardDomainActive
-                    ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent'
-                    : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink'
-                }`}
-              >
-                <button
-                  id="tab-button-dashboard"
-                  type="button"
-                  onClick={() => {
-                    onTabChange(primaryDashboardTab);
-                    setIsDashboardMenuOpen(false);
-                  }}
-                  className={`py-1.5 pl-2.5 pr-1 text-[13.5px] lg:text-[14px] cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                    isDashboardDomainActive ? 'font-bold' : 'font-semibold'
-                  }`}
-                >
-                  <LayoutDashboard className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
-                  <span>{mask(activeDashboardLabel)}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsDashboardMenuOpen((prev) => !prev)}
-                  className="py-1.5 pr-2 pl-0.5 cursor-pointer flex items-center"
-                  title="대시보드 · 홈 · 내 트립 전환"
-                  aria-label="대시보드 하위 화면 전환"
-                  aria-expanded={isDashboardMenuOpen}
-                  aria-haspopup="true"
-                >
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                      isDashboardMenuOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-              </div>
-              {isDashboardDomainActive && (
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-accent rounded-t-full"
-                />
-              )}
-
-              {isDashboardMenuOpen && (
-                <div className="absolute top-full left-0 mt-1 w-56 bg-surface border border-line rounded-[6px] shadow-xl dark:shadow-2xl py-1.5 z-50">
-                  <div className="px-3.5 py-1.5 text-[11.5px] font-bold text-ink-muted border-b border-line mb-1">
-                    {mask('개요 및 콘솔')}
-                  </div>
-                  {dashboardSubTabs.map((sub) => {
-                    const isSubActive = currentTab === sub.id;
-                    const Icon = sub.icon;
-                    return (
+            {isTeamMemberOnly ? (
+              <>
+                {[
+                  { id: 'mypage' as MainTabType, label: '내 트립', icon: User },
+                  { id: 'schedule' as MainTabType, label: mask('사역 일정'), icon: Calendar },
+                  { id: 'attendees' as MainTabType, label: mask('선교 팀원'), icon: Users },
+                  { id: 'documents' as MainTabType, label: mask('안내 문서'), icon: FileText },
+                ].map((tabItem) => {
+                  const isActive = currentTab === tabItem.id;
+                  const Icon = tabItem.icon;
+                  return (
+                    <div key={tabItem.id} className="relative h-full flex items-center shrink-0">
                       <button
-                        key={sub.id}
-                        id={`tab-button-${sub.id}`}
+                        id={`tab-button-${tabItem.id}`}
                         type="button"
-                        onClick={() => {
-                          onTabChange(sub.id);
-                          setIsDashboardMenuOpen(false);
-                        }}
-                        className={`w-full px-3.5 py-2 text-left text-[13.5px] flex items-center justify-between transition cursor-pointer ${
-                          isSubActive
+                        onClick={() => onTabChange(tabItem.id)}
+                        className={`py-1.5 px-2.5 lg:px-3 rounded-[6px] text-[13.5px] lg:text-[14px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                          isActive
                             ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
-                            : 'text-ink hover:bg-[#F8FAFC] dark:text-ink dark:hover:bg-surface-hover font-medium'
+                            : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-semibold'
                         }`}
                       >
-                        <span className="flex items-center gap-2">
-                          <Icon className={`w-4 h-4 ${isSubActive ? 'text-accent' : 'text-ink-muted dark:text-ink-secondary'}`} />
-                          <span>{mask(sub.label)}</span>
-                        </span>
-                        {isSubActive && <Check className="w-3.5 h-3.5 text-accent" />}
+                        <Icon className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
+                        <span>{tabItem.label}</span>
                       </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* 2. Schedule & Ministry (사역 일정) */}
-            <div className="relative h-full flex items-center shrink-0">
-              <button
-                id="tab-button-schedule"
-                type="button"
-                onClick={() => onTabChange('schedule')}
-                className={`py-1.5 px-2.5 lg:px-3 rounded-[6px] text-[13.5px] lg:text-[14px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                  currentTab === 'schedule'
-                    ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
-                    : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-semibold'
-                }`}
-              >
-                <Calendar className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
-                <span>{mask('사역 일정')}</span>
-              </button>
-              {currentTab === 'schedule' && (
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-accent rounded-t-full"
-                />
-              )}
-            </div>
-
-            {/* 3. Team & Members (선교 팀원) */}
-            <div className="relative h-full flex items-center shrink-0">
-              <button
-                id="tab-button-attendees"
-                type="button"
-                onClick={() => onTabChange('attendees')}
-                className={`py-1.5 px-2.5 lg:px-3 rounded-[6px] text-[13.5px] lg:text-[14px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                  currentTab === 'attendees'
-                    ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
-                    : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-semibold'
-                }`}
-              >
-                <Users className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
-                <span>{mask('선교 팀원')}</span>
-              </button>
-              {currentTab === 'attendees' && (
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-accent rounded-t-full"
-                />
-              )}
-            </div>
-
-            {/* 4. Finance & Budget (선교 재정) */}
-            <div className="relative h-full flex items-center shrink-0">
-              <button
-                id="tab-button-budget"
-                type="button"
-                onClick={() => onTabChange('budget')}
-                className={`py-1.5 px-2.5 lg:px-3 rounded-[6px] text-[13.5px] lg:text-[14px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                  currentTab === 'budget'
-                    ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
-                    : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-semibold'
-                }`}
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
-                <span>{mask('선교 재정')}</span>
-              </button>
-              {currentTab === 'budget' && (
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-accent rounded-t-full"
-                />
-              )}
-            </div>
-
-            {/* 5. Logistics & Docs (선교 문서·안내 + dropdown for 숙소, 차량, 현지 협력처, 예배·사역지, 준비 과제) */}
-            <div className="relative h-full flex items-center shrink-0" ref={logisticsDropdownRef}>
-              <button
-                type="button"
-                id="tab-button-logistics-docs"
-                onClick={() => setIsLogisticsOpen((prev) => !prev)}
-                className={`py-1.5 px-2.5 lg:px-3 rounded-[6px] text-[13.5px] lg:text-[14px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                  isLogisticsDocsActive
-                    ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
-                    : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-semibold'
-                }`}
-                title={mask('선교 문서·안내 및 현장 물류 (숙소, 차량, 현지 협력처, 예배·사역지, 준비 과제)')}
-                aria-expanded={isLogisticsOpen}
-                aria-haspopup="true"
-              >
-                <FileText className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
-                <span>{mask('선교 문서·안내')}</span>
-                {isLogisticsDocsActive && currentLogisticsDocsTab && currentLogisticsDocsTab.id !== 'documents' && (
-                  <span className="text-[12px] font-bold text-highlight">
-                    · {mask(currentLogisticsDocsTab.shortLabel)}
-                  </span>
-                )}
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                    isLogisticsOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-              {isLogisticsDocsActive && (
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-accent rounded-t-full"
-                />
-              )}
-
-              {isLogisticsOpen && (
-                <div className="absolute top-full right-0 lg:left-0 lg:right-auto mt-1 w-60 bg-surface border border-line rounded-[6px] shadow-xl dark:shadow-2xl py-1.5 z-50">
-                  <div className="px-3.5 py-1.5 text-[11.5px] font-bold text-ink-muted border-b border-line mb-1">
-                    {mask('문서 및 현장 물류')}
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-accent rounded-t-full"
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </>
+            ) : (
+              <>
+                {/* 1. Dashboard (대시보드 / 총괄 콘솔 + sub-views popover) */}
+                <div className="relative h-full flex items-center shrink-0" ref={dashboardDropdownRef}>
+                  <div
+                    className={`relative flex items-center rounded-[6px] transition ${
+                      isDashboardDomainActive
+                        ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent'
+                        : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink'
+                    }`}
+                  >
+                    <button
+                      id="tab-button-dashboard"
+                      type="button"
+                      onClick={() => {
+                        onTabChange(primaryDashboardTab);
+                        setIsDashboardMenuOpen(false);
+                      }}
+                      className={`py-1.5 pl-2.5 pr-1 text-[13.5px] lg:text-[14px] cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                        isDashboardDomainActive ? 'font-bold' : 'font-semibold'
+                      }`}
+                    >
+                      <LayoutDashboard className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
+                      <span>{mask(activeDashboardLabel)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsDashboardMenuOpen((prev) => !prev)}
+                      className="py-1.5 pr-2 pl-0.5 cursor-pointer flex items-center"
+                      title="대시보드 · 홈 · 내 트립 전환"
+                      aria-label="대시보드 하위 화면 전환"
+                      aria-expanded={isDashboardMenuOpen}
+                      aria-haspopup="true"
+                    >
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                          isDashboardMenuOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
                   </div>
-                  {LOGISTICS_DOCS_SUBTABS.map((tab, idx) => {
-                    const isActive = currentTab === tab.id;
-                    const Icon = tab.icon;
-                    return (
-                      <div key={tab.id}>
-                        {idx === 1 && (
-                          <div className="my-1 border-t border-line" />
-                        )}
-                        <button
-                          id={`tab-button-${tab.id}`}
-                          type="button"
-                          onClick={() => {
-                            onTabChange(tab.id);
-                            setIsLogisticsOpen(false);
-                          }}
-                          className={`w-full px-3.5 py-2.5 text-left text-[13.5px] flex items-center justify-between transition cursor-pointer ${
-                            isActive
-                              ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
-                              : 'text-ink hover:bg-[#F8FAFC] dark:text-ink dark:hover:bg-surface-hover font-medium'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <Icon className={`w-4 h-4 ${isActive ? 'text-accent' : 'text-ink-muted dark:text-ink-secondary'}`} />
-                            <span>{mask(tab.label)}</span>
-                          </div>
-                          {isActive && <Check className="w-3.5 h-3.5 text-accent" />}
-                        </button>
+                  {isDashboardDomainActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-accent rounded-t-full"
+                    />
+                  )}
+
+                  {isDashboardMenuOpen && (
+                    <div className="absolute top-full left-0 mt-1 w-56 bg-surface border border-line rounded-[6px] shadow-xl dark:shadow-2xl py-1.5 z-50">
+                      <div className="px-3.5 py-1.5 text-[11.5px] font-bold text-ink-muted border-b border-line mb-1">
+                        {mask('개요 및 콘솔')}
                       </div>
-                    );
-                  })}
+                      {dashboardSubTabs.map((sub) => {
+                        const isSubActive = currentTab === sub.id;
+                        const Icon = sub.icon;
+                        return (
+                          <button
+                            key={sub.id}
+                            id={`tab-button-${sub.id}`}
+                            type="button"
+                            onClick={() => {
+                              onTabChange(sub.id);
+                              setIsDashboardMenuOpen(false);
+                            }}
+                            className={`w-full px-3.5 py-2 text-left text-[13.5px] flex items-center justify-between transition cursor-pointer ${
+                              isSubActive
+                                ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
+                                : 'text-ink hover:bg-[#F8FAFC] dark:text-ink dark:hover:bg-surface-hover font-medium'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2">
+                              <Icon className={`w-4 h-4 ${isSubActive ? 'text-accent' : 'text-ink-muted dark:text-ink-secondary'}`} />
+                              <span>{mask(sub.label)}</span>
+                            </span>
+                            {isSubActive && <Check className="w-3.5 h-3.5 text-accent" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+
+                {/* 2. Schedule & Ministry (사역 일정) */}
+                <div className="relative h-full flex items-center shrink-0">
+                  <button
+                    id="tab-button-schedule"
+                    type="button"
+                    onClick={() => onTabChange('schedule')}
+                    className={`py-1.5 px-2.5 lg:px-3 rounded-[6px] text-[13.5px] lg:text-[14px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                      currentTab === 'schedule'
+                        ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
+                        : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-semibold'
+                    }`}
+                  >
+                    <Calendar className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
+                    <span>{mask('사역 일정')}</span>
+                  </button>
+                  {currentTab === 'schedule' && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-accent rounded-t-full"
+                    />
+                  )}
+                </div>
+
+                {/* 3. Team & Members (선교 팀원) */}
+                <div className="relative h-full flex items-center shrink-0">
+                  <button
+                    id="tab-button-attendees"
+                    type="button"
+                    onClick={() => onTabChange('attendees')}
+                    className={`py-1.5 px-2.5 lg:px-3 rounded-[6px] text-[13.5px] lg:text-[14px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                      currentTab === 'attendees'
+                        ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
+                        : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-semibold'
+                    }`}
+                  >
+                    <Users className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
+                    <span>{mask('선교 팀원')}</span>
+                  </button>
+                  {currentTab === 'attendees' && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-accent rounded-t-full"
+                    />
+                  )}
+                </div>
+
+                {/* 4. Finance & Budget (선교 재정) */}
+                <div className="relative h-full flex items-center shrink-0">
+                  <button
+                    id="tab-button-budget"
+                    type="button"
+                    onClick={() => onTabChange('budget')}
+                    className={`py-1.5 px-2.5 lg:px-3 rounded-[6px] text-[13.5px] lg:text-[14px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                      currentTab === 'budget'
+                        ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
+                        : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-semibold'
+                    }`}
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
+                    <span>{mask('선교 재정')}</span>
+                  </button>
+                  {currentTab === 'budget' && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-accent rounded-t-full"
+                    />
+                  )}
+                </div>
+
+                {/* 5. Logistics & Docs (선교 문서·안내 + dropdown for 숙소, 차량, 현지 협력처, 예배·사역지, 준비 과제) */}
+                <div className="relative h-full flex items-center shrink-0" ref={logisticsDropdownRef}>
+                  <button
+                    type="button"
+                    id="tab-button-logistics-docs"
+                    onClick={() => setIsLogisticsOpen((prev) => !prev)}
+                    className={`py-1.5 px-2.5 lg:px-3 rounded-[6px] text-[13.5px] lg:text-[14px] transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                      isLogisticsDocsActive
+                        ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
+                        : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-semibold'
+                    }`}
+                    title={mask('선교 문서·안내 및 현장 물류 (숙소, 차량, 현지 협력처, 예배·사역지, 준비 과제)')}
+                    aria-expanded={isLogisticsOpen}
+                    aria-haspopup="true"
+                  >
+                    <FileText className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
+                    <span>{mask('선교 문서·안내')}</span>
+                    {isLogisticsDocsActive && currentLogisticsDocsTab && currentLogisticsDocsTab.id !== 'documents' && (
+                      <span className="text-[12px] font-bold text-highlight">
+                        · {mask(currentLogisticsDocsTab.shortLabel)}
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                        isLogisticsOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isLogisticsDocsActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-accent rounded-t-full"
+                    />
+                  )}
+
+                  {isLogisticsOpen && (
+                    <div className="absolute top-full right-0 lg:left-0 lg:right-auto mt-1 w-60 bg-surface border border-line rounded-[6px] shadow-xl dark:shadow-2xl py-1.5 z-50">
+                      <div className="px-3.5 py-1.5 text-[11.5px] font-bold text-ink-muted border-b border-line mb-1">
+                        {mask('문서 및 현장 물류')}
+                      </div>
+                      {LOGISTICS_DOCS_SUBTABS.map((tab, idx) => {
+                        const isActive = currentTab === tab.id;
+                        const Icon = tab.icon;
+                        return (
+                          <div key={tab.id}>
+                            {idx === 1 && (
+                              <div className="my-1 border-t border-line" />
+                            )}
+                            <button
+                              id={`tab-button-${tab.id}`}
+                              type="button"
+                              onClick={() => {
+                                onTabChange(tab.id);
+                                setIsLogisticsOpen(false);
+                              }}
+                              className={`w-full px-3.5 py-2.5 text-left text-[13.5px] flex items-center justify-between transition cursor-pointer ${
+                                isActive
+                                  ? 'bg-accent-soft text-accent dark:bg-elevated dark:text-accent font-bold'
+                                  : 'text-ink hover:bg-[#F8FAFC] dark:text-ink dark:hover:bg-surface-hover font-medium'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <Icon className={`w-4 h-4 ${isActive ? 'text-accent' : 'text-ink-muted dark:text-ink-secondary'}`} />
+                                <span>{mask(tab.label)}</span>
+                              </div>
+                              {isActive && <Check className="w-3.5 h-3.5 text-accent" />}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
           </nav>
 
-          {/* Right Action Slot (Single Primary Action on Desktop/Tablet; Active Domain Pill on Mobile) */}
+          {/* Right Action Slot (Role & Permission Status Pill + Primary Action on Desktop/Tablet; Active Domain Pill on Mobile) */}
           <div className="flex items-center gap-2 shrink-0">
+            {/* Crisp Unmistakable Role & Permission Status Pill */}
+            <span
+              id="header-role-status-pill"
+              className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11.5px] font-bold whitespace-nowrap shrink-0 ${
+                effectiveRole === 'SUPER_ADMIN'
+                  ? 'bg-highlight-soft text-highlight border-highlight-border'
+                  : effectiveRole === 'PROJECT_ADMIN'
+                  ? 'bg-accent-soft text-accent border-accent-soft-border'
+                  : 'bg-elevated text-ink-secondary border-line-strong'
+              }`}
+              title={mask(roleStatusPillLabel)}
+            >
+              {effectiveRole === 'SUPER_ADMIN' ? (
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              ) : effectiveRole === 'PROJECT_ADMIN' ? (
+                <LayoutDashboard className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <Eye className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>{mask(roleStatusPillLabel)}</span>
+            </span>
+
             {/* Mobile (< md): Current Domain Quick Chip opening Drawer */}
             <button
               type="button"
@@ -1558,6 +1626,27 @@ export function Header({
                 </button>
               </div>
 
+              <div className="px-4 py-2 border-b border-line bg-sub/60">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11.5px] font-bold ${
+                    effectiveRole === 'SUPER_ADMIN'
+                      ? 'bg-highlight-soft text-highlight border-highlight-border'
+                      : effectiveRole === 'PROJECT_ADMIN'
+                      ? 'bg-accent-soft text-accent border-accent-soft-border'
+                      : 'bg-elevated text-ink-secondary border-line-strong'
+                  }`}
+                >
+                  {effectiveRole === 'SUPER_ADMIN' ? (
+                    <ShieldCheck className="w-3 h-3 shrink-0" />
+                  ) : effectiveRole === 'PROJECT_ADMIN' ? (
+                    <LayoutDashboard className="w-3 h-3 shrink-0" />
+                  ) : (
+                    <Eye className="w-3 h-3 shrink-0" />
+                  )}
+                  <span>{mask(roleStatusPillLabel)}</span>
+                </span>
+              </div>
+
               {isDemoMode && onSwitchDemoRole && (
                 <div className="p-4 border-b border-line bg-highlight-soft dark:border-line-strong dark:bg-sub space-y-2">
                   <p className="text-[11.5px] font-bold text-highlight">데모 역할 전환</p>
@@ -1623,97 +1712,137 @@ export function Header({
                 </div>
               )}
 
-              {/* 5 Operational Domains in Mobile Drawer */}
-              <div className="p-4 border-b border-line space-y-1">
-                <div className="px-1 mb-2 text-[11.5px] font-bold text-ink-muted tracking-wider">
-                  {mask('5대 운영 도메인')}
+              {/* Role-Tailored Domains in Mobile Drawer */}
+              {isTeamMemberOnly ? (
+                <div className="p-4 border-b border-line space-y-1">
+                  <div className="px-1 mb-2 text-[11.5px] font-bold text-ink-muted tracking-wider">
+                    참여 멤버 워크스페이스
+                  </div>
+                  {[
+                    { id: 'mypage' as MainTabType, label: '내 트립', icon: User },
+                    { id: 'schedule' as MainTabType, label: '사역 일정', icon: Calendar },
+                    { id: 'attendees' as MainTabType, label: '선교 팀원', icon: Users },
+                    { id: 'documents' as MainTabType, label: '안내 문서', icon: FileText },
+                  ].map((item) => {
+                    const isActive = currentTab === item.id;
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          onTabChange(item.id);
+                          setIsMobileDrawerOpen(false);
+                        }}
+                        className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
+                          isActive
+                            ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
+                            : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="w-4 h-4" />
+                          <span>{mask(item.label)}</span>
+                        </span>
+                        {isActive && <Check className="w-4 h-4" />}
+                      </button>
+                    );
+                  })}
                 </div>
-                {dashboardSubTabs.map((sub) => {
-                  const isActive = currentTab === sub.id;
-                  const Icon = sub.icon;
-                  return (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => {
-                        onTabChange(sub.id);
-                        setIsMobileDrawerOpen(false);
-                      }}
-                      className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
-                        isActive
-                          ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
-                          : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <Icon className="w-4 h-4" />
-                        <span>{mask(sub.label)}</span>
-                      </span>
-                      {isActive && <Check className="w-4 h-4" />}
-                    </button>
-                  );
-                })}
-                {[
-                  { id: 'schedule' as MainTabType, label: '사역 일정', icon: Calendar },
-                  { id: 'attendees' as MainTabType, label: '선교 팀원', icon: Users },
-                  { id: 'budget' as MainTabType, label: '선교 재정', icon: FileSpreadsheet },
-                ].map((item) => {
-                  const isActive = currentTab === item.id;
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        onTabChange(item.id);
-                        setIsMobileDrawerOpen(false);
-                      }}
-                      className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
-                        isActive
-                          ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
-                          : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <Icon className="w-4 h-4" />
-                        <span>{mask(item.label)}</span>
-                      </span>
-                      {isActive && <Check className="w-4 h-4" />}
-                    </button>
-                  );
-                })}
-              </div>
+              ) : (
+                <>
+                  <div className="p-4 border-b border-line space-y-1">
+                    <div className="px-1 mb-2 text-[11.5px] font-bold text-ink-muted tracking-wider">
+                      {mask('5대 운영 도메인')}
+                    </div>
+                    {dashboardSubTabs.map((sub) => {
+                      const isActive = currentTab === sub.id;
+                      const Icon = sub.icon;
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => {
+                            onTabChange(sub.id);
+                            setIsMobileDrawerOpen(false);
+                          }}
+                          className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
+                            isActive
+                              ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
+                              : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Icon className="w-4 h-4" />
+                            <span>{mask(sub.label)}</span>
+                          </span>
+                          {isActive && <Check className="w-4 h-4" />}
+                        </button>
+                      );
+                    })}
+                    {[
+                      { id: 'schedule' as MainTabType, label: '사역 일정', icon: Calendar },
+                      { id: 'attendees' as MainTabType, label: '선교 팀원', icon: Users },
+                      { id: 'budget' as MainTabType, label: '선교 재정', icon: FileSpreadsheet },
+                    ].map((item) => {
+                      const isActive = currentTab === item.id;
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            onTabChange(item.id);
+                            setIsMobileDrawerOpen(false);
+                          }}
+                          className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
+                            isActive
+                              ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
+                              : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Icon className="w-4 h-4" />
+                            <span>{mask(item.label)}</span>
+                          </span>
+                          {isActive && <Check className="w-4 h-4" />}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-              <div className="p-4 border-b border-line space-y-1">
-                <div className="px-1 mb-2 text-[11.5px] font-bold text-ink-muted tracking-wider">
-                  {mask('선교 문서·안내 및 현장 물류')}
-                </div>
-                {LOGISTICS_DOCS_SUBTABS.map((tab) => {
-                  const isActive = currentTab === tab.id;
-                  const Icon = tab.icon;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => {
-                        onTabChange(tab.id);
-                        setIsMobileDrawerOpen(false);
-                      }}
-                      className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
-                        isActive
-                          ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
-                          : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <Icon className="w-4 h-4" />
-                        <span>{mask(tab.label)}</span>
-                      </span>
-                      {isActive && <Check className="w-4 h-4" />}
-                    </button>
-                  );
-                })}
-              </div>
+                  <div className="p-4 border-b border-line space-y-1">
+                    <div className="px-1 mb-2 text-[11.5px] font-bold text-ink-muted tracking-wider">
+                      {mask('선교 문서·안내 및 현장 물류')}
+                    </div>
+                    {LOGISTICS_DOCS_SUBTABS.map((tab) => {
+                      const isActive = currentTab === tab.id;
+                      const Icon = tab.icon;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => {
+                            onTabChange(tab.id);
+                            setIsMobileDrawerOpen(false);
+                          }}
+                          className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
+                            isActive
+                              ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
+                              : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Icon className="w-4 h-4" />
+                            <span>{mask(tab.label)}</span>
+                          </span>
+                          {isActive && <Check className="w-4 h-4" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
 
               <div className="p-4 border-b border-line space-y-2">
                 <div className="px-1 text-[11.5px] font-bold text-ink-muted tracking-wider">
