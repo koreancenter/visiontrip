@@ -10,7 +10,7 @@ interface DemoSandboxBannerProps {
   onBackToPortal: () => void;
 }
 
-const ROLE_ORDER: DemoPersonaRole[] = ['SUPER_ADMIN', 'PROJECT_ADMIN', 'TEAM_MEMBER'];
+const ROLE_ORDER: DemoPersonaRole[] = ['SUPER_ADMIN', 'PROJECT_ADMIN', 'MEMBER'];
 
 export function DemoSandboxBanner({
   demoRole,

@@ -19,6 +19,7 @@ interface DocumentSidebarProps {
   statusFilter: string;
   onStatusFilterChange: (status: string) => void;
   mobileShowDetail: boolean;
+  canEdit?: boolean;
 }
 
 export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
@@ -35,6 +36,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
   statusFilter,
   onStatusFilterChange,
   mobileShowDetail,
+  canEdit = true,
 }) => {
   const { mask } = useSecurityCamouflage();
 
@@ -80,15 +82,17 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
               className="w-full pl-9 pr-3 py-2.5 text-[15px] bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-ink placeholder-ink-muted dark:placeholder-ink-muted focus:outline-none focus:border-accent"
             />
           </div>
-          <button
-            type="button"
-            onClick={onOpenCreate}
-            className="w-10 h-10 rounded-[4px] text-accent-ink bg-accent hover:bg-accent-hover border border-accent dark:border-line-strong transition cursor-pointer flex items-center justify-center shrink-0"
-            title="새 공문 작성"
-            aria-label="새 공문 작성"
-          >
-            <Plus className="w-4 h-4 stroke-[2.25]" />
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={onOpenCreate}
+              className="w-10 h-10 rounded-[4px] text-accent-ink bg-accent hover:bg-accent-hover border border-accent dark:border-line-strong transition cursor-pointer flex items-center justify-center shrink-0"
+              title="새 공문 작성"
+              aria-label="새 공문 작성"
+            >
+              <Plus className="w-4 h-4 stroke-[2.25]" />
+            </button>
+          )}
         </div>
 
         {/* Filters Row */}
@@ -141,23 +145,35 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                 onClick: onResetFilters,
                 icon: <RotateCcw className="w-3.5 h-3.5" />,
               }}
-              secondaryAction={{
-                label: '새 공문 작성',
-                onClick: onOpenCreate,
-                icon: <Plus className="w-3.5 h-3.5 stroke-[2.25]" />,
-              }}
+              secondaryAction={
+                canEdit
+                  ? {
+                      label: '새 공문 작성',
+                      onClick: onOpenCreate,
+                      icon: <Plus className="w-3.5 h-3.5 stroke-[2.25]" />,
+                    }
+                  : undefined
+              }
             />
           ) : (
             <ActionableEmptyState
               compact
               icon={<FileText className="w-5 h-5" />}
               title="등록된 공문이 없습니다"
-              description="첫 공문을 작성해 대외 발송 행정 문서를 관리해 보세요."
-              primaryAction={{
-                label: '새 공문 작성',
-                onClick: onOpenCreate,
-                icon: <Plus className="w-3.5 h-3.5 stroke-[2.25]" />,
-              }}
+              description={
+                canEdit
+                  ? '첫 공문을 작성해 대외 발송 행정 문서를 관리해 보세요.'
+                  : '아직 등록된 선교 공문이 없습니다.'
+              }
+              primaryAction={
+                canEdit
+                  ? {
+                      label: '새 공문 작성',
+                      onClick: onOpenCreate,
+                      icon: <Plus className="w-3.5 h-3.5 stroke-[2.25]" />,
+                    }
+                  : undefined
+              }
             />
           )
         ) : (

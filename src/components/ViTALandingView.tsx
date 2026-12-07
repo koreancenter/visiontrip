@@ -13,6 +13,7 @@ import {
   FileText,
   ArrowRight,
   Shield,
+  KeyRound,
 } from 'lucide-react';
 import { MainTabType, MultiProjectCalendarEntry, VisionTripProject } from '../types';
 import { ProjectWithStats } from '../services/api';
@@ -37,8 +38,10 @@ interface ViTALandingViewProps {
   onActivateProject: (projectId: string) => Promise<void>;
   onNavigateTab: (tab: MainTabType) => void;
   onTriggerCreateProject: () => void;
+  onOpenJoinProject?: () => void;
   onOpenIntro: (page?: IntroPageId) => void;
   canManageProjects?: boolean;
+  canJoinViaCode?: boolean;
 }
 
 interface BriefingSlide {
@@ -57,8 +60,10 @@ export function ViTALandingView({
   onActivateProject,
   onNavigateTab,
   onTriggerCreateProject,
+  onOpenJoinProject,
   onOpenIntro,
   canManageProjects = false,
+  canJoinViaCode = false,
 }: ViTALandingViewProps) {
   const { mask, isCamouflage, toggleCamouflage } = useSecurityCamouflage();
   const { isDataSaverActive: saveDataMode } = useFieldPower();
@@ -164,6 +169,30 @@ export function ViTALandingView({
 
   return (
     <div className="w-full bg-transparent text-ink">
+      {canJoinViaCode && onOpenJoinProject && (
+        <section
+          aria-label="참여 코드로 프로젝트 합류"
+          className="w-full border-b border-line bg-elevated"
+        >
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-[13.5px] text-ink-secondary">
+              <KeyRound className="w-4 h-4 text-accent shrink-0" />
+              <span>
+                소속된 프로젝트{' '}
+                <strong className="font-mono text-ink">{normalizedEntries.length}개</strong>를 열람 중입니다. 다른 비전트립에 합류하려면 초대 참여 코드를 입력하세요.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenJoinProject}
+              className="px-4 py-2 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[13px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>+ 참여 코드로 프로젝트 합류</span>
+            </button>
+          </div>
+        </section>
+      )}
       {/* SECTION 1: Top 4-Column Featured Showcase Strip */}
       <section aria-label={mask('주요 비전트립 프로젝트 쇼케이스')} className="w-full border-b border-line">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -244,14 +273,26 @@ export function ViTALandingView({
               <article className="group flex flex-col justify-between bg-white hover:bg-[#F8FAFC] dark:bg-surface dark:hover:bg-surface-hover transition">
                 <button
                   type="button"
-                  onClick={canManageProjects ? onTriggerCreateProject : () => onNavigateTab('dashboard')}
+                  onClick={
+                    canManageProjects
+                      ? onTriggerCreateProject
+                      : canJoinViaCode && onOpenJoinProject
+                      ? onOpenJoinProject
+                      : () => onNavigateTab('dashboard')
+                  }
                   className="w-full text-left cursor-pointer flex-1 flex flex-col focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   <div className="relative w-full aspect-[4/5] bg-[#F1F5F9] dark:bg-canvas overflow-hidden">
                     {!failedImages['hero-create'] && !saveDataMode ? (
                       <img
                         src={SHOWCASE_IMAGES.outreach}
-                        alt={canManageProjects ? mask('신규 비전트립 프로젝트 등록') : mask('활성 프로젝트 대시보드 열기')}
+                        alt={
+                          canManageProjects
+                            ? mask('신규 비전트립 프로젝트 등록')
+                            : canJoinViaCode
+                            ? mask('참여 코드로 프로젝트 합류')
+                            : mask('활성 프로젝트 대시보드 열기')
+                        }
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
@@ -262,6 +303,8 @@ export function ViTALandingView({
                       <div className="w-full h-full bg-gradient-to-b from-sub to-line dark:from-surface dark:to-elevated flex items-center justify-center">
                         {canManageProjects ? (
                           <Plus className="w-10 h-10 text-accent" />
+                        ) : canJoinViaCode ? (
+                          <KeyRound className="w-10 h-10 text-accent" />
                         ) : (
                           <ArrowRight className="w-10 h-10 text-accent" />
                         )}
@@ -273,6 +316,11 @@ export function ViTALandingView({
                           <>
                             <Plus className="w-4 h-4" />
                             <span>{mask('새 프로젝트 추가')}</span>
+                          </>
+                        ) : canJoinViaCode ? (
+                          <>
+                            <KeyRound className="w-4 h-4" />
+                            <span>+ 참여 코드로 프로젝트 합류</span>
                           </>
                         ) : (
                           <>
@@ -289,22 +337,32 @@ export function ViTALandingView({
                       <p className="text-[13px] font-bold text-accent mb-2">
                         {canManageProjects
                           ? mask('신규 사역 기획 · 다중 트립 관리')
+                          : canJoinViaCode
+                          ? mask('초대 코드 기반 프로젝트 합류')
                           : mask('통합 운영 현황 · 실시간 대시보드')}
                       </p>
                       <h2 className="text-[18px] font-extrabold tracking-tight text-ink leading-snug break-keep group-hover:underline decoration-accent underline-offset-4">
                         {canManageProjects
                           ? mask('새로운 비전트립 프로젝트 개설하기')
+                          : canJoinViaCode
+                          ? mask('참여 코드 입력하여 다른 비전트립 합류하기')
                           : mask('활성 사역 프로젝트 운영 센터 보기')}
                       </h2>
                     </div>
 
                     <div className="mt-4 pt-3 border-t border-line text-[13px] text-ink-secondary">
                       <p className="font-semibold text-ink">
-                        {canManageProjects ? '통합 캘린더 자동 연동' : '일정·팀원·재정 통합 브리핑'}
+                        {canManageProjects
+                          ? '통합 캘린더 자동 연동'
+                          : canJoinViaCode
+                          ? '6자리 참여 코드 입력'
+                          : '일정·팀원·재정 통합 브리핑'}
                       </p>
                       <p className="truncate text-ink-muted">
                         {canManageProjects
                           ? '팀원·숙소·일정·예산 템플릿 즉시 생성'
+                          : canJoinViaCode
+                          ? '합류 즉시 해당 프로젝트 일정과 팀원 명단을 열람합니다'
                           : '프로젝트별 세부 운영 현황을 바로 확인하세요'}
                       </p>
                     </div>

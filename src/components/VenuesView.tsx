@@ -41,6 +41,7 @@ interface VenuesViewProps {
   onUpdateVenue: (id: string, venue: Partial<Venue>) => Promise<void>;
   onDeleteVenue: (id: string) => Promise<void>;
   onDirtyChange?: (isDirty: boolean) => void;
+  canEdit?: boolean;
 }
 
 export function VenuesView({
@@ -52,6 +53,7 @@ export function VenuesView({
   onUpdateVenue,
   onDeleteVenue,
   onDirtyChange,
+  canEdit = true,
 }: VenuesViewProps) {
   const { mask } = useCamouflage();
   const safeVenues = Array.isArray(venues) ? venues : [];
@@ -133,6 +135,7 @@ export function VenuesView({
   }
 
   const handleOpenCreateModal = () => {
+    if (!canEdit) return;
     setIsNewMode(true);
     setActiveModalTab('basic');
     setFormName('');
@@ -364,16 +367,22 @@ export function VenuesView({
           </div>
         }
         actions={
-          <button
-            type="button"
-            id="btn-new-venue"
-            onClick={handleOpenCreateModal}
-            className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
-            title="신규 선교지 등록"
-            aria-label="신규 선교지 등록"
-          >
-            <Plus className="w-4 h-4 stroke-[2.25]" />
-          </button>
+          canEdit ? (
+            <button
+              type="button"
+              id="btn-new-venue"
+              onClick={handleOpenCreateModal}
+              className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
+              title="신규 선교지 등록"
+              aria-label="신규 선교지 등록"
+            >
+              <Plus className="w-4 h-4 stroke-[2.25]" />
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-elevated border border-line text-[12px] font-bold text-ink-secondary">
+              열람 전용
+            </span>
+          )
         }
       />
 
@@ -390,11 +399,15 @@ export function VenuesView({
             icon={<Compass className="w-7 h-7" />}
             title="아직 등록된 선교지 / 사역지가 없습니다"
             description="현지 협력교회, 선교센터, 학교 및 아웃리치 현장의 위치, 수용 인원, 현지 담당자 연락망과 사용 가능 음향·기자재를 등록해 두세요."
-            primaryAction={{
-              label: '+ 첫 사역지 등록하기',
-              icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
-              onClick: handleOpenCreateModal,
-            }}
+            primaryAction={
+              canEdit
+                ? {
+                    label: '+ 첫 사역지 등록하기',
+                    icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
+                    onClick: handleOpenCreateModal,
+                  }
+                : undefined
+            }
           />
         </div>
       ) : (
@@ -455,11 +468,15 @@ export function VenuesView({
                       setStatusFilter('전체');
                     },
                   }}
-                  secondaryAction={{
-                    label: '+ 사역지 등록',
-                    icon: <Plus className="w-3.5 h-3.5" />,
-                    onClick: handleOpenCreateModal,
-                  }}
+                  secondaryAction={
+                    canEdit
+                      ? {
+                          label: '+ 사역지 등록',
+                          icon: <Plus className="w-3.5 h-3.5" />,
+                          onClick: handleOpenCreateModal,
+                        }
+                      : undefined
+                  }
                 />
               ) : (
                 filteredVenues.map((v) => {
@@ -513,11 +530,15 @@ export function VenuesView({
                 icon={<MapPin className="w-7 h-7" />}
                 title="선택된 사역지가 없습니다"
                 description="좌측 목록에서 사역지를 선택하여 상세 정보 및 기자재·유의사항을 확인하거나, 새 사역지를 등록해 보세요."
-                primaryAction={{
-                  label: '+ 신규 선교지 등록',
-                  icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
-                  onClick: handleOpenCreateModal,
-                }}
+                primaryAction={
+                  canEdit
+                    ? {
+                        label: '+ 신규 선교지 등록',
+                        icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
+                        onClick: handleOpenCreateModal,
+                      }
+                    : undefined
+                }
               />
             ) : (
               <div className="flex-1 flex flex-col h-full overflow-hidden p-6 gap-6">
@@ -541,14 +562,16 @@ export function VenuesView({
                     </div>
                   </div>
 
-                  <UniversalActionGroup
-                    mode="view"
-                    onToggleMode={() => handleOpenEditModal(selectedVenue)}
-                    editModeLabel="수정"
-                    onDelete={handleDelete}
-                    deleteLabel="삭제"
-                    deleteTitle="사역지 삭제"
-                  />
+                  {canEdit && (
+                    <UniversalActionGroup
+                      mode="view"
+                      onToggleMode={() => handleOpenEditModal(selectedVenue)}
+                      editModeLabel="수정"
+                      onDelete={handleDelete}
+                      deleteLabel="삭제"
+                      deleteTitle="사역지 삭제"
+                    />
+                  )}
                 </div>
 
                 {/* PREVIEW */}

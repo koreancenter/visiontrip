@@ -1,12 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { ScheduleEvent } from '../../src/types';
-import { requirePermission } from '../middleware/authMiddleware';
+import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
 
 const router = Router();
 
 // GET all events with optional filters (date, month)
-router.get('/events', (req: Request, res: Response) => {
+router.get('/events', requireProjectRead, (req: Request, res: Response) => {
   const { date, month } = req.query;
   let filtered = [...store.events];
   if (typeof date === 'string' && date) {

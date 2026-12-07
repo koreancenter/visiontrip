@@ -55,7 +55,7 @@ router.post('/auth/register-super-admin', (req: AuthenticatedRequest, res: Respo
   });
 });
 
-// 2B. POST Register Local Account (TEAM_MEMBER or PROJECT_ADMIN)
+// 2B. POST Register Local Account (always creates USER unless bootstrapping first SUPER_ADMIN)
 router.post('/auth/register-local', (req: AuthenticatedRequest, res: Response) => {
   const { name, email, password, organization, phone, role } = req.body || {};
 
@@ -80,7 +80,7 @@ router.post('/auth/register-local', (req: AuthenticatedRequest, res: Response) =
 
     res.status(201).json({
       success: true,
-      message: `'${created.name}' 로컬 계정이 생성되었습니다.`,
+      message: `'${created.name}' 계정이 생성되었습니다. 참여 코드로 프로젝트에 합류해 주세요.`,
       token,
       user: sanitizeUser(created),
     });
@@ -142,28 +142,37 @@ router.get('/auth/me', (req: AuthenticatedRequest, res: Response) => {
   });
 });
 
-// 5. GET All Users (Sanitized: Passwords completely stripped)
-router.get('/auth/users', (_req: AuthenticatedRequest, res: Response) => {
-  const usersWithMeta = store.users.map((user) => {
-    const attendee = user.attendeeId
-      ? store.attendees.find((a) => a.id === user.attendeeId)
-      : null;
+// 5. GET Visible Users (Sanitized: Passwords completely stripped, requires auth)
+router.get('/auth/users', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  const caller = req.user!;
+  const isSuper = Boolean(caller.isSuperAdmin || caller.role === 'SUPER_ADMIN');
+  const visibleMemberships = store.getMembershipsForVisibleProjects(caller);
+  const allowedIds = isSuper
+    ? null
+    : new Set([caller.id, ...visibleMemberships.map((m) => m.userId)]);
 
-    const assignedEventsCount = store.events.filter((e) =>
-      e.assignedStaff && e.assignedStaff.includes(user.name)
-    ).length;
+  const usersWithMeta = store.users
+    .filter((u) => !allowedIds || allowedIds.has(u.id))
+    .map((user) => {
+      const attendee = user.attendeeId
+        ? store.attendees.find((a) => a.id === user.attendeeId)
+        : null;
 
-    const assignedTasksCount = store.tasks.filter((t) =>
-      t.assignee && (t.assignee === user.name || t.assignee.includes(user.name))
-    ).length;
+      const assignedEventsCount = store.events.filter(
+        (e) => e.assignedStaff && e.assignedStaff.includes(user.name)
+      ).length;
 
-    return {
-      ...sanitizeUser(user),
-      attendee,
-      assignedEventsCount,
-      assignedTasksCount,
-    };
-  });
+      const assignedTasksCount = store.tasks.filter(
+        (t) => t.assignee && (t.assignee === user.name || t.assignee.includes(user.name))
+      ).length;
+
+      return {
+        ...sanitizeUser(user),
+        attendee,
+        assignedEventsCount,
+        assignedTasksCount,
+      };
+    });
 
   res.json({
     users: usersWithMeta,

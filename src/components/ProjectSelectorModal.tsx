@@ -6,6 +6,7 @@ import {
   Plus,
   X,
   Search,
+  KeyRound,
 } from 'lucide-react';
 import { ProjectWithStats } from '../services/api';
 import { useSecurityCamouflage, CamouflageText } from '../context/SecurityCamouflageContext';
@@ -18,9 +19,11 @@ interface ProjectSelectorModalProps {
   activeProjectId: string;
   onActivateProject: (id: string) => Promise<void>;
   onOpenCreateProject?: () => void;
+  onOpenJoinProject?: () => void;
   onNavigateToDashboard?: () => void;
   onNavigateToProjectsTab?: () => void;
   canManageProjects?: boolean;
+  canJoinViaCode?: boolean;
 }
 
 export function ProjectSelectorModal({
@@ -30,9 +33,11 @@ export function ProjectSelectorModal({
   activeProjectId,
   onActivateProject,
   onOpenCreateProject,
+  onOpenJoinProject,
   onNavigateToDashboard,
   onNavigateToProjectsTab,
   canManageProjects = false,
+  canJoinViaCode = false,
 }: ProjectSelectorModalProps) {
   const { mask } = useSecurityCamouflage();
   const [searchTerm, setSearchTerm] = useState('');
@@ -100,8 +105,8 @@ export function ProjectSelectorModal({
         </>
       }
       subHeader={
-        <div className="px-6 py-3 border-b border-line bg-elevated">
-          <div className="relative">
+        <div className="px-6 py-3 border-b border-line bg-elevated flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 min-w-[200px]">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
               type="text"
@@ -111,15 +116,28 @@ export function ProjectSelectorModal({
               className="w-full h-10 pl-9 pr-3 rounded-xl bg-surface dark:bg-elevated border border-line-strong text-[14px] text-ink placeholder:text-ink-muted dark:placeholder:text-ink-muted focus:border-accent focus:outline-none"
             />
           </div>
+          {canJoinViaCode && onOpenJoinProject && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenJoinProject();
+              }}
+              className="h-10 px-3.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink text-[13px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>+ 참여 코드로 프로젝트 합류</span>
+            </button>
+          )}
         </div>
       }
       footerHint={
         <span>
-          총{' '}
+          접근 가능 프로젝트{' '}
           <strong className="font-mono tabular-nums text-ink">
             {projects.length}
           </strong>
-          개 프로젝트
+          개
         </span>
       }
       footerActions={
@@ -186,6 +204,14 @@ export function ProjectSelectorModal({
                     >
                       {project.status}
                     </span>
+                    {canManageProjects && project.inviteCode && (
+                      <>
+                        <span className="text-[#CBD5E1] dark:text-ink-muted">·</span>
+                        <span className="font-mono text-[11.5px] font-bold text-accent">
+                          코드 {project.inviteCode}
+                        </span>
+                      </>
+                    )}
                   </div>
 
                   <h4 className="text-[15px] font-extrabold truncate tracking-tight text-ink">

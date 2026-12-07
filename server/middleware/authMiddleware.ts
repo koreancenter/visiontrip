@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { store, projectContextStorage } from '../store';
 import { verifyAuthToken } from '../security';
 import { UserAccount, UserPermissions } from '../../src/types';
-import { resolveEffectiveProjectAccess } from '../../src/utils/permissions';
+import { isUserSuperAdmin, resolveEffectiveProjectAccess } from '../../src/utils/permissions';
 
 export interface AuthenticatedRequest extends Request {
   user?: UserAccount | null;
@@ -35,22 +35,30 @@ export function authContext(req: AuthenticatedRequest, _res: Response, next: Nex
     }
   }
 
-  // Do not allow unauthenticated fallback via spoofed headers or query params
   req.user = null;
   next();
 }
 
 /**
  * Binds request-scoped target project ID via AsyncLocalStorage (`X-Project-Id` header or `?projectId=`).
- * Eliminates cross-user/request interference from a single shared global `store.activeProjectId`.
+ * For non-super-admins, guarantees default resolution stays inside projects the caller belongs to.
  */
 export function projectContext(req: AuthenticatedRequest, _res: Response, next: NextFunction) {
   const headerPid = typeof req.headers['x-project-id'] === 'string' ? req.headers['x-project-id'].trim() : '';
   const queryPid = typeof req.query.projectId === 'string' ? req.query.projectId.trim() : '';
   const candidate = headerPid || queryPid;
 
-  const isValidCandidate = candidate && store.projects.some((p) => p.id === candidate);
-  const resolvedProjectId = isValidCandidate ? candidate : store.activeProjectId;
+  const isValidCandidate = Boolean(candidate && store.projects.some((p) => p.id === candidate));
+  let resolvedProjectId = isValidCandidate ? candidate : store.activeProjectId;
+
+  if (req.user && !isUserSuperAdmin(req.user)) {
+    const visibleProjects = store.getVisibleProjectsForUser(req.user);
+    if (visibleProjects.length > 0 && !visibleProjects.some((p) => p.id === resolvedProjectId)) {
+      if (!isValidCandidate) {
+        resolvedProjectId = visibleProjects[0].id;
+      }
+    }
+  }
 
   req.projectId = resolvedProjectId;
   projectContextStorage.run({ projectId: resolvedProjectId }, () => {
@@ -71,10 +79,39 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
   next();
 }
 
+function resolveTargetProjectId(req: AuthenticatedRequest): string {
+  const headerPid = typeof req.headers['x-project-id'] === 'string' ? req.headers['x-project-id'].trim() : '';
+  const paramProjectId =
+    req.path.startsWith('/projects/') && typeof req.params?.id === 'string' ? req.params.id : '';
+  return paramProjectId || headerPid || req.projectId || store.activeProjectId;
+}
+
+/**
+ * Enforces that caller is authenticated AND belongs to the target project (or is SUPER_ADMIN)
+ */
+export function requireProjectRead(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+  if (!req.user) {
+    return res.status(401).json({
+      error: '인증이 필요합니다. 로그인 후 이용해 주세요.',
+      code: 'UNAUTHORIZED',
+    });
+  }
+
+  const targetProjectId = resolveTargetProjectId(req);
+  if (!targetProjectId || !store.hasProjectMembership(req.user.id, targetProjectId)) {
+    return res.status(403).json({
+      error: '소속된 프로젝트가 아닙니다. 참여 코드로 합류한 후 열람할 수 있습니다.',
+      code: 'FORBIDDEN_PROJECT_SCOPE',
+    });
+  }
+
+  next();
+}
+
 /**
  * Enforces role-based and per-project scoped permission.
  * - SUPER_ADMIN passes all project checks globally.
- * - Non-Super-Admin must hold an effective role/permission on the target project.
+ * - USER must hold PROJECT_ADMIN membership on the target project.
  */
 export function requirePermission(permissionKey: keyof UserPermissions) {
   return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
@@ -85,12 +122,12 @@ export function requirePermission(permissionKey: keyof UserPermissions) {
       });
     }
 
-    const headerPid = typeof req.headers['x-project-id'] === 'string' ? req.headers['x-project-id'].trim() : '';
-    const paramProjectId =
-      req.path.startsWith('/projects/') && typeof req.params?.id === 'string' ? req.params.id : '';
-    const targetProjectId = paramProjectId || headerPid || req.projectId || store.activeProjectId;
-
-    const access = resolveEffectiveProjectAccess(req.user, targetProjectId);
+    const targetProjectId = resolveTargetProjectId(req);
+    const access = resolveEffectiveProjectAccess(
+      req.user,
+      targetProjectId,
+      store.projectMemberships
+    );
 
     if (access.isSuperAdmin) {
       return next();
@@ -109,7 +146,7 @@ export function requirePermission(permissionKey: keyof UserPermissions) {
 
     if (!access.hasExplicitProjectScope) {
       return res.status(403).json({
-        error: '선택한 프로젝트에 대한 관리자 권한이 없습니다. 담당 프로젝트가 아니거나 열람 전용입니다.',
+        error: '선택한 프로젝트에 대한 관리자 권한이 없습니다. 참여 멤버는 열람 전용입니다.',
         code: 'FORBIDDEN_PROJECT_SCOPE',
       });
     }
@@ -132,7 +169,7 @@ export function requireSuperAdmin(req: AuthenticatedRequest, res: Response, next
     });
   }
 
-  if (!req.user.isSuperAdmin && req.user.role !== 'SUPER_ADMIN') {
+  if (!isUserSuperAdmin(req.user)) {
     return res.status(403).json({
       error: '최고 관리자(Super Admin) 권한이 필요합니다.',
       code: 'FORBIDDEN',

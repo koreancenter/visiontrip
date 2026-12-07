@@ -1,12 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { OfficialDocument } from '../../src/types';
-import { requirePermission } from '../middleware/authMiddleware';
+import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
 
 const router = Router();
 
 // --- OFFICIAL DOCUMENTS (공문 관리) ---
-router.get('/documents', (req: Request, res: Response) => {
+router.get('/documents', requireProjectRead, (req: Request, res: Response) => {
   const { category, status, search, targetType } = req.query;
   let filtered = [...store.documents];
 
@@ -36,7 +36,7 @@ router.get('/documents', (req: Request, res: Response) => {
   res.json(filtered);
 });
 
-router.get('/documents/:id', (req: Request, res: Response) => {
+router.get('/documents/:id', requireProjectRead, (req: Request, res: Response) => {
   const { id } = req.params;
   const doc = store.documents.find((d) => d.id === id);
   if (!doc) {

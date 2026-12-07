@@ -21,6 +21,7 @@ interface BudgetViewProps {
   onUpdateBudgetItem: (id: string, updates: Partial<BudgetItem>) => Promise<void>;
   onDeleteBudgetItem: (id: string) => Promise<void>;
   onBatchImport: (items: Partial<BudgetItem>[], replaceAll: boolean) => Promise<void>;
+  canEdit?: boolean;
 }
 
 export function BudgetView({
@@ -30,6 +31,7 @@ export function BudgetView({
   onUpdateBudgetItem,
   onDeleteBudgetItem,
   onBatchImport,
+  canEdit = true,
 }: BudgetViewProps) {
   const { isSecurityMode, mask } = useSecurityCamouflage();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -147,6 +149,11 @@ export function BudgetView({
         }
         actions={
           <div className="flex items-center gap-1.5">
+            {!canEdit && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-elevated border border-line text-[12px] font-bold text-ink-secondary mr-1">
+                열람 전용
+              </span>
+            )}
             <button
               id="budget-export-csv-btn"
               onClick={handleExportCSV}
@@ -157,18 +164,20 @@ export function BudgetView({
               <Download className="w-4 h-4 stroke-[2.25]" />
             </button>
 
-            <button
-              id="budget-import-modal-btn"
-              onClick={() => {
-                setImportInitialText('');
-                setIsImportModalOpen(true);
-              }}
-              className="w-9 h-9 rounded-[4px] text-ink bg-elevated hover:bg-surface-hover-strong border border-line-strong transition cursor-pointer flex items-center justify-center"
-              title="데이터 가져오기"
-              aria-label="데이터 가져오기"
-            >
-              <Upload className="w-4 h-4" />
-            </button>
+            {canEdit && (
+              <button
+                id="budget-import-modal-btn"
+                onClick={() => {
+                  setImportInitialText('');
+                  setIsImportModalOpen(true);
+                }}
+                className="w-9 h-9 rounded-[4px] text-ink bg-elevated hover:bg-surface-hover-strong border border-line-strong transition cursor-pointer flex items-center justify-center"
+                title="데이터 가져오기"
+                aria-label="데이터 가져오기"
+              >
+                <Upload className="w-4 h-4" />
+              </button>
+            )}
 
             <button
               id="budget-print-btn"
@@ -180,13 +189,15 @@ export function BudgetView({
               <Printer className="w-4 h-4" />
             </button>
 
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileUpload}
-              accept=".csv,.txt"
-              className="hidden"
-            />
+            {canEdit && (
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileUpload}
+                accept=".csv,.txt"
+                className="hidden"
+              />
+            )}
           </div>
         }
       />
@@ -201,7 +212,7 @@ export function BudgetView({
         />
 
         {/* 3. Quick Input Row */}
-        <BudgetQuickAdd onAddBudgetItem={onAddBudgetItem} />
+        {canEdit && <BudgetQuickAdd onAddBudgetItem={onAddBudgetItem} />}
 
         {/* 4. Table View with Inline Editing & Accounting Summary */}
         <BudgetTable
@@ -211,29 +222,40 @@ export function BudgetView({
           onDeleteBudgetItem={onDeleteBudgetItem}
           selectedCell={selectedCell}
           setSelectedCell={setSelectedCell}
-          onFocusQuickAdd={() => {
-            const el = document.getElementById('quick-desc-input');
-            if (el) {
-              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              el.focus();
-            }
-          }}
-          onOpenImport={() => {
-            setImportInitialText('');
-            setIsImportModalOpen(true);
-          }}
+          canEdit={canEdit}
+          onFocusQuickAdd={
+            canEdit
+              ? () => {
+                  const el = document.getElementById('quick-desc-input');
+                  if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.focus();
+                  }
+                }
+              : undefined
+          }
+          onOpenImport={
+            canEdit
+              ? () => {
+                  setImportInitialText('');
+                  setIsImportModalOpen(true);
+                }
+              : undefined
+          }
         />
       </div>
 
       {/* 5. Batch Import Modal */}
-      <BudgetImportModal
-        isOpen={isImportModalOpen}
-        onClose={() => setIsImportModalOpen(false)}
-        onBatchImport={onBatchImport}
-        fileInputRef={fileInputRef}
-        onFileUpload={handleFileUpload}
-        initialText={importInitialText}
-      />
+      {canEdit && (
+        <BudgetImportModal
+          isOpen={isImportModalOpen}
+          onClose={() => setIsImportModalOpen(false)}
+          onBatchImport={onBatchImport}
+          fileInputRef={fileInputRef}
+          onFileUpload={handleFileUpload}
+          initialText={importInitialText}
+        />
+      )}
     </div>
   );
 }

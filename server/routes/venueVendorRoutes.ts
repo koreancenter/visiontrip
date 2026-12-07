@@ -1,12 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { Venue, Vendor } from '../../src/types';
-import { requirePermission } from '../middleware/authMiddleware';
+import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
 
 const router = Router();
 
 // --- VENUES (장소 관리) ---
-router.get('/venues', (_req: Request, res: Response) => {
+router.get('/venues', requireProjectRead, (_req: Request, res: Response) => {
   res.json(store.venues);
 });
 
@@ -46,7 +46,7 @@ router.delete('/venues/:id', requirePermission('canManageVenues'), (req: Request
 });
 
 // --- VENDORS (협력 선교사 / 현지 동역자 관리) ---
-router.get('/vendors', (_req: Request, res: Response) => {
+router.get('/vendors', requireProjectRead, (_req: Request, res: Response) => {
   res.json(store.vendors);
 });
 

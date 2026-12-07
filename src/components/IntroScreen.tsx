@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ArrowRight,
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   Lock,
   Mail,
   ExternalLink,
@@ -126,8 +128,8 @@ const WELCOME_ROLE_PREVIEWS: readonly WelcomeRolePreview[] = [
     firstView: '3-Tier 사역 일정 · 숙소·차량 배정 · 공식 문서',
   },
   {
-    role: 'TEAM_MEMBER',
-    shortLabel: '참여 팀원',
+    role: 'MEMBER',
+    shortLabel: '참여 멤버',
     audience: '비전트립 참가 성도 · 청년 팀원',
     workspacePath: '모바일 현장 컨시어지',
     firstView: '오늘의 일정 · 내 숙소·차량 · 오프라인 비상연락망',
@@ -239,37 +241,15 @@ export function IntroScreen({
   const [activePage, setActivePage] = useState<IntroPageId>(initialPage);
   const [selectedRoleTab, setSelectedRoleTab] = useState<DemoPersonaRole>('SUPER_ADMIN');
   const [activeCapabilityIdx, setActiveCapabilityIdx] = useState(0);
-  const capabilitiesCarouselRef = useRef<HTMLDivElement>(null);
 
   const { isInstalled, isIOS } = usePWAInstall();
 
-  const handleCapabilitiesScroll = () => {
-    const container = capabilitiesCarouselRef.current;
-    if (!container) return;
-    const viewportCenter = container.scrollLeft + container.clientWidth / 2;
-    let closestIdx = 0;
-    let minDistance = Infinity;
-    Array.from(container.children).forEach((child, idx) => {
-      const el = child as HTMLElement;
-      const elCenter = el.offsetLeft + el.offsetWidth / 2;
-      const distance = Math.abs(viewportCenter - elCenter);
-      if (distance < minDistance) {
-        minDistance = distance;
-        closestIdx = idx;
-      }
-    });
-    setActiveCapabilityIdx(closestIdx);
-  };
-
-  const scrollToCapability = (idx: number) => {
-    const container = capabilitiesCarouselRef.current;
-    if (!container) return;
-    const target = container.children[idx] as HTMLElement | undefined;
-    if (!target) return;
-    const left = target.offsetLeft - (container.clientWidth - target.offsetWidth) / 2;
-    container.scrollTo({ left, behavior: 'smooth' });
-    setActiveCapabilityIdx(idx);
-  };
+  const capabilityTabs = [
+    { id: 'offline', label: '01 오프라인' },
+    { id: 'privacy', label: '02 개인정보' },
+    { id: 'camouflage', label: '03 보안위장' },
+    { id: 'operations', label: '04 통합운영' },
+  ] as const;
 
   useEffect(() => {
     setActivePage(initialPage);
@@ -375,6 +355,7 @@ export function IntroScreen({
   return (
     <ViTALayout
       contentWidth="editorial"
+      shellClassName="overflow-x-clip"
       mainClassName="!pb-8 sm:!pb-12"
       header={introHeader}
       onNavigateFooterPage={navigateToPage}
@@ -403,15 +384,15 @@ export function IntroScreen({
 
       {/* ================= MAIN OVERVIEW PORTAL ================= */}
       {activePage === 'overview' && (
-        <div className="py-4 sm:py-10 space-y-8 sm:space-y-12">
+        <div className="py-4 sm:py-8 space-y-7 sm:space-y-10">
           {/* 1. Balanced Asymmetric Hero Section with Live Interactive Role UI Mockup */}
           <section
             aria-label="제품 핵심 소개 및 역할별 워크스페이스 미리보기"
-            className="pb-7 sm:pb-10 border-b border-line"
+            className="pb-6 sm:pb-9 border-b border-line"
           >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 items-center">
               {/* Left 6 Columns: Tight Copy & Direct Action Stack */}
-              <div className="lg:col-span-6 flex flex-col justify-center gap-4 sm:gap-6">
+              <div className="lg:col-span-6 flex flex-col justify-center gap-4 sm:gap-5">
                 <div className="space-y-2.5 sm:space-y-4">
                   <div className="inline-flex items-center gap-1.5 sm:gap-2 self-start px-2.5 py-1 rounded-[5px] bg-elevated border border-line text-[11.5px] sm:text-[12.5px] font-semibold text-accent">
                     <Layers className="w-3.5 h-3.5 shrink-0" />
@@ -440,34 +421,24 @@ export function IntroScreen({
                 </div>
 
                 {/* Tight Primary & Secondary CTAs */}
-                <div className="space-y-2.5 sm:space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleLaunchDemo(selectedRoleTab)}
-                      className="w-full sm:w-auto min-h-[48px] sm:min-h-[44px] sm:h-11 px-5 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink text-[14.5px] font-semibold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
-                    >
-                      <span>데모 워크스페이스 체험</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleLaunchDemo(selectedRoleTab)}
+                    className="w-full sm:w-auto min-h-[48px] sm:min-h-[44px] sm:h-11 px-5 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink text-[14.5px] font-semibold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+                  >
+                    <span>데모 워크스페이스 체험</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() => onOpenLogin('register')}
-                      className="w-full sm:w-auto min-h-[48px] sm:min-h-[44px] sm:h-11 px-5 rounded-[6px] bg-surface text-ink border border-line-strong hover:bg-surface-hover hover:border-accent text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
-                    >
-                      <UserPlus className="w-4 h-4 text-ink-secondary" />
-                      <span>로컬 계정 만들기</span>
-                    </button>
-                  </div>
-
-                  <p className="text-[12px] sm:text-[12.5px] text-ink-muted flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span>기기 우선 저장</span>
-                    <span aria-hidden="true">·</span>
-                    <span>제3자 트래킹 없음</span>
-                    <span aria-hidden="true">·</span>
-                    <span>6종 현장 테마 및 보안 전환(Alt+C)</span>
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onOpenLogin('register')}
+                    className="w-full sm:w-auto min-h-[48px] sm:min-h-[44px] sm:h-11 px-5 rounded-[6px] bg-surface text-ink border border-line-strong hover:bg-surface-hover hover:border-accent text-[14.5px] font-semibold transition cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+                  >
+                    <UserPlus className="w-4 h-4 text-ink-secondary" />
+                    <span>로컬 계정 만들기</span>
+                  </button>
                 </div>
               </div>
 
@@ -747,12 +718,12 @@ export function IntroScreen({
                         </div>
                       </div>
 
-                      {/* VIEW 3: 참여 팀원 (Two-Column Field Card Layout) */}
+                      {/* VIEW 3: 참여 멤버 (Two-Column Field Card Layout) */}
                       <div
                         role="tabpanel"
-                        aria-hidden={activeWelcomeRole.role !== 'TEAM_MEMBER'}
+                        aria-hidden={activeWelcomeRole.role !== 'MEMBER'}
                         className={`md:col-start-1 md:row-start-1 w-full transition-[opacity,transform] duration-200 ease-out ${
-                          activeWelcomeRole.role === 'TEAM_MEMBER'
+                          activeWelcomeRole.role === 'MEMBER'
                             ? 'block opacity-100 translate-y-0 pointer-events-auto visible z-10'
                             : 'hidden md:block opacity-0 translate-y-1 pointer-events-none invisible z-0'
                         }`}
@@ -908,8 +879,8 @@ export function IntroScreen({
             </div>
           </section>
 
-          {/* 2. Polished 2x2 SaaS Bento Grid for the 4 Core Capabilities */}
-          <section aria-label="앱 핵심 특징 및 기능 요약" className="space-y-6 sm:space-y-8">
+          {/* 2. Polished 2x2 SaaS Bento Grid (Desktop) & Tabbed Feature Showcase (Mobile < 768px) */}
+          <section aria-label="앱 핵심 특징 및 기능 요약" className="space-y-5 sm:space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3 border-b border-line pb-4 sm:pb-5">
               <div className="space-y-1">
                 <p className="text-[12px] sm:text-[12.5px] font-semibold text-accent">
@@ -927,18 +898,48 @@ export function IntroScreen({
               </p>
             </div>
 
+            {/* Mobile Segmented Tab Selector (< 768px) */}
             <div
-              ref={capabilitiesCarouselRef}
-              onScroll={handleCapabilitiesScroll}
-              className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 sm:-mx-10 sm:px-10 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              role="tablist"
+              aria-label="핵심 기능 선택"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-[8px] bg-sub border border-line md:hidden"
             >
+              {capabilityTabs.map((tab, idx) => {
+                const isSelected = activeCapabilityIdx === idx;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setActiveCapabilityIdx(idx)}
+                    className={`min-h-[42px] px-2.5 py-2 rounded-[6px] text-[12.5px] transition cursor-pointer flex items-center justify-center whitespace-nowrap tabular-nums ${
+                      isSelected
+                        ? 'bg-accent text-accent-ink font-semibold shadow-2xs dark:shadow-none'
+                        : 'text-ink-secondary hover:text-ink hover:bg-surface font-medium'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Mobile: Single-card fade showcase | Desktop: 2x2 grid untouched */}
+            <div className="grid grid-cols-1 grid-rows-1 md:grid-rows-none md:grid-cols-2 md:gap-6">
               {/* Capability 01: Offline-First Sync Engine */}
-              <div className="min-w-[82vw] md:min-w-0 snap-center shrink-0 md:shrink rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-colors">
-                <div className="min-h-[88px] sm:h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col justify-between gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink truncate">
+              <div
+                className={`col-start-1 row-start-1 md:col-auto md:row-auto w-full rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-opacity duration-200 ${
+                  activeCapabilityIdx === 0
+                    ? 'opacity-100 z-10 pointer-events-auto visible'
+                    : 'opacity-0 z-0 pointer-events-none invisible md:opacity-100 md:pointer-events-auto md:visible'
+                }`}
+              >
+                <div className="min-h-[104px] h-auto py-3 md:h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-3.5 sm:px-4 flex flex-col justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink min-w-0">
                       <Database className="w-3.5 h-3.5 text-accent shrink-0" />
-                      <span className="truncate">오프라인 저장소 준비됨 · 동기화 완료</span>
+                      <span className="break-keep md:truncate">오프라인 저장소 준비됨 · 동기화 완료</span>
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-status-emerald-soft border border-status-emerald-border text-status-emerald text-[10.5px] font-semibold whitespace-nowrap shrink-0">
                       <WifiOff className="w-3 h-3 shrink-0" />
@@ -946,8 +947,8 @@ export function IntroScreen({
                     </span>
                   </div>
 
-                  <div className="rounded-[4px] bg-surface border border-line px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11.5px]">
-                    <span className="text-ink-secondary truncate">
+                  <div className="rounded-[4px] bg-surface border border-line px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11.5px]">
+                    <span className="text-ink-secondary min-w-0 break-keep md:truncate">
                       {mask('사역 일정 24건 · 팀원 명단 18명 · 회계 장부')}
                     </span>
                     <span className="font-semibold text-accent whitespace-nowrap shrink-0">
@@ -977,12 +978,18 @@ export function IntroScreen({
               </div>
 
               {/* Capability 02: Role-Based Privacy Isolation */}
-              <div className="min-w-[82vw] md:min-w-0 snap-center shrink-0 md:shrink rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-colors">
-                <div className="h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-4 py-3 flex flex-col justify-between">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink truncate">
+              <div
+                className={`col-start-1 row-start-1 md:col-auto md:row-auto w-full rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-opacity duration-200 ${
+                  activeCapabilityIdx === 1
+                    ? 'opacity-100 z-10 pointer-events-auto visible'
+                    : 'opacity-0 z-0 pointer-events-none invisible md:opacity-100 md:pointer-events-auto md:visible'
+                }`}
+              >
+                <div className="min-h-[104px] h-auto py-3 md:h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-3.5 sm:px-4 flex flex-col justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink min-w-0">
                       <Lock className="w-3.5 h-3.5 text-accent shrink-0" />
-                      <span className="truncate">{mask('팀원 여권 · 비상연락망 접근 제어')}</span>
+                      <span className="break-keep md:truncate">{mask('팀원 여권 · 비상연락망 접근 제어')}</span>
                     </span>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] bg-status-blue-soft border border-status-blue-border text-status-blue text-[10.5px] font-semibold whitespace-nowrap shrink-0">
                       권한별 격리
@@ -990,19 +997,19 @@ export function IntroScreen({
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="rounded-[4px] bg-surface border border-line px-2.5 py-1.5 flex items-center justify-between gap-1.5 text-[11.5px]">
-                      <span className="inline-flex items-center gap-1 font-medium text-ink truncate">
+                    <div className="rounded-[4px] bg-surface border border-line px-2 sm:px-2.5 py-1.5 flex items-center justify-between gap-1.5 text-[11.5px] min-w-0">
+                      <span className="inline-flex items-center gap-1 font-medium text-ink min-w-0 truncate">
                         <Unlock className="w-3 h-3 text-status-emerald shrink-0" />
-                        <span>실무팀장</span>
+                        <span className="truncate">실무팀장</span>
                       </span>
                       <span className="font-mono tabular-nums text-status-emerald font-semibold shrink-0">
                         M284****
                       </span>
                     </div>
-                    <div className="rounded-[4px] bg-surface border border-line px-2.5 py-1.5 flex items-center justify-between gap-1.5 text-[11.5px]">
-                      <span className="inline-flex items-center gap-1 font-medium text-ink-muted truncate">
+                    <div className="rounded-[4px] bg-surface border border-line px-2 sm:px-2.5 py-1.5 flex items-center justify-between gap-1.5 text-[11.5px] min-w-0">
+                      <span className="inline-flex items-center gap-1 font-medium text-ink-muted min-w-0 truncate">
                         <Lock className="w-3 h-3 text-ink-muted shrink-0" />
-                        <span>참여 팀원</span>
+                        <span className="truncate">참여 팀원</span>
                       </span>
                       <span className="font-mono tabular-nums text-ink-muted shrink-0">
                         ••••••••
@@ -1025,9 +1032,15 @@ export function IntroScreen({
               </div>
 
               {/* Capability 03: One-Touch Security Camouflage (Alt+C) */}
-              <div className="min-w-[82vw] md:min-w-0 snap-center shrink-0 md:shrink rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-colors">
-                <div className="h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-4 py-3 flex flex-col justify-between">
-                  <div className="flex items-center justify-between gap-2">
+              <div
+                className={`col-start-1 row-start-1 md:col-auto md:row-auto w-full rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-opacity duration-200 ${
+                  activeCapabilityIdx === 2
+                    ? 'opacity-100 z-10 pointer-events-auto visible'
+                    : 'opacity-0 z-0 pointer-events-none invisible md:opacity-100 md:pointer-events-auto md:visible'
+                }`}
+              >
+                <div className="min-h-[104px] h-auto py-3 md:h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-3.5 sm:px-4 flex flex-col justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                     <div className="inline-flex items-center gap-2 min-w-0">
                       <button
                         type="button"
@@ -1037,7 +1050,7 @@ export function IntroScreen({
                       >
                         Alt + C
                       </button>
-                      <span className="text-[12px] font-medium text-ink-secondary truncate">
+                      <span className="text-[12px] font-medium text-ink-secondary min-w-0 truncate">
                         화면 용어 즉시 전환
                       </span>
                     </div>
@@ -1070,7 +1083,7 @@ export function IntroScreen({
                   >
                     <span className="grid grid-cols-1 grid-rows-1 items-center min-w-0 flex-1">
                       <span
-                        className={`col-start-1 row-start-1 text-[11.5px] font-semibold text-ink truncate transition-[opacity,transform] duration-200 ease-out ${
+                        className={`col-start-1 row-start-1 text-[11.5px] font-semibold text-ink break-keep md:truncate transition-[opacity,transform] duration-200 ease-out ${
                           isSecurityMode
                             ? 'opacity-0 -translate-y-1 pointer-events-none'
                             : 'opacity-100 translate-y-0'
@@ -1079,7 +1092,7 @@ export function IntroScreen({
                         비전트립 · 주일예배
                       </span>
                       <span
-                        className={`col-start-1 row-start-1 text-[11.5px] font-semibold text-highlight truncate transition-[opacity,transform] duration-200 ease-out ${
+                        className={`col-start-1 row-start-1 text-[11.5px] font-semibold text-highlight break-keep md:truncate transition-[opacity,transform] duration-200 ease-out ${
                           isSecurityMode
                             ? 'opacity-100 translate-y-0'
                             : 'opacity-0 translate-y-1 pointer-events-none'
@@ -1115,28 +1128,34 @@ export function IntroScreen({
               </div>
 
               {/* Capability 04: Unified Operations */}
-              <div className="min-w-[82vw] md:min-w-0 snap-center shrink-0 md:shrink rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-colors">
-                <div className="h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-4 py-3 flex flex-col justify-between">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink truncate">
+              <div
+                className={`col-start-1 row-start-1 md:col-auto md:row-auto w-full rounded-[10px] bg-surface border border-line overflow-hidden flex flex-col hover:border-line-strong transition-opacity duration-200 ${
+                  activeCapabilityIdx === 3
+                    ? 'opacity-100 z-10 pointer-events-auto visible'
+                    : 'opacity-0 z-0 pointer-events-none invisible md:opacity-100 md:pointer-events-auto md:visible'
+                }`}
+              >
+                <div className="min-h-[104px] h-auto py-3 md:h-[96px] bg-elevated border-b border-line shadow-[inset_0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] px-3.5 sm:px-4 flex flex-col justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink min-w-0">
                       <FileText className="w-3.5 h-3.5 text-accent shrink-0" />
-                      <span className="truncate">{mask('Day 3 · 우붓 사역 통합 레코드')}</span>
+                      <span className="break-keep md:truncate">{mask('Day 3 · 우붓 사역 통합 레코드')}</span>
                     </span>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] bg-status-emerald-soft border border-status-emerald-border text-status-emerald text-[10.5px] font-semibold whitespace-nowrap shrink-0">
                       실시간 연동
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-[11px]">
-                    <div className="rounded-[4px] bg-surface border border-line px-2 py-1.5 flex items-center justify-between gap-1 min-w-0">
+                  <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-[10.5px] sm:text-[11px]">
+                    <div className="rounded-[4px] bg-surface border border-line px-1.5 sm:px-2 py-1.5 flex items-center justify-between gap-1 min-w-0">
                       <span className="text-ink-muted truncate">{mask('일정')}</span>
                       <span className="font-semibold text-ink tabular-nums shrink-0">14:00</span>
                     </div>
-                    <div className="rounded-[4px] bg-surface border border-line px-2 py-1.5 flex items-center justify-between gap-1 min-w-0">
+                    <div className="rounded-[4px] bg-surface border border-line px-1.5 sm:px-2 py-1.5 flex items-center justify-between gap-1 min-w-0">
                       <span className="text-ink-muted truncate">숙소</span>
                       <span className="font-semibold text-ink tabular-nums shrink-0">101호</span>
                     </div>
-                    <div className="rounded-[4px] bg-surface border border-line px-2 py-1.5 flex items-center justify-between gap-1 min-w-0">
+                    <div className="rounded-[4px] bg-surface border border-line px-1.5 sm:px-2 py-1.5 flex items-center justify-between gap-1 min-w-0">
                       <span className="text-ink-muted truncate">공문·재정</span>
                       <span className="font-semibold text-accent shrink-0">PDF</span>
                     </div>
@@ -1157,32 +1176,54 @@ export function IntroScreen({
               </div>
             </div>
 
-            {/* Mobile Carousel Pagination Dots */}
-            <div
-              className="flex md:hidden items-center justify-center gap-1.5 pt-1"
-              role="tablist"
-              aria-label="핵심 기능 카드 탐색"
-            >
-              {[0, 1, 2, 3].map((idx) => {
-                const isActive = activeCapabilityIdx === idx;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-label={`${idx + 1}번째 핵심 기능 보기`}
-                    onClick={() => scrollToCapability(idx)}
-                    className="p-2 -m-1 cursor-pointer flex items-center justify-center"
-                  >
-                    <span
-                      className={`h-1.5 rounded-full transition-all duration-200 ${
-                        isActive ? 'w-5 bg-accent' : 'w-1.5 bg-line-strong'
-                      }`}
-                    />
-                  </button>
-                );
-              })}
+            {/* Mobile Step Controls (< 이전 / Dots / 다음 >) */}
+            <div className="flex md:hidden items-center justify-between gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => setActiveCapabilityIdx((prev) => (prev - 1 + 4) % 4)}
+                className="min-h-[44px] px-3 rounded-[6px] bg-surface border border-line-strong hover:border-accent text-[13px] font-semibold text-ink inline-flex items-center gap-1 cursor-pointer transition whitespace-nowrap shrink-0"
+                aria-label="이전 핵심 기능"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>이전</span>
+              </button>
+
+              <div
+                className="flex items-center justify-center gap-1.5"
+                role="tablist"
+                aria-label="핵심 기능 카드 단계 표시"
+              >
+                {capabilityTabs.map((tab, idx) => {
+                  const isActive = activeCapabilityIdx === idx;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-label={`${tab.label} 보기`}
+                      onClick={() => setActiveCapabilityIdx(idx)}
+                      className="p-2 -m-1 cursor-pointer flex items-center justify-center"
+                    >
+                      <span
+                        className={`h-1.5 rounded-full transition-all duration-200 ${
+                          isActive ? 'w-5 bg-accent' : 'w-1.5 bg-line-strong'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveCapabilityIdx((prev) => (prev + 1) % 4)}
+                className="min-h-[44px] px-3 rounded-[6px] bg-surface border border-line-strong hover:border-accent text-[13px] font-semibold text-ink inline-flex items-center gap-1 cursor-pointer transition whitespace-nowrap shrink-0"
+                aria-label="다음 핵심 기능"
+              >
+                <span>다음</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </section>
 
@@ -1539,20 +1580,20 @@ SOFTWARE.`}
 
       {/* ================= PAGE 7: 개발자 및 운영사 안내 ================= */}
       {activePage === 'developer' && (
-        <div className="py-12 sm:py-16 space-y-12">
-          <section className="rounded-[6px] border border-line border-t-2 border-t-accent bg-surface p-8 sm:p-10 space-y-4 shadow-xs dark:shadow-none">
+        <div className="py-8 sm:py-14 space-y-8 sm:space-y-10">
+          <section className="rounded-[6px] border border-line border-t-2 border-t-accent bg-surface p-6 sm:p-10 space-y-4 shadow-xs dark:shadow-none">
             <span className="text-[13px] font-serif italic tracking-[0.12em] uppercase text-accent block">
               ORGANIZATION &amp; ENGINEERING
             </span>
-            <h2 className="text-[26px] sm:text-[30px] font-serif lining-nums font-semibold text-ink tracking-tight">
+            <h2 className="text-[24px] sm:text-[30px] font-serif lining-nums font-semibold text-ink tracking-tight">
               {mask('케이웨이브 미션 사역지원팀 (K-Wave Mission)')}
             </h2>
-            <p className="text-[16px] text-ink-secondary leading-[1.85] break-keep max-w-3xl">
+            <p className="text-[15.5px] sm:text-[16px] text-ink-secondary leading-[1.8] sm:leading-[1.85] break-keep max-w-3xl">
               {mask(
                 '글로벌 K-Culture 워십 페스티벌, 현지 선교센터 구축 및 크리스천 테크 스타트업 솔루션 개발 사역을 감당하고 있습니다. 디지털 기술을 통해 열방의 다음 세대와 선교 현장을 신뢰성 있게 연결합니다.'
               )}
             </p>
-            <dl className="pt-5 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2.5 text-[14.5px] text-ink-secondary">
+            <dl className="pt-4 sm:pt-5 border-t border-line grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-2.5 text-[14.5px] text-ink-secondary">
               <div className="flex gap-2">
                 <dt className="font-semibold text-ink shrink-0">소재지</dt>
                 <dd>대한민국, 인도네시아</dd>
@@ -1561,36 +1602,32 @@ SOFTWARE.`}
                 <dt className="font-semibold text-ink shrink-0">비영리단체 고유번호</dt>
                 <dd>106-82-76139</dd>
               </div>
-              <div className="flex gap-2">
-                <dt className="font-semibold text-ink shrink-0">카카오톡</dt>
-                <dd className="font-semibold text-ink">kwavemission</dd>
-              </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 min-w-0">
                 <dt className="font-semibold text-ink shrink-0">연대 운동</dt>
-                <dd>
+                <dd className="min-w-0 truncate">
                   <a
                     href="https://nettodot.org"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-ink hover:text-accent dark:text-ink dark:hover:text-accent hover:underline underline-offset-4 transition-colors"
                   >
-                    Net-to-Dot Movement Member (nettodot.org)
+                    Net-to-Dot Movement (nettodot.org)
                   </a>
                 </dd>
               </div>
             </dl>
           </section>
 
-          <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="border-t border-line-strong pt-6 space-y-4">
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+            <div className="border-t border-line-strong pt-5 sm:pt-6 space-y-3.5 sm:space-y-4">
               <span className="text-[13px] font-serif italic uppercase tracking-[0.12em] text-accent block">
                 공식 문의 및 기술 지원
               </span>
               <h3 className="text-[20px] font-serif lining-nums font-semibold text-ink">
                 Direct Support &amp; Partnership
               </h3>
-              <p className="text-[15.5px] text-ink-secondary leading-[1.8]">
-                {mask('도입 문의, 기능 제안, 버그 제보 및 선교 단체 맞춤 구축 상담은 공식 이메일 또는 카카오톡(kwavemission)으로 연락해 주세요.')}
+              <p className="text-[15.5px] text-ink-secondary leading-[1.8] break-keep">
+                {mask('도입 문의, 기능 제안, 버그 제보 및 선교 단체 맞춤 구축 상담은 아래 공식 이메일로 연락해 주세요.')}
               </p>
               <div className="pt-2 flex flex-wrap gap-3">
                 <a

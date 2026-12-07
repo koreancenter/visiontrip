@@ -39,6 +39,7 @@ interface ScheduleViewProps {
   onAutoCompletePastEvents?: (targetDate?: string, targetTime?: string) => Promise<number>;
   onArchivePastEvents?: (params?: { targetDate?: string; targetTime?: string; onlyCompleted?: boolean }) => Promise<number>;
   onDirtyChange?: (isDirty: boolean, saveFn?: () => Promise<void> | void) => void;
+  canEdit?: boolean;
 }
 
 const WEEKDAY_HEADERS = [
@@ -66,6 +67,7 @@ export function ScheduleView({
   onAutoCompletePastEvents,
   onArchivePastEvents,
   onDirtyChange,
+  canEdit = true,
 }: ScheduleViewProps) {
   const { mask } = useCamouflage();
   const safeEvents = Array.isArray(events) ? events : [];
@@ -290,6 +292,7 @@ export function ScheduleView({
   };
 
   const handleOpenNewEventDrawer = (dateStr: string) => {
+    if (!canEdit) return;
     interceptNavigation('신규 일정 등록', () => {
       handleSelectDateAndSync(dateStr);
       setActiveEventId(null);
@@ -339,6 +342,7 @@ export function ScheduleView({
   };
 
   const handleEventCardDragStart = (e: ReactDragEvent, event: ScheduleEvent) => {
+    if (!canEdit) return;
     e.stopPropagation();
     setDraggingEventId(event.id);
     e.dataTransfer.effectAllowed = 'move';
@@ -351,6 +355,7 @@ export function ScheduleView({
   };
 
   const handleDropOnDate = (targetDate: string, e: ReactDragEvent) => {
+    if (!canEdit) return;
     if (e && typeof e.preventDefault === 'function') {
       e.preventDefault();
     }
@@ -478,28 +483,34 @@ export function ScheduleView({
           )
         }
         actions={
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              id="btn-schedule-manage-past"
-              onClick={() => setIsManagePastModalOpen(true)}
-              className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
-              title={mask('지난 일정 자동 완료 및 보관함 관리')}
-              aria-label={mask('지난 일정 자동 완료 및 보관함 관리')}
-            >
-              <CalendarCheck className="w-4 h-4 text-highlight" />
-            </button>
-            <button
-              type="button"
-              id="btn-schedule-new-event"
-              onClick={() => handleOpenNewEventDrawer(selectedDay || todayStr)}
-              className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
-              title="선택한 날짜에 새 일정 등록"
-              aria-label="선택한 날짜에 새 일정 등록"
-            >
-              <Plus className="w-4 h-4 stroke-[2.25]" />
-            </button>
-          </div>
+          canEdit ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                id="btn-schedule-manage-past"
+                onClick={() => setIsManagePastModalOpen(true)}
+                className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+                title={mask('지난 일정 자동 완료 및 보관함 관리')}
+                aria-label={mask('지난 일정 자동 완료 및 보관함 관리')}
+              >
+                <CalendarCheck className="w-4 h-4 text-highlight" />
+              </button>
+              <button
+                type="button"
+                id="btn-schedule-new-event"
+                onClick={() => handleOpenNewEventDrawer(selectedDay || todayStr)}
+                className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
+                title="선택한 날짜에 새 일정 등록"
+                aria-label="선택한 날짜에 새 일정 등록"
+              >
+                <Plus className="w-4 h-4 stroke-[2.25]" />
+              </button>
+            </div>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-elevated border border-line text-[12px] font-bold text-ink-secondary">
+              열람 전용
+            </span>
+          )
         }
       />
 
@@ -651,14 +662,19 @@ export function ScheduleView({
                         key={day.dateStr}
                         onClick={() => handleSelectDateAndSync(day.dateStr)}
                         onDragOver={(e) => {
+                          if (!canEdit) return;
                           e.preventDefault();
                           e.dataTransfer.dropEffect = 'move';
                           if (dragOverDate !== day.dateStr) setDragOverDate(day.dateStr);
                         }}
                         onDragLeave={() => {
+                          if (!canEdit) return;
                           if (dragOverDate === day.dateStr) setDragOverDate(null);
                         }}
-                        onDrop={(e) => handleDropOnDate(day.dateStr, e)}
+                        onDrop={(e) => {
+                          if (!canEdit) return;
+                          handleDropOnDate(day.dateStr, e);
+                        }}
                         className={`min-h-[164px] p-3 flex flex-col border-t-2 border-b border-x border-line dark:border-x-transparent dark:border-b-line rounded-b-[4px] transition ${
                           isSunday
                             ? 'border-t-[#B91C1C]/70 dark:border-t-[#FCA5A5]/70'
@@ -698,18 +714,20 @@ export function ScheduleView({
                             )}
                           </div>
 
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleOpenNewEventDrawer(day.dateStr);
-                            }}
-                            className="w-7 h-7 rounded-[4px] bg-white hover:bg-accent text-ink-secondary hover:text-accent-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-accent-hover dark:text-ink-secondary dark:hover:text-accent-ink dark:border-line-strong transition cursor-pointer flex items-center justify-center shrink-0"
-                            title={`${day.dateStr} 새 일정 추가`}
-                            aria-label={`${day.dateStr} 새 일정 추가`}
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                          </button>
+                          {canEdit && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenNewEventDrawer(day.dateStr);
+                              }}
+                              className="w-7 h-7 rounded-[4px] bg-white hover:bg-accent text-ink-secondary hover:text-accent-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-accent-hover dark:text-ink-secondary dark:hover:text-accent-ink dark:border-line-strong transition cursor-pointer flex items-center justify-center shrink-0"
+                              title={`${day.dateStr} 새 일정 추가`}
+                              aria-label={`${day.dateStr} 새 일정 추가`}
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
 
                         {/* Day Events Stack (Full readable titles with circular badges) */}
@@ -719,8 +737,8 @@ export function ScheduleView({
                             return (
                               <div
                                 key={evt.id}
-                                draggable
-                                onDragStart={(e) => handleEventCardDragStart(e, evt)}
+                                draggable={canEdit}
+                                onDragStart={(e) => canEdit && handleEventCardDragStart(e, evt)}
                                 onDragEnd={handleEventCardDragEnd}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -865,6 +883,7 @@ export function ScheduleView({
                   venues={venues}
                   vendors={vendors}
                   tasks={tasks}
+                  canEdit={canEdit}
                 />
               </div>
             </motion.aside>

@@ -1,6 +1,15 @@
-import { UserAccount, UserPermissions, UserRole } from '../types';
+import {
+  DemoPersonaRole,
+  EffectiveProjectRole,
+  ProjectMembership,
+  ProjectRole,
+  UserAccount,
+  UserPermissions,
+  UserRole,
+  VisionTripProject,
+} from '../types';
 
-export const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, UserPermissions> = {
+export const DEFAULT_ROLE_PERMISSIONS: Record<EffectiveProjectRole, UserPermissions> = {
   SUPER_ADMIN: {
     canManageProjects: true,
     canManageSchedules: true,
@@ -23,9 +32,9 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, UserPermissions> = {
     canManageVendors: true,
     canManageTasks: true,
     canManageDocuments: true,
-    canManageFinances: false,
+    canManageFinances: true,
   },
-  FINANCE_ADMIN: {
+  MEMBER: {
     canManageProjects: false,
     canManageSchedules: false,
     canManageMembers: false,
@@ -33,23 +42,11 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, UserPermissions> = {
     canManageVehicles: false,
     canManageVenues: false,
     canManageVendors: false,
-    canManageTasks: true,
+    canManageTasks: false,
     canManageDocuments: false,
-    canManageFinances: true,
-  },
-  LOGISTICS_ADMIN: {
-    canManageProjects: false,
-    canManageSchedules: true,
-    canManageMembers: false,
-    canManageAccommodations: true,
-    canManageVehicles: true,
-    canManageVenues: true,
-    canManageVendors: true,
-    canManageTasks: true,
-    canManageDocuments: true,
     canManageFinances: false,
   },
-  TEAM_MEMBER: {
+  GUEST: {
     canManageProjects: false,
     canManageSchedules: false,
     canManageMembers: false,
@@ -63,22 +60,25 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, UserPermissions> = {
   },
 };
 
-export const ROLE_LABELS: Record<UserRole | 'GUEST', string> = {
+export const ROLE_LABELS: Record<EffectiveProjectRole | UserRole, string> = {
   SUPER_ADMIN: '최고 관리자',
-  PROJECT_ADMIN: '프로젝트 관리자 (사역팀장)',
-  FINANCE_ADMIN: '재정 / 회계 관리자',
-  LOGISTICS_ADMIN: '현장 / 물류 관리자',
-  TEAM_MEMBER: '일반 팀원 (열람전용)',
-  GUEST: '게스트 (열람전용)',
+  USER: '일반 사용자',
+  PROJECT_ADMIN: '프로젝트 관리자',
+  MEMBER: '참여 멤버',
+  GUEST: '게스트',
 };
 
-export const SHORT_ROLE_LABELS: Record<UserRole | 'GUEST', string> = {
+export const SHORT_ROLE_LABELS: Record<EffectiveProjectRole | UserRole, string> = {
   SUPER_ADMIN: '최고 관리자',
+  USER: '일반 사용자',
   PROJECT_ADMIN: '프로젝트 관리자',
-  FINANCE_ADMIN: '회계 관리자',
-  LOGISTICS_ADMIN: '물류 관리자',
-  TEAM_MEMBER: '팀원 (열람)',
+  MEMBER: '참여 멤버',
   GUEST: '게스트',
+};
+
+export const PROJECT_ROLE_LABELS: Record<ProjectRole, string> = {
+  PROJECT_ADMIN: '프로젝트 관리자',
+  MEMBER: '참여 멤버',
 };
 
 export const PERMISSION_DEFINITIONS: {
@@ -100,8 +100,8 @@ export const PERMISSION_DEFINITIONS: {
   },
   {
     key: 'canManageMembers',
-    label: '선교 팀원 관리 및 명부 수정',
-    description: '팀원 추가, 연락처 및 비상정보, 훈련상태 수정',
+    label: '선교 팀원 관리 및 직책 수정',
+    description: '합류 멤버 사역 직책 편집 및 비상·훈련·물류 정보 관리',
   },
   {
     key: 'canManageFinances',
@@ -144,11 +144,24 @@ export interface EffectiveProjectAccess {
   isAuthenticated: boolean;
   isSuperAdmin: boolean;
   projectId: string | null;
-  effectiveRole: UserRole | 'GUEST';
+  effectiveRole: EffectiveProjectRole;
   permissions: UserPermissions;
   hasExplicitProjectScope: boolean;
   isReadOnlyForProject: boolean;
+  isMemberOfProject: boolean;
+  membership: ProjectMembership | null;
+  duty?: string;
   managedProjectIds: string[];
+}
+
+export function normalizeGlobalRole(
+  role?: string | null,
+  isSuperAdmin?: boolean
+): UserRole {
+  if (isSuperAdmin || role === 'SUPER_ADMIN') {
+    return 'SUPER_ADMIN';
+  }
+  return 'USER';
 }
 
 export function isUserSuperAdmin(user?: Partial<UserAccount> | null): boolean {
@@ -156,19 +169,26 @@ export function isUserSuperAdmin(user?: Partial<UserAccount> | null): boolean {
   return Boolean(user.isSuperAdmin || user.role === 'SUPER_ADMIN');
 }
 
+export function normalizeInviteCodeInput(code: string): string {
+  return String(code || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+}
+
 /**
  * Resolves effective role & permissions for a user inside a specific project context.
+ * 2-Tier Global + Project-Scoped RBAC:
  * - SUPER_ADMIN: full authority across ALL projects (`canManageProjects: true`).
- * - Non-Super-Admin with `projectRoles` / `managedProjectIds`:
- *     If assigned to `projectId`, applies that project's role (combined with custom overrides
- *     when matching their primary role, while keeping `canManageProjects: false`).
- *     If NOT assigned to `projectId`, degrades strictly to TEAM_MEMBER (read-only) for that project!
- * - Legacy accounts without `projectRoles` / `managedProjectIds`:
- *     Falls back to base `user.role` and `user.permissions` (`canManageProjects: false`).
+ * - USER:
+ *     - Looked up via `projectMemberships` for `(user.id, projectId)` (falling back to `user.projectRoles` if memberships array omitted).
+ *     - If `projectRole === 'PROJECT_ADMIN'` -> operational permissions enabled (`canManageProjects: false`).
+ *     - If `projectRole === 'MEMBER'` or not a member -> strict read-only (`MEMBER`).
  */
 export function resolveEffectiveProjectAccess(
   user?: UserAccount | null,
-  projectId?: string | null
+  projectId?: string | null,
+  projectMemberships?: ProjectMembership[] | null
 ): EffectiveProjectAccess {
   if (!user) {
     return {
@@ -176,14 +196,20 @@ export function resolveEffectiveProjectAccess(
       isSuperAdmin: false,
       projectId: projectId || null,
       effectiveRole: 'GUEST',
-      permissions: { ...DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER },
+      permissions: { ...DEFAULT_ROLE_PERMISSIONS.GUEST },
       hasExplicitProjectScope: false,
       isReadOnlyForProject: true,
+      isMemberOfProject: false,
+      membership: null,
       managedProjectIds: [],
     };
   }
 
   if (isUserSuperAdmin(user)) {
+    const superMembership =
+      projectId && Array.isArray(projectMemberships)
+        ? projectMemberships.find((m) => m.userId === user.id && m.projectId === projectId) || null
+        : null;
     return {
       isAuthenticated: true,
       isSuperAdmin: true,
@@ -192,148 +218,136 @@ export function resolveEffectiveProjectAccess(
       permissions: { ...DEFAULT_ROLE_PERMISSIONS.SUPER_ADMIN },
       hasExplicitProjectScope: true,
       isReadOnlyForProject: false,
+      isMemberOfProject: true,
+      membership: superMembership,
+      duty: superMembership?.duty || '총괄 단장',
       managedProjectIds: ['*'],
     };
   }
 
-  const projectRoles = user.projectRoles || {};
-  const explicitIdsFromMap = Object.entries(projectRoles)
-    .filter(([, r]) => r && r !== 'TEAM_MEMBER')
-    .map(([pid]) => pid);
-  const managedProjectIds = Array.isArray(user.managedProjectIds)
-    ? Array.from(new Set([...user.managedProjectIds, ...explicitIdsFromMap]))
-    : explicitIdsFromMap;
+  const membershipsForUser = Array.isArray(projectMemberships)
+    ? projectMemberships.filter((m) => m.userId === user.id)
+    : [];
 
-  const hasScopeConfiguration =
-    user.projectRoles !== undefined || user.managedProjectIds !== undefined;
+  const managedProjectIds = Array.from(
+    new Set([
+      ...membershipsForUser
+        .filter((m) => m.projectRole === 'PROJECT_ADMIN')
+        .map((m) => m.projectId),
+      ...(Array.isArray(user.managedProjectIds) ? user.managedProjectIds : []),
+      ...Object.entries(user.projectRoles || {})
+        .filter(([, r]) => r === 'PROJECT_ADMIN')
+        .map(([pid]) => pid),
+    ])
+  );
 
   if (!projectId) {
-    const base = DEFAULT_ROLE_PERMISSIONS[user.role] || DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER;
-    const merged: UserPermissions = {
-      ...base,
-      ...(user.permissions || {}),
-      canManageProjects: false,
-    };
     return {
       isAuthenticated: true,
       isSuperAdmin: false,
       projectId: null,
-      effectiveRole: user.role,
-      permissions: merged,
-      hasExplicitProjectScope: managedProjectIds.length > 0,
-      isReadOnlyForProject: user.role === 'TEAM_MEMBER' && !Object.values(merged).some(Boolean),
+      effectiveRole: 'MEMBER',
+      permissions: { ...DEFAULT_ROLE_PERMISSIONS.MEMBER },
+      hasExplicitProjectScope: false,
+      isReadOnlyForProject: true,
+      isMemberOfProject: false,
+      membership: null,
       managedProjectIds,
     };
   }
 
-  // When per-project scoping exists on the user account
-  if (hasScopeConfiguration) {
-    const mappedRole = projectRoles[projectId];
-    if (mappedRole) {
-      const preset = DEFAULT_ROLE_PERMISSIONS[mappedRole] || DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER;
-      const effectivePermissions: UserPermissions =
-        mappedRole === 'TEAM_MEMBER'
-          ? { ...DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER }
-          : mappedRole === user.role && user.permissions
-          ? { ...preset, ...user.permissions, canManageProjects: false }
-          : { ...preset, canManageProjects: false };
+  const membership = membershipsForUser.find((m) => m.projectId === projectId) || null;
+  const fallbackMappedRole = user.projectRoles?.[projectId];
+  const resolvedRole: ProjectRole | null = membership
+    ? membership.projectRole
+    : fallbackMappedRole ||
+      (Array.isArray(user.managedProjectIds) && user.managedProjectIds.includes(projectId)
+        ? 'PROJECT_ADMIN'
+        : null);
 
-      return {
-        isAuthenticated: true,
-        isSuperAdmin: false,
-        projectId,
-        effectiveRole: mappedRole,
-        permissions: effectivePermissions,
-        hasExplicitProjectScope: mappedRole !== 'TEAM_MEMBER',
-        isReadOnlyForProject: mappedRole === 'TEAM_MEMBER',
-        managedProjectIds,
-      };
-    }
-
-    if (Array.isArray(user.managedProjectIds) && user.managedProjectIds.includes(projectId)) {
-      const base = DEFAULT_ROLE_PERMISSIONS[user.role] || DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER;
-      const effectivePermissions: UserPermissions = {
-        ...base,
-        ...(user.permissions || {}),
-        canManageProjects: false,
-      };
-      return {
-        isAuthenticated: true,
-        isSuperAdmin: false,
-        projectId,
-        effectiveRole: user.role,
-        permissions: effectivePermissions,
-        hasExplicitProjectScope: user.role !== 'TEAM_MEMBER',
-        isReadOnlyForProject: user.role === 'TEAM_MEMBER',
-        managedProjectIds,
-      };
-    }
-
-    // Foreign project not assigned to this user -> strict read-only TEAM_MEMBER
+  if (resolvedRole === 'PROJECT_ADMIN') {
     return {
       isAuthenticated: true,
       isSuperAdmin: false,
       projectId,
-      effectiveRole: 'TEAM_MEMBER',
-      permissions: { ...DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER },
-      hasExplicitProjectScope: false,
-      isReadOnlyForProject: true,
+      effectiveRole: 'PROJECT_ADMIN',
+      permissions: {
+        ...DEFAULT_ROLE_PERMISSIONS.PROJECT_ADMIN,
+        canManageProjects: false,
+      },
+      hasExplicitProjectScope: true,
+      isReadOnlyForProject: false,
+      isMemberOfProject: true,
+      membership,
+      duty: membership?.duty || '프로젝트 관리자',
       managedProjectIds,
     };
   }
-
-  // Legacy fallback (no explicit projectRoles map defined yet)
-  const legacyBase = DEFAULT_ROLE_PERMISSIONS[user.role] || DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER;
-  const legacyPermissions: UserPermissions = {
-    ...legacyBase,
-    ...(user.permissions || {}),
-    canManageProjects: false,
-  };
 
   return {
     isAuthenticated: true,
     isSuperAdmin: false,
     projectId,
-    effectiveRole: user.role,
-    permissions: legacyPermissions,
-    hasExplicitProjectScope: user.role !== 'TEAM_MEMBER',
-    isReadOnlyForProject: !Object.values(legacyPermissions).some(Boolean),
+    effectiveRole: 'MEMBER',
+    permissions: { ...DEFAULT_ROLE_PERMISSIONS.MEMBER },
+    hasExplicitProjectScope: false,
+    isReadOnlyForProject: true,
+    isMemberOfProject: Boolean(membership || fallbackMappedRole === 'MEMBER'),
+    membership,
+    duty: membership?.duty,
     managedProjectIds,
   };
 }
 
-export function getDefaultTabForRole(role?: UserRole | 'GUEST' | null): 'permissions' | 'dashboard' | 'mypage' | 'landing' {
+export function getVisibleProjectsForUser<T extends Pick<VisionTripProject, 'id'>>(
+  user: UserAccount | null | undefined,
+  projects: T[],
+  projectMemberships: ProjectMembership[]
+): T[] {
+  if (!user) return [];
+  if (isUserSuperAdmin(user)) return projects;
+
+  const joinedProjectIds = new Set(
+    projectMemberships.filter((m) => m.userId === user.id).map((m) => m.projectId)
+  );
+  // Also include explicit legacy projectRoles keys if memberships haven't hydrated yet
+  Object.keys(user.projectRoles || {}).forEach((pid) => joinedProjectIds.add(pid));
+
+  return projects.filter((p) => joinedProjectIds.has(p.id));
+}
+
+export function getDefaultTabForRole(
+  role?: EffectiveProjectRole | UserRole | null
+): 'permissions' | 'dashboard' | 'mypage' | 'landing' {
   if (role === 'SUPER_ADMIN') return 'permissions';
-  if (role === 'PROJECT_ADMIN' || role === 'FINANCE_ADMIN' || role === 'LOGISTICS_ADMIN') {
-    return 'dashboard';
-  }
-  if (role === 'TEAM_MEMBER') return 'mypage';
+  if (role === 'PROJECT_ADMIN') return 'dashboard';
+  if (role === 'MEMBER' || role === 'USER') return 'mypage';
   return 'dashboard';
 }
 
 export interface DemoPersonaSpec {
-  role: 'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'TEAM_MEMBER';
+  role: DemoPersonaRole;
   label: string;
   shortLabel: string;
   subtitle: string;
-  targetTab: 'permissions' | 'dashboard' | 'mypage';
+  targetTab: 'permissions' | 'dashboard' | 'mypage' | 'attendees';
   fallbackUser: UserAccount;
 }
 
-export const DEMO_PERSONAS: Record<'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'TEAM_MEMBER', DemoPersonaSpec> = {
+export const DEMO_PERSONAS: Record<DemoPersonaRole, DemoPersonaSpec> = {
   SUPER_ADMIN: {
     role: 'SUPER_ADMIN',
-    label: '최고 관리자 (선교사 · 목회자)',
-    shortLabel: '최고 관리자',
-    subtitle: '전체 비전트립 프로젝트 총괄 · 관리자 임명 및 RBAC 권한 제어',
-    targetTab: 'permissions',
+    label: '이총괄 (최고 관리자)',
+    shortLabel: '이총괄 · 최고 관리자',
+    subtitle: '전체 프로젝트 열람 · 초대코드 생성 · 프로젝트 관리자 승격/강등',
+    targetTab: 'dashboard',
     fallbackUser: {
       id: 'user-super-admin',
-      email: 'admin@visionchurch.kr',
-      name: '이진우 목사',
+      email: 'director@visionchurch.kr',
+      name: '이총괄',
       role: 'SUPER_ADMIN',
       permissions: { ...DEFAULT_ROLE_PERMISSIONS.SUPER_ADMIN },
-      attendeeId: 'att-1',
+      attendeeId: 'cebu-att-1',
       organization: '비전교회 청년선교위원회',
       phone: '010-3812-4921',
       isSuperAdmin: true,
@@ -344,58 +358,63 @@ export const DEMO_PERSONAS: Record<'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'TEAM_MEMBE
   },
   PROJECT_ADMIN: {
     role: 'PROJECT_ADMIN',
-    label: '프로젝트 관리자 (사역팀장)',
-    shortLabel: '프로젝트 관리자',
-    subtitle: '배정된 프로젝트의 일정·팀원·숙소·차량·문서 운영 실무',
+    label: '김실무 (세부 프로젝트 관리자)',
+    shortLabel: '김실무 · 프로젝트 관리자',
+    subtitle: '2026 필리핀 세부 비전트립 소속 · 사역직책/일정/재정/체크리스트 관리',
     targetTab: 'dashboard',
     fallbackUser: {
-      id: 'user-att-3',
-      email: 'hekim99@gmail.com',
-      name: '김하은',
-      role: 'PROJECT_ADMIN',
-      permissions: { ...DEFAULT_ROLE_PERMISSIONS.PROJECT_ADMIN },
-      attendeeId: 'att-3',
+      id: 'user-manager-cebu',
+      email: 'manager@visionchurch.kr',
+      name: '김실무',
+      role: 'USER',
+      permissions: { ...DEFAULT_ROLE_PERMISSIONS.MEMBER },
+      attendeeId: 'cebu-att-2',
       organization: '비전교회 청년부',
       phone: '010-9123-8821',
       isSuperAdmin: false,
-      managedProjectIds: ['project-bali-2026'],
+      managedProjectIds: ['project-cebu-2026'],
       projectRoles: {
-        'project-bali-2026': 'PROJECT_ADMIN',
+        'project-cebu-2026': 'PROJECT_ADMIN',
       },
-      createdAt: '2026-07-01T00:00:00.000Z',
+      createdAt: '2026-07-02T00:00:00.000Z',
     },
   },
-  TEAM_MEMBER: {
-    role: 'TEAM_MEMBER',
-    label: '참여 멤버 (선교 팀원)',
-    shortLabel: '참여 멤버',
-    subtitle: '배정 사역 일정, 숙소·차량 안내 및 개인 준비 과제 확인',
-    targetTab: 'mypage',
+  MEMBER: {
+    role: 'MEMBER',
+    label: '박팀원 (세부 참여 멤버)',
+    shortLabel: '박팀원 · 참여 멤버',
+    subtitle: '2026 필리핀 세부 비전트립 소속 · 열람 전용 및 참여코드 프로젝트 합류',
+    targetTab: 'attendees',
     fallbackUser: {
-      id: 'user-att-5',
-      email: 'sypark@naver.com',
-      name: '박소연',
-      role: 'TEAM_MEMBER',
-      permissions: { ...DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER },
-      attendeeId: 'att-5',
-      organization: '비전교회 교육선교부',
+      id: 'user-member-cebu',
+      email: 'member@visionchurch.kr',
+      name: '박팀원',
+      role: 'USER',
+      permissions: { ...DEFAULT_ROLE_PERMISSIONS.MEMBER },
+      attendeeId: 'cebu-att-3',
+      organization: '비전교회 대학선교부',
       phone: '010-8831-2311',
       isSuperAdmin: false,
       managedProjectIds: [],
-      projectRoles: {},
-      createdAt: '2026-07-01T00:00:00.000Z',
+      projectRoles: {
+        'project-cebu-2026': 'MEMBER',
+      },
+      createdAt: '2026-07-03T00:00:00.000Z',
     },
   },
 };
 
 export function resolveDemoUserAccount(
-  role: 'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'TEAM_MEMBER',
+  role: DemoPersonaRole,
   users: UserAccount[] = []
 ): UserAccount {
   const spec = DEMO_PERSONAS[role];
-  const matched =
-    users.find((u) => u && u.id === spec.fallbackUser.id) ||
-    users.find((u) => u && u.role === role);
-  return matched || spec.fallbackUser;
+  const matched = users.find((u) => u && u.id === spec.fallbackUser.id);
+  if (matched) return matched;
+  if (role === 'SUPER_ADMIN') {
+    const anySuper = users.find((u) => u && isUserSuperAdmin(u));
+    if (anySuper) return anySuper;
+  }
+  return spec.fallbackUser;
 }
 

@@ -32,6 +32,7 @@ interface BudgetTableProps {
   setSelectedCell?: (cell: { rowIdx: number; colKey: string } | null) => void;
   onFocusQuickAdd?: () => void;
   onOpenImport?: () => void;
+  canEdit?: boolean;
 }
 
 const STANDARD_CATEGORIES = [
@@ -61,6 +62,7 @@ export function BudgetTable({
   onDeleteBudgetItem,
   onFocusQuickAdd,
   onOpenImport,
+  canEdit = true,
 }: BudgetTableProps) {
   const { mask } = useSecurityCamouflage();
   const [searchTerm, setSearchTerm] = useState('');
@@ -325,14 +327,22 @@ export function BudgetTable({
             compact
             icon={<FileSpreadsheet className="w-5 h-5" />}
             title={mask('등록된 선교 재정 내역이 없습니다')}
-            description={mask('회비·후원금 수입 및 항공·숙소·사역물품 지출 전표를 등록하거나 엑셀/CSV 파일로 일괄 업로드하세요.')}
-            primaryAction={{
-              label: '첫 재정 내역 등록',
-              onClick: () => onFocusQuickAdd?.(),
-              icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
-            }}
+            description={
+              canEdit
+                ? mask('회비·후원금 수입 및 항공·숙소·사역물품 지출 전표를 등록하거나 엑셀/CSV 파일로 일괄 업로드하세요.')
+                : mask('아직 등록된 선교 재정 내역이 없습니다.')
+            }
+            primaryAction={
+              canEdit
+                ? {
+                    label: '첫 재정 내역 등록',
+                    onClick: () => onFocusQuickAdd?.(),
+                    icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
+                  }
+                : undefined
+            }
             secondaryAction={
-              onOpenImport
+              canEdit && onOpenImport
                 ? {
                     label: '엑셀/CSV 일괄 업로드',
                     onClick: onOpenImport,
@@ -516,51 +526,53 @@ export function BudgetTable({
                     잔액 ₩{formatCurrency(item.calculatedBalance ?? item.balance ?? 0)}
                   </p>
 
-                  <div className="flex items-center justify-end gap-1 mt-2">
-                    {confirmDeleteId === item.id ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleConfirmDelete(item.id)}
-                          className="p-1.5 rounded-[4px] bg-[#B91C1C] text-white dark:bg-[#FCA5A5] dark:text-accent-ink transition cursor-pointer"
-                          title="삭제 확인"
-                          aria-label="삭제 확인"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="p-1.5 rounded-[4px] border border-line-strong text-ink-secondary hover:text-ink transition cursor-pointer"
-                          title="삭제 취소"
-                          aria-label="삭제 취소"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleStartEdit(item)}
-                          className="p-1.5 rounded-[4px] text-ink-secondary hover:text-ink hover:bg-surface-hover-strong transition cursor-pointer"
-                          title="전표 수정"
-                          aria-label="전표 수정"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(item.id)}
-                          className="p-1.5 rounded-[4px] text-ink-secondary hover:text-[#B91C1C] dark:hover:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#271517] transition cursor-pointer"
-                          title="전표 삭제"
-                          aria-label="전표 삭제"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </>
-                    )}
-                  </div>
+                  {canEdit && (
+                    <div className="flex items-center justify-end gap-1 mt-2">
+                      {confirmDeleteId === item.id ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleConfirmDelete(item.id)}
+                            className="p-1.5 rounded-[4px] bg-[#B91C1C] text-white dark:bg-[#FCA5A5] dark:text-accent-ink transition cursor-pointer"
+                            title="삭제 확인"
+                            aria-label="삭제 확인"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="p-1.5 rounded-[4px] border border-line-strong text-ink-secondary hover:text-ink transition cursor-pointer"
+                            title="삭제 취소"
+                            aria-label="삭제 취소"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleStartEdit(item)}
+                            className="p-1.5 rounded-[4px] text-ink-secondary hover:text-ink hover:bg-surface-hover-strong transition cursor-pointer"
+                            title="전표 수정"
+                            aria-label="전표 수정"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(item.id)}
+                            className="p-1.5 rounded-[4px] text-ink-secondary hover:text-[#B91C1C] dark:hover:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#271517] transition cursor-pointer"
+                            title="전표 삭제"
+                            aria-label="전표 삭제"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             );
@@ -575,14 +587,22 @@ export function BudgetTable({
             <ActionableEmptyState
               icon={<FileSpreadsheet className="w-6 h-6" />}
               title={mask('등록된 선교 재정 내역이 없습니다')}
-              description={mask('참가 회비·선교 후원금 수입과 항공·숙소·사역물품 지출 전표를 상단 빠른 입력줄에서 등록하거나 엑셀/CSV 파일로 한 번에 업로드하세요.')}
-              primaryAction={{
-                label: '첫 재정 내역 등록',
-                onClick: () => onFocusQuickAdd?.(),
-                icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
-              }}
+              description={
+                canEdit
+                  ? mask('참가 회비·선교 후원금 수입과 항공·숙소·사역물품 지출 전표를 상단 빠른 입력줄에서 등록하거나 엑셀/CSV 파일로 한 번에 업로드하세요.')
+                  : mask('아직 등록된 선교 재정 내역이 없습니다.')
+              }
+              primaryAction={
+                canEdit
+                  ? {
+                      label: '첫 재정 내역 등록',
+                      onClick: () => onFocusQuickAdd?.(),
+                      icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
+                    }
+                  : undefined
+              }
               secondaryAction={
-                onOpenImport
+                canEdit && onOpenImport
                   ? {
                       label: '엑셀/CSV 일괄 업로드',
                       onClick: onOpenImport,
@@ -642,9 +662,11 @@ export function BudgetTable({
                 <th className="sticky top-0 z-10 bg-elevated border-b border-line-strong w-[20%] min-w-[180px] px-3 py-3.5 text-left">
                   비고
                 </th>
-                <th className="sticky top-0 z-10 bg-elevated border-b border-line-strong w-24 px-2 py-3.5 text-center">
-                  관리
-                </th>
+                {canEdit && (
+                  <th className="sticky top-0 z-10 bg-elevated border-b border-line-strong w-24 px-2 py-3.5 text-center">
+                    관리
+                  </th>
+                )}
               </tr>
             </thead>
 
@@ -838,53 +860,55 @@ export function BudgetTable({
                     </td>
 
                     {/* Cell 9: 관리 */}
-                    <td className="w-24 px-2 py-3.5 text-center border-b border-line dark:border-b-line align-middle">
-                      <div className="flex items-center justify-center gap-1">
-                        {confirmDeleteId === item.id ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => handleConfirmDelete(item.id)}
-                              className="p-1.5 rounded-[4px] bg-[#B91C1C] text-white dark:bg-[#FCA5A5] dark:text-accent-ink hover:opacity-90 transition cursor-pointer"
-                              title="삭제 확인"
-                              aria-label="삭제 확인"
-                            >
-                              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="p-1.5 rounded-[4px] border border-line-strong bg-surface dark:bg-elevated text-ink-secondary hover:text-ink transition cursor-pointer"
-                              title="삭제 취소"
-                              aria-label="삭제 취소"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => handleStartEdit(item)}
-                              className="p-1.5 rounded-[4px] text-ink-secondary hover:text-ink hover:bg-surface-hover-strong transition cursor-pointer"
-                              title="수정"
-                              aria-label="수정"
-                            >
-                              <Edit3 className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(item.id)}
-                              className="p-1.5 rounded-[4px] text-ink-secondary hover:text-[#B91C1C] dark:hover:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#271517] transition cursor-pointer"
-                              title="삭제"
-                              aria-label="삭제"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </td>
+                    {canEdit && (
+                      <td className="w-24 px-2 py-3.5 text-center border-b border-line dark:border-b-line align-middle">
+                        <div className="flex items-center justify-center gap-1">
+                          {confirmDeleteId === item.id ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleConfirmDelete(item.id)}
+                                className="p-1.5 rounded-[4px] bg-[#B91C1C] text-white dark:bg-[#FCA5A5] dark:text-accent-ink hover:opacity-90 transition cursor-pointer"
+                                title="삭제 확인"
+                                aria-label="삭제 확인"
+                              >
+                                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="p-1.5 rounded-[4px] border border-line-strong bg-surface dark:bg-elevated text-ink-secondary hover:text-ink transition cursor-pointer"
+                                title="삭제 취소"
+                                aria-label="삭제 취소"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleStartEdit(item)}
+                                className="p-1.5 rounded-[4px] text-ink-secondary hover:text-ink hover:bg-surface-hover-strong transition cursor-pointer"
+                                title="수정"
+                                aria-label="수정"
+                              >
+                                <Edit3 className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(item.id)}
+                                className="p-1.5 rounded-[4px] text-ink-secondary hover:text-[#B91C1C] dark:hover:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#271517] transition cursor-pointer"
+                                title="삭제"
+                                aria-label="삭제"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 );
               })}
@@ -910,7 +934,7 @@ export function BudgetTable({
                     ₩{formatCurrency(footerTotals.netBalance)}
                   </td>
                   <td
-                    colSpan={2}
+                    colSpan={canEdit ? 2 : 1}
                     className="px-3 py-4 text-ink-muted font-semibold text-[13px] font-mono tabular-nums border-t border-t-[#CBD5E1] dark:border-t-line-strong border-b border-b-[#E2E8F0] dark:border-b-line"
                   >
                     총 {filteredItems.length}건 집계

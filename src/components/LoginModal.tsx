@@ -186,7 +186,7 @@ export function LoginModal({
               </label>
               <input
                 type="text"
-                placeholder="이메일 또는 성명 (예: 이진우)"
+                placeholder="예: 이총괄 또는 director@visionchurch.kr"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 className="w-full h-10 px-3.5 rounded-xl bg-surface dark:bg-elevated border border-line-strong text-[14px] text-ink placeholder:text-ink-muted dark:placeholder:text-ink-muted focus:border-accent focus:outline-none"
@@ -266,14 +266,10 @@ export function LoginModal({
                         >
                           ·{' '}
                           {user.role === 'SUPER_ADMIN'
-                            ? '최고관리자'
-                            : user.role === 'PROJECT_ADMIN'
-                            ? mask('사역팀장')
-                            : user.role === 'FINANCE_ADMIN'
-                            ? '회계담당'
-                            : user.role === 'LOGISTICS_ADMIN'
-                            ? '총무/물류'
-                            : '일반팀원'}
+                            ? '최고 관리자'
+                            : Object.values(user.projectRoles || {}).includes('PROJECT_ADMIN')
+                            ? mask('프로젝트 관리자')
+                            : '일반 사용자'}
                         </span>
                       </div>
                       <div

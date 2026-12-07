@@ -25,6 +25,7 @@ import {
   Check,
   ChevronDown,
   Zap,
+  KeyRound,
 } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { useFieldPower } from '../../context/FieldPowerContext';
@@ -45,6 +46,7 @@ import { EditorialCategoryBadge } from '../EditorialCategoryBadge';
 import { useSecurityCamouflage } from '../../context/SecurityCamouflageContext';
 import { BaseModal, ModalIconActionButton } from '../BaseModal';
 import { IntroPageId } from '../ViTAFooter';
+import { EffectiveProjectAccess, SHORT_ROLE_LABELS } from '../../utils/permissions';
 
 interface MobileConciergeViewProps {
   currentUser: UserAccount | null;
@@ -71,6 +73,9 @@ interface MobileConciergeViewProps {
   onManualSync: () => void;
   onOpenIntro?: (page?: IntroPageId) => void;
   isDemoMode?: boolean;
+  effectiveAccess?: EffectiveProjectAccess;
+  canJoinViaCode?: boolean;
+  onOpenJoinProject?: () => void;
 }
 
 type MobileTab = 'today' | 'logistics' | 'tasks' | 'emergency';
@@ -100,8 +105,19 @@ export function MobileConciergeView({
   onManualSync,
   onOpenIntro,
   isDemoMode = false,
+  effectiveAccess,
+  canJoinViaCode = false,
+  onOpenJoinProject,
 }: MobileConciergeViewProps) {
   const { isCamouflage, toggleCamouflage, mask, terms } = useSecurityCamouflage();
+  const canManageTasks = effectiveAccess
+    ? effectiveAccess.permissions.canManageTasks
+    : false;
+  const mobileRoleBadge = effectiveAccess
+    ? `${SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]}${
+        effectiveAccess.duty ? ` · ${effectiveAccess.duty}` : ''
+      }`
+    : SHORT_ROLE_LABELS[currentUser?.role || 'GUEST'];
   const {
     effectiveType,
     isSlowNetwork,
@@ -634,7 +650,7 @@ export function MobileConciergeView({
                       {currentUser?.name || linkedAttendee?.name || '방문자'}
                     </h2>
                     <span className="text-[12.5px] font-bold text-accent bg-accent-soft border border-accent-soft-border dark:text-accent dark:bg-elevated dark:border-accent px-2 py-0.5 rounded-lg shrink-0">
-                      {mask(linkedAttendee?.role || currentUser?.role || '팀원')}
+                      {mask(effectiveAccess?.duty || linkedAttendee?.role || mobileRoleBadge)}
                     </span>
                   </div>
                   <p className="text-[13.5px] font-medium text-ink-secondary truncate mt-0.5">
@@ -929,15 +945,17 @@ export function MobileConciergeView({
               </div>
 
               {/* Add Task Icon-Only Button per RULE[AGENTS_md] (44x44px) */}
-              <button
-                type="button"
-                onClick={() => setIsNewTaskModalOpen(true)}
-                className="w-11 h-11 rounded-xl bg-accent hover:bg-accent-hover border border-accent text-white dark:bg-accent dark:hover:bg-accent-hover dark:border-line-strong dark:text-accent-ink flex items-center justify-center transition cursor-pointer shadow-xs dark:shadow-none"
-                title="새 준비 과제 또는 물품 등록"
-                aria-label="새 준비 과제 또는 물품 등록"
-              >
-                <Plus className="w-5 h-5 stroke-[2.25]" />
-              </button>
+              {canManageTasks && onAddTask && (
+                <button
+                  type="button"
+                  onClick={() => setIsNewTaskModalOpen(true)}
+                  className="w-11 h-11 rounded-xl bg-accent hover:bg-accent-hover border border-accent text-white dark:bg-accent dark:hover:bg-accent-hover dark:border-line-strong dark:text-accent-ink flex items-center justify-center transition cursor-pointer shadow-xs dark:shadow-none"
+                  title="새 준비 과제 또는 물품 등록"
+                  aria-label="새 준비 과제 또는 물품 등록"
+                >
+                  <Plus className="w-5 h-5 stroke-[2.25]" />
+                </button>
+              )}
             </div>
 
             {/* Tasks List */}
@@ -962,10 +980,23 @@ export function MobileConciergeView({
                       {/* Icon-Only Toggle Button (44x44px hitbox) */}
                       <button
                         type="button"
-                        onClick={() => onToggleTask(task.id)}
-                        className="w-11 h-11 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center shrink-0 cursor-pointer transition"
-                        title={isDone ? '완료 취소' : '과제 완료 처리'}
-                        aria-label={isDone ? '완료 취소' : '과제 완료 처리'}
+                        disabled={!canManageTasks}
+                        onClick={() => canManageTasks && onToggleTask(task.id)}
+                        className="w-11 h-11 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center shrink-0 cursor-pointer transition disabled:opacity-45 disabled:cursor-not-allowed"
+                        title={
+                          !canManageTasks
+                            ? '과제 완료 처리는 담당 관리자만 가능합니다'
+                            : isDone
+                            ? '완료 취소'
+                            : '과제 완료 처리'
+                        }
+                        aria-label={
+                          !canManageTasks
+                            ? '과제 완료 처리는 담당 관리자만 가능합니다'
+                            : isDone
+                            ? '완료 취소'
+                            : '과제 완료 처리'
+                        }
                       >
                         {isDone ? (
                           <CheckCircle2 className="w-5 h-5 text-[#15803D] dark:text-[#6EE7B7]" />
@@ -1203,7 +1234,7 @@ export function MobileConciergeView({
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-[13px] font-bold text-ink-secondary">
-                    {currentUser ? `${currentUser.name} (${isDemoMode ? '체험 모드' : currentUser.role})` : '현장 게스트'}
+                    {currentUser ? `${currentUser.name} (${isDemoMode ? '체험 · ' : ''}${mobileRoleBadge})` : '현장 게스트'}
                   </p>
                   <p className="text-[15px] font-extrabold text-ink truncate">
                     {mask(activeProject?.name) || mask('현장 컨시어지 설정')}
@@ -1307,41 +1338,58 @@ export function MobileConciergeView({
               </section>
 
               {/* Project Switcher */}
-              {projects.length > 0 && onActivateProject && (
+              {(projects.length > 0 || (canJoinViaCode && onOpenJoinProject)) && (
                 <section className="space-y-2">
-                  <h2 className="text-[12.5px] font-extrabold text-ink-secondary tracking-wider">
-                    {mask('진행 프로젝트 전환')}
-                  </h2>
-                  <div className="space-y-1.5">
-                    {projects.map((proj) => {
-                      const isActive = proj.id === activeProject?.id;
-                      return (
-                        <button
-                          key={proj.id}
-                          type="button"
-                          onClick={async () => {
-                            if (!isActive) {
-                              await onActivateProject(proj.id);
-                            }
-                            setIsMoreSheetOpen(false);
-                          }}
-                          className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition cursor-pointer ${
-                            isActive
-                              ? 'bg-accent-soft border-accent font-bold text-ink dark:bg-highlight-soft dark:border-accent dark:text-ink'
-                              : 'bg-[#F8FAFC] border-line hover:bg-[#F1F5F9] font-medium text-ink-secondary dark:bg-sub dark:border-line-strong dark:hover:bg-surface-hover dark:text-ink-secondary'
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <p className="text-[15px] truncate text-ink">{mask(proj.name)}</p>
-                            {proj.destination && (
-                              <p className="text-[13px] text-ink-secondary truncate">{mask(proj.destination)}</p>
-                            )}
-                          </div>
-                          {isActive && <Check className="w-4 h-4 text-accent shrink-0" />}
-                        </button>
-                      );
-                    })}
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-[12.5px] font-extrabold text-ink-secondary tracking-wider">
+                      {mask('소속 프로젝트 전환')}
+                    </h2>
+                    {canJoinViaCode && onOpenJoinProject && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMoreSheetOpen(false);
+                          onOpenJoinProject();
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-accent-soft text-accent border border-accent-soft-border text-[11.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <KeyRound className="w-3 h-3" />
+                        <span>+ 참여 코드 합류</span>
+                      </button>
+                    )}
                   </div>
+                  {onActivateProject && projects.length > 0 && (
+                    <div className="space-y-1.5">
+                      {projects.map((proj) => {
+                        const isActive = proj.id === activeProject?.id;
+                        return (
+                          <button
+                            key={proj.id}
+                            type="button"
+                            onClick={async () => {
+                              if (!isActive) {
+                                await onActivateProject(proj.id);
+                              }
+                              setIsMoreSheetOpen(false);
+                            }}
+                            className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition cursor-pointer ${
+                              isActive
+                                ? 'bg-accent-soft border-accent font-bold text-ink dark:bg-highlight-soft dark:border-accent dark:text-ink'
+                                : 'bg-[#F8FAFC] border-line hover:bg-[#F1F5F9] font-medium text-ink-secondary dark:bg-sub dark:border-line-strong dark:hover:bg-surface-hover dark:text-ink-secondary'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <p className="text-[15px] truncate text-ink">{mask(proj.name)}</p>
+                              {proj.destination && (
+                                <p className="text-[13px] text-ink-secondary truncate">{mask(proj.destination)}</p>
+                              )}
+                            </div>
+                            {isActive && <Check className="w-4 h-4 text-accent shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </section>
               )}
 

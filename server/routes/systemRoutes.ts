@@ -2,11 +2,44 @@ import { createHash } from 'node:crypto';
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { sanitizeUser } from '../security';
-import { AuthenticatedRequest, requireSuperAdmin } from '../middleware/authMiddleware';
+import { isUserSuperAdmin } from '../../src/utils/permissions';
+import {
+  AuthenticatedRequest,
+  requireProjectRead,
+  requireSuperAdmin,
+} from '../middleware/authMiddleware';
 
 const router = Router();
 
+function emptySummary() {
+  return {
+    totalEvents: 0,
+    totalAttendees: 0,
+    confirmedAttendees: 0,
+    totalBudget: 0,
+    totalLodgingCapacity: 0,
+    assignedGuestsCount: 0,
+    vehiclesCount: 0,
+    totalVehicleCapacity: 0,
+    assignedPassengersCount: 0,
+    vehiclesCost: 0,
+    venuesCount: 0,
+    vendorsCount: 0,
+    totalTasks: 0,
+    pendingTasks: 0,
+    completedTasks: 0,
+    totalDocuments: 0,
+    sentDocuments: 0,
+    pendingDocuments: 0,
+    totalBudgetIncome: 0,
+    totalBudgetExpense: 0,
+    currentBudgetBalance: 0,
+    totalBudgetEntries: 0,
+  };
+}
+
 function computeDashboardSummary(projectId?: string) {
+  if (!projectId) return emptySummary();
   const dataset = store.getDataset(projectId);
   const totalEvents = dataset.events.length;
   const totalAttendees = dataset.attendees.length;
@@ -75,13 +108,42 @@ router.get('/health', (_req: Request, res: Response) => {
   res.json({ status: 'ok', serverTime: new Date().toISOString() });
 });
 
-// Single Bootstrap & Conditional Delta Sync endpoint (cuts 12-14 HTTP calls to 1, returns 304 when unchanged)
+// Single Bootstrap & Conditional Delta Sync endpoint scoped strictly by authenticated caller
 router.get('/bootstrap', (req: AuthenticatedRequest, res: Response) => {
   const mode = req.query.mode === 'mobile' ? 'mobile' : 'desktop';
-  const currentProjectId = req.projectId || store.activeProjectId;
-  const activeDataset = store.getDataset(currentProjectId);
 
-  const projectsWithStats = store.projects.map((project) => {
+  if (!req.user) {
+    const emptyPayload = {
+      mode,
+      activeProjectId: '',
+      projects: [],
+      ...(mode === 'desktop' ? { allProjectsCalendar: [] } : {}),
+      projectMemberships: [],
+      events: [],
+      summary: emptySummary(),
+      currentUser: null,
+      users: [],
+      tasks: [],
+      attendees: [],
+      accommodations: [],
+      vehicles: [],
+      venues: [],
+      vendors: [],
+      ...(mode === 'desktop' ? { documents: [], budget: [] } : {}),
+    };
+    return res.json(emptyPayload);
+  }
+
+  const visibleProjects = store.getVisibleProjectsForUser(req.user);
+  const requestedPid = req.projectId || store.activeProjectId;
+  const currentProjectId = visibleProjects.some((p) => p.id === requestedPid)
+    ? requestedPid
+    : visibleProjects[0]?.id || '';
+
+  const activeDataset = currentProjectId ? store.getDataset(currentProjectId) : null;
+  const visibleMemberships = store.getMembershipsForVisibleProjects(req.user);
+
+  const projectsWithStats = visibleProjects.map((project) => {
     const ds = store.getDataset(project.id);
     const totalEvents = ds.events.length;
     const totalAttendees = ds.attendees.length;
@@ -116,44 +178,55 @@ router.get('/bootstrap', (req: AuthenticatedRequest, res: Response) => {
           events: store.getDataset(proj.id).events,
         }));
 
-  const usersWithMeta = store.users.map((user) => {
-    const attendee = user.attendeeId
-      ? activeDataset.attendees.find((a) => a.id === user.attendeeId) || null
-      : null;
-    const assignedEventsCount = activeDataset.events.filter(
-      (e) => e.assignedStaff && e.assignedStaff.includes(user.name)
-    ).length;
-    const assignedTasksCount = activeDataset.tasks.filter(
-      (t) => t.assignee && (t.assignee === user.name || t.assignee.includes(user.name))
-    ).length;
+  const callerIsSuper = isUserSuperAdmin(req.user);
+  const visibleUserIds = callerIsSuper
+    ? null
+    : new Set([req.user.id, ...visibleMemberships.map((m) => m.userId)]);
 
-    return {
-      ...sanitizeUser(user),
-      attendee,
-      assignedEventsCount,
-      assignedTasksCount,
-    };
-  });
+  const usersWithMeta = store.users
+    .filter((u) => !visibleUserIds || visibleUserIds.has(u.id))
+    .map((user) => {
+      const attendee =
+        activeDataset && user.attendeeId
+          ? activeDataset.attendees.find((a) => a.id === user.attendeeId) || null
+          : null;
+      const assignedEventsCount = activeDataset
+        ? activeDataset.events.filter((e) => e.assignedStaff && e.assignedStaff.includes(user.name)).length
+        : 0;
+      const assignedTasksCount = activeDataset
+        ? activeDataset.tasks.filter(
+            (t) => t.assignee && (t.assignee === user.name || t.assignee.includes(user.name))
+          ).length
+        : 0;
+
+      return {
+        ...sanitizeUser(user),
+        attendee,
+        assignedEventsCount,
+        assignedTasksCount,
+      };
+    });
 
   const payload = {
     mode,
     activeProjectId: currentProjectId,
     projects: projectsWithStats,
     ...(allProjectsCalendar ? { allProjectsCalendar } : {}),
-    events: activeDataset.events,
+    projectMemberships: visibleMemberships,
+    events: activeDataset ? activeDataset.events : [],
     summary: computeDashboardSummary(currentProjectId),
-    currentUser: req.user ? sanitizeUser(req.user) : null,
+    currentUser: sanitizeUser(req.user),
     users: usersWithMeta,
-    tasks: activeDataset.tasks,
-    attendees: activeDataset.attendees,
-    accommodations: activeDataset.accommodations,
-    vehicles: activeDataset.vehicles,
-    venues: activeDataset.venues,
-    vendors: activeDataset.vendors,
+    tasks: activeDataset ? activeDataset.tasks : [],
+    attendees: activeDataset ? activeDataset.attendees : [],
+    accommodations: activeDataset ? activeDataset.accommodations : [],
+    vehicles: activeDataset ? activeDataset.vehicles : [],
+    venues: activeDataset ? activeDataset.venues : [],
+    vendors: activeDataset ? activeDataset.vendors : [],
     ...(mode === 'desktop'
       ? {
-          documents: activeDataset.documents,
-          budget: activeDataset.budget,
+          documents: activeDataset ? activeDataset.documents : [],
+          budget: activeDataset ? activeDataset.budget : [],
         }
       : {}),
   };
@@ -173,7 +246,7 @@ router.get('/bootstrap', (req: AuthenticatedRequest, res: Response) => {
 });
 
 // Overview / Dashboard summary
-router.get('/summary', (req: AuthenticatedRequest, res: Response) => {
+router.get('/summary', requireProjectRead, (req: AuthenticatedRequest, res: Response) => {
   const currentProjectId = req.projectId || store.activeProjectId;
   res.json(computeDashboardSummary(currentProjectId));
 });

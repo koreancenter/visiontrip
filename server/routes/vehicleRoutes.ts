@@ -1,12 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { Vehicle } from '../../src/types';
-import { requirePermission } from '../middleware/authMiddleware';
+import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
 
 const router = Router();
 
 // GET all vehicles
-router.get('/vehicles', (_req: Request, res: Response) => {
+router.get('/vehicles', requireProjectRead, (_req: Request, res: Response) => {
   res.json(store.vehicles);
 });
 

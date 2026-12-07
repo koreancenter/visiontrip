@@ -77,6 +77,9 @@ export function getProjectShowcaseImage(
   fallbackIndex = 0
 ): string {
   const key = `${project.id || ''} ${project.country || ''} ${project.name || ''}`.toLowerCase();
+  if (key.includes('cebu') || key.includes('세부') || key.includes('필리핀')) {
+    return SHOWCASE_IMAGES.outreach;
+  }
   if (key.includes('bali') || key.includes('발리') || key.includes('인도네시아')) {
     return SHOWCASE_IMAGES.bali;
   }
@@ -87,10 +90,10 @@ export function getProjectShowcaseImage(
     return SHOWCASE_IMAGES.cambodia;
   }
   const pool = [
+    SHOWCASE_IMAGES.outreach,
     SHOWCASE_IMAGES.bali,
     SHOWCASE_IMAGES.chiangmai,
     SHOWCASE_IMAGES.cambodia,
-    SHOWCASE_IMAGES.outreach,
   ];
   return pool[Math.abs(fallbackIndex) % pool.length];
 }

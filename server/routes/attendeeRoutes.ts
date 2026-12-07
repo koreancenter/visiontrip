@@ -1,12 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { Attendee, Accommodation } from '../../src/types';
-import { requirePermission } from '../middleware/authMiddleware';
+import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
 
 const router = Router();
 
 // --- ATTENDEES (참석자 관리) ---
-router.get('/attendees', (_req: Request, res: Response) => {
+router.get('/attendees', requireProjectRead, (_req: Request, res: Response) => {
   res.json(store.attendees);
 });
 
@@ -111,7 +111,7 @@ router.delete('/attendees/:id', requirePermission('canManageMembers'), (req: Req
 });
 
 // --- ACCOMMODATIONS (숙소 관리) ---
-router.get('/accommodations', (_req: Request, res: Response) => {
+router.get('/accommodations', requireProjectRead, (_req: Request, res: Response) => {
   res.json(store.accommodations);
 });
 

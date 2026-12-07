@@ -21,6 +21,7 @@ interface EventDocumentEditorProps {
   venues?: Venue[];
   vendors?: Vendor[];
   tasks?: Task[];
+  canEdit?: boolean;
 }
 
 export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
@@ -37,12 +38,13 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
   venues = [],
   vendors = [],
   tasks = [],
+  canEdit = true,
 }) => {
   const { mask } = useCamouflage();
   const containerRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
-  const [isEditing, setIsEditing] = useState<boolean>(!selectedEvent);
+  const [isEditing, setIsEditing] = useState<boolean>(canEdit && !selectedEvent);
 
   const initialValues = React.useMemo(() => {
     if (selectedEvent) {
@@ -69,12 +71,12 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
 
   // When selectedEvent changes (card clicked), default to preview mode for existing event
   useEffect(() => {
-    if (selectedEvent) {
+    if (!canEdit || selectedEvent) {
       setIsEditing(false);
     } else {
       setIsEditing(true);
     }
-  }, [selectedEvent?.id]);
+  }, [selectedEvent?.id, canEdit]);
 
   // When clicking the card in schedule view or preview trigger fires
   useEffect(() => {
@@ -88,6 +90,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
 
   // When focusTrigger fires, enter edit mode and focus title input
   useEffect(() => {
+    if (!canEdit) return;
     if (focusTrigger && focusTrigger > 0) {
       setIsEditing(true);
       const timer = setTimeout(() => {
@@ -101,13 +104,13 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
       }, 60);
       return () => clearTimeout(timer);
     }
-  }, [focusTrigger]);
+  }, [focusTrigger, canEdit]);
 
   useEffect(() => {
-    if (!selectedEvent && isEditing && titleInputRef.current) {
+    if (canEdit && !selectedEvent && isEditing && titleInputRef.current) {
       titleInputRef.current.focus();
     }
-  }, [selectedEvent, isEditing]);
+  }, [selectedEvent, isEditing, canEdit]);
 
   const handleManualSave = () => {
     const payload: Partial<ScheduleEvent> = {
@@ -201,7 +204,7 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
       className="flex flex-col h-full bg-surface text-ink overflow-hidden"
     >
       <div className="flex-1 p-6 overflow-hidden flex flex-col space-y-5 min-h-0">
-        {isEditing ? (
+        {canEdit && isEditing ? (
           /* ================= EDIT MODE ================= */
           <>
             {/* Title Input & Edit Actions Header */}
@@ -313,28 +316,30 @@ export const EventDocumentEditor: React.FC<EventDocumentEditorProps> = ({
                   {mask(title || selectedEvent?.title || '제목 없는 행사')}
                 </h2>
               </div>
-              <UniversalActionGroup
-                mode="view"
-                onToggleMode={() => {
-                  setIsEditing(true);
-                  setTimeout(() => {
-                    titleInputRef.current?.focus();
-                    titleInputRef.current?.select();
-                  }, 50);
-                }}
-                editModeLabel="수정"
-                saveFeedback={saveFeedback}
-                onDelete={() => {
-                  if (selectedEvent && onDeleteEvent) {
-                    onDeleteEvent(selectedEvent.id);
-                  } else {
-                    setTitle('');
-                    setContent('');
-                  }
-                }}
-                deleteLabel={selectedEvent ? '삭제' : '초기화'}
-                deleteTitle={selectedEvent ? '삭제' : '초기화'}
-              />
+              {canEdit && (
+                <UniversalActionGroup
+                  mode="view"
+                  onToggleMode={() => {
+                    setIsEditing(true);
+                    setTimeout(() => {
+                      titleInputRef.current?.focus();
+                      titleInputRef.current?.select();
+                    }, 50);
+                  }}
+                  editModeLabel="수정"
+                  saveFeedback={saveFeedback}
+                  onDelete={() => {
+                    if (selectedEvent && onDeleteEvent) {
+                      onDeleteEvent(selectedEvent.id);
+                    } else {
+                      setTitle('');
+                      setContent('');
+                    }
+                  }}
+                  deleteLabel={selectedEvent ? '삭제' : '초기화'}
+                  deleteTitle={selectedEvent ? '삭제' : '초기화'}
+                />
+              )}
             </div>
 
             {/* Event Metadata Preview Bar - Zero-Pill Editorial Typography */}

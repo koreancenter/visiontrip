@@ -17,11 +17,14 @@ import {
   Check,
   X,
   RefreshCw,
+  KeyRound,
 } from 'lucide-react';
 import {
   UserAccount,
   UserPermissions,
   UserRole,
+  ProjectRole,
+  ProjectMembership,
   VisionTripProject,
   MainTabType,
 } from '../types';
@@ -45,6 +48,7 @@ interface SuperAdminViewProps {
     assignedTasksCount?: number;
   })[];
   projects: ProjectWithStats[];
+  projectMemberships?: ProjectMembership[];
   activeProjectId: string;
   onActivateProject: (id: string) => Promise<void>;
   onNavigateTab: (tab: MainTabType) => void;
@@ -55,7 +59,7 @@ interface SuperAdminViewProps {
     userId: string,
     role: UserRole,
     permissions?: Partial<UserPermissions>,
-    projectRoles?: Record<string, UserRole>,
+    projectRoles?: Record<string, ProjectRole>,
     managedProjectIds?: string[]
   ) => Promise<void>;
   onResetPin: (userId: string) => Promise<void>;
@@ -68,12 +72,19 @@ interface SuperAdminViewProps {
   isDemoMode?: boolean;
 }
 
+function getPermissionPreset(role: UserRole, projectRoles?: Record<string, ProjectRole>): UserPermissions {
+  if (role === 'SUPER_ADMIN') return { ...DEFAULT_ROLE_PERMISSIONS.SUPER_ADMIN };
+  const managesAny = Object.values(projectRoles || {}).some((r) => r === 'PROJECT_ADMIN');
+  return { ...DEFAULT_ROLE_PERMISSIONS[managesAny ? 'PROJECT_ADMIN' : 'MEMBER'] };
+}
+
 type ConsoleSection = 'projects' | 'users' | 'security';
 
 export function SuperAdminView({
   currentUser,
   users = [],
   projects = [],
+  projectMemberships = [],
   activeProjectId,
   onActivateProject,
   onNavigateTab,
@@ -99,11 +110,11 @@ export function SuperAdminView({
   const [selectedUserId, setSelectedUserId] = useState<string>(users[0]?.id || '');
 
   // Editable permission draft state for selected user
-  const [draftRole, setDraftRole] = useState<UserRole>('TEAM_MEMBER');
+  const [draftRole, setDraftRole] = useState<UserRole>('USER');
   const [draftPermissions, setDraftPermissions] = useState<UserPermissions>({
-    ...DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER,
+    ...DEFAULT_ROLE_PERMISSIONS.MEMBER,
   });
-  const [draftProjectRoles, setDraftProjectRoles] = useState<Record<string, UserRole>>({});
+  const [draftProjectRoles, setDraftProjectRoles] = useState<Record<string, ProjectRole>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -114,6 +125,10 @@ export function SuperAdminView({
 
   const safeUsers = useMemo(() => (Array.isArray(users) ? users : []), [users]);
   const safeProjects = useMemo(() => (Array.isArray(projects) ? projects : []), [projects]);
+  const safeMemberships = useMemo(
+    () => (Array.isArray(projectMemberships) ? projectMemberships : []),
+    [projectMemberships]
+  );
 
   const selectedUser = useMemo(
     () => safeUsers.find((u) => u.id === selectedUserId) || safeUsers[0] || null,
@@ -125,7 +140,7 @@ export function SuperAdminView({
     if (!selectedUser) return;
     setDraftRole(selectedUser.role);
     setDraftPermissions({
-      ...DEFAULT_ROLE_PERMISSIONS[selectedUser.role],
+      ...getPermissionPreset(selectedUser.role, selectedUser.projectRoles),
       ...(selectedUser.permissions || {}),
     });
     setDraftProjectRoles({ ...(selectedUser.projectRoles || {}) });
@@ -140,7 +155,7 @@ export function SuperAdminView({
         u.name.toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
         u.organization.toLowerCase().includes(q) ||
-        ROLE_LABELS[u.role].toLowerCase().includes(q)
+        (ROLE_LABELS[u.role] || u.role).toLowerCase().includes(q)
       );
     });
   }, [safeUsers, searchTerm, roleFilter]);
@@ -149,8 +164,13 @@ export function SuperAdminView({
     const superAdmins = safeUsers.filter((u) => isUserSuperAdmin(u)).length;
     const projectManagers = safeUsers.filter((u) => {
       if (isUserSuperAdmin(u)) return false;
-      const hasMapped = Object.values(u.projectRoles || {}).some((r) => r && r !== 'TEAM_MEMBER');
-      return hasMapped || u.role !== 'TEAM_MEMBER';
+      const hasMembershipAdmin = safeMemberships.some(
+        (m) => m.userId === u.id && m.projectRole === 'PROJECT_ADMIN'
+      );
+      const hasMappedAdmin = Object.values(u.projectRoles || {}).some(
+        (r) => r === 'PROJECT_ADMIN'
+      );
+      return hasMembershipAdmin || hasMappedAdmin;
     }).length;
 
     return {
@@ -159,11 +179,11 @@ export function SuperAdminView({
       projectManagers,
       superAdmins,
     };
-  }, [safeProjects, safeUsers]);
+  }, [safeProjects, safeUsers, safeMemberships]);
 
   const handleApplyRolePreset = (newRole: UserRole) => {
     setDraftRole(newRole);
-    setDraftPermissions({ ...DEFAULT_ROLE_PERMISSIONS[newRole] });
+    setDraftPermissions(getPermissionPreset(newRole, draftProjectRoles));
     setStatusMessage(null);
   };
 
@@ -182,10 +202,10 @@ export function SuperAdminView({
     setStatusMessage(null);
   };
 
-  const handleChangeProjectRole = (projectId: string, assignedRole: UserRole | 'NONE') => {
+  const handleChangeProjectRole = (projectId: string, assignedRole: ProjectRole | 'NONE') => {
     setDraftProjectRoles((prev) => {
       const next = { ...prev };
-      if (assignedRole === 'NONE' || assignedRole === 'TEAM_MEMBER') {
+      if (assignedRole === 'NONE') {
         delete next[projectId];
       } else {
         next[projectId] = assignedRole;
@@ -215,7 +235,7 @@ export function SuperAdminView({
         draftRole === 'SUPER_ADMIN'
           ? ['*']
           : Object.entries(draftProjectRoles)
-              .filter(([, r]) => r && r !== 'TEAM_MEMBER')
+              .filter(([, r]) => r === 'PROJECT_ADMIN')
               .map(([pid]) => pid);
 
       await onUpdatePermissions(
@@ -488,10 +508,12 @@ export function SuperAdminView({
             ) : (
               safeProjects.map((project) => {
                 const isActive = project.id === activeProjectId;
+                const projMemberships = safeMemberships.filter((m) => m.projectId === project.id);
                 const assignedManagers = safeUsers.filter((u) => {
                   if (isUserSuperAdmin(u)) return false;
-                  const mappedRole = u.projectRoles?.[project.id];
-                  return Boolean(mappedRole && mappedRole !== 'TEAM_MEMBER');
+                  const mem = projMemberships.find((m) => m.userId === u.id);
+                  if (mem) return mem.projectRole === 'PROJECT_ADMIN';
+                  return u.projectRoles?.[project.id] === 'PROJECT_ADMIN';
                 });
 
                 return (
@@ -513,6 +535,15 @@ export function SuperAdminView({
                         <span className="font-mono tabular-nums text-ink-muted">
                           {project.startDate} ~ {project.endDate}
                         </span>
+                        {project.inviteCode && (
+                          <>
+                            <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-accent-soft text-accent border border-accent-soft-border font-mono text-[12px] font-extrabold">
+                              <KeyRound className="w-3 h-3" />
+                              {project.inviteCode}
+                            </span>
+                          </>
+                        )}
                       </div>
 
                       <h3 className="text-[20px] font-extrabold text-ink tracking-tight break-keep">
@@ -522,6 +553,7 @@ export function SuperAdminView({
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-ink-secondary font-mono tabular-nums">
                         <span>거점: <strong className="text-ink font-sans">{mask(project.destination)}</strong></span>
                         <span>일정 <strong className="text-ink">{project.stats?.totalEvents ?? 0}</strong>건</span>
+                        <span>소속계정 <strong className="text-ink">{projMemberships.length}</strong>명</span>
                         <span>확정팀원 <strong className="text-ink">{project.stats?.confirmedAttendees ?? 0}</strong>/{project.targetAttendeesCount}명</span>
                         <span>예산잔액 <strong className="text-accent">{formatCurrency(project.stats?.currentBudgetBalance ?? 0)}</strong></span>
                       </div>
@@ -535,7 +567,7 @@ export function SuperAdminView({
                           </span>
                         ) : (
                           assignedManagers.map((mgr) => {
-                            const projRole = mgr.projectRoles?.[project.id] || mgr.role;
+                            const mem = projMemberships.find((m) => m.userId === mgr.id);
                             return (
                               <button
                                 key={mgr.id}
@@ -550,7 +582,7 @@ export function SuperAdminView({
                                 <span>{mgr.name}</span>
                                 <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
                                 <span className="text-accent text-[12px]">
-                                  {SHORT_ROLE_LABELS[projRole]}
+                                  {mem?.duty ? `${SHORT_ROLE_LABELS.PROJECT_ADMIN} (${mem.duty})` : SHORT_ROLE_LABELS.PROJECT_ADMIN}
                                 </span>
                               </button>
                             );
@@ -637,12 +669,9 @@ export function SuperAdminView({
                 aria-label="역할 필터"
                 className="w-full h-9 px-3 bg-surface dark:bg-elevated border border-line-strong rounded-[4px] text-[13px] font-semibold text-ink focus:outline-none focus:border-accent"
               >
-                <option value="ALL" className="bg-white text-ink dark:bg-surface dark:text-ink">전체 역할 ({safeUsers.length}명)</option>
+                <option value="ALL" className="bg-white text-ink dark:bg-surface dark:text-ink">전체 계정 ({safeUsers.length}명)</option>
                 <option value="SUPER_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">최고 관리자 (SUPER_ADMIN)</option>
-                <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">프로젝트 관리자 (PROJECT_ADMIN)</option>
-                <option value="FINANCE_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">재정 / 회계 관리자 (FINANCE_ADMIN)</option>
-                <option value="LOGISTICS_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">현장 / 물류 관리자 (LOGISTICS_ADMIN)</option>
-                <option value="TEAM_MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">일반 팀원 (TEAM_MEMBER)</option>
+                <option value="USER" className="bg-white text-ink dark:bg-surface dark:text-ink">일반 사용자 (USER)</option>
               </select>
             </div>
 
@@ -652,7 +681,7 @@ export function SuperAdminView({
                 const userIsSuper = isUserSuperAdmin(u);
                 const scopedCount = userIsSuper
                   ? safeProjects.length
-                  : Object.values(u.projectRoles || {}).filter((r) => r && r !== 'TEAM_MEMBER').length;
+                  : Object.keys(u.projectRoles || {}).length;
 
                 return (
                   <button
@@ -764,10 +793,7 @@ export function SuperAdminView({
                     className="w-full h-11 px-3.5 bg-surface dark:bg-elevated border border-line-strong focus:border-accent rounded-[4px] text-[14.5px] font-bold text-ink focus:outline-none cursor-pointer"
                   >
                     <option value="SUPER_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">최고 관리자 (SUPER_ADMIN · 모든 프로젝트 생성/삭제 및 전역 권한)</option>
-                    <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('프로젝트 관리자 (PROJECT_ADMIN · 지정된 프로젝트 일정·팀원·물류 총괄)')}</option>
-                    <option value="FINANCE_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('재정/회계 관리자 (FINANCE_ADMIN · 지정된 프로젝트 재정 입출금 전담)')}</option>
-                    <option value="LOGISTICS_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('현장/물류 관리자 (LOGISTICS_ADMIN · 지정된 프로젝트 숙소·차량·사역지)')}</option>
-                    <option value="TEAM_MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('일반 선교 팀원 (TEAM_MEMBER · 전체 프로젝트 열람 및 마이페이지)')}</option>
+                    <option value="USER" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('일반 사용자 (USER · 프로젝트별 관리자 또는 참여 멤버 역할 배정)')}</option>
                   </select>
                 </div>
 
@@ -775,10 +801,10 @@ export function SuperAdminView({
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h4 className="text-[14px] font-bold text-ink">
-                      2. 프로젝트별 관리 범위 배정 (Project-Scoped RBAC)
+                      2. 프로젝트별 소속 및 역할 배정 (Project-Scoped RBAC)
                     </h4>
                     <span className="text-[13px] text-ink-muted">
-                      미배정 프로젝트는 자동으로 열람 전용으로 제한됩니다
+                      미소속 프로젝트는 사용자 화면에서 숨겨지며 참여 코드로 합류할 수 있습니다
                     </span>
                   </div>
 
@@ -805,25 +831,27 @@ export function SuperAdminView({
                               </p>
                               <p className="text-[12.5px] text-ink-muted font-mono tabular-nums mt-0.5">
                                 {mask(proj.country)} · {proj.startDate} ~ {proj.endDate}
+                                {proj.inviteCode ? ` · 코드 ${proj.inviteCode}` : ''}
                               </p>
                             </div>
 
                             <select
                               value={mapped}
                               onChange={(e) =>
-                                handleChangeProjectRole(proj.id, e.target.value as UserRole | 'NONE')
+                                handleChangeProjectRole(proj.id, e.target.value as ProjectRole | 'NONE')
                               }
                               aria-label={`${proj.name} 프로젝트 역할 선택`}
                               className={`h-9 px-3 rounded-[4px] border text-[13px] font-bold focus:outline-none cursor-pointer shrink-0 ${
-                                isAssigned
+                                mapped === 'PROJECT_ADMIN'
                                   ? 'bg-accent-soft text-accent border-accent-soft-border dark:bg-accent-soft dark:text-accent dark:border-accent'
+                                  : isAssigned
+                                  ? 'bg-white text-ink border-line-strong dark:bg-elevated dark:text-ink'
                                   : 'bg-[#F8FAFC] text-ink-secondary border-line-strong dark:bg-elevated dark:text-ink-secondary dark:border-line-strong'
                               }`}
                             >
-                              <option value="NONE" className="bg-white text-ink dark:bg-surface dark:text-ink">미배정 (열람 전용)</option>
-                              <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">프로젝트 관리자 (총괄)</option>
-                              <option value="FINANCE_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">회계 / 재정 관리자</option>
-                              <option value="LOGISTICS_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">현장 / 물류 관리자</option>
+                              <option value="NONE" className="bg-white text-ink dark:bg-surface dark:text-ink">미소속</option>
+                              <option value="MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">참여 멤버 (열람 전용)</option>
+                              <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">프로젝트 관리자 (편집 가능)</option>
                             </select>
                           </div>
                         );
@@ -945,7 +973,7 @@ export function SuperAdminView({
             <div className="space-y-3">
               <h3 className="text-[20px] font-extrabold text-ink">초기 샘플 데이터 복원</h3>
               <p className="text-[14.5px] text-ink-secondary leading-relaxed break-keep">
-                모든 프로젝트(발리·치앙마이·캄보디아), 사역 일정, 팀원, 재정 및 권한 설정을 초기 샘플 데이터로 복원합니다. 시연 전 데이터 정리 시 사용할 수 있습니다.
+                모든 프로젝트(세부·발리·치앙마이·캄보디아), 사역 일정, 팀원, 재정 및 멤버십 권한 설정을 초기 샘플 데이터로 복원합니다. 시연 전 데이터 정리 시 사용할 수 있습니다.
               </p>
               <div className="p-4 bg-[#FEF2F2] dark:bg-status-coral-soft border border-[#FECACA] dark:border-[#FCA5A5]/40 rounded-[4px] text-[13.5px] text-[#B91C1C] dark:text-[#FCA5A5] font-semibold leading-relaxed">
                 주의: 초기화 실행 시 새로 추가하거나 수정한 프로젝트·일정·권한 배정 내역이 초기 시드 상태로 되돌아갑니다.

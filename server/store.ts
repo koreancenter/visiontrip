@@ -13,8 +13,15 @@ import {
   UserAccount,
   UserPermissions,
   UserRole,
+  ProjectMembership,
+  ProjectRole,
 } from '../src/types';
-import { DEFAULT_ROLE_PERMISSIONS } from '../src/utils/permissions';
+import {
+  DEFAULT_ROLE_PERMISSIONS,
+  isUserSuperAdmin,
+  normalizeGlobalRole,
+  normalizeInviteCodeInput,
+} from '../src/utils/permissions';
 import { hashPassword, verifyPassword } from './security';
 import {
   initialEvents,
@@ -26,11 +33,22 @@ import {
   initialTasks,
   initialDocuments,
   initialBudget,
+  initialCebuEvents,
+  initialCebuAttendees,
+  initialCebuAccommodations,
+  initialCebuVehicles,
+  initialCebuVenues,
+  initialCebuVendors,
+  initialCebuTasks,
+  initialCebuDocuments,
+  initialCebuBudget,
   initialProjects,
+  initialSeedUsers,
+  initialProjectMemberships,
   initialMultiProjectEvents,
 } from './data/seed';
 
-export const DEFAULT_PERMISSIONS: Record<UserRole, UserPermissions> = DEFAULT_ROLE_PERMISSIONS;
+export const DEFAULT_PERMISSIONS = DEFAULT_ROLE_PERMISSIONS;
 
 export const projectContextStorage = new AsyncLocalStorage<{ projectId?: string }>();
 
@@ -78,108 +96,84 @@ function createEmptyDataset(): ProjectDataset {
 
 class EventOpsStore {
   public projects: VisionTripProject[] = JSON.parse(JSON.stringify(initialProjects));
-  public activeProjectId: string = 'project-bali-2026';
+  public activeProjectId: string = 'project-cebu-2026';
   public users: UserAccount[] = [];
+  public projectMemberships: ProjectMembership[] = [];
   public currentUserId: string = 'user-super-admin';
   private datasets: Record<string, ProjectDataset> = {};
 
   constructor() {
     this.initDatasets();
-    this.initUsers();
+    this.initUsersAndMemberships();
   }
 
-  private initUsers() {
-    this.users = [
-      {
-        id: 'user-super-admin',
-        email: 'admin@visionchurch.kr',
-        name: '이진우 목사',
-        password: hashPassword('admin'),
-        role: 'SUPER_ADMIN',
-        permissions: { ...DEFAULT_PERMISSIONS.SUPER_ADMIN },
-        attendeeId: 'att-1',
-        organization: '비전교회 청년선교위원회',
-        phone: '010-3812-4921',
-        isSuperAdmin: true,
-        managedProjectIds: ['*'],
-        projectRoles: {},
-        createdAt: '2026-07-01T00:00:00.000Z',
-      },
-      {
-        id: 'user-att-2',
-        email: 'jwsong@visionchurch.kr',
-        name: '송지원 간사',
-        password: hashPassword('1234'),
-        role: 'LOGISTICS_ADMIN',
-        permissions: { ...DEFAULT_PERMISSIONS.LOGISTICS_ADMIN },
-        attendeeId: 'att-2',
-        organization: '비전교회 선교국',
-        phone: '010-9012-7744',
-        isSuperAdmin: false,
-        managedProjectIds: ['project-bali-2026'],
-        projectRoles: {
-          'project-bali-2026': 'LOGISTICS_ADMIN',
-        },
-        createdAt: '2026-07-01T00:00:00.000Z',
-      },
-      {
-        id: 'user-att-3',
-        email: 'hekim99@gmail.com',
-        name: '김하은',
-        password: hashPassword('1234'),
-        role: 'PROJECT_ADMIN',
-        permissions: { ...DEFAULT_PERMISSIONS.PROJECT_ADMIN },
-        attendeeId: 'att-3',
-        organization: '비전교회 청년부',
-        phone: '010-9123-8821',
-        isSuperAdmin: false,
-        managedProjectIds: ['project-bali-2026'],
-        projectRoles: {
-          'project-bali-2026': 'PROJECT_ADMIN',
-        },
-        createdAt: '2026-07-01T00:00:00.000Z',
-      },
-      {
-        id: 'user-att-4',
-        email: 'tskang@daum.net',
-        name: '강태석',
-        password: hashPassword('1234'),
-        role: 'FINANCE_ADMIN',
-        permissions: { ...DEFAULT_PERMISSIONS.FINANCE_ADMIN },
-        attendeeId: 'att-4',
-        organization: '비전교회 청년부',
-        phone: '010-4490-8812',
-        isSuperAdmin: false,
-        managedProjectIds: ['project-bali-2026'],
-        projectRoles: {
-          'project-bali-2026': 'FINANCE_ADMIN',
-        },
-        createdAt: '2026-07-01T00:00:00.000Z',
-      },
-    ];
+  private initUsersAndMemberships() {
+    this.projectMemberships = initialProjectMemberships.map((m) => ({ ...m }));
 
-    // Seed remaining team members as TEAM_MEMBER
-    initialAttendees.slice(4).forEach((att) => {
-      this.users.push({
-        id: `user-${att.id}`,
-        email: att.email || `${att.id}@visionchurch.kr`,
-        name: att.name,
-        password: hashPassword('1234'),
-        role: 'TEAM_MEMBER',
-        permissions: { ...DEFAULT_PERMISSIONS.TEAM_MEMBER },
-        attendeeId: att.id,
-        organization: att.organization,
-        phone: att.phone,
-        isSuperAdmin: false,
-        managedProjectIds: [],
-        projectRoles: {},
-        createdAt: '2026-07-01T00:00:00.000Z',
-      });
+    this.users = initialSeedUsers.map((seedUser) => ({
+      id: seedUser.id,
+      email: seedUser.email,
+      name: seedUser.name,
+      password: hashPassword(seedUser.password),
+      role: seedUser.role,
+      permissions: seedUser.isSuperAdmin
+        ? { ...DEFAULT_PERMISSIONS.SUPER_ADMIN }
+        : { ...DEFAULT_PERMISSIONS.MEMBER },
+      attendeeId: seedUser.attendeeId,
+      organization: seedUser.organization,
+      phone: seedUser.phone,
+      isSuperAdmin: seedUser.isSuperAdmin,
+      managedProjectIds: seedUser.isSuperAdmin ? ['*'] : [],
+      projectRoles: {},
+      createdAt: seedUser.createdAt,
+    }));
+
+    this.users.forEach((user) => this.syncUserProjectCache(user.id));
+  }
+
+  private syncUserProjectCache(userId: string) {
+    const user = this.users.find((u) => u.id === userId);
+    if (!user) return;
+    if (isUserSuperAdmin(user)) {
+      user.role = 'SUPER_ADMIN';
+      user.isSuperAdmin = true;
+      user.managedProjectIds = ['*'];
+      user.projectRoles = {};
+      user.permissions = { ...DEFAULT_PERMISSIONS.SUPER_ADMIN };
+      return;
+    }
+
+    const userMemberships = this.projectMemberships.filter((m) => m.userId === userId);
+    const projectRoles: Record<string, ProjectRole> = {};
+    const managedProjectIds: string[] = [];
+
+    userMemberships.forEach((m) => {
+      projectRoles[m.projectId] = m.projectRole;
+      if (m.projectRole === 'PROJECT_ADMIN') {
+        managedProjectIds.push(m.projectId);
+      }
     });
+
+    user.role = 'USER';
+    user.isSuperAdmin = false;
+    user.projectRoles = projectRoles;
+    user.managedProjectIds = managedProjectIds;
+    user.permissions = { ...DEFAULT_PERMISSIONS.MEMBER };
   }
 
   private initDatasets() {
     this.datasets = {
+      'project-cebu-2026': {
+        events: JSON.parse(JSON.stringify(initialCebuEvents)),
+        attendees: JSON.parse(JSON.stringify(initialCebuAttendees)),
+        accommodations: JSON.parse(JSON.stringify(initialCebuAccommodations)),
+        vehicles: JSON.parse(JSON.stringify(initialCebuVehicles)),
+        venues: JSON.parse(JSON.stringify(initialCebuVenues)),
+        vendors: JSON.parse(JSON.stringify(initialCebuVendors)),
+        tasks: JSON.parse(JSON.stringify(initialCebuTasks)),
+        documents: JSON.parse(JSON.stringify(initialCebuDocuments)),
+        budget: JSON.parse(JSON.stringify(initialCebuBudget)),
+      },
       'project-bali-2026': {
         events: JSON.parse(JSON.stringify(initialEvents)),
         attendees: JSON.parse(JSON.stringify(initialAttendees)),
@@ -200,6 +194,172 @@ class EventOpsStore {
         events: JSON.parse(JSON.stringify(initialMultiProjectEvents['project-cambodia-2027'] || [])),
       },
     };
+  }
+
+  public generateUniqueInviteCode(): string {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const existingCodes = new Set(
+      this.projects.map((p) => (p.inviteCode || '').toUpperCase()).filter(Boolean)
+    );
+    for (let attempt = 0; attempt < 100; attempt++) {
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+      }
+      if (!existingCodes.has(code)) {
+        return code;
+      }
+    }
+    return `VT${String(Date.now()).slice(-4)}`;
+  }
+
+  public hasProjectMembership(userId: string, projectId: string): boolean {
+    const user = this.users.find((u) => u.id === userId);
+    if (!user) return false;
+    if (isUserSuperAdmin(user)) return true;
+    return this.projectMemberships.some(
+      (m) => m.userId === userId && m.projectId === projectId
+    );
+  }
+
+  public getProjectMembership(userId: string, projectId: string): ProjectMembership | null {
+    return (
+      this.projectMemberships.find(
+        (m) => m.userId === userId && m.projectId === projectId
+      ) || null
+    );
+  }
+
+  public getVisibleProjectsForUser(user?: UserAccount | null): VisionTripProject[] {
+    if (!user) return [];
+    if (isUserSuperAdmin(user)) return this.projects;
+    const joinedIds = new Set(
+      this.projectMemberships.filter((m) => m.userId === user.id).map((m) => m.projectId)
+    );
+    return this.projects.filter((p) => joinedIds.has(p.id));
+  }
+
+  public getMembershipsForVisibleProjects(user?: UserAccount | null): ProjectMembership[] {
+    if (!user) return [];
+    if (isUserSuperAdmin(user)) return this.projectMemberships;
+    const visibleIds = new Set(
+      this.getVisibleProjectsForUser(user).map((p) => p.id)
+    );
+    return this.projectMemberships.filter((m) => visibleIds.has(m.projectId));
+  }
+
+  public joinProjectByInviteCode(
+    userId: string,
+    rawCode: string
+  ): {
+    project: VisionTripProject;
+    membership: ProjectMembership;
+    alreadyJoined: boolean;
+  } {
+    const normalized = normalizeInviteCodeInput(rawCode);
+    if (normalized.length !== 6) {
+      throw new Error('초대 코드는 영문/숫자 6자리여야 합니다.');
+    }
+
+    const user = this.users.find((u) => u.id === userId);
+    if (!user) {
+      throw new Error('사용자 정보를 찾을 수 없습니다.');
+    }
+
+    const project = this.projects.find(
+      (p) => normalizeInviteCodeInput(p.inviteCode) === normalized
+    );
+    if (!project) {
+      throw new Error('유효하지 않은 참여 코드입니다. 코드를 다시 확인해 주세요.');
+    }
+
+    const existing = this.getProjectMembership(userId, project.id);
+    if (existing) {
+      return { project, membership: existing, alreadyJoined: true };
+    }
+
+    const newMembership: ProjectMembership = {
+      id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      userId,
+      projectId: project.id,
+      projectRole: isUserSuperAdmin(user) ? 'PROJECT_ADMIN' : 'MEMBER',
+      duty: isUserSuperAdmin(user) ? '총괄 단장' : '참여 팀원',
+      joinedAt: new Date().toISOString(),
+    };
+    this.projectMemberships.push(newMembership);
+    this.syncUserProjectCache(userId);
+
+    // Ensure attendee record exists for visibility in team roster
+    const dataset = this.getDataset(project.id);
+    const hasAttendee = dataset.attendees.some(
+      (a) =>
+        (user.attendeeId && a.id === user.attendeeId) ||
+        (user.email && a.email.toLowerCase() === user.email.toLowerCase())
+    );
+    if (!hasAttendee) {
+      dataset.attendees.push({
+        id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        name: user.name,
+        organization: user.organization || '비전교회',
+        position: newMembership.duty,
+        role: '팀원/청년',
+        phone: user.phone || '',
+        email: user.email,
+        status: '참여확정',
+        trainingStatus: '훈련중',
+      });
+    }
+
+    return { project, membership: newMembership, alreadyJoined: false };
+  }
+
+  public updateProjectMembership(
+    projectId: string,
+    targetUserId: string,
+    updates: { projectRole?: ProjectRole; duty?: string }
+  ): ProjectMembership {
+    const targetUser = this.users.find((u) => u.id === targetUserId);
+    if (!targetUser) {
+      throw new Error('대상 사용자를 찾을 수 없습니다.');
+    }
+
+    const membership = this.getProjectMembership(targetUserId, projectId);
+    if (!membership) {
+      throw new Error('해당 프로젝트에 합류한 멤버십을 찾을 수 없습니다.');
+    }
+
+    if (updates.projectRole !== undefined) {
+      if (isUserSuperAdmin(targetUser)) {
+        throw new Error('최고 관리자의 권한 등급은 변경하거나 강등할 수 없습니다.');
+      }
+      if (updates.projectRole !== 'PROJECT_ADMIN' && updates.projectRole !== 'MEMBER') {
+        throw new Error('프로젝트 권한은 PROJECT_ADMIN 또는 MEMBER여야 합니다.');
+      }
+      membership.projectRole = updates.projectRole;
+    }
+
+    if (updates.duty !== undefined) {
+      membership.duty = String(updates.duty).trim() || '참여 팀원';
+    }
+
+    this.syncUserProjectCache(targetUserId);
+    return membership;
+  }
+
+  public removeProjectMembership(projectId: string, targetUserId: string): { success: boolean } {
+    const targetUser = this.users.find((u) => u.id === targetUserId);
+    if (targetUser && isUserSuperAdmin(targetUser)) {
+      throw new Error('최고 관리자는 프로젝트에서 제외하거나 강등할 수 없습니다.');
+    }
+    const before = this.projectMemberships.length;
+    this.projectMemberships = this.projectMemberships.filter(
+      (m) => !(m.projectId === projectId && m.userId === targetUserId)
+    );
+    if (this.projectMemberships.length === before) {
+      throw new Error('제외할 멤버십을 찾을 수 없습니다.');
+    }
+    this.syncUserProjectCache(targetUserId);
+    return { success: true };
   }
 
   public getEffectiveProjectId(explicitProjectId?: string): string {
@@ -289,18 +449,19 @@ class EventOpsStore {
       const fallback: VisionTripProject = {
         id: 'project-default',
         name: '비전트립 기본 프로젝트',
-        destination: '인도네시아 발리 케이웨이브 미션 선교센터',
-        country: '인도네시아',
-        startDate: '2026-09-04',
-        endDate: '2026-09-12',
+        destination: '필리핀 세부 막탄 은혜선교센터',
+        country: '필리핀',
+        startDate: '2026-08-17',
+        endDate: '2026-08-21',
         theme: '땅 끝까지 이르러 내 증인이 되리라 (행 1:8)',
         targetGroup: '청년선교부',
-        leaderName: '인솔단장 이진우 목사',
+        leaderName: '이총괄 단장',
         leaderContact: '010-3812-4921',
         status: '준비중',
         targetAttendeesCount: 15,
-        estimatedBudget: 18500000,
+        estimatedBudget: 9000000,
         description: '새로운 비전트립 사역 프로젝트입니다.',
+        inviteCode: this.generateUniqueInviteCode(),
         createdAt: new Date().toISOString(),
       };
       this.projects.push(fallback);
@@ -322,23 +483,37 @@ class EventOpsStore {
     return target;
   }
 
-  public addProject(data: Partial<VisionTripProject>, copyFromActive: boolean = false): VisionTripProject {
+  public addProject(
+    data: Partial<VisionTripProject>,
+    copyFromActive: boolean = false,
+    creatorUserId?: string
+  ): VisionTripProject {
     const id = data.id || `proj-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+    const normalizedInputCode = data.inviteCode ? normalizeInviteCodeInput(data.inviteCode) : '';
+    const isCodeTaken =
+      normalizedInputCode.length === 6 &&
+      this.projects.some((p) => normalizeInviteCodeInput(p.inviteCode) === normalizedInputCode);
+    const inviteCode =
+      normalizedInputCode.length === 6 && !isCodeTaken
+        ? normalizedInputCode
+        : this.generateUniqueInviteCode();
+
     const newProject: VisionTripProject = {
       id,
       name: data.name || '신규 비전트립 프로젝트',
-      destination: data.destination || '인도네시아 발리',
-      country: data.country || '인도네시아',
+      destination: data.destination || '필리핀 세부',
+      country: data.country || '필리핀',
       startDate: data.startDate || '2026-10-01',
       endDate: data.endDate || '2026-10-08',
       theme: data.theme || '오직 성령이 너희에게 임하시면 (행 1:8)',
       targetGroup: data.targetGroup || '청년선교부',
-      leaderName: data.leaderName || '선교담당 목사',
+      leaderName: data.leaderName || '이총괄 단장',
       leaderContact: data.leaderContact || '010-0000-0000',
       status: data.status || '준비중',
       targetAttendeesCount: Number(data.targetAttendeesCount) || 12,
       estimatedBudget: Number(data.estimatedBudget) || 15000000,
       description: data.description || '',
+      inviteCode,
       createdAt: new Date().toISOString(),
       isDefault: false,
     };
@@ -349,6 +524,18 @@ class EventOpsStore {
       this.datasets[id] = JSON.parse(JSON.stringify(this.datasets[this.activeProjectId]));
     } else {
       this.datasets[id] = createEmptyDataset();
+    }
+
+    const adminId = creatorUserId || this.getSuperAdmin()?.id;
+    if (adminId && !this.getProjectMembership(adminId, id)) {
+      this.projectMemberships.push({
+        id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        userId: adminId,
+        projectId: id,
+        projectRole: 'PROJECT_ADMIN',
+        duty: '총괄 단장',
+        joinedAt: new Date().toISOString(),
+      });
     }
 
     return newProject;
@@ -362,7 +549,10 @@ class EventOpsStore {
     this.projects[idx] = {
       ...this.projects[idx],
       ...updates,
-      id, // protect ID
+      id,
+      inviteCode: updates.inviteCode
+        ? normalizeInviteCodeInput(updates.inviteCode) || this.projects[idx].inviteCode
+        : this.projects[idx].inviteCode,
     };
     return this.projects[idx];
   }
@@ -374,17 +564,11 @@ class EventOpsStore {
     this.projects = this.projects.filter((p) => p.id !== id);
     delete this.datasets[id];
 
-    // Remove deleted project from every user's per-project scope
-    this.users.forEach((user) => {
-      if (user.projectRoles && user.projectRoles[id]) {
-        const nextRoles = { ...user.projectRoles };
-        delete nextRoles[id];
-        user.projectRoles = nextRoles;
-      }
-      if (Array.isArray(user.managedProjectIds)) {
-        user.managedProjectIds = user.managedProjectIds.filter((pid) => pid !== id);
-      }
-    });
+    const affectedUserIds = new Set(
+      this.projectMemberships.filter((m) => m.projectId === id).map((m) => m.userId)
+    );
+    this.projectMemberships = this.projectMemberships.filter((m) => m.projectId !== id);
+    affectedUserIds.forEach((uid) => this.syncUserProjectCache(uid));
 
     if (this.activeProjectId === id) {
       this.activeProjectId = this.projects[0].id;
@@ -403,6 +587,7 @@ class EventOpsStore {
       ...JSON.parse(JSON.stringify(source)),
       id: newId,
       name: customName || `${source.name} (복사본)`,
+      inviteCode: this.generateUniqueInviteCode(),
       createdAt: new Date().toISOString(),
       isDefault: false,
     };
@@ -410,6 +595,18 @@ class EventOpsStore {
     this.projects.unshift(cloned);
     const sourceData = this.getDataset(sourceId);
     this.datasets[newId] = JSON.parse(JSON.stringify(sourceData));
+
+    const superAdmin = this.getSuperAdmin();
+    if (superAdmin) {
+      this.projectMemberships.push({
+        id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        userId: superAdmin.id,
+        projectId: newId,
+        projectRole: 'PROJECT_ADMIN',
+        duty: '총괄 단장',
+        joinedAt: new Date().toISOString(),
+      });
+    }
 
     return cloned;
   }
@@ -435,7 +632,7 @@ class EventOpsStore {
 
     const newSuper: UserAccount = {
       id: `admin-${Date.now()}`,
-      email: data.email || 'admin@visionchurch.kr',
+      email: data.email || 'director@visionchurch.kr',
       name: data.name || '최고 관리자',
       password: hashPassword(data.password || 'admin'),
       role: 'SUPER_ADMIN',
@@ -443,6 +640,8 @@ class EventOpsStore {
       organization: data.organization || '비전트립 선교본부',
       phone: data.phone || '010-0000-0000',
       isSuperAdmin: true,
+      managedProjectIds: ['*'],
+      projectRoles: {},
       createdAt: new Date().toISOString(),
     };
     this.users.unshift(newSuper);
@@ -455,7 +654,7 @@ class EventOpsStore {
     password: string;
     organization?: string;
     phone?: string;
-    role?: UserRole;
+    role?: string;
   }): UserAccount {
     const cleanName = String(data.name || '').trim();
     const cleanEmail = String(data.email || '').trim().toLowerCase();
@@ -475,35 +674,25 @@ class EventOpsStore {
       throw new Error('이미 등록된 이메일 주소입니다. 로그인 탭을 이용해 주세요.');
     }
 
-    // Never allow self-elevating to SUPER_ADMIN when a super admin already exists
-    const requestedRole = data.role || 'TEAM_MEMBER';
     const hasSuperAdmin = Boolean(this.getSuperAdmin());
     const safeRole: UserRole =
-      requestedRole === 'SUPER_ADMIN' && !hasSuperAdmin
-        ? 'SUPER_ADMIN'
-        : requestedRole === 'PROJECT_ADMIN'
-        ? 'PROJECT_ADMIN'
-        : 'TEAM_MEMBER';
+      data.role === 'SUPER_ADMIN' && !hasSuperAdmin ? 'SUPER_ADMIN' : 'USER';
 
-    const activePid = this.activeProjectId || this.projects[0]?.id || 'project-bali-2026';
     const newUser: UserAccount = {
       id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       email: cleanEmail,
       name: cleanName,
       password: hashPassword(rawPassword),
       role: safeRole,
-      permissions: { ...(DEFAULT_PERMISSIONS[safeRole] || DEFAULT_PERMISSIONS.TEAM_MEMBER) },
-      organization: String(data.organization || '').trim() || '로컬 워크스페이스 팀',
+      permissions:
+        safeRole === 'SUPER_ADMIN'
+          ? { ...DEFAULT_PERMISSIONS.SUPER_ADMIN }
+          : { ...DEFAULT_PERMISSIONS.MEMBER },
+      organization: String(data.organization || '').trim() || '비전교회',
       phone: String(data.phone || '').trim() || '',
       isSuperAdmin: safeRole === 'SUPER_ADMIN',
-      managedProjectIds:
-        safeRole === 'SUPER_ADMIN'
-          ? ['*']
-          : safeRole === 'PROJECT_ADMIN'
-          ? [activePid]
-          : [],
-      projectRoles:
-        safeRole === 'PROJECT_ADMIN' ? { [activePid]: 'PROJECT_ADMIN' } : {},
+      managedProjectIds: safeRole === 'SUPER_ADMIN' ? ['*'] : [],
+      projectRoles: {},
       createdAt: new Date().toISOString(),
     };
 
@@ -513,9 +702,9 @@ class EventOpsStore {
 
   public updateUserPermissions(
     userId: string,
-    role: UserRole,
-    permissions?: Partial<UserPermissions>,
-    projectRoles?: Record<string, UserRole>,
+    role: UserRole | string,
+    _permissions?: Partial<UserPermissions>,
+    projectRoles?: Record<string, ProjectRole | string>,
     managedProjectIds?: string[]
   ): UserAccount {
     const user = this.users.find((u) => u.id === userId);
@@ -523,44 +712,67 @@ class EventOpsStore {
       throw new Error(`사용자 ID ${userId}를 찾을 수 없습니다.`);
     }
 
-    user.role = role;
-    const base = DEFAULT_PERMISSIONS[role] || DEFAULT_PERMISSIONS.TEAM_MEMBER;
+    const normalizedRole = normalizeGlobalRole(role, role === 'SUPER_ADMIN');
+    user.role = normalizedRole;
 
-    if (role === 'SUPER_ADMIN') {
+    if (normalizedRole === 'SUPER_ADMIN') {
       user.isSuperAdmin = true;
       user.permissions = { ...DEFAULT_PERMISSIONS.SUPER_ADMIN };
       user.managedProjectIds = ['*'];
-      user.projectRoles = projectRoles !== undefined ? { ...projectRoles } : user.projectRoles || {};
+      user.projectRoles = {};
       return user;
     }
 
     user.isSuperAdmin = false;
-    user.permissions = {
-      ...base,
-      ...(permissions || {}),
-      canManageProjects: false,
-    };
 
     if (projectRoles !== undefined) {
-      const cleanedRoles: Record<string, UserRole> = {};
-      Object.entries(projectRoles).forEach(([pid, assignedRole]) => {
-        if (!pid || !assignedRole || assignedRole === 'TEAM_MEMBER') return;
-        cleanedRoles[pid] = assignedRole === 'SUPER_ADMIN' ? 'PROJECT_ADMIN' : assignedRole;
+      // Remove existing memberships for projects omitted or update explicitly provided ones
+      const nextEntries = Object.entries(projectRoles);
+      nextEntries.forEach(([pid, assignedRole]) => {
+        if (!pid) return;
+        const cleanRole: ProjectRole =
+          assignedRole === 'PROJECT_ADMIN' ? 'PROJECT_ADMIN' : 'MEMBER';
+        const existing = this.getProjectMembership(userId, pid);
+        if (existing) {
+          existing.projectRole = cleanRole;
+        } else {
+          this.projectMemberships.push({
+            id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            userId,
+            projectId: pid,
+            projectRole: cleanRole,
+            duty: cleanRole === 'PROJECT_ADMIN' ? '프로젝트 관리자' : '참여 팀원',
+            joinedAt: new Date().toISOString(),
+          });
+        }
       });
-      user.projectRoles = cleanedRoles;
-      user.managedProjectIds = Array.from(
-        new Set([...Object.keys(cleanedRoles), ...(managedProjectIds || [])])
+      // Remove memberships not in projectRoles keys if caller sent full projectRoles map
+      const allowedSet = new Set(Object.keys(projectRoles));
+      this.projectMemberships = this.projectMemberships.filter(
+        (m) => m.userId !== userId || allowedSet.has(m.projectId)
       );
     } else if (managedProjectIds !== undefined) {
-      const validIds = Array.from(new Set(managedProjectIds.filter((pid) => pid && pid !== '*')));
-      user.managedProjectIds = validIds;
-      const syncedRoles: Record<string, UserRole> = {};
-      validIds.forEach((pid) => {
-        syncedRoles[pid] = (user.projectRoles && user.projectRoles[pid]) || role;
+      const adminSet = new Set(managedProjectIds.filter((pid) => pid && pid !== '*'));
+      this.projectMemberships
+        .filter((m) => m.userId === userId)
+        .forEach((m) => {
+          m.projectRole = adminSet.has(m.projectId) ? 'PROJECT_ADMIN' : 'MEMBER';
+        });
+      adminSet.forEach((pid) => {
+        if (!this.getProjectMembership(userId, pid)) {
+          this.projectMemberships.push({
+            id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            userId,
+            projectId: pid,
+            projectRole: 'PROJECT_ADMIN',
+            duty: '프로젝트 관리자',
+            joinedAt: new Date().toISOString(),
+          });
+        }
       });
-      user.projectRoles = syncedRoles;
     }
 
+    this.syncUserProjectCache(userId);
     return user;
   }
 
@@ -576,15 +788,17 @@ class EventOpsStore {
     if (updates.organization) user.organization = updates.organization;
     if (updates.password) user.password = hashPassword(updates.password);
 
-    // Sync with Attendee if linked
+    // Sync with Attendee if linked across joined datasets
     if (user.attendeeId) {
-      const attendee = this.attendees.find((a) => a.id === user.attendeeId);
-      if (attendee) {
-        if (updates.name) attendee.name = updates.name;
-        if (updates.phone) attendee.phone = updates.phone;
-        if (updates.email) attendee.email = updates.email;
-        if (updates.organization) attendee.organization = updates.organization;
-      }
+      Object.values(this.datasets).forEach((ds) => {
+        const attendee = ds.attendees.find((a) => a.id === user.attendeeId);
+        if (attendee) {
+          if (updates.name) attendee.name = updates.name;
+          if (updates.phone) attendee.phone = updates.phone;
+          if (updates.email) attendee.email = updates.email;
+          if (updates.organization) attendee.organization = updates.organization;
+        }
+      });
     }
 
     return user;
@@ -600,20 +814,12 @@ class EventOpsStore {
         (u.phone && u.phone.replace(/[^0-9]/g, '') === normalized.replace(/[^0-9]/g, ''))
     );
 
-    if (!user) return null;
-
-    // Require password and verify strictly with timing-safe hash comparison
-    if (!password) {
-      return null;
-    }
+    if (!user || !password) return null;
 
     const isValid = verifyPassword(password, user.password);
-    if (!isValid) {
-      return null;
-    }
+    if (!isValid) return null;
 
-    // Upgrade plain text to hashed if needed
-    if (!user.password.startsWith('pbkdf2$')) {
+    if (!user.password?.startsWith('pbkdf2$')) {
       user.password = hashPassword(password);
     }
 
@@ -622,9 +828,9 @@ class EventOpsStore {
 
   public resetAll() {
     this.projects = JSON.parse(JSON.stringify(initialProjects));
-    this.activeProjectId = 'project-bali-2026';
+    this.activeProjectId = 'project-cebu-2026';
     this.initDatasets();
-    this.initUsers();
+    this.initUsersAndMemberships();
   }
 }
 

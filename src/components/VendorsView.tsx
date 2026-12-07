@@ -34,6 +34,7 @@ interface VendorsViewProps {
   onUpdateVendor: (id: string, vendor: Partial<Vendor>) => Promise<void>;
   onDeleteVendor: (id: string) => Promise<void>;
   onDirtyChange?: (isDirty: boolean) => void;
+  canEdit?: boolean;
 }
 
 export function VendorsView({
@@ -46,6 +47,7 @@ export function VendorsView({
   onUpdateVendor,
   onDeleteVendor,
   onDirtyChange,
+  canEdit = true,
 }: VendorsViewProps) {
   const { mask } = useCamouflage();
   const safeVendors = Array.isArray(vendors) ? vendors : [];
@@ -123,6 +125,7 @@ export function VendorsView({
   }
 
   const handleStartNew = () => {
+    if (!canEdit) return;
     setIsNewMode(true);
     setIsEditing(true);
     setSelectedId(null);
@@ -372,16 +375,22 @@ export function VendorsView({
           </div>
         }
         actions={
-          <button
-            type="button"
-            id="btn-new-vendor"
-            onClick={handleNewClick}
-            className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
-            title={mask('신규 협력 선교사 등록')}
-            aria-label={mask('신규 협력 선교사 등록')}
-          >
-            <Plus className="w-4 h-4 stroke-[2.25]" />
-          </button>
+          canEdit ? (
+            <button
+              type="button"
+              id="btn-new-vendor"
+              onClick={handleNewClick}
+              className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
+              title={mask('신규 협력 선교사 등록')}
+              aria-label={mask('신규 협력 선교사 등록')}
+            >
+              <Plus className="w-4 h-4 stroke-[2.25]" />
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-elevated border border-line text-[12px] font-bold text-ink-secondary">
+              열람 전용
+            </span>
+          )
         }
       />
 
@@ -445,15 +454,17 @@ export function VendorsView({
               <div className="p-10 text-center text-ink-muted space-y-3 flex flex-col items-center">
                 <Globe className="w-9 h-9 mx-auto text-ink-muted/50 dark:text-ink-muted" />
                 <p className="text-[15px] font-semibold text-ink-secondary">검색된 협력 선교사가 없습니다.</p>
-                <button
-                  type="button"
-                  onClick={handleNewClick}
-                  className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center"
-                  title="새 선교사/동역자 등록하기"
-                  aria-label="새 선교사/동역자 등록하기"
-                >
-                  <Plus className="w-4 h-4 stroke-[2.25]" />
-                </button>
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={handleNewClick}
+                    className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center"
+                    title="새 선교사/동역자 등록하기"
+                    aria-label="새 선교사/동역자 등록하기"
+                  >
+                    <Plus className="w-4 h-4 stroke-[2.25]" />
+                  </button>
+                )}
               </div>
             ) : (
               filteredVendors.map((v) => {
@@ -503,15 +514,17 @@ export function VendorsView({
             <div className="flex-1 flex flex-col items-center justify-center p-10 text-center text-ink-muted space-y-3">
               <Handshake className="w-12 h-12 text-ink-muted/50 dark:text-ink-muted" />
               <p className="text-[15px] font-bold text-ink">선택된 협력 선교사가 없습니다.</p>
-              <button
-                type="button"
-                onClick={handleStartNew}
-                className="w-10 h-10 bg-accent hover:bg-accent-hover text-accent-ink rounded-[4px] transition cursor-pointer flex items-center justify-center"
-                title="신규 선교사/동역자 등록"
-                aria-label="신규 선교사/동역자 등록"
-              >
-                <Plus className="w-4 h-4 stroke-[2.25]" />
-              </button>
+              {canEdit && (
+                <button
+                  type="button"
+                  onClick={handleStartNew}
+                  className="w-10 h-10 bg-accent hover:bg-accent-hover text-accent-ink rounded-[4px] transition cursor-pointer flex items-center justify-center"
+                  title="신규 선교사/동역자 등록"
+                  aria-label="신규 선교사/동역자 등록"
+                >
+                  <Plus className="w-4 h-4 stroke-[2.25]" />
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex-1 flex flex-col h-full overflow-hidden p-6 gap-6">
@@ -554,20 +567,22 @@ export function VendorsView({
                   </div>
                 </div>
 
-                <UniversalActionGroup
-                  mode={isEditing ? 'edit' : 'view'}
-                  onToggleMode={() => setIsEditing((prev) => !prev)}
-                  editModeLabel="수정"
-                  onSave={handleSave}
-                  isSaving={isSaving}
-                  saveLabel="저장"
-                  onDelete={!isNewMode && selectedVendor ? handleDelete : undefined}
-                  deleteLabel="삭제"
-                  deleteTitle={mask('동역자 삭제')}
-                />
+                {canEdit && (
+                  <UniversalActionGroup
+                    mode={isEditing ? 'edit' : 'view'}
+                    onToggleMode={() => setIsEditing((prev) => !prev)}
+                    editModeLabel="수정"
+                    onSave={handleSave}
+                    isSaving={isSaving}
+                    saveLabel="저장"
+                    onDelete={!isNewMode && selectedVendor ? handleDelete : undefined}
+                    deleteLabel="삭제"
+                    deleteTitle={mask('동역자 삭제')}
+                  />
+                )}
               </div>
 
-              {isEditing || isNewMode ? (
+              {canEdit && (isEditing || isNewMode) ? (
                 /* EDIT FORM */
                 <form onSubmit={handleSave} className="flex-1 flex flex-col overflow-y-auto custom-scrollbar gap-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-6 bg-elevated border border-line rounded-[6px] text-[15px]">

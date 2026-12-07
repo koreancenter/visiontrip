@@ -29,7 +29,7 @@ interface LoginViewProps {
     password: string;
     organization?: string;
     phone?: string;
-    role?: 'TEAM_MEMBER' | 'PROJECT_ADMIN';
+    role?: 'USER';
   }) => Promise<UserAccount | void>;
   onOpenSuperAdminRegister: () => void;
   onEnterDemo: () => void;
@@ -79,7 +79,6 @@ export function LoginView({
   const [regPassword, setRegPassword] = useState('');
   const [regOrg, setRegOrg] = useState('');
   const [regPhone, setRegPhone] = useState('');
-  const [regRole, setRegRole] = useState<'TEAM_MEMBER' | 'PROJECT_ADMIN'>('TEAM_MEMBER');
 
   const [localAccounts, setLocalAccounts] = useState<UserAccount[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -147,7 +146,7 @@ export function LoginView({
         password: regPassword.trim(),
         organization: regOrg.trim() || undefined,
         phone: regPhone.trim() || undefined,
-        role: regRole,
+        role: 'USER',
       });
       const updated = await api.getLocalAccounts();
       setLocalAccounts(updated);
@@ -340,7 +339,7 @@ export function LoginView({
                         autoComplete="username"
                         value={identifier}
                         onChange={(e) => setIdentifier(e.target.value)}
-                        placeholder="예: 이진우 또는 admin@visionchurch.kr"
+                        placeholder="예: 이총괄 또는 director@visionchurch.kr"
                         className="w-full pl-10 pr-3 py-2.5 rounded-[4px] bg-elevated border border-line-strong text-ink placeholder:text-ink-muted dark:placeholder:text-ink-muted text-[15px] transition"
                       />
                     </div>
@@ -351,7 +350,7 @@ export function LoginView({
                       <label htmlFor="login-password" className="font-semibold">
                         비밀번호 또는 4자리 PIN
                       </label>
-                      <span className="text-[12.5px] text-ink-muted dark:text-ink-secondary">초기 미설정 팀원 PIN 문의</span>
+                      <span className="text-[12.5px] text-ink-muted dark:text-ink-secondary">초기 미설정 팀원 PIN: 1234</span>
                     </div>
                     <div className="relative">
                       <Lock className="w-4 h-4 text-ink-muted dark:text-ink-secondary absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -364,6 +363,37 @@ export function LoginView({
                         placeholder="비밀번호 또는 PIN 번호"
                         className="w-full pl-10 pr-3 py-2.5 rounded-[4px] bg-elevated border border-line-strong text-ink placeholder:text-ink-muted dark:placeholder:text-ink-muted text-[15px] transition"
                       />
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-[4px] bg-elevated border border-line space-y-2">
+                    <p className="text-[11.5px] font-bold text-ink-secondary">
+                      권한 테스트 계정 빠른 입력 (클릭 시 자동 채움)
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                      {[
+                        { label: '이총괄 · 최고관리자', id: 'director@visionchurch.kr', pw: 'admin' },
+                        { label: '김실무 · 세부 관리자', id: 'manager@visionchurch.kr', pw: '1234' },
+                        { label: '박팀원 · 세부 멤버', id: 'member@visionchurch.kr', pw: '1234' },
+                      ].map((demo) => (
+                        <button
+                          key={demo.id}
+                          type="button"
+                          onClick={() => {
+                            setIdentifier(demo.id);
+                            setPassword(demo.pw);
+                            setError('');
+                          }}
+                          className="px-2.5 py-1.5 rounded-[4px] bg-surface hover:bg-accent-soft border border-line hover:border-accent text-left transition cursor-pointer"
+                        >
+                          <span className="block text-[12px] font-bold text-ink truncate">
+                            {demo.label}
+                          </span>
+                          <span className="block text-[10.5px] font-mono text-ink-muted truncate">
+                            {demo.id}
+                          </span>
+                        </button>
+                      ))}
                     </div>
                   </div>
 
@@ -413,7 +443,7 @@ export function LoginView({
                             <p className="text-[13.5px] font-bold text-ink truncate">
                               {acc.name}{' '}
                               <span className="text-[12px] font-semibold text-ink-secondary">
-                                · {acc.role === 'PROJECT_ADMIN' ? '프로젝트 관리자' : '참여 멤버'}
+                                · {acc.role === 'SUPER_ADMIN' ? '최고 관리자' : '일반 사용자'}
                               </span>
                             </p>
                             <p className="text-[12px] font-mono text-ink-muted dark:text-ink-secondary truncate">
@@ -495,18 +525,12 @@ export function LoginView({
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="reg-role" className="text-[13px] font-semibold text-ink block">
-                      로컬 계정 역할
-                    </label>
-                    <select
-                      id="reg-role"
-                      value={regRole}
-                      onChange={(e) => setRegRole(e.target.value as 'TEAM_MEMBER' | 'PROJECT_ADMIN')}
-                      className="w-full px-3 py-2.5 rounded-[4px] bg-elevated border border-line-strong text-ink text-[14.5px] font-semibold"
-                    >
-                      <option value="TEAM_MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">참여 멤버 (내 트립 · 현장 컨시어지)</option>
-                      <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">프로젝트 관리자 (일정 · 물류 운영)</option>
-                    </select>
+                    <span className="text-[13px] font-semibold text-ink block">
+                      기본 계정 등급
+                    </span>
+                    <div className="w-full px-3 py-2.5 rounded-[4px] bg-elevated border border-line text-ink-secondary text-[13px] font-semibold">
+                      일반 사용자 (USER) · 합류 시 참여 코드 입력
+                    </div>
                   </div>
                 </div>
 

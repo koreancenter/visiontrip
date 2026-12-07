@@ -27,6 +27,7 @@ interface AccommodationsViewProps {
   onUpdateAccommodation: (id: string, acc: Partial<Accommodation>) => Promise<void>;
   onDeleteAccommodation: (id: string) => Promise<void>;
   onDirtyChange?: (isDirty: boolean) => void;
+  canEdit?: boolean;
 }
 
 export function AccommodationsView({
@@ -36,6 +37,7 @@ export function AccommodationsView({
   onUpdateAccommodation,
   onDeleteAccommodation,
   onDirtyChange,
+  canEdit = true,
 }: AccommodationsViewProps) {
   const safeAccs = Array.isArray(accommodations) ? accommodations : [];
   const safeAttendees = Array.isArray(attendees) ? attendees : [];
@@ -153,6 +155,7 @@ export function AccommodationsView({
   };
 
   const handleStartNew = () => {
+    if (!canEdit) return;
     setIsNewMode(true);
     setIsEditing(true);
     setSelectedId(null);
@@ -408,16 +411,22 @@ export function AccommodationsView({
           </div>
         }
         actions={
-          <button
-            type="button"
-            id="btn-new-accommodation"
-            onClick={handleNewClick}
-            className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
-            title="신규 숙소 호실 등록"
-            aria-label="신규 숙소 호실 등록"
-          >
-            <Plus className="w-4 h-4" />
-          </button>
+          canEdit ? (
+            <button
+              type="button"
+              id="btn-new-accommodation"
+              onClick={handleNewClick}
+              className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
+              title="신규 숙소 호실 등록"
+              aria-label="신규 숙소 호실 등록"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-elevated border border-line text-[12px] font-bold text-ink-secondary">
+              열람 전용
+            </span>
+          )
         }
       />
 
@@ -469,15 +478,17 @@ export function AccommodationsView({
               <div className="p-10 text-center text-ink-muted space-y-3 flex flex-col items-center">
                 <Bed className="w-8 h-8 mx-auto text-ink-muted" />
                 <p className="text-[15px] font-medium text-ink-secondary">검색된 객실이 없습니다.</p>
-                <button
-                  type="button"
-                  onClick={handleNewClick}
-                  className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center"
-                  title="새 객실 등록하기"
-                  aria-label="새 객실 등록하기"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={handleNewClick}
+                    className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center"
+                    title="새 객실 등록하기"
+                    aria-label="새 객실 등록하기"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             ) : (
               filteredAccommodations.map((acc) => {
@@ -525,17 +536,21 @@ export function AccommodationsView({
               <Bed className="w-12 h-12 text-ink-muted" />
               <p className="text-[20px] font-bold text-ink">선택된 객실이 없습니다.</p>
               <p className="text-[15px] text-ink-muted max-w-sm leading-relaxed">
-                왼쪽 목록에서 객실을 클릭하여 마크다운 상세 정보를 확인하거나 신규 객실을 등록하세요.
+                {canEdit
+                  ? '왼쪽 목록에서 객실을 클릭하여 마크다운 상세 정보를 확인하거나 신규 객실을 등록하세요.'
+                  : '왼쪽 목록에서 객실을 선택하여 배정 정보와 상세 안내를 확인하세요.'}
               </p>
-              <button
-                type="button"
-                onClick={handleStartNew}
-                className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
-                title="신규 객실 등록"
-                aria-label="신규 객실 등록"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
+              {canEdit && (
+                <button
+                  type="button"
+                  onClick={handleStartNew}
+                  className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
+                  title="신규 객실 등록"
+                  aria-label="신규 객실 등록"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex-1 flex flex-col h-full overflow-hidden p-6 gap-6">
@@ -554,7 +569,7 @@ export function AccommodationsView({
                 </div>
               )}
 
-              {!isEditing && selectedAcc ? (
+              {(!canEdit || !isEditing) && selectedAcc ? (
                 /* PREVIEW MODE */
                 <>
                   {/* Title & Preview Actions Header */}
@@ -578,14 +593,16 @@ export function AccommodationsView({
                       </h2>
                     </div>
 
-                    <UniversalActionGroup
-                      mode="view"
-                      onToggleMode={() => setIsEditing(true)}
-                      editModeLabel="수정"
-                      onDelete={handleDelete}
-                      deleteLabel="삭제"
-                      deleteTitle="객실 삭제"
-                    />
+                    {canEdit && (
+                      <UniversalActionGroup
+                        mode="view"
+                        onToggleMode={() => setIsEditing(true)}
+                        editModeLabel="수정"
+                        onDelete={handleDelete}
+                        deleteLabel="삭제"
+                        deleteTitle="객실 삭제"
+                      />
+                    )}
                   </div>
 
                   {/* Structured Metadata Grid */}
@@ -674,7 +691,8 @@ export function AccommodationsView({
                   <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-6 bg-elevated border border-line rounded-[6px]">
                     <MarkdownContentRenderer
                       content={selectedAcc.notes || ''}
-                      onToggleCheckItem={handleToggleCheckItem}
+                      onToggleCheckItem={canEdit ? handleToggleCheckItem : undefined}
+                      showEditHint={canEdit}
                       emptyMessage="작성된 숙소 특이사항 및 상세 메모가 없습니다."
                     />
                   </div>

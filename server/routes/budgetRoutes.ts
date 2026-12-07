@@ -1,12 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { store, computeRunningBalances } from '../store';
 import { BudgetItem } from '../../src/types';
-import { requirePermission } from '../middleware/authMiddleware';
+import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
 
 const router = Router();
 
 // --- BUDGET (예산 관리) ---
-router.get('/budget', (req: Request, res: Response) => {
+router.get('/budget', requireProjectRead, (req: Request, res: Response) => {
   const { search, type, startDate, endDate } = req.query;
   let items = computeRunningBalances(store.budget);
 

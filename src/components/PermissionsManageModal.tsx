@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { X, Save, Search, Key, ShieldCheck, Check, ExternalLink } from 'lucide-react';
-import { UserAccount, UserPermissions, UserRole, VisionTripProject } from '../types';
+import { UserAccount, UserPermissions, UserRole, ProjectRole, VisionTripProject } from '../types';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
 import { DEFAULT_ROLE_PERMISSIONS, PERMISSION_DEFINITIONS, isUserSuperAdmin } from '../utils/permissions';
@@ -17,11 +17,17 @@ interface PermissionsManageModalProps {
     userId: string,
     role: UserRole,
     permissions?: Partial<UserPermissions>,
-    projectRoles?: Record<string, UserRole>,
+    projectRoles?: Record<string, ProjectRole>,
     managedProjectIds?: string[]
   ) => Promise<void>;
   onResetPin: (userId: string) => Promise<void>;
   onOpenFullConsole?: () => void;
+}
+
+function getPermissionPreset(role: UserRole, projectRoles?: Record<string, ProjectRole>): UserPermissions {
+  if (role === 'SUPER_ADMIN') return { ...DEFAULT_ROLE_PERMISSIONS.SUPER_ADMIN };
+  const managesAny = Object.values(projectRoles || {}).some((r) => r === 'PROJECT_ADMIN');
+  return { ...DEFAULT_ROLE_PERMISSIONS[managesAny ? 'PROJECT_ADMIN' : 'MEMBER'] };
 }
 
 export function PermissionsManageModal({
@@ -44,11 +50,11 @@ export function PermissionsManageModal({
   const [isResettingPin, setIsResettingPin] = useState(false);
 
   const selectedUser = safeUsers.find((u) => u?.id === selectedUserId) || safeUsers[0];
-  const [role, setRole] = useState<UserRole>(selectedUser?.role || 'TEAM_MEMBER');
+  const [role, setRole] = useState<UserRole>(selectedUser?.role || 'USER');
   const [permissions, setPermissions] = useState<UserPermissions>(
-    selectedUser?.permissions || { ...DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER }
+    selectedUser?.permissions || getPermissionPreset(selectedUser?.role || 'USER', selectedUser?.projectRoles)
   );
-  const [projectRoles, setProjectRoles] = useState<Record<string, UserRole>>(
+  const [projectRoles, setProjectRoles] = useState<Record<string, ProjectRole>>(
     selectedUser?.projectRoles || {}
   );
 
@@ -56,7 +62,7 @@ export function PermissionsManageModal({
     if (selectedUser) {
       setRole(selectedUser.role);
       setPermissions({
-        ...DEFAULT_ROLE_PERMISSIONS[selectedUser.role],
+        ...getPermissionPreset(selectedUser.role, selectedUser.projectRoles),
         ...(selectedUser.permissions || {}),
       });
       setProjectRoles({ ...(selectedUser.projectRoles || {}) });
@@ -67,7 +73,7 @@ export function PermissionsManageModal({
     setSelectedUserId(u.id);
     setRole(u.role);
     setPermissions({
-      ...DEFAULT_ROLE_PERMISSIONS[u.role],
+      ...getPermissionPreset(u.role, u.projectRoles),
       ...(u.permissions || {}),
     });
     setProjectRoles({ ...(u.projectRoles || {}) });
@@ -76,7 +82,7 @@ export function PermissionsManageModal({
 
   const handleApplyRolePreset = (newRole: UserRole) => {
     setRole(newRole);
-    setPermissions({ ...DEFAULT_ROLE_PERMISSIONS[newRole] });
+    setPermissions(getPermissionPreset(newRole, projectRoles));
   };
 
   const handleTogglePermission = (key: keyof UserPermissions) => {
@@ -90,10 +96,10 @@ export function PermissionsManageModal({
     }));
   };
 
-  const handleProjectRoleChange = (projectId: string, assignedRole: UserRole | 'NONE') => {
+  const handleProjectRoleChange = (projectId: string, assignedRole: ProjectRole | 'NONE') => {
     setProjectRoles((prev) => {
       const next = { ...prev };
-      if (assignedRole === 'NONE' || assignedRole === 'TEAM_MEMBER') {
+      if (assignedRole === 'NONE') {
         delete next[projectId];
       } else {
         next[projectId] = assignedRole;
@@ -111,10 +117,10 @@ export function PermissionsManageModal({
         role === 'SUPER_ADMIN'
           ? ['*']
           : Object.entries(projectRoles)
-              .filter(([, r]) => r && r !== 'TEAM_MEMBER')
+              .filter(([, r]) => r === 'PROJECT_ADMIN')
               .map(([pid]) => pid);
       await onUpdatePermissions(selectedUser.id, role, permissions, projectRoles, managedIds);
-      setMessage(`'${selectedUser.name}' 팀원의 권한 및 프로젝트 범위가 저장되었습니다.`);
+      setMessage(`'${selectedUser.name}' 계정의 권한 및 프로젝트 소속 범위가 저장되었습니다.`);
     } catch (err: any) {
       setMessage(`오류: ${err.message}`);
     } finally {
@@ -243,13 +249,9 @@ export function PermissionsManageModal({
                       >
                         {u.role === 'SUPER_ADMIN'
                           ? '최고'
-                          : u.role === 'PROJECT_ADMIN'
-                          ? '팀장'
-                          : u.role === 'FINANCE_ADMIN'
-                          ? '회계'
-                          : u.role === 'LOGISTICS_ADMIN'
-                          ? '총무'
-                          : '팀원'}
+                          : Object.values(u.projectRoles || {}).some((r) => r === 'PROJECT_ADMIN')
+                          ? '관리'
+                          : '일반'}
                       </span>
                     </div>
                     <span
@@ -304,11 +306,8 @@ export function PermissionsManageModal({
                     onChange={(e) => handleApplyRolePreset(e.target.value as UserRole)}
                     className="w-full h-10 px-3.5 bg-surface dark:bg-elevated border border-line-strong rounded-xl text-sm text-ink font-semibold cursor-pointer focus:outline-none focus:border-accent"
                   >
-                    <option value="SUPER_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">최고 관리자 (모든 프로젝트 생성/삭제 및 전역 권한)</option>
-                    <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('프로젝트 관리자 / 사역팀장 (배정 프로젝트 총괄)')}</option>
-                    <option value="FINANCE_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('회계 / 재정 관리자 (배정 프로젝트 재정 입출금)')}</option>
-                    <option value="LOGISTICS_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('총무 / 물류 관리자 (배정 프로젝트 숙소·차량·사역지)')}</option>
-                    <option value="TEAM_MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('일반 선교 팀원 (열람 및 마이페이지)')}</option>
+                    <option value="SUPER_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">최고 관리자 (SUPER_ADMIN · 모든 프로젝트 생성/삭제 및 전역 권한)</option>
+                    <option value="USER" className="bg-white text-ink dark:bg-surface dark:text-ink">{mask('일반 사용자 (USER · 프로젝트별 관리자/참여 멤버 배정)')}</option>
                   </select>
                 </div>
 
@@ -316,11 +315,11 @@ export function PermissionsManageModal({
                 {safeProjects.length > 0 && (
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-bold text-xs text-ink-secondary">프로젝트별 관리 범위</span>
+                      <span className="font-bold text-xs text-ink-secondary">프로젝트별 소속 및 역할</span>
                       <span className="text-xs text-ink-muted">
                         {role === 'SUPER_ADMIN'
                           ? '최고 관리자는 전체 프로젝트 자동 허용'
-                          : '미배정 프로젝트는 열람 전용으로 제한'}
+                          : '미소속 프로젝트는 목록에서 숨겨집니다'}
                       </span>
                     </div>
 
@@ -346,15 +345,14 @@ export function PermissionsManageModal({
                               <select
                                 value={assigned}
                                 onChange={(e) =>
-                                  handleProjectRoleChange(proj.id, e.target.value as UserRole | 'NONE')
+                                  handleProjectRoleChange(proj.id, e.target.value as ProjectRole | 'NONE')
                                 }
                                 aria-label={`${proj.name} 역할 선택`}
                                 className="h-8 px-2.5 bg-white dark:bg-sub border border-line-strong rounded-lg text-xs font-semibold text-ink shrink-0 cursor-pointer focus:border-accent focus:outline-none"
                               >
-                                <option value="NONE" className="bg-white text-ink dark:bg-surface dark:text-ink">미배정 (열람전용)</option>
-                                <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">프로젝트 관리자</option>
-                                <option value="FINANCE_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">재정 관리자</option>
-                                <option value="LOGISTICS_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">물류 관리자</option>
+                                <option value="NONE" className="bg-white text-ink dark:bg-surface dark:text-ink">미소속</option>
+                                <option value="MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">참여 멤버 (열람전용)</option>
+                                <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">프로젝트 관리자 (편집)</option>
                               </select>
                             </div>
                           );

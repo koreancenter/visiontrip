@@ -20,6 +20,7 @@ import {
   Save,
   Smartphone,
   ArrowRight,
+  KeyRound,
 } from 'lucide-react';
 import {
   UserAccount,
@@ -35,7 +36,11 @@ import { ViewHeader } from './ViewHeader';
 import { EditorialCategoryBadge } from './EditorialCategoryBadge';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
-import { isUserSuperAdmin } from '../utils/permissions';
+import {
+  EffectiveProjectAccess,
+  SHORT_ROLE_LABELS,
+  isUserSuperAdmin,
+} from '../utils/permissions';
 
 interface MyPageViewProps {
   currentUser: UserAccount;
@@ -55,6 +60,9 @@ interface MyPageViewProps {
   onNavigateTab?: (tab: MainTabType) => void;
   onSwitchToMobileMode?: () => void;
   isDemoMode?: boolean;
+  effectiveAccess?: EffectiveProjectAccess;
+  canJoinViaCode?: boolean;
+  onOpenJoinProject?: () => void;
 }
 
 export function MyPageView({
@@ -75,6 +83,9 @@ export function MyPageView({
   onNavigateTab,
   onSwitchToMobileMode,
   isDemoMode = false,
+  effectiveAccess,
+  canJoinViaCode = false,
+  onOpenJoinProject,
 }: MyPageViewProps) {
   const { mask } = useSecurityCamouflage();
   const [isEditing, setIsEditing] = useState(false);
@@ -82,6 +93,17 @@ export function MyPageView({
   const [editPassword, setEditPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'schedule' | 'tasks' | 'lodging' | 'vehicle'>('all');
+
+  const canManageTasks = effectiveAccess
+    ? effectiveAccess.permissions.canManageTasks
+    : isUserSuperAdmin(currentUser);
+  const displayRoleLabel = effectiveAccess
+    ? `${SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]}${
+        effectiveAccess.duty ? ` (${effectiveAccess.duty})` : ''
+      }`
+    : isUserSuperAdmin(currentUser)
+    ? '최고 관리자'
+    : '참여 멤버';
 
   const myEvents = (events || []).filter((e) => {
     if (!e?.assignedStaff) return false;
@@ -152,17 +174,7 @@ export function MyPageView({
         id="mypage-view-header"
         icon={User}
         title={`${currentUser.name} 팀원의 마이페이지`}
-        badge={
-          currentUser.role === 'SUPER_ADMIN'
-            ? '최고 관리자'
-            : currentUser.role === 'PROJECT_ADMIN'
-            ? mask('사역팀장')
-            : currentUser.role === 'FINANCE_ADMIN'
-            ? '회계담당'
-            : currentUser.role === 'LOGISTICS_ADMIN'
-            ? '총무/물류'
-            : mask('선교 팀원')
-        }
+        badge={mask(displayRoleLabel)}
         subtitle={`${mask(currentUser.organization)} · ${mask('개인 배정 사역 및 과제 현황')}`}
         stats={
           <div className="flex items-center gap-3 text-[14px] text-ink-secondary">
@@ -285,6 +297,16 @@ export function MyPageView({
                 </button>
               </>
             )}
+            {canJoinViaCode && onOpenJoinProject && (
+              <button
+                type="button"
+                onClick={onOpenJoinProject}
+                className="px-4 py-2 rounded-[4px] bg-white hover:bg-[#F1F5F9] text-accent border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-accent border dark:border-line-strong text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>+ 참여 코드로 프로젝트 합류</span>
+              </button>
+            )}
             {onSwitchToMobileMode && (
               <button
                 type="button"
@@ -311,15 +333,7 @@ export function MyPageView({
                 <h3 className="text-[20px] sm:text-[24px] font-bold text-ink">{currentUser.name}</h3>
                 <span className="text-[#CBD5E1] dark:text-ink" aria-hidden="true">·</span>
                 <span className="text-[15px] font-bold text-accent">
-                  {currentUser.role === 'SUPER_ADMIN'
-                    ? '최고 관리자'
-                    : currentUser.role === 'PROJECT_ADMIN'
-                    ? mask('사역팀장')
-                    : currentUser.role === 'FINANCE_ADMIN'
-                    ? '회계/재정'
-                    : currentUser.role === 'LOGISTICS_ADMIN'
-                    ? '총무/물류'
-                    : '일반팀원'}
+                  {mask(displayRoleLabel)}
                 </span>
                 {linkedAttendee?.trainingStatus && (
                   <>
@@ -334,15 +348,17 @@ export function MyPageView({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsEditing(true)}
-            className="p-2.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
-            title="프로필 수정"
-            aria-label="프로필 수정"
-          >
-            <Pencil className="w-4 h-4" />
-          </button>
+          {!isDemoMode && (
+            <button
+              type="button"
+              onClick={() => setIsEditing(true)}
+              className="p-2.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
+              title="프로필 수정"
+              aria-label="프로필 수정"
+            >
+              <Pencil className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {/* Detailed Profile Grid */}
@@ -538,10 +554,23 @@ export function MyPageView({
                       >
                         <button
                           type="button"
-                          onClick={() => onToggleTask(t.id)}
-                          className="mt-0.5 text-ink-secondary hover:text-ink dark:text-ink-secondary dark:hover:text-ink transition cursor-pointer shrink-0"
-                          title={t.status === '완료' ? '미완료로 변경' : '완료로 표시'}
-                          aria-label={t.status === '완료' ? '미완료로 변경' : '완료로 표시'}
+                          disabled={!canManageTasks}
+                          onClick={() => canManageTasks && onToggleTask(t.id)}
+                          className="mt-0.5 text-ink-secondary hover:text-ink dark:text-ink-secondary dark:hover:text-ink transition cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
+                          title={
+                            !canManageTasks
+                              ? '과제 상태 변경은 담당 관리자만 가능합니다'
+                              : t.status === '완료'
+                              ? '미완료로 변경'
+                              : '완료로 표시'
+                          }
+                          aria-label={
+                            !canManageTasks
+                              ? '과제 상태 변경은 담당 관리자만 가능합니다'
+                              : t.status === '완료'
+                              ? '미완료로 변경'
+                              : '완료로 표시'
+                          }
                         >
                           <CheckCircle2
                             className={`w-5 h-5 ${t.status === '완료' ? 'text-[#15803D] dark:text-[#6EE7B7]' : 'text-ink-muted'}`}

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
 import {
   MainTabType,
   UserAccount,
@@ -14,6 +14,7 @@ import { Header } from './components/Header';
 import { DemoSandboxBanner } from './components/DemoSandboxBanner';
 import { UnsavedChangesModal } from './components/UnsavedChangesModal';
 import { ProjectSelectorModal } from './components/ProjectSelectorModal';
+import { JoinProjectModal } from './components/JoinProjectModal';
 import { LoginModal } from './components/LoginModal';
 import { SuperAdminRegisterModal } from './components/SuperAdminRegisterModal';
 import { PermissionsManageModal } from './components/PermissionsManageModal';
@@ -74,6 +75,8 @@ const MobileConciergeView = lazy(() =>
 );
 import {
   resolveEffectiveProjectAccess,
+  getVisibleProjectsForUser,
+  isUserSuperAdmin,
   SHORT_ROLE_LABELS,
   getDefaultTabForRole,
 } from './utils/permissions';
@@ -103,8 +106,9 @@ export default function App() {
   const [loginInitialMode, setLoginInitialMode] = useState<'login' | 'register'>('login');
   const [currentTab, setCurrentTab] = useState<MainTabType>('dashboard');
 
-  // Top-nav project action state
+  // Top-nav project action & join modal state
   const [triggerCreateProject, setTriggerCreateProject] = useState(false);
+  const [isJoinProjectModalOpen, setIsJoinProjectModalOpen] = useState(false);
 
   // Global unsaved changes state across tab switching
   const [isDirty, setIsDirty] = useState(false);
@@ -131,7 +135,17 @@ export default function App() {
         setCurrentUser(user);
         if (!hasAppliedInitialRoleRouteRef.current) {
           hasAppliedInitialRoleRouteRef.current = true;
-          setCurrentTab(getDefaultTabForRole(user.role));
+          const isManager =
+            !isUserSuperAdmin(user) &&
+            (Object.values(user.projectRoles || {}).includes('PROJECT_ADMIN') ||
+              (user.managedProjectIds || []).length > 0);
+          setCurrentTab(
+            isUserSuperAdmin(user)
+              ? 'permissions'
+              : isManager
+              ? 'dashboard'
+              : getDefaultTabForRole(user.role)
+          );
           setAppStage('app');
         }
       }
@@ -145,13 +159,83 @@ export default function App() {
   const sessionUser = auth.activeSessionUser;
   const isDemoSession = auth.isDemoMode && !auth.currentUser;
 
-  // Project-scoped effective RBAC resolution for current session user + active project
-  const effectiveAccess = useMemo(
-    () => resolveEffectiveProjectAccess(sessionUser, data.activeProjectId),
-    [sessionUser, data.activeProjectId]
+  // 2-Tier Global + Project-Scoped Visibility
+  const visibleProjects = useMemo(
+    () =>
+      getVisibleProjectsForUser(
+        sessionUser,
+        data.projects || [],
+        data.projectMemberships || []
+      ),
+    [sessionUser, data.projects, data.projectMemberships]
   );
 
+  const visibleProjectIds = useMemo(
+    () => new Set(visibleProjects.map((p) => p.id)),
+    [visibleProjects]
+  );
+
+  const visibleCalendar = useMemo(
+    () =>
+      (data.allProjectsCalendar || []).filter((entry) =>
+        visibleProjectIds.has(entry.project.id)
+      ),
+    [data.allProjectsCalendar, visibleProjectIds]
+  );
+
+  const effectiveProjectId = useMemo(() => {
+    if (visibleProjects.some((p) => p?.id === data.activeProjectId)) {
+      return data.activeProjectId;
+    }
+    return visibleProjects[0]?.id || null;
+  }, [visibleProjects, data.activeProjectId]);
+
+  const activeProject = useMemo(
+    () => visibleProjects.find((p) => p?.id === effectiveProjectId) || null,
+    [visibleProjects, effectiveProjectId]
+  );
+
+  // Project-scoped effective RBAC resolution for current session user + active project
+  const effectiveAccess = useMemo(
+    () =>
+      resolveEffectiveProjectAccess(
+        sessionUser,
+        effectiveProjectId,
+        data.projectMemberships
+      ),
+    [sessionUser, effectiveProjectId, data.projectMemberships]
+  );
+
+  const canJoinViaCode = Boolean(sessionUser && !isUserSuperAdmin(sessionUser));
+
+  // Auto-activate first visible project if current activeProjectId is outside user's scope
+  useEffect(() => {
+    if (
+      visibleProjects.length > 0 &&
+      data.activeProjectId &&
+      !visibleProjects.some((p) => p?.id === data.activeProjectId)
+    ) {
+      data.handleActivateProject(visibleProjects[0].id);
+    }
+  }, [visibleProjects, data.activeProjectId, data.handleActivateProject]);
+
+  // Prevent non-SUPER_ADMIN users from staying on global permissions console or modal
+  useEffect(() => {
+    if (currentTab === 'permissions' && sessionUser && !effectiveAccess.isSuperAdmin) {
+      setCurrentTab(
+        effectiveAccess.effectiveRole === 'PROJECT_ADMIN' ? 'dashboard' : 'mypage'
+      );
+    }
+  }, [currentTab, sessionUser, effectiveAccess.isSuperAdmin, effectiveAccess.effectiveRole]);
+
+  useEffect(() => {
+    if (auth.isPermissionsModalOpen && !effectiveAccess.isSuperAdmin) {
+      auth.setIsPermissionsModalOpen(false);
+    }
+  }, [auth.isPermissionsModalOpen, effectiveAccess.isSuperAdmin, auth.setIsPermissionsModalOpen]);
+
   const handleTabChange = (targetTab: MainTabType) => {
+    if (targetTab === 'permissions' && !effectiveAccess.isSuperAdmin) return;
     if (targetTab === currentTab) return;
     if (isDirty) {
       setPendingTab(targetTab);
@@ -222,19 +306,42 @@ export default function App() {
     [auth, data]
   );
 
+  const resolveLandingTabForUser = useCallback(
+    (user: UserAccount) => {
+      if (isUserSuperAdmin(user)) return 'permissions' as const;
+      const userVisible = getVisibleProjectsForUser(
+        user,
+        data.projects || [],
+        data.projectMemberships || []
+      );
+      const targetProjId =
+        userVisible.find((p) => p.id === data.activeProjectId)?.id ||
+        userVisible[0]?.id ||
+        data.activeProjectId;
+      const eff = resolveEffectiveProjectAccess(
+        user,
+        targetProjId,
+        data.projectMemberships || []
+      );
+      return getDefaultTabForRole(eff.effectiveRole);
+    },
+    [data.projects, data.projectMemberships, data.activeProjectId]
+  );
+
   const handleLoginAndRoute = useCallback(
     async (identifier: string, password?: string): Promise<UserAccount> => {
       const user = await auth.handleLogin(identifier, password);
       setJustLoggedOut(false);
       hasAppliedInitialRoleRouteRef.current = true;
-      const defaultTab = getDefaultTabForRole(user.role);
+      await data.loadData(false);
+      const defaultTab = resolveLandingTabForUser(user);
       setCurrentTab(defaultTab);
       data.fetchTabData(defaultTab);
       setPortalReturnStage(null);
       setAppStage('app');
       return user;
     },
-    [auth, data]
+    [auth, data, resolveLandingTabForUser]
   );
 
   const handleRegisterLocalAndRoute = useCallback(
@@ -244,11 +351,12 @@ export default function App() {
       password: string;
       organization?: string;
       phone?: string;
-      role?: 'TEAM_MEMBER' | 'PROJECT_ADMIN';
+      role?: 'USER';
     }): Promise<UserAccount> => {
       const user = await auth.handleRegisterLocalAccount(formData);
       setJustLoggedOut(false);
       hasAppliedInitialRoleRouteRef.current = true;
+      await data.loadData(false);
       const defaultTab = getDefaultTabForRole(user.role);
       setCurrentTab(defaultTab);
       data.fetchTabData(defaultTab);
@@ -263,13 +371,14 @@ export default function App() {
     async (userId: string): Promise<void> => {
       const user = await auth.handleFastSwitch(userId);
       setJustLoggedOut(false);
-      const defaultTab = getDefaultTabForRole(user.role);
+      await data.loadData(false);
+      const defaultTab = resolveLandingTabForUser(user);
       setCurrentTab(defaultTab);
       data.fetchTabData(defaultTab);
       setPortalReturnStage(null);
       setAppStage('app');
     },
-    [auth, data]
+    [auth, data, resolveLandingTabForUser]
   );
 
   const handleRegisterSuperAdminAndRoute = useCallback(
@@ -277,6 +386,7 @@ export default function App() {
       const user = await auth.handleRegisterSuperAdmin(formData);
       setJustLoggedOut(false);
       hasAppliedInitialRoleRouteRef.current = true;
+      await data.loadData(false);
       const defaultTab = getDefaultTabForRole(user.role);
       setCurrentTab(defaultTab);
       data.fetchTabData(defaultTab);
@@ -373,6 +483,28 @@ export default function App() {
     );
   }
 
+  const hasProjectScope = Boolean(activeProject || effectiveAccess.isSuperAdmin);
+  const scopedEvents = hasProjectScope ? (data.events || []) : [];
+  const scopedDocuments = hasProjectScope ? (data.documents || []) : [];
+  const scopedAttendees = hasProjectScope ? (data.attendees || []) : [];
+  const scopedAccommodations = hasProjectScope ? (data.accommodations || []) : [];
+  const scopedVehicles = hasProjectScope ? (data.vehicles || []) : [];
+  const scopedVenues = hasProjectScope ? (data.venues || []) : [];
+  const scopedVendors = hasProjectScope ? (data.vendors || []) : [];
+  const scopedTasks = hasProjectScope ? (data.tasks || []) : [];
+  const scopedBudget = hasProjectScope ? (data.budget || []) : [];
+
+  const joinModalElement = (
+    <JoinProjectModal
+      isOpen={isJoinProjectModalOpen}
+      onClose={() => setIsJoinProjectModalOpen(false)}
+      onJoinProject={(code) =>
+        data.handleJoinProjectByInviteCode(code, sessionUser?.id)
+      }
+      visibleProjects={visibleProjects}
+    />
+  );
+
   // STAGE 3A: Mobile Concierge View Mode
   if (auth.isMobileMode) {
     return (
@@ -390,18 +522,16 @@ export default function App() {
           <MobileConciergeView
             currentUser={sessionUser}
             isDemoMode={isDemoSession}
-            activeProject={
-              (data.projects || []).find((p) => p?.id === data.activeProjectId) || null
-            }
-            projects={data.projects || []}
+            activeProject={activeProject}
+            projects={visibleProjects}
             onActivateProject={data.handleActivateProject}
-            events={data.events || []}
-            tasks={data.tasks || []}
-            accommodations={data.accommodations || []}
-            vehicles={data.vehicles || []}
-            attendees={data.attendees || []}
-            venues={data.venues || []}
-            vendors={data.vendors || []}
+            events={scopedEvents}
+            tasks={scopedTasks}
+            accommodations={scopedAccommodations}
+            vehicles={scopedVehicles}
+            attendees={scopedAttendees}
+            venues={scopedVenues}
+            vendors={scopedVendors}
             onToggleTask={data.handleToggleTask}
             onAddTask={data.handleAddTask}
             onSwitchToDesktopMode={() => auth.setViewModeOverride('desktop')}
@@ -414,6 +544,9 @@ export default function App() {
             lastSyncTime={data.offlineSync.lastSyncTime}
             onManualSync={data.offlineSync.syncNow}
             onOpenIntro={handleOpenIntro}
+            effectiveAccess={effectiveAccess}
+            canJoinViaCode={canJoinViaCode}
+            onOpenJoinProject={() => setIsJoinProjectModalOpen(true)}
           />
         </Suspense>
 
@@ -431,15 +564,13 @@ export default function App() {
           isDemoMode={isDemoSession}
         />
 
+        {joinModalElement}
         {superAdminModals}
       </>
     );
   }
 
-  // STAGE 3B: Desktop 3-Role Editorial Workspace
-  const activeProject =
-    (data.projects || []).find((p) => p?.id === data.activeProjectId) || null;
-
+  // STAGE 3B: Desktop 2-Tier Project-Scoped Workspace
   const isMobileReturnMode = Boolean(auth.isMobileScreen && auth.viewModeOverride === 'desktop');
 
   const desktopHeader = (
@@ -450,7 +581,7 @@ export default function App() {
       onResetData={data.handleResetData}
       isResetting={data.isResetting}
       activeProject={activeProject}
-      projects={data.projects || []}
+      projects={visibleProjects}
       onActivateProject={data.handleActivateProject}
       onOpenProjectSelector={() => auth.setIsProjectSelectorOpen(true)}
       currentUser={sessionUser}
@@ -476,15 +607,17 @@ export default function App() {
       onOpenIntro={handleOpenIntro}
       effectiveAccess={effectiveAccess}
       onOpenSuperAdminConsole={() => handleTabChange('permissions')}
+      canJoinViaCode={canJoinViaCode}
+      onOpenJoinProject={() => setIsJoinProjectModalOpen(true)}
       searchableData={{
-        events: data.events || [],
-        attendees: data.attendees || [],
-        tasks: data.tasks || [],
-        documents: data.documents || [],
-        accommodations: data.accommodations || [],
-        vehicles: data.vehicles || [],
-        venues: data.venues || [],
-        vendors: data.vendors || [],
+        events: scopedEvents,
+        attendees: scopedAttendees,
+        tasks: scopedTasks,
+        documents: scopedDocuments,
+        accommodations: scopedAccommodations,
+        vehicles: scopedVehicles,
+        venues: scopedVenues,
+        vendors: scopedVendors,
       }}
     />
   );
@@ -543,10 +676,15 @@ export default function App() {
       <ProjectSelectorModal
         isOpen={auth.isProjectSelectorOpen}
         onClose={() => auth.setIsProjectSelectorOpen(false)}
-        projects={data.projects || []}
-        activeProjectId={data.activeProjectId}
+        projects={visibleProjects}
+        activeProjectId={effectiveProjectId || ''}
         onActivateProject={data.handleActivateProject}
         canManageProjects={effectiveAccess.permissions.canManageProjects && !isDemoSession}
+        canJoinViaCode={canJoinViaCode}
+        onOpenJoinProject={() => {
+          auth.setIsProjectSelectorOpen(false);
+          setIsJoinProjectModalOpen(true);
+        }}
         onOpenCreateProject={() => {
           if (!effectiveAccess.permissions.canManageProjects || isDemoSession) return;
           auth.setIsProjectSelectorOpen(false);
@@ -559,6 +697,7 @@ export default function App() {
         }}
       />
 
+      {joinModalElement}
       {superAdminModals}
 
       <LoginModal
@@ -575,18 +714,20 @@ export default function App() {
         isDemoMode={isDemoSession}
       />
 
-      <PermissionsManageModal
-        isOpen={auth.isPermissionsModalOpen}
-        onClose={() => auth.setIsPermissionsModalOpen(false)}
-        users={auth.allUsers || []}
-        projects={data.projects || []}
-        onUpdatePermissions={auth.handleUpdatePermissions}
-        onResetPin={auth.handleResetPin}
-        onOpenFullConsole={() => {
-          auth.setIsPermissionsModalOpen(false);
-          handleTabChange('permissions');
-        }}
-      />
+      {effectiveAccess.isSuperAdmin && (
+        <PermissionsManageModal
+          isOpen={auth.isPermissionsModalOpen}
+          onClose={() => auth.setIsPermissionsModalOpen(false)}
+          users={auth.allUsers || []}
+          projects={data.projects || []}
+          onUpdatePermissions={auth.handleUpdatePermissions}
+          onResetPin={auth.handleResetPin}
+          onOpenFullConsole={() => {
+            auth.setIsPermissionsModalOpen(false);
+            handleTabChange('permissions');
+          }}
+        />
+      )}
     </>
   );
 
@@ -629,32 +770,34 @@ export default function App() {
 
           {currentTab === 'landing' && (
             <ViTALandingView
-              allProjectsCalendar={data.allProjectsCalendar || []}
-              projects={data.projects || []}
+              allProjectsCalendar={visibleCalendar}
+              projects={visibleProjects}
               activeProject={activeProject}
-              activeProjectId={data.activeProjectId}
+              activeProjectId={effectiveProjectId || ''}
               onActivateProject={data.handleActivateProject}
               onNavigateTab={handleTabChange}
               onTriggerCreateProject={handleTriggerCreateProject}
+              onOpenJoinProject={() => setIsJoinProjectModalOpen(true)}
               onOpenIntro={handleOpenIntro}
               canManageProjects={effectiveAccess.permissions.canManageProjects && !isDemoSession}
+              canJoinViaCode={canJoinViaCode}
             />
           )}
 
           {currentTab === 'dashboard' && (
             <ProjectDashboardView
               project={activeProject}
-              projects={data.projects || []}
-              events={data.events || []}
-              attendees={data.attendees || []}
-              budget={data.budget || []}
-              tasks={data.tasks || []}
-              accommodations={data.accommodations || []}
-              vehicles={data.vehicles || []}
-              venues={data.venues || []}
-              vendors={data.vendors || []}
-              documents={data.documents || []}
-              summary={data.summary}
+              projects={visibleProjects}
+              events={scopedEvents}
+              attendees={scopedAttendees}
+              budget={scopedBudget}
+              tasks={scopedTasks}
+              accommodations={scopedAccommodations}
+              vehicles={scopedVehicles}
+              venues={scopedVenues}
+              vendors={scopedVendors}
+              documents={scopedDocuments}
+              summary={hasProjectScope ? data.summary : null}
               onNavigateTab={handleTabChange}
               onUpdateProject={data.handleUpdateProject}
               onDeleteProject={data.handleDeleteProject}
@@ -666,6 +809,8 @@ export default function App() {
               triggerCreateModal={triggerCreateProject}
               onResetTriggerCreate={() => setTriggerCreateProject(false)}
               effectiveAccess={effectiveAccess}
+              canJoinViaCode={canJoinViaCode}
+              onOpenJoinProject={() => setIsJoinProjectModalOpen(true)}
             />
           )}
 
@@ -673,7 +818,7 @@ export default function App() {
             <MyPageView
               currentUser={sessionUser}
               linkedAttendee={
-                (data.attendees || []).find(
+                scopedAttendees.find(
                   (a) =>
                     a &&
                     (a.id === sessionUser.attendeeId ||
@@ -681,11 +826,11 @@ export default function App() {
                 ) || null
               }
               activeProject={activeProject}
-              events={data.events || []}
-              tasks={data.tasks || []}
-              accommodations={data.accommodations || []}
-              vehicles={data.vehicles || []}
-              attendees={data.attendees || []}
+              events={scopedEvents}
+              tasks={scopedTasks}
+              accommodations={scopedAccommodations}
+              vehicles={scopedVehicles}
+              attendees={scopedAttendees}
               onToggleTask={data.handleToggleTask}
               onUpdateProfile={auth.handleUpdateProfile}
               onLogout={handleLogoutAndReturnToPortal}
@@ -695,15 +840,19 @@ export default function App() {
               onNavigateTab={handleTabChange}
               onSwitchToMobileMode={() => auth.setViewModeOverride('mobile')}
               isDemoMode={isDemoSession}
+              effectiveAccess={effectiveAccess}
+              canJoinViaCode={canJoinViaCode}
+              onOpenJoinProject={() => setIsJoinProjectModalOpen(true)}
             />
           )}
 
-          {currentTab === 'permissions' && (
+          {currentTab === 'permissions' && effectiveAccess.isSuperAdmin && (
             <SuperAdminView
               currentUser={sessionUser}
               users={auth.allUsers || []}
               projects={data.projects || []}
-              activeProjectId={data.activeProjectId}
+              projectMemberships={data.projectMemberships || []}
+              activeProjectId={effectiveProjectId || data.activeProjectId}
               onActivateProject={data.handleActivateProject}
               onNavigateTab={handleTabChange}
               onTriggerCreateProject={handleTriggerCreateProject}
@@ -723,12 +872,12 @@ export default function App() {
 
           {currentTab === 'schedule' && (
             <ScheduleView
-              events={data.events}
-              venues={data.venues}
-              vendors={data.vendors}
-              attendees={data.attendees}
-              accommodations={data.accommodations}
-              tasks={data.tasks}
+              events={scopedEvents}
+              venues={scopedVenues}
+              vendors={scopedVendors}
+              attendees={scopedAttendees}
+              accommodations={scopedAccommodations}
+              tasks={scopedTasks}
               onSaveEvent={data.handleSaveEvent}
               onEditEvent={(evt) => data.handleSaveEvent(evt, false)}
               onDeleteEvent={data.handleDeleteEvent}
@@ -739,112 +888,133 @@ export default function App() {
               onAutoCompletePastEvents={data.handleAutoCompletePastEvents}
               onArchivePastEvents={data.handleArchivePastEvents}
               onDirtyChange={handleDirtyChange}
+              canEdit={effectiveAccess.permissions.canManageSchedules}
             />
           )}
 
           {currentTab === 'documents' && (
             <DocumentsView
-              documents={data.documents}
-              events={data.events}
-              attendees={data.attendees}
-              accommodations={data.accommodations}
-              venues={data.venues}
-              vendors={data.vendors}
-              tasks={data.tasks}
+              documents={scopedDocuments}
+              events={scopedEvents}
+              attendees={scopedAttendees}
+              accommodations={scopedAccommodations}
+              venues={scopedVenues}
+              vendors={scopedVendors}
+              tasks={scopedTasks}
               onAddDocument={data.handleAddDocument}
               onUpdateDocument={data.handleUpdateDocument}
               onDeleteDocument={data.handleDeleteDocument}
               onSendEmail={data.handleSendDocumentEmail}
               onMarkChannel={data.handleMarkDocumentChannel}
               onDirtyChange={handleDirtyChange}
+              canEdit={effectiveAccess.permissions.canManageDocuments}
             />
           )}
 
           {currentTab === 'attendees' && (
             <AttendeesView
-              attendees={data.attendees}
-              accommodations={data.accommodations}
-              vehicles={data.vehicles}
+              attendees={scopedAttendees}
+              accommodations={scopedAccommodations}
+              vehicles={scopedVehicles}
               onAddAttendee={data.handleAddAttendee}
               onUpdateAttendee={data.handleUpdateAttendee}
               onDeleteAttendee={data.handleDeleteAttendee}
               onDirtyChange={handleDirtyChange}
+              activeProject={activeProject}
+              users={auth.allUsers || []}
+              projectMemberships={data.projectMemberships || []}
+              effectiveAccess={effectiveAccess}
+              onUpdateMembership={async (userId, updates) => {
+                if (!effectiveProjectId) return;
+                return data.handleUpdateProjectMembership(effectiveProjectId, userId, updates);
+              }}
+              onRemoveMembership={async (userId) => {
+                if (!effectiveProjectId) return;
+                return data.handleRemoveProjectMembership(effectiveProjectId, userId);
+              }}
+              canEdit={effectiveAccess.permissions.canManageMembers}
             />
           )}
 
           {currentTab === 'accommodations' && (
             <AccommodationsView
-              accommodations={data.accommodations}
-              attendees={data.attendees}
+              accommodations={scopedAccommodations}
+              attendees={scopedAttendees}
               onAddAccommodation={data.handleAddAccommodation}
               onUpdateAccommodation={data.handleUpdateAccommodation}
               onDeleteAccommodation={data.handleDeleteAccommodation}
               onDirtyChange={handleDirtyChange}
+              canEdit={effectiveAccess.permissions.canManageAccommodations}
             />
           )}
 
           {currentTab === 'vehicles' && (
             <VehiclesView
-              vehicles={data.vehicles}
-              attendees={data.attendees}
+              vehicles={scopedVehicles}
+              attendees={scopedAttendees}
               onAddVehicle={data.handleAddVehicle}
               onUpdateVehicle={data.handleUpdateVehicle}
               onDeleteVehicle={data.handleDeleteVehicle}
               onDirtyChange={handleDirtyChange}
+              canEdit={effectiveAccess.permissions.canManageVehicles}
             />
           )}
 
           {currentTab === 'venues' && (
             <VenuesView
-              venues={data.venues}
-              events={data.events}
-              attendees={data.attendees}
-              accommodations={data.accommodations}
+              venues={scopedVenues}
+              events={scopedEvents}
+              attendees={scopedAttendees}
+              accommodations={scopedAccommodations}
               onAddVenue={data.handleAddVenue}
               onUpdateVenue={data.handleUpdateVenue}
               onDeleteVenue={data.handleDeleteVenue}
               onDirtyChange={handleDirtyChange}
+              canEdit={effectiveAccess.permissions.canManageVenues}
             />
           )}
 
           {currentTab === 'vendors' && (
             <VendorsView
-              vendors={data.vendors}
-              events={data.events}
-              attendees={data.attendees}
-              accommodations={data.accommodations}
-              venues={data.venues}
+              vendors={scopedVendors}
+              events={scopedEvents}
+              attendees={scopedAttendees}
+              accommodations={scopedAccommodations}
+              venues={scopedVenues}
               onAddVendor={data.handleAddVendor}
               onUpdateVendor={data.handleUpdateVendor}
               onDeleteVendor={data.handleDeleteVendor}
               onDirtyChange={handleDirtyChange}
+              canEdit={effectiveAccess.permissions.canManageVendors}
             />
           )}
 
           {currentTab === 'tasks' && (
             <TasksView
-              tasks={data.tasks}
-              events={data.events}
-              attendees={data.attendees}
-              accommodations={data.accommodations}
-              venues={data.venues}
-              vendors={data.vendors}
+              tasks={scopedTasks}
+              events={scopedEvents}
+              attendees={scopedAttendees}
+              accommodations={scopedAccommodations}
+              venues={scopedVenues}
+              vendors={scopedVendors}
               onAddTask={data.handleAddTask}
               onUpdateTask={data.handleUpdateTask}
               onToggleTask={data.handleToggleTask}
               onDeleteTask={data.handleDeleteTask}
               onDirtyChange={handleDirtyChange}
+              canEdit={effectiveAccess.permissions.canManageTasks}
             />
           )}
 
           {currentTab === 'budget' && (
             <BudgetView
-              budget={data.budget}
-              overallEventBudget={data.summary?.totalBudget}
+              budget={scopedBudget}
+              overallEventBudget={hasProjectScope ? data.summary?.totalBudget : undefined}
               onAddBudgetItem={data.handleAddBudget}
               onUpdateBudgetItem={data.handleUpdateBudget}
               onDeleteBudgetItem={data.handleDeleteBudget}
               onBatchImport={data.handleBatchImportBudget}
+              canEdit={effectiveAccess.permissions.canManageFinances}
             />
           )}
         </Suspense>

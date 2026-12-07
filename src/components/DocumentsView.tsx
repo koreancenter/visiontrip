@@ -42,6 +42,7 @@ interface DocumentsViewProps {
   ) => Promise<any>;
   onMarkChannel: (id: string, channel: 'whatsapp' | 'kakaotalk') => Promise<void>;
   onDirtyChange?: (isDirty: boolean, saveFn?: () => Promise<void> | void) => void;
+  canEdit?: boolean;
 }
 
 export function DocumentsView({
@@ -58,6 +59,7 @@ export function DocumentsView({
   onSendEmail,
   onMarkChannel,
   onDirtyChange,
+  canEdit = true,
 }: DocumentsViewProps) {
   const safeDocs = Array.isArray(documents) ? documents : [];
   const safeEvents = Array.isArray(events) ? events : [];
@@ -186,6 +188,7 @@ export function DocumentsView({
 
   // Open Create Mode
   const handleOpenCreate = () => {
+    if (!canEdit) return;
     if (isEditing && isDocDirty) {
       if (!confirm('수정 중인 내용이 저장되지 않았습니다. 신규 공문 작성을 시작하시겠습니까?')) {
         return;
@@ -402,25 +405,40 @@ export function DocumentsView({
         title={mask('선교 문서 및 대외 공문')}
         subtitle={mask('현지 교회 협조문, 파견 증명서, 참가 서약서, 대사관 비상연락 공문 및 다이렉트 이메일·메신저 행정 시스템')}
         badge={`${safeDocs.length}건`}
+        actions={
+          !canEdit ? (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-elevated border border-line text-[12px] font-bold text-ink-secondary">
+              열람 전용
+            </span>
+          ) : undefined
+        }
       />
 
       {/* Empty State vs Master-Detail Split Screen Layout */}
-      {safeDocs.length === 0 && !isEditing ? (
+      {safeDocs.length === 0 && (!canEdit || !isEditing) ? (
         <div className="bg-surface rounded-[6px] border border-line border-t-2 border-t-accent shadow-xs dark:shadow-none">
           <ActionableEmptyState
             icon={<FileText className="w-6 h-6" />}
             title={mask('등록된 선교 공문이 없습니다')}
             description={mask('현지 교회 협조 공문, 단원 파견확인서, 보호자 동의서, 대사관 비상연락 문서를 작성하고 이메일·메신저로 바로 발송하세요.')}
-            primaryAction={{
-              label: '첫 공문 작성하기',
-              onClick: handleOpenCreate,
-              icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
-            }}
-            secondaryAction={{
-              label: '표준 공문 템플릿 불러오기',
-              onClick: handleOpenCreateFromTemplate,
-              icon: <Sparkles className="w-4 h-4" />,
-            }}
+            primaryAction={
+              canEdit
+                ? {
+                    label: '첫 공문 작성하기',
+                    onClick: handleOpenCreate,
+                    icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
+                  }
+                : undefined
+            }
+            secondaryAction={
+              canEdit
+                ? {
+                    label: '표준 공문 템플릿 불러오기',
+                    onClick: handleOpenCreateFromTemplate,
+                    icon: <Sparkles className="w-4 h-4" />,
+                  }
+                : undefined
+            }
           />
         </div>
       ) : (
@@ -450,10 +468,11 @@ export function DocumentsView({
             statusFilter={statusFilter}
             onStatusFilterChange={setStatusFilter}
             mobileShowDetail={mobileShowDetail}
+            canEdit={canEdit}
           />
 
           {/* RIGHT PANEL: Word Processor Editor OR Letterhead Preview */}
-          {isEditing ? (
+          {canEdit && isEditing ? (
             <DocumentEditor
               isNewMode={isNewMode}
               docForm={docForm}
@@ -485,13 +504,14 @@ export function DocumentsView({
               onOpenCreateFromTemplate={handleOpenCreateFromTemplate}
               copiedKakao={copiedKakao}
               saveNotice={saveNotice}
+              canEdit={canEdit}
             />
           )}
         </div>
       )}
 
       {/* Direct Email Dispatch Modal */}
-      {selectedDoc && (
+      {canEdit && selectedDoc && (
         <DocumentEmailModal
           isOpen={isEmailModalOpen}
           onClose={() => setIsEmailModalOpen(false)}

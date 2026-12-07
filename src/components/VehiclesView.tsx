@@ -45,6 +45,7 @@ interface VehiclesViewProps {
   onUpdateVehicle: (id: string, veh: Partial<Vehicle>) => Promise<Vehicle | void>;
   onDeleteVehicle: (id: string) => Promise<void>;
   onDirtyChange?: (isDirty: boolean) => void;
+  canEdit?: boolean;
 }
 
 const VEHICLE_TYPES: Vehicle['type'][] = [
@@ -65,6 +66,7 @@ export function VehiclesView({
   onUpdateVehicle,
   onDeleteVehicle,
   onDirtyChange,
+  canEdit = true,
 }: VehiclesViewProps) {
   const { mask } = useSecurityCamouflage();
   const safeVehicles = Array.isArray(vehicles) ? vehicles : [];
@@ -192,6 +194,7 @@ export function VehiclesView({
   };
 
   const handleOpenCreateModal = () => {
+    if (!canEdit) return;
     setIsNewMode(true);
     setActiveModalTab('spec');
     setFormName('');
@@ -498,6 +501,11 @@ export function VehiclesView({
         }
         actions={
           <div className="flex items-center gap-1.5">
+            {!canEdit && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-elevated border border-line text-[12px] font-bold text-ink-secondary mr-1">
+                열람 전용
+              </span>
+            )}
             <button
               type="button"
               id="btn-print-vehicles"
@@ -508,16 +516,18 @@ export function VehiclesView({
             >
               <Printer className="w-4 h-4" />
             </button>
-            <button
-              type="button"
-              id="btn-new-vehicle"
-              onClick={handleOpenCreateModal}
-              className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
-              title="신규 차량 등록"
-              aria-label="신규 차량 등록"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
+            {canEdit && (
+              <button
+                type="button"
+                id="btn-new-vehicle"
+                onClick={handleOpenCreateModal}
+                className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
+                title="신규 차량 등록"
+                aria-label="신규 차량 등록"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            )}
           </div>
         }
       />
@@ -535,11 +545,15 @@ export function VehiclesView({
             icon={<Car className="w-7 h-7" />}
             title="아직 등록된 이동·수송 차량이 없습니다"
             description="공항 픽업 밴, 사역지 이동 버스, 물품 수송 차량의 차량번호·기사 연락처·노선 및 팀원 탑승 배정 명단을 체계적으로 관리해 보세요."
-            primaryAction={{
-              label: '+ 첫 차량 등록하기',
-              icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
-              onClick: handleOpenCreateModal,
-            }}
+            primaryAction={
+              canEdit
+                ? {
+                    label: '+ 첫 차량 등록하기',
+                    icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
+                    onClick: handleOpenCreateModal,
+                  }
+                : undefined
+            }
           />
         </div>
       ) : (
@@ -628,11 +642,15 @@ export function VehiclesView({
                       setStatusFilter('전체');
                     },
                   }}
-                  secondaryAction={{
-                    label: '+ 차량 등록',
-                    icon: <Plus className="w-3.5 h-3.5" />,
-                    onClick: handleOpenCreateModal,
-                  }}
+                  secondaryAction={
+                    canEdit
+                      ? {
+                          label: '+ 차량 등록',
+                          icon: <Plus className="w-3.5 h-3.5" />,
+                          onClick: handleOpenCreateModal,
+                        }
+                      : undefined
+                  }
                 />
               ) : (
                 filteredVehicles.map((veh) => {
@@ -700,11 +718,15 @@ export function VehiclesView({
                 icon={<Car className="w-7 h-7" />}
                 title="선택된 차량이 없습니다"
                 description="좌측 목록에서 차량을 선택하여 운행 경로와 탑승객 명단을 확인하거나, 신규 차량을 등록하세요."
-                primaryAction={{
-                  label: '+ 신규 차량 등록',
-                  icon: <Plus className="w-4 h-4" />,
-                  onClick: handleOpenCreateModal,
-                }}
+                primaryAction={
+                  canEdit
+                    ? {
+                        label: '+ 신규 차량 등록',
+                        icon: <Plus className="w-4 h-4" />,
+                        onClick: handleOpenCreateModal,
+                      }
+                    : undefined
+                }
               />
             ) : (
               <div className="flex flex-col gap-6">
@@ -724,13 +746,15 @@ export function VehiclesView({
                     </div>
                   </div>
 
-                  <UniversalActionGroup
-                    mode="view"
-                    onToggleMode={() => handleOpenEditModal(selectedVehicle)}
-                    editModeLabel="수정"
-                    onDelete={handleDelete}
-                    deleteTitle="차량 삭제"
-                  />
+                  {canEdit && (
+                    <UniversalActionGroup
+                      mode="view"
+                      onToggleMode={() => handleOpenEditModal(selectedVehicle)}
+                      editModeLabel="수정"
+                      onDelete={handleDelete}
+                      deleteTitle="차량 삭제"
+                    />
+                  )}
                 </div>
 
                 {/* Top Stats Overview 4-Grid Cards */}
@@ -901,15 +925,17 @@ export function VehiclesView({
                             )}
                           </div>
 
-                          <button
-                            type="button"
-                            onClick={() => handleRemovePassengerFromPreview(att.id)}
-                            className="w-7 h-7 text-ink-muted hover:text-[#B91C1C] hover:bg-[#FEF2F2] border border-transparent hover:border-[#FECACA] dark:text-ink-muted dark:hover:text-[#FCA5A5] dark:hover:bg-[#271517] dark:hover:border-[#FCA5A5]/40 rounded-[4px] transition cursor-pointer shrink-0 flex items-center justify-center"
-                            title="탑승자 명단에서 제외"
-                            aria-label="탑승자 명단에서 제외"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
+                          {canEdit && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePassengerFromPreview(att.id)}
+                              className="w-7 h-7 text-ink-muted hover:text-[#B91C1C] hover:bg-[#FEF2F2] border border-transparent hover:border-[#FECACA] dark:text-ink-muted dark:hover:text-[#FCA5A5] dark:hover:bg-[#271517] dark:hover:border-[#FCA5A5]/40 rounded-[4px] transition cursor-pointer shrink-0 flex items-center justify-center"
+                              title="탑승자 명단에서 제외"
+                              aria-label="탑승자 명단에서 제외"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -926,7 +952,8 @@ export function VehiclesView({
                     <div className="text-[15px] text-ink">
                       <MarkdownContentRenderer
                         content={selectedVehicle.notes}
-                        onToggleCheckItem={handleToggleCheckItem}
+                        onToggleCheckItem={canEdit ? handleToggleCheckItem : undefined}
+                        showEditHint={canEdit}
                       />
                     </div>
                   </div>

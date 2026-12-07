@@ -18,8 +18,21 @@ import {
   FolderOpen,
   Sparkles,
   Car,
+  Copy,
+  KeyRound,
+  UserMinus,
+  Trash2,
+  Eye,
 } from 'lucide-react';
-import { Attendee, Accommodation, Vehicle } from '../types';
+import {
+  Attendee,
+  Accommodation,
+  Vehicle,
+  VisionTripProject,
+  UserAccount,
+  ProjectMembership,
+  ProjectRole,
+} from '../types';
 import { UniversalActionGroup } from './UniversalActionGroup';
 import { ViewHeader } from './ViewHeader';
 import { MarkdownContentRenderer } from './markdown/MarkdownContentRenderer';
@@ -28,9 +41,14 @@ import { SlashMentionDropdown } from './SlashMentionDropdown';
 import { useSlashMention } from '../hooks/useSlashMention';
 import { UnsavedChangesModal } from './UnsavedChangesModal';
 import { useCamouflage } from '../context/CamouflageContext';
-import { BaseModal } from './BaseModal';
+import { BaseModal, ModalIconActionButton } from './BaseModal';
 import { ModalTabs, ModalTabPanel, ModalTabItem } from './ModalTabs';
 import { ActionableEmptyState } from './ActionableEmptyState';
+import {
+  EffectiveProjectAccess,
+  PROJECT_ROLE_LABELS,
+  isUserSuperAdmin,
+} from '../utils/permissions';
 
 type AttendeeModalTab = 'basic' | 'travel' | 'care';
 
@@ -42,6 +60,16 @@ interface AttendeesViewProps {
   onUpdateAttendee: (id: string, attendee: Partial<Attendee>) => Promise<void>;
   onDeleteAttendee: (id: string) => Promise<void>;
   onDirtyChange?: (isDirty: boolean) => void;
+  activeProject?: VisionTripProject | null;
+  users?: UserAccount[];
+  projectMemberships?: ProjectMembership[];
+  effectiveAccess?: EffectiveProjectAccess;
+  onUpdateMembership?: (
+    userId: string,
+    updates: { projectRole?: ProjectRole; duty?: string }
+  ) => Promise<any>;
+  onRemoveMembership?: (userId: string) => Promise<any>;
+  canEdit?: boolean;
 }
 
 const STARTER_ATTENDEE_CSV = `성명,역할,소속,직분,연락처,이메일
@@ -57,11 +85,35 @@ export function AttendeesView({
   onUpdateAttendee,
   onDeleteAttendee,
   onDirtyChange,
+  activeProject,
+  users = [],
+  projectMemberships = [],
+  effectiveAccess,
+  onUpdateMembership,
+  onRemoveMembership,
+  canEdit = true,
 }: AttendeesViewProps) {
   const { mask } = useCamouflage();
   const safeAttendees = Array.isArray(attendees) ? attendees : [];
   const safeAccommodations = Array.isArray(accommodations) ? accommodations : [];
   const safeVehicles = Array.isArray(vehicles) ? vehicles : [];
+
+  const isSuperAdmin = Boolean(effectiveAccess?.isSuperAdmin);
+  const canManageMembers =
+    canEdit && (effectiveAccess ? effectiveAccess.permissions.canManageMembers : true);
+  const canViewInviteCode =
+    Boolean(activeProject?.inviteCode) &&
+    (isSuperAdmin || effectiveAccess?.effectiveRole === 'PROJECT_ADMIN');
+
+  // Invite code copy state & membership editing state
+  const [inviteCopied, setInviteCopied] = useState(false);
+  const [dutyDrafts, setDutyDrafts] = useState<Record<string, string>>({});
+  const [savingMembershipUserId, setSavingMembershipUserId] = useState<string | null>(null);
+  const [removeMembershipTarget, setRemoveMembershipTarget] = useState<{
+    userId: string;
+    name: string;
+  } | null>(null);
+  const [deleteAttendeeTarget, setDeleteAttendeeTarget] = useState<Attendee | null>(null);
 
   // Search & Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -113,6 +165,115 @@ export function AttendeesView({
   const [isSaving, setIsSaving] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [formError, setFormError] = useState('');
+
+  // Joined project memberships + user account profiles for active project
+  const activeMembershipsWithUsers = useMemo(() => {
+    const pid = activeProject?.id;
+    if (!pid) return [];
+    const list = (projectMemberships || []).filter((m) => m && m.projectId === pid);
+    return list
+      .map((m) => {
+        const user = (users || []).find((u) => u && u.id === m.userId) || null;
+        return {
+          membership: m,
+          user,
+          name: user?.name || m.userId,
+          email: user?.email || '',
+          isSuper: isUserSuperAdmin(user),
+        };
+      })
+      .sort((a, b) => {
+        if (a.membership.projectRole !== b.membership.projectRole) {
+          return a.membership.projectRole === 'PROJECT_ADMIN' ? -1 : 1;
+        }
+        return a.name.localeCompare(b.name, 'ko');
+      });
+  }, [activeProject?.id, projectMemberships, users]);
+
+  const superAdminSupervisors = useMemo(() => {
+    return (users || []).filter((u) => u && isUserSuperAdmin(u));
+  }, [users]);
+
+  useEffect(() => {
+    const nextDrafts: Record<string, string> = {};
+    activeMembershipsWithUsers.forEach((item) => {
+      nextDrafts[item.membership.userId] = item.membership.duty || '';
+    });
+    setDutyDrafts(nextDrafts);
+  }, [activeMembershipsWithUsers]);
+
+  const handleCopyInviteCode = async () => {
+    const code = activeProject?.inviteCode;
+    if (!code) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(code);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = code;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setInviteCopied(true);
+      showNotification(`초대 참여 코드(${code})가 클립보드에 복사되었습니다.`);
+      window.setTimeout(() => setInviteCopied(false), 2000);
+    } catch {
+      showNotification(`초대 참여 코드: ${code}`);
+    }
+  };
+
+  const handleRoleChangeForMember = async (
+    userId: string,
+    memberName: string,
+    nextRole: ProjectRole
+  ) => {
+    if (!onUpdateMembership || !isSuperAdmin) return;
+    try {
+      setSavingMembershipUserId(userId);
+      await onUpdateMembership(userId, { projectRole: nextRole });
+      showNotification(
+        `${memberName}님의 프로젝트 권한이 '${PROJECT_ROLE_LABELS[nextRole]}'(으)로 변경되었습니다.`
+      );
+    } catch (err: any) {
+      showNotification(err?.message || '프로젝트 권한 변경에 실패했습니다.');
+    } finally {
+      setSavingMembershipUserId(null);
+    }
+  };
+
+  const handleSaveDutyForMember = async (userId: string, memberName: string) => {
+    if (!onUpdateMembership || !canManageMembers) return;
+    const nextDuty = (dutyDrafts[userId] || '').trim();
+    try {
+      setSavingMembershipUserId(userId);
+      await onUpdateMembership(userId, { duty: nextDuty || '참여 멤버' });
+      showNotification(`${memberName}님의 사역 직책이 저장되었습니다.`);
+    } catch (err: any) {
+      showNotification(err?.message || '사역 직책 저장에 실패했습니다.');
+    } finally {
+      setSavingMembershipUserId(null);
+    }
+  };
+
+  const handleConfirmRemoveMembership = async () => {
+    if (!removeMembershipTarget || !onRemoveMembership) return;
+    try {
+      setSavingMembershipUserId(removeMembershipTarget.userId);
+      await onRemoveMembership(removeMembershipTarget.userId);
+      showNotification(
+        `${removeMembershipTarget.name}님의 프로젝트 참여가 해제되었습니다.`
+      );
+      setRemoveMembershipTarget(null);
+    } catch (err: any) {
+      showNotification(err?.message || '멤버 제거에 실패했습니다.');
+    } finally {
+      setSavingMembershipUserId(null);
+    }
+  };
 
   // Filtering
   const filteredAttendees = useMemo(() => {
@@ -407,10 +568,17 @@ export function AttendeesView({
   };
 
   const handleDelete = async () => {
-    if (!selectedAttendee) return;
-    if (window.confirm(`'${selectedAttendee.name}' 팀원을 명단에서 삭제하시겠습니까?`)) {
-      await onDeleteAttendee(selectedAttendee.id);
-      showNotification(`'${selectedAttendee.name}' 팀원이 삭제되었습니다.`);
+    if (!selectedAttendee || !canManageMembers) return;
+    setDeleteAttendeeTarget(selectedAttendee);
+  };
+
+  const handleConfirmDeleteAttendee = async () => {
+    if (!deleteAttendeeTarget) return;
+    const target = deleteAttendeeTarget;
+    setDeleteAttendeeTarget(null);
+    await onDeleteAttendee(target.id);
+    showNotification(`'${target.name}' 팀원이 삭제되었습니다.`);
+    if (selectedId === target.id) {
       setSelectedId(null);
       setMobileShowDetail(false);
     }
@@ -567,40 +735,72 @@ export function AttendeesView({
         id="attendees-view-header"
         icon={Users}
         title={mask('선교 팀원 관리')}
-        badge={`총 ${totalCount}명`}
+        badge={`계정 ${activeMembershipsWithUsers.length}명 · 명단 ${totalCount}명`}
         stats={
-          <div className="flex items-center gap-2 text-[14px] text-ink-secondary">
+          <div className="flex flex-wrap items-center gap-2.5 text-[14px] text-ink-secondary">
             <span>참여확정 <strong className="text-ink font-extrabold font-mono tabular-nums">{confirmedCount}명</strong></span>
             <span className="text-[#CBD5E1] dark:text-ink">·</span>
             <span>훈련 이수 <strong className="text-ink font-extrabold font-mono tabular-nums">{trainedCount}명</strong></span>
+            {canViewInviteCode && activeProject?.inviteCode && (
+              <>
+                <span className="text-[#CBD5E1] dark:text-ink">·</span>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[4px] bg-accent-soft border border-accent-soft-border text-ink">
+                  <KeyRound className="w-3.5 h-3.5 text-accent shrink-0" />
+                  <span className="text-[12.5px] font-semibold text-ink-secondary">참여 코드</span>
+                  <span className="font-mono text-[13px] font-extrabold text-accent tracking-wider">
+                    {activeProject.inviteCode}
+                  </span>
+                  <button
+                    type="button"
+                    id="btn-copy-invite-code"
+                    onClick={handleCopyInviteCode}
+                    className="w-6 h-6 rounded-[4px] bg-white hover:bg-accent hover:text-accent-ink text-accent border border-accent-soft-border dark:bg-elevated dark:border-line-strong transition cursor-pointer flex items-center justify-center shrink-0"
+                    title={`참여 코드 ${activeProject.inviteCode} 복사`}
+                    aria-label={`참여 코드 ${activeProject.inviteCode} 복사`}
+                  >
+                    {inviteCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         }
         actions={
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              id="btn-batch-attendees"
-              onClick={() => {
-                setBatchError('');
-                setIsBatchModalOpen(true);
-              }}
-              className="w-9 h-9 rounded-[4px] bg-white hover:bg-[#F1F5F9] text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong transition cursor-pointer flex items-center justify-center"
-              title="엑셀 / CSV 팀원 일괄 등록"
-              aria-label="엑셀 / CSV 팀원 일괄 등록"
+          canManageMembers ? (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="btn-batch-attendees"
+                onClick={() => {
+                  setBatchError('');
+                  setIsBatchModalOpen(true);
+                }}
+                className="w-9 h-9 rounded-[4px] bg-white hover:bg-[#F1F5F9] text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong transition cursor-pointer flex items-center justify-center"
+                title="엑셀 / CSV 팀원 일괄 등록"
+                aria-label="엑셀 / CSV 팀원 일괄 등록"
+              >
+                <Upload className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                id="btn-new-attendee"
+                onClick={handleOpenCreateModal}
+                className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
+                title="신규 팀원 등록"
+                aria-label="신규 팀원 등록"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] bg-elevated border border-line text-[12px] font-bold text-ink-secondary"
+              title="참여 멤버 열람 전용"
             >
-              <Upload className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              id="btn-new-attendee"
-              onClick={handleOpenCreateModal}
-              className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
-              title="신규 팀원 등록"
-              aria-label="신규 팀원 등록"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
-          </div>
+              <Eye className="w-3.5 h-3.5 text-ink-muted" />
+              <span>열람 전용</span>
+            </span>
+          )
         }
       />
 
@@ -612,6 +812,206 @@ export function AttendeesView({
         </div>
       )}
 
+      {/* Project-Scoped RBAC Membership Roster (Joined projectMemberships + users) */}
+      <section
+        aria-label="프로젝트 소속 계정 및 권한 관리"
+        className="bg-surface border border-line border-t-2 border-t-accent rounded-[6px] shadow-xs dark:shadow-none overflow-hidden"
+      >
+        <div className="px-5 py-4 border-b border-line bg-elevated flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
+              <h2 className="text-[16px] font-extrabold text-ink tracking-tight">
+                {mask('프로젝트 소속 계정 및 역할 현황')}
+              </h2>
+              <span className="px-2 py-0.5 rounded-[4px] bg-accent-soft text-accent border border-accent-soft-border font-mono text-[11.5px] font-bold">
+                합류 {activeMembershipsWithUsers.length}명
+              </span>
+            </div>
+            <p className="text-[12.5px] text-ink-secondary mt-1">
+              {isSuperAdmin
+                ? '최고 관리자는 합류한 계정을 프로젝트 관리자로 승격하거나 참여 멤버로 조정하고 사역 직책을 관리할 수 있습니다.'
+                : canManageMembers
+                ? '프로젝트 관리자는 소속 팀원의 사역 직책을 편집할 수 있습니다. (권한 승격·강등은 최고 관리자 전용)'
+                : '참여 멤버 계정은 현재 프로젝트의 구성원과 사역 직책을 열람 전용으로 확인할 수 있습니다.'}
+            </p>
+          </div>
+          {superAdminSupervisors.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
+              <span className="text-ink-muted font-semibold">총괄 감독:</span>
+              {superAdminSupervisors.map((sup) => (
+                <span
+                  key={sup.id}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-highlight-soft text-highlight border border-highlight-border font-bold"
+                  title={`${sup.name} (${sup.email}) · 최고 관리자`}
+                >
+                  <ShieldCheck className="w-3 h-3" />
+                  <span>{sup.name}</span>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {activeMembershipsWithUsers.length === 0 ? (
+          <div className="p-6 text-center text-[13.5px] text-ink-muted">
+            {canViewInviteCode && activeProject?.inviteCode
+              ? `아직 참여 코드(${activeProject.inviteCode})로 합류한 계정이 없습니다.`
+              : '현재 프로젝트에 연결된 사용자 계정이 없습니다.'}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-[13.5px]">
+              <thead>
+                <tr className="border-b border-line bg-sub/50 text-[12px] font-bold text-ink-secondary">
+                  <th className="py-2.5 px-4">이름</th>
+                  <th className="py-2.5 px-4">이메일</th>
+                  <th className="py-2.5 px-4">프로젝트 권한</th>
+                  <th className="py-2.5 px-4">사역 직책</th>
+                  {isSuperAdmin && <th className="py-2.5 px-4 text-right">관리</th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {activeMembershipsWithUsers.map(({ membership, name, email, isSuper }) => {
+                  const isBusy = savingMembershipUserId === membership.userId;
+                  const draftDuty = dutyDrafts[membership.userId] ?? membership.duty ?? '';
+                  const isDutyDirty = draftDuty.trim() !== (membership.duty || '').trim();
+                  const isAdminRole = membership.projectRole === 'PROJECT_ADMIN';
+
+                  return (
+                    <tr
+                      key={membership.id}
+                      className="hover:bg-surface-hover/60 transition"
+                    >
+                      <td className="py-3 px-4 font-bold text-ink whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <span>{name}</span>
+                          {isSuper && (
+                            <span className="px-1.5 py-0.5 rounded bg-highlight-soft text-highlight border border-highlight-border text-[10.5px] font-bold">
+                              최고 관리자
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-ink-secondary font-mono text-[12.5px] whitespace-nowrap">
+                        {email || '-'}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        {isSuperAdmin && onUpdateMembership && !isSuper ? (
+                          <select
+                            aria-label={`${name} 프로젝트 권한 선택`}
+                            value={membership.projectRole}
+                            disabled={isBusy}
+                            onChange={(e) =>
+                              handleRoleChangeForMember(
+                                membership.userId,
+                                name,
+                                e.target.value as ProjectRole
+                              )
+                            }
+                            className={`px-2.5 py-1.5 rounded-[4px] border text-[12.5px] font-bold cursor-pointer focus:outline-hidden focus:border-accent ${
+                              isAdminRole
+                                ? 'bg-accent-soft border-accent-soft-border text-accent'
+                                : 'bg-white dark:bg-elevated border-line-strong text-ink'
+                            }`}
+                          >
+                            <option value="PROJECT_ADMIN" className="bg-white text-ink dark:bg-surface dark:text-ink">
+                              프로젝트 관리자
+                            </option>
+                            <option value="MEMBER" className="bg-white text-ink dark:bg-surface dark:text-ink">
+                              참여 멤버
+                            </option>
+                          </select>
+                        ) : (
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-[4px] border text-[12px] font-bold ${
+                              isSuper
+                                ? 'bg-highlight-soft border-highlight-border text-highlight'
+                                : isAdminRole
+                                ? 'bg-accent-soft border-accent-soft-border text-accent'
+                                : 'bg-elevated border-line-strong text-ink-secondary'
+                            }`}
+                          >
+                            {isSuper
+                              ? '최고 관리자'
+                              : PROJECT_ROLE_LABELS[membership.projectRole]}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">
+                        {canManageMembers && onUpdateMembership ? (
+                          <div className="flex items-center gap-1.5 max-w-[240px]">
+                            <input
+                              type="text"
+                              aria-label={`${name} 사역 직책`}
+                              value={draftDuty}
+                              disabled={isBusy}
+                              onChange={(e) =>
+                                setDutyDrafts((prev) => ({
+                                  ...prev,
+                                  [membership.userId]: e.target.value,
+                                }))
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' && isDutyDirty) {
+                                  e.preventDefault();
+                                  handleSaveDutyForMember(membership.userId, name);
+                                }
+                              }}
+                              placeholder="예: 단장, 총무, 찬양팀장"
+                              className="w-full min-w-[120px] px-2.5 py-1 rounded-[4px] bg-white dark:bg-elevated border border-line-strong text-[12.5px] font-semibold text-ink focus:outline-hidden focus:border-accent"
+                            />
+                            {isDutyDirty && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleSaveDutyForMember(membership.userId, name)}
+                                className="w-7 h-7 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center shrink-0"
+                                title="사역 직책 저장"
+                                aria-label="사역 직책 저장"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="font-semibold text-ink">
+                            {mask(membership.duty || '참여 멤버')}
+                          </span>
+                        )}
+                      </td>
+                      {isSuperAdmin && (
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          {!isSuper && onRemoveMembership ? (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() =>
+                                setRemoveMembershipTarget({
+                                  userId: membership.userId,
+                                  name,
+                                })
+                              }
+                              className="w-7 h-7 rounded-[4px] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] dark:bg-elevated dark:hover:bg-[#271517] dark:text-[#FCA5A5] dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center"
+                              title="프로젝트 멤버십 해제"
+                              aria-label={`${name} 프로젝트 멤버십 해제`}
+                            >
+                              <UserMinus className="w-3.5 h-3.5" />
+                            </button>
+                          ) : (
+                            <span className="text-[11.5px] text-ink-muted">보호됨</span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       {/* True Empty State when no team members exist */}
       {isTrueEmpty ? (
         <div className="bg-surface border border-line border-t-2 border-t-accent rounded-[6px] shadow-xs dark:shadow-none">
@@ -619,19 +1019,27 @@ export function AttendeesView({
             icon={<Users className="w-7 h-7" />}
             title="아직 등록된 선교 팀원이 없습니다"
             description="파견 팀원의 인적사항과 사역 R&R, 여권·비자 보안 정보, 숙소·차량 배정 및 식단·알레르기 유의사항까지 한 곳에서 체계적으로 관리할 수 있습니다."
-            primaryAction={{
-              label: '+ 첫 팀원 등록하기',
-              icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
-              onClick: handleOpenCreateModal,
-            }}
-            secondaryAction={{
-              label: '엑셀/CSV 일괄 업로드',
-              icon: <Upload className="w-4 h-4" />,
-              onClick: () => {
-                setBatchError('');
-                setIsBatchModalOpen(true);
-              },
-            }}
+            primaryAction={
+              canManageMembers
+                ? {
+                    label: '+ 첫 팀원 등록하기',
+                    icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
+                    onClick: handleOpenCreateModal,
+                  }
+                : undefined
+            }
+            secondaryAction={
+              canManageMembers
+                ? {
+                    label: '엑셀/CSV 일괄 업로드',
+                    icon: <Upload className="w-4 h-4" />,
+                    onClick: () => {
+                      setBatchError('');
+                      setIsBatchModalOpen(true);
+                    },
+                  }
+                : undefined
+            }
           />
         </div>
       ) : (
@@ -710,11 +1118,15 @@ export function AttendeesView({
                     icon: <RotateCcw className="w-3.5 h-3.5" />,
                     onClick: handleResetFilters,
                   }}
-                  secondaryAction={{
-                    label: '+ 팀원 등록',
-                    icon: <Plus className="w-3.5 h-3.5" />,
-                    onClick: handleOpenCreateModal,
-                  }}
+                  secondaryAction={
+                    canManageMembers
+                      ? {
+                          label: '+ 팀원 등록',
+                          icon: <Plus className="w-3.5 h-3.5" />,
+                          onClick: handleOpenCreateModal,
+                        }
+                      : undefined
+                  }
                 />
               ) : (
                 filteredAttendees.map((att) => {
@@ -763,20 +1175,28 @@ export function AttendeesView({
                 className="flex-1"
                 icon={<Users className="w-7 h-7" />}
                 title="선택된 팀원이 없습니다"
-                description="왼쪽 명단에서 팀원을 선택해 여권·비자 정보와 숙소·차량 배정 내역을 확인하거나, 신규 팀원을 등록하세요."
-                primaryAction={{
-                  label: '+ 신규 팀원 등록',
-                  icon: <Plus className="w-4 h-4" />,
-                  onClick: handleOpenCreateModal,
-                }}
-                secondaryAction={{
-                  label: '엑셀/CSV 일괄 등록',
-                  icon: <Upload className="w-4 h-4" />,
-                  onClick: () => {
-                    setBatchError('');
-                    setIsBatchModalOpen(true);
-                  },
-                }}
+                description="왼쪽 명단에서 팀원을 선택해 여권·비자 정보와 숙소·차량 배정 내역을 확인하세요."
+                primaryAction={
+                  canManageMembers
+                    ? {
+                        label: '+ 신규 팀원 등록',
+                        icon: <Plus className="w-4 h-4" />,
+                        onClick: handleOpenCreateModal,
+                      }
+                    : undefined
+                }
+                secondaryAction={
+                  canManageMembers
+                    ? {
+                        label: '엑셀/CSV 일괄 등록',
+                        icon: <Upload className="w-4 h-4" />,
+                        onClick: () => {
+                          setBatchError('');
+                          setIsBatchModalOpen(true);
+                        },
+                      }
+                    : undefined
+                }
               />
             ) : (
               <div className="flex-1 flex flex-col h-full overflow-hidden p-6 gap-6">
@@ -809,14 +1229,16 @@ export function AttendeesView({
                     </div>
                   </div>
 
-                  <UniversalActionGroup
-                    mode="view"
-                    onToggleMode={() => handleOpenEditModal(selectedAttendee)}
-                    editModeLabel="수정"
-                    onDelete={handleDelete}
-                    deleteLabel="삭제"
-                    deleteTitle="팀원 삭제"
-                  />
+                  {canManageMembers && (
+                    <UniversalActionGroup
+                      mode="view"
+                      onToggleMode={() => handleOpenEditModal(selectedAttendee)}
+                      editModeLabel="수정"
+                      onDelete={handleDelete}
+                      deleteLabel="삭제"
+                      deleteTitle="팀원 삭제"
+                    />
+                  )}
                 </div>
 
                 {/* Structured Metadata Grid */}
@@ -924,7 +1346,7 @@ export function AttendeesView({
                   {selectedAttendee.notes ? (
                     <MarkdownContentRenderer
                       content={selectedAttendee.notes}
-                      onToggleCheckItem={handleToggleCheckItem}
+                      onToggleCheckItem={canManageMembers ? handleToggleCheckItem : undefined}
                     />
                   ) : (
                     <p className="text-[15px] text-ink-muted italic">{mask('등록된 사역 메모 또는 기도제목이 없습니다.')}</p>
@@ -1415,6 +1837,66 @@ export function AttendeesView({
           await handleSave();
         }}
       />
+
+      {/* Delete Attendee Confirmation Modal (replaces window.confirm) */}
+      <BaseModal
+        isOpen={Boolean(deleteAttendeeTarget)}
+        onClose={() => setDeleteAttendeeTarget(null)}
+        size="sm"
+        icon={<Trash2 className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5]" />}
+        title="선교 팀원 삭제 확인"
+        subtitle="명단에서 해당 팀원의 인적·배정 정보를 삭제합니다."
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => setDeleteAttendeeTarget(null)}
+              icon={<X className="w-4 h-4" />}
+              label="취소"
+            />
+            <ModalIconActionButton
+              variant="danger"
+              onClick={handleConfirmDeleteAttendee}
+              icon={<Trash2 className="w-4 h-4" />}
+              label="팀원 삭제 확인"
+            />
+          </>
+        }
+      >
+        <p className="text-[14px] text-ink leading-relaxed">
+          <strong>{deleteAttendeeTarget?.name}</strong> 팀원을 현재 프로젝트 명단에서 삭제하시겠습니까?
+        </p>
+      </BaseModal>
+
+      {/* Remove Project Membership Confirmation Modal */}
+      <BaseModal
+        isOpen={Boolean(removeMembershipTarget)}
+        onClose={() => setRemoveMembershipTarget(null)}
+        size="sm"
+        icon={<UserMinus className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5]" />}
+        title="프로젝트 멤버십 해제 확인"
+        subtitle="해당 계정의 현재 프로젝트 접근 권한을 제거합니다."
+        footerActions={
+          <>
+            <ModalIconActionButton
+              variant="secondary"
+              onClick={() => setRemoveMembershipTarget(null)}
+              icon={<X className="w-4 h-4" />}
+              label="취소"
+            />
+            <ModalIconActionButton
+              variant="danger"
+              onClick={handleConfirmRemoveMembership}
+              icon={<UserMinus className="w-4 h-4" />}
+              label="멤버십 해제 확인"
+            />
+          </>
+        }
+      >
+        <p className="text-[14px] text-ink leading-relaxed">
+          <strong>{removeMembershipTarget?.name}</strong> 계정을 현재 프로젝트에서 제외하시겠습니까? (계정 자체는 삭제되지 않으며 참여 코드로 재합류할 수 있습니다.)
+        </p>
+      </BaseModal>
     </div>
   );
 }

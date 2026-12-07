@@ -31,6 +31,7 @@ interface DocumentPreviewProps {
   onOpenCreateFromTemplate?: () => void;
   copiedKakao: boolean;
   saveNotice: string | null;
+  canEdit?: boolean;
 }
 
 export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
@@ -46,6 +47,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   onOpenCreateFromTemplate,
   copiedKakao,
   saveNotice,
+  canEdit = true,
 }) => {
   const { mask } = useSecurityCamouflage();
 
@@ -55,14 +57,22 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
         <ActionableEmptyState
           icon={<FileText className="w-6 h-6" />}
           title="선택된 공문이 없습니다"
-          description="좌측 목록에서 공문을 선택하거나 새 공문을 작성하여 인쇄·이메일 발송을 진행하세요."
-          primaryAction={{
-            label: '새 공문 작성하기',
-            onClick: () => onOpenCreate?.(),
-            icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
-          }}
+          description={
+            canEdit
+              ? '좌측 목록에서 공문을 선택하거나 새 공문을 작성하여 인쇄·이메일 발송을 진행하세요.'
+              : '좌측 목록에서 공문을 선택하여 내용을 열람하거나 인쇄할 수 있습니다.'
+          }
+          primaryAction={
+            canEdit
+              ? {
+                  label: '새 공문 작성하기',
+                  onClick: () => onOpenCreate?.(),
+                  icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
+                }
+              : undefined
+          }
           secondaryAction={
-            onOpenCreateFromTemplate
+            canEdit && onOpenCreateFromTemplate
               ? {
                   label: '표준 공문 템플릿 불러오기',
                   onClick: onOpenCreateFromTemplate,
@@ -112,50 +122,54 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             <Printer className="w-4 h-4" />
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenEmailModal}
-            className="w-8 h-8 rounded-[4px] text-accent-ink bg-accent hover:bg-accent-hover border-accent transition cursor-pointer flex items-center justify-center border dark:border-line-strong"
-            title="공문 다이렉트 이메일 발송"
-            aria-label="공문 다이렉트 이메일 발송"
-          >
-            <Mail className="w-4 h-4" />
-          </button>
+          {canEdit && (
+            <>
+              <button
+                type="button"
+                onClick={onOpenEmailModal}
+                className="w-8 h-8 rounded-[4px] text-accent-ink bg-accent hover:bg-accent-hover border-accent transition cursor-pointer flex items-center justify-center border dark:border-line-strong"
+                title="공문 다이렉트 이메일 발송"
+                aria-label="공문 다이렉트 이메일 발송"
+              >
+                <Mail className="w-4 h-4" />
+              </button>
 
-          <button
-            type="button"
-            onClick={onCopyKakao}
-            className={`w-8 h-8 rounded-[4px] transition cursor-pointer flex items-center justify-center border ${
-              copiedKakao
-                ? 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] dark:bg-status-emerald-soft dark:text-[#6EE7B7] dark:border-[#6EE7B7]/40'
-                : 'text-ink-secondary hover:text-ink bg-white hover:bg-[#F1F5F9] border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong'
-            }`}
-            title={copiedKakao ? '카카오톡 공유 텍스트 복사됨!' : '카카오톡 공유 텍스트 복사'}
-            aria-label="카카오톡 공유 텍스트 복사"
-          >
-            {copiedKakao ? <Check className="w-4 h-4 stroke-[2.5]" /> : <Share2 className="w-4 h-4" />}
-          </button>
+              <button
+                type="button"
+                onClick={onCopyKakao}
+                className={`w-8 h-8 rounded-[4px] transition cursor-pointer flex items-center justify-center border ${
+                  copiedKakao
+                    ? 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] dark:bg-status-emerald-soft dark:text-[#6EE7B7] dark:border-[#6EE7B7]/40'
+                    : 'text-ink-secondary hover:text-ink bg-white hover:bg-[#F1F5F9] border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong'
+                }`}
+                title={copiedKakao ? '카카오톡 공유 텍스트 복사됨!' : '카카오톡 공유 텍스트 복사'}
+                aria-label="카카오톡 공유 텍스트 복사"
+              >
+                {copiedKakao ? <Check className="w-4 h-4 stroke-[2.5]" /> : <Share2 className="w-4 h-4" />}
+              </button>
 
-          {document.recipientPhone && (
-            <button
-              type="button"
-              onClick={onSendWhatsApp}
-              className="w-8 h-8 rounded-[4px] text-ink-secondary hover:text-ink bg-white hover:bg-[#F1F5F9] border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong transition cursor-pointer flex items-center justify-center border dark:border-line-strong"
-              title={`WhatsApp으로 공문 전달 (${document.recipientPhone})`}
-              aria-label="WhatsApp으로 공문 전달"
-            >
-              <Phone className="w-4 h-4" />
-            </button>
+              {document.recipientPhone && (
+                <button
+                  type="button"
+                  onClick={onSendWhatsApp}
+                  className="w-8 h-8 rounded-[4px] text-ink-secondary hover:text-ink bg-white hover:bg-[#F1F5F9] border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong transition cursor-pointer flex items-center justify-center border dark:border-line-strong"
+                  title={`WhatsApp으로 공문 전달 (${document.recipientPhone})`}
+                  aria-label="WhatsApp으로 공문 전달"
+                >
+                  <Phone className="w-4 h-4" />
+                </button>
+              )}
+
+              <UniversalActionGroup
+                mode="view"
+                onToggleMode={() => onOpenEdit(document)}
+                editLabel="수정"
+                onDelete={() => onDeleteDoc(document.id)}
+                deleteLabel="삭제"
+                deleteTitle="공문 삭제"
+              />
+            </>
           )}
-
-          <UniversalActionGroup
-            mode="view"
-            onToggleMode={() => onOpenEdit(document)}
-            editLabel="수정"
-            onDelete={() => onDeleteDoc(document.id)}
-            deleteLabel="삭제"
-            deleteTitle="공문 삭제"
-          />
         </div>
       </div>
 

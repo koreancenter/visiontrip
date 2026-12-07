@@ -15,9 +15,30 @@ import {
   BudgetItem,
   VisionTripProject,
   UserAccount,
+  ProjectMembership,
+  ProjectRole,
   MultiProjectCalendarEntry,
 } from '../types';
-import { fallbackMultiProjectCalendar } from '../services/offlineFallbackData';
+import {
+  fallbackMultiProjectCalendar,
+  fallbackProjectMemberships,
+  fallbackProjectDatasets,
+  fallbackProjects,
+  fallbackUsers,
+} from '../services/offlineFallbackData';
+
+function generateLocalInviteCode(existingProjects: VisionTripProject[]): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const taken = new Set(existingProjects.map((p) => (p.inviteCode || '').toUpperCase()));
+  for (let i = 0; i < 40; i++) {
+    let code = '';
+    for (let j = 0; j < 6; j++) {
+      code += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+    }
+    if (!taken.has(code)) return code;
+  }
+  return `VT${String(Date.now()).slice(-4)}`;
+}
 
 export function useVisionTripData(
   onUserHydrated?: (user: UserAccount | null, users: any[]) => void,
@@ -25,7 +46,8 @@ export function useVisionTripData(
 ) {
   const [projects, setProjects] = useState<ProjectWithStats[]>([]);
   const [allProjectsCalendar, setAllProjectsCalendar] = useState<MultiProjectCalendarEntry[]>(fallbackMultiProjectCalendar);
-  const [activeProjectId, setActiveProjectId] = useState<string>('project-bali-2026');
+  const [projectMemberships, setProjectMemberships] = useState<ProjectMembership[]>(fallbackProjectMemberships);
+  const [activeProjectId, setActiveProjectId] = useState<string>('project-cebu-2026');
   const [events, setEvents] = useState<ScheduleEvent[]>([]);
   const [documents, setDocuments] = useState<OfficialDocument[]>([]);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
@@ -70,15 +92,23 @@ export function useVisionTripData(
       bootstrapEtagRef.current = result.etag;
       const boot = result.data;
 
+      // When unauthenticated (Demo Mode / Intro screen), keep local seeded/demo workspace intact
+      if (!boot.currentUser && !getAuthToken()) {
+        setServerStatus('connected');
+        setLoading(false);
+        return;
+      }
+
       const projsList = Array.isArray(boot.projects) ? boot.projects : [];
       const activeId =
         boot.activeProjectId ||
         projsList.find((p) => p.isActive)?.id ||
         projsList[0]?.id ||
-        'project-bali-2026';
+        '';
 
       const safeEvents = Array.isArray(boot.events) ? boot.events : [];
       const safeUsers = Array.isArray(boot.users) ? boot.users : [];
+      const safeMemberships = Array.isArray(boot.projectMemberships) ? boot.projectMemberships : [];
       const safeTasks = Array.isArray(boot.tasks) ? boot.tasks : [];
       const safeAttendees = Array.isArray(boot.attendees) ? boot.attendees : [];
       const safeAccommodations = Array.isArray(boot.accommodations) ? boot.accommodations : [];
@@ -90,10 +120,11 @@ export function useVisionTripData(
       const safeBudget = Array.isArray(boot.budget) ? boot.budget : undefined;
 
       setProjects(projsList);
+      setProjectMemberships(safeMemberships);
       if (safeCalendar) {
         setAllProjectsCalendar(safeCalendar);
       }
-      setApiProjectId(activeId);
+      setApiProjectId(activeId || null);
       setActiveProjectId(activeId);
       setEvents(safeEvents);
       setSummary(boot.summary);
@@ -121,6 +152,7 @@ export function useVisionTripData(
         summary: boot.summary,
         currentUser: boot.currentUser || undefined,
         allUsers: safeUsers,
+        projectMemberships: safeMemberships,
         tasks: safeTasks,
         attendees: safeAttendees,
         accommodations: safeAccommodations,
@@ -233,12 +265,15 @@ export function useVisionTripData(
           if (Array.isArray(cached.vendors)) setVendors(cached.vendors);
           if (Array.isArray(cached.tasks)) setTasks(cached.tasks);
           if (Array.isArray(cached.budget)) setBudget(cached.budget);
+          if (Array.isArray(cached.projectMemberships) && cached.projectMemberships.length > 0) {
+            setProjectMemberships(cached.projectMemberships);
+          }
           if (cached.summary) setSummary(cached.summary);
           if (onUserHydrated) {
             const canHydrateCachedUser = !navigator.onLine || Boolean(getAuthToken());
             onUserHydrated(
               canHydrateCachedUser ? cached.currentUser || null : null,
-              Array.isArray(cached.allUsers) ? cached.allUsers : []
+              Array.isArray(cached.allUsers) && cached.allUsers.length > 0 ? cached.allUsers : fallbackUsers
             );
           }
           const cachedCal = await offlineStorage.get<MultiProjectCalendarEntry[]>(
@@ -273,19 +308,39 @@ export function useVisionTripData(
           isActive: p.id === id,
         }))
       );
-      if (!navigator.onLine) {
-        await offlineSync.enqueueAction({
-          description: `사역 프로젝트 전환 (${id})`,
-          endpoint: `/api/projects/${id}/activate`,
-          method: 'POST',
-          entityType: 'project',
-          entityId: id,
-        });
+
+      // In demo or offline mode (without server auth token), load the project's dataset locally
+      if (!navigator.onLine || !getAuthToken()) {
+        const seedDs = fallbackProjectDatasets[id];
+        if (seedDs) {
+          setEvents(seedDs.events);
+          setAttendees(seedDs.attendees);
+          setAccommodations(seedDs.accommodations);
+          setVehicles(seedDs.vehicles);
+          setVenues(seedDs.venues);
+          setVendors(seedDs.vendors);
+          setTasks(seedDs.tasks);
+          setDocuments(seedDs.documents);
+          setBudget(seedDs.budget);
+        } else {
+          const calEntry = allProjectsCalendar.find((c) => c.project.id === id);
+          setEvents(calEntry?.events || []);
+          setAttendees([]);
+          setAccommodations([]);
+          setVehicles([]);
+          setVenues([]);
+          setVendors([]);
+          setTasks([]);
+          setDocuments([]);
+          setBudget([]);
+        }
         return;
       }
+
       setServerStatus('connecting');
-      await api.activateProject(id).catch(() => null);
-      await loadData();
+      await api.activateProject(id);
+      bootstrapEtagRef.current = null;
+      await loadData(false);
     } catch (err) {
       console.warn('Network unavailable, project activated locally:', err);
       await offlineSync.enqueueAction({
@@ -298,12 +353,107 @@ export function useVisionTripData(
     }
   };
 
+  const handleJoinProjectByInviteCode = async (
+    inviteCode: string,
+    activeUserId?: string
+  ) => {
+    const res = await api.joinProjectByInviteCode(inviteCode, activeUserId);
+    if (res.membership) {
+      setProjectMemberships((prev) => {
+        const exists = prev.some(
+          (m) => m.userId === res.membership.userId && m.projectId === res.membership.projectId
+        );
+        const next = exists
+          ? prev.map((m) =>
+              m.userId === res.membership.userId && m.projectId === res.membership.projectId
+                ? res.membership
+                : m
+            )
+          : [...prev, res.membership];
+        offlineStorage.set(offlineStorage.KEYS.PROJECT_MEMBERSHIPS, next);
+        return next;
+      });
+    }
+    if (res.project) {
+      setProjects((prev) => {
+        const exists = prev.some((p) => p.id === res.project.id);
+        if (exists) return prev;
+        const next = [
+          ...prev,
+          {
+            ...res.project,
+            isActive: false,
+            stats: {
+              totalEvents: 0,
+              totalAttendees: 0,
+              confirmedAttendees: 0,
+              totalTasks: 0,
+              completedTasks: 0,
+              totalBudgetIncome: 0,
+              totalBudgetExpense: 0,
+              currentBudgetBalance: 0,
+            },
+          },
+        ];
+        offlineStorage.set(offlineStorage.KEYS.PROJECTS, next);
+        return next;
+      });
+    }
+    if (getAuthToken() && navigator.onLine) {
+      bootstrapEtagRef.current = null;
+      await loadData(false);
+    }
+    await handleActivateProject(res.project.id);
+    return res;
+  };
+
+  const handleUpdateProjectMembership = async (
+    projectId: string,
+    userId: string,
+    updates: { projectRole?: ProjectRole; duty?: string }
+  ) => {
+    setProjectMemberships((prev) => {
+      const next = prev.map((m) =>
+        m.projectId === projectId && m.userId === userId
+          ? {
+              ...m,
+              ...(updates.projectRole !== undefined ? { projectRole: updates.projectRole } : {}),
+              ...(updates.duty !== undefined ? { duty: updates.duty } : {}),
+            }
+          : m
+      );
+      offlineStorage.set(offlineStorage.KEYS.PROJECT_MEMBERSHIPS, next);
+      return next;
+    });
+
+    if (getAuthToken() && navigator.onLine) {
+      await api.updateProjectMembership(projectId, userId, updates);
+      bootstrapEtagRef.current = null;
+      await loadData(false);
+    }
+  };
+
+  const handleRemoveProjectMembership = async (projectId: string, userId: string) => {
+    setProjectMemberships((prev) => {
+      const next = prev.filter((m) => !(m.projectId === projectId && m.userId === userId));
+      offlineStorage.set(offlineStorage.KEYS.PROJECT_MEMBERSHIPS, next);
+      return next;
+    });
+
+    if (getAuthToken() && navigator.onLine) {
+      await api.removeProjectMembership(projectId, userId);
+      bootstrapEtagRef.current = null;
+      await loadData(false);
+    }
+  };
+
   const handleCreateProject = async (
     projectData: Partial<VisionTripProject>,
     copyFromActive?: boolean,
     activateNow?: boolean
   ) => {
     const tempId = projectData.id || `proj-offline-${Date.now()}`;
+    const generatedCode = projectData.inviteCode || generateLocalInviteCode(projects);
     const newProj: VisionTripProject = {
       id: tempId,
       name: projectData.name || '새 비전트립 프로젝트',
@@ -319,6 +469,7 @@ export function useVisionTripData(
       targetAttendeesCount: projectData.targetAttendeesCount || 10,
       estimatedBudget: projectData.estimatedBudget || 10000000,
       description: projectData.description || '',
+      inviteCode: generatedCode,
       isDefault: false,
       createdAt: new Date().toISOString(),
     };
@@ -339,12 +490,17 @@ export function useVisionTripData(
     }
 
     try {
-      if (!navigator.onLine) throw new Error('Offline');
-      const res = await api.createProject({ projectData, copyFromActive, activateNow });
+      if (!navigator.onLine || !getAuthToken()) throw new Error('Offline');
+      const res = await api.createProject({
+        projectData: { ...projectData, inviteCode: generatedCode },
+        copyFromActive,
+        activateNow,
+      });
       if (activateNow) {
         setApiProjectId(res.project.id);
         setActiveProjectId(res.project.id);
       }
+      bootstrapEtagRef.current = null;
       await loadData();
     } catch (err) {
       console.warn('Network unavailable, project queued to outbox:', err);
@@ -1517,9 +1673,14 @@ export function useVisionTripData(
 
   return {
     // Datasets
-    projects: Array.isArray(projects) ? projects : [],
+    projects: Array.isArray(projects) && projects.length > 0 ? projects : fallbackProjects.map((p) => ({
+      ...p,
+      isActive: p.id === (activeProjectId || 'project-cebu-2026'),
+      stats: { totalEvents: 0, totalAttendees: 0, confirmedAttendees: 0, totalTasks: 0, completedTasks: 0, totalBudgetIncome: 0, totalBudgetExpense: 0, currentBudgetBalance: 0 },
+    })),
     allProjectsCalendar: Array.isArray(allProjectsCalendar) ? allProjectsCalendar : [],
-    activeProjectId: activeProjectId || 'project-bali-2026',
+    projectMemberships: Array.isArray(projectMemberships) ? projectMemberships : [],
+    activeProjectId: activeProjectId || 'project-cebu-2026',
     events: Array.isArray(events) ? events : [],
     documents: Array.isArray(documents) ? documents : [],
     attendees: Array.isArray(attendees) ? attendees : [],
@@ -1539,8 +1700,11 @@ export function useVisionTripData(
     loadData,
     fetchTabData,
     handleResetData,
-    // Project Actions
+    // Project & Membership Actions
     handleActivateProject,
+    handleJoinProjectByInviteCode,
+    handleUpdateProjectMembership,
+    handleRemoveProjectMembership,
     handleCreateProject,
     handleUpdateProject,
     handleDeleteProject,

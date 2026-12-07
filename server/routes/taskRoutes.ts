@@ -1,12 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { Task } from '../../src/types';
-import { requirePermission, requireAuth } from '../middleware/authMiddleware';
+import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
 
 const router = Router();
 
 // --- TASKS (할 일 관리) ---
-router.get('/tasks', (_req: Request, res: Response) => {
+router.get('/tasks', requireProjectRead, (_req: Request, res: Response) => {
   res.json(store.tasks);
 });
 
@@ -54,8 +54,8 @@ router.put('/tasks/:id', requirePermission('canManageTasks'), (req: Request, res
   res.json(store.tasks[idx]);
 });
 
-// Any authenticated team member can check/toggle a task
-router.put('/tasks/:id/toggle', requireAuth, (req: Request, res: Response) => {
+// Only users with canManageTasks permission can toggle a task
+router.put('/tasks/:id/toggle', requirePermission('canManageTasks'), (req: Request, res: Response) => {
   const { id } = req.params;
   const idx = store.tasks.findIndex((t) => t.id === id);
   if (idx === -1) {

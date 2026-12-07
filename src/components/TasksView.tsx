@@ -86,6 +86,7 @@ interface TasksViewProps {
   onToggleTask?: (id: string) => Promise<void>;
   onDeleteTask: (id: string) => Promise<void>;
   onDirtyChange?: (isDirty: boolean) => void;
+  canEdit?: boolean;
 }
 
 export function TasksView({
@@ -100,6 +101,7 @@ export function TasksView({
   onToggleTask,
   onDeleteTask,
   onDirtyChange,
+  canEdit = true,
 }: TasksViewProps) {
   const { mask } = useSecurityCamouflage();
   const safeTasks = Array.isArray(tasks) ? tasks : [];
@@ -183,6 +185,7 @@ export function TasksView({
   };
 
   const handleStartNew = () => {
+    if (!canEdit) return;
     setIsNewMode(true);
     setIsEditing(true);
     setSelectedId(null);
@@ -394,6 +397,7 @@ export function TasksView({
   // Quick Status Toggle from List Checkbox
   const handleQuickToggle = async (taskId: string, e?: MouseEvent) => {
     if (e) e.stopPropagation();
+    if (!canEdit) return;
     const task = safeTasks.find((t) => t?.id === taskId);
     if (!task) return;
 
@@ -503,16 +507,22 @@ export function TasksView({
           </div>
         }
         actions={
-          <button
-            type="button"
-            id="btn-new-task"
-            onClick={handleNewClick}
-            className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
-            title="신규 준비 과제 등록"
-            aria-label="신규 준비 과제 등록"
-          >
-            <Plus className="w-4 h-4 stroke-[2.25]" />
-          </button>
+          canEdit ? (
+            <button
+              type="button"
+              id="btn-new-task"
+              onClick={handleNewClick}
+              className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
+              title="신규 준비 과제 등록"
+              aria-label="신규 준비 과제 등록"
+            >
+              <Plus className="w-4 h-4 stroke-[2.25]" />
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-elevated border border-line text-[12px] font-bold text-ink-secondary">
+              열람 전용
+            </span>
+          )
         }
       />
 
@@ -523,17 +533,25 @@ export function TasksView({
             icon={<CheckSquare className="w-6 h-6" />}
             title={mask('등록된 준비 과제가 없습니다')}
             description={mask('여권·비자 행정, 사역 물품 패킹, 영적 훈련 일정을 체계적으로 관리하고 담당자별로 체크리스트를 추적하세요.')}
-            primaryAction={{
-              label: '첫 준비 과제 추가',
-              onClick: handleStartNew,
-              icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
-            }}
-            secondaryAction={{
-              label: isLoadingStarter ? '체크리스트 생성 중...' : '기본 준비 체크리스트 불러오기',
-              onClick: handleLoadStarterTasks,
-              disabled: isLoadingStarter,
-              icon: <ListChecks className="w-4 h-4" />,
-            }}
+            primaryAction={
+              canEdit
+                ? {
+                    label: '첫 준비 과제 추가',
+                    onClick: handleStartNew,
+                    icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
+                  }
+                : undefined
+            }
+            secondaryAction={
+              canEdit
+                ? {
+                    label: isLoadingStarter ? '체크리스트 생성 중...' : '기본 준비 체크리스트 불러오기',
+                    onClick: handleLoadStarterTasks,
+                    disabled: isLoadingStarter,
+                    icon: <ListChecks className="w-4 h-4" />,
+                  }
+                : undefined
+            }
           />
         </div>
       ) : (
@@ -617,11 +635,15 @@ export function TasksView({
                     onClick: handleResetFilters,
                     icon: <RotateCcw className="w-3.5 h-3.5" />,
                   }}
-                  secondaryAction={{
-                    label: '새 할 일 등록',
-                    onClick: handleNewClick,
-                    icon: <Plus className="w-3.5 h-3.5 stroke-[2.25]" />,
-                  }}
+                  secondaryAction={
+                    canEdit
+                      ? {
+                          label: '새 할 일 등록',
+                          onClick: handleNewClick,
+                          icon: <Plus className="w-3.5 h-3.5 stroke-[2.25]" />,
+                        }
+                      : undefined
+                  }
                 />
               ) : (
                 <ActionableEmptyState
@@ -629,11 +651,15 @@ export function TasksView({
                   icon={<CheckSquare className="w-5 h-5" />}
                   title="등록된 할 일이 없습니다"
                   description="첫 준비 과제를 추가하거나 기본 준비 체크리스트를 불러오세요."
-                  primaryAction={{
-                    label: '새 할 일 등록',
-                    onClick: handleNewClick,
-                    icon: <Plus className="w-3.5 h-3.5 stroke-[2.25]" />,
-                  }}
+                  primaryAction={
+                    canEdit
+                      ? {
+                          label: '새 할 일 등록',
+                          onClick: handleNewClick,
+                          icon: <Plus className="w-3.5 h-3.5 stroke-[2.25]" />,
+                        }
+                      : undefined
+                  }
                 />
               )
             ) : (
@@ -655,14 +681,17 @@ export function TasksView({
                     {/* Quick Toggle Checkbox */}
                     <button
                       type="button"
+                      disabled={!canEdit}
                       onClick={(e) => handleQuickToggle(t.id, e)}
-                      className={`w-4 h-4 rounded-[3px] border flex items-center justify-center transition cursor-pointer shrink-0 ${
+                      className={`w-4 h-4 rounded-[3px] border flex items-center justify-center transition shrink-0 ${
+                        canEdit ? 'cursor-pointer' : 'cursor-default opacity-80'
+                      } ${
                         isCompleted
                           ? 'bg-accent border-accent text-accent-ink'
                           : 'border-[#94A3B8] dark:border-line-strong hover:border-accent bg-white dark:bg-sub'
                       }`}
-                      title={isCompleted ? '완료 취소' : '완료 처리'}
-                      aria-label={isCompleted ? '완료 취소' : '완료 처리'}
+                      title={!canEdit ? '열람 전용' : isCompleted ? '완료 취소' : '완료 처리'}
+                      aria-label={!canEdit ? '열람 전용' : isCompleted ? '완료 취소' : '완료 처리'}
                     >
                       {isCompleted && <Check className="w-3 h-3 stroke-[3]" />}
                     </button>
@@ -734,48 +763,49 @@ export function TasksView({
             </div>
 
             {/* Universal Action Buttons */}
-            {isEditing || isNewMode ? (
-              <UniversalActionGroup
-                mode="edit"
-                onSave={() => handleSave()}
-                saveLabel={isNewMode ? '등록하기' : '저장하기'}
-                isSaving={isSaving}
-                onCancel={() => {
-                  setIsEditing(false);
-                  if (isNewMode && selectedTask) loadTask(selectedTask);
-                }}
-                cancelLabel="취소"
-                onDelete={!isNewMode && selectedTask ? handleDelete : undefined}
-                deleteLabel="삭제"
-                deleteTitle="업무 삭제"
-              />
-            ) : (
-              <UniversalActionGroup
-                mode="view"
-                onToggleMode={() => setIsEditing(true)}
-                editLabel="수정"
-                onDelete={!isNewMode && selectedTask ? handleDelete : undefined}
-                deleteLabel="삭제"
-                deleteTitle="업무 삭제"
-                extraActions={
-                  !isNewMode && selectedTask ? (
-                    <button
-                      type="button"
-                      onClick={(e) => handleQuickToggle(selectedTask.id, e)}
-                      className={`w-8 h-8 rounded-[4px] border transition cursor-pointer flex items-center justify-center ${
-                        selectedTask.status === '완료'
-                          ? 'bg-accent border-accent text-accent-ink'
-                          : 'bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-accent dark:text-ink'
-                      }`}
-                      title={selectedTask.status === '완료' ? '완료 취소' : '업무 완료'}
-                      aria-label={selectedTask.status === '완료' ? '완료 취소' : '업무 완료'}
-                    >
-                      <Check className="w-4 h-4 stroke-[2.25]" />
-                    </button>
-                  ) : null
-                }
-              />
-            )}
+            {canEdit &&
+              (isEditing || isNewMode ? (
+                <UniversalActionGroup
+                  mode="edit"
+                  onSave={() => handleSave()}
+                  saveLabel={isNewMode ? '등록하기' : '저장하기'}
+                  isSaving={isSaving}
+                  onCancel={() => {
+                    setIsEditing(false);
+                    if (isNewMode && selectedTask) loadTask(selectedTask);
+                  }}
+                  cancelLabel="취소"
+                  onDelete={!isNewMode && selectedTask ? handleDelete : undefined}
+                  deleteLabel="삭제"
+                  deleteTitle="업무 삭제"
+                />
+              ) : (
+                <UniversalActionGroup
+                  mode="view"
+                  onToggleMode={() => setIsEditing(true)}
+                  editLabel="수정"
+                  onDelete={!isNewMode && selectedTask ? handleDelete : undefined}
+                  deleteLabel="삭제"
+                  deleteTitle="업무 삭제"
+                  extraActions={
+                    !isNewMode && selectedTask ? (
+                      <button
+                        type="button"
+                        onClick={(e) => handleQuickToggle(selectedTask.id, e)}
+                        className={`w-8 h-8 rounded-[4px] border transition cursor-pointer flex items-center justify-center ${
+                          selectedTask.status === '완료'
+                            ? 'bg-accent border-accent text-accent-ink'
+                            : 'bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-accent dark:text-ink'
+                        }`}
+                        title={selectedTask.status === '완료' ? '완료 취소' : '업무 완료'}
+                        aria-label={selectedTask.status === '완료' ? '완료 취소' : '업무 완료'}
+                      >
+                        <Check className="w-4 h-4 stroke-[2.25]" />
+                      </button>
+                    ) : null
+                  }
+                />
+              ))}
           </div>
 
           {/* Feedback Toast Banner */}
@@ -800,19 +830,27 @@ export function TasksView({
                 icon={<CheckSquare className="w-6 h-6" />}
                 title="선택된 업무가 없습니다"
                 description="왼쪽 목록에서 업무를 클릭하거나 새 준비 과제를 등록해 팀원들과 체크리스트를 공유하세요."
-                primaryAction={{
-                  label: '첫 준비 과제 추가',
-                  onClick: handleStartNew,
-                  icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
-                }}
-                secondaryAction={{
-                  label: isLoadingStarter ? '체크리스트 생성 중...' : '기본 준비 체크리스트 불러오기',
-                  onClick: handleLoadStarterTasks,
-                  disabled: isLoadingStarter,
-                  icon: <ListChecks className="w-4 h-4" />,
-                }}
+                primaryAction={
+                  canEdit
+                    ? {
+                        label: '첫 준비 과제 추가',
+                        onClick: handleStartNew,
+                        icon: <Plus className="w-4 h-4 stroke-[2.25]" />,
+                      }
+                    : undefined
+                }
+                secondaryAction={
+                  canEdit
+                    ? {
+                        label: isLoadingStarter ? '체크리스트 생성 중...' : '기본 준비 체크리스트 불러오기',
+                        onClick: handleLoadStarterTasks,
+                        disabled: isLoadingStarter,
+                        icon: <ListChecks className="w-4 h-4" />,
+                      }
+                    : undefined
+                }
               />
-            ) : isEditing || isNewMode ? (
+            ) : canEdit && (isEditing || isNewMode) ? (
               /* ================= EDIT MODE ================= */
               <form onSubmit={handleSave} className="space-y-6">
                 {/* 1. 기본 업무 내용 */}
@@ -1015,14 +1053,17 @@ export function TasksView({
                     <div className="flex items-start gap-3">
                       <button
                         type="button"
+                        disabled={!canEdit}
                         onClick={(e) => selectedTask && handleQuickToggle(selectedTask.id, e)}
-                        className={`mt-0.5 w-5 h-5 rounded-[3px] flex items-center justify-center border transition shrink-0 cursor-pointer ${
+                        className={`mt-0.5 w-5 h-5 rounded-[3px] flex items-center justify-center border transition shrink-0 ${
+                          canEdit ? 'cursor-pointer' : 'cursor-default opacity-80'
+                        } ${
                           selectedTask?.status === '완료'
                             ? 'bg-accent border-accent text-accent-ink'
                             : 'border-[#94A3B8] dark:border-line-strong bg-white dark:bg-sub hover:border-accent'
                         }`}
-                        title={selectedTask?.status === '완료' ? '완료 취소' : '업무 완료 처리'}
-                        aria-label={selectedTask?.status === '완료' ? '완료 취소' : '업무 완료 처리'}
+                        title={!canEdit ? '열람 전용' : selectedTask?.status === '완료' ? '완료 취소' : '업무 완료 처리'}
+                        aria-label={!canEdit ? '열람 전용' : selectedTask?.status === '완료' ? '완료 취소' : '업무 완료 처리'}
                       >
                         {selectedTask?.status === '완료' && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
                       </button>
@@ -1128,15 +1169,17 @@ export function TasksView({
                       <Sparkles className="w-4 h-4 text-accent" />
                       상세 업무 가이드 및 체크리스트
                     </h4>
-                    <button
-                      type="button"
-                      onClick={() => setIsEditing(true)}
-                      className="w-8 h-8 rounded-[4px] text-ink bg-elevated hover:bg-surface-hover-strong border border-line-strong hover:border-accent transition cursor-pointer flex items-center justify-center"
-                      title="상세 업무 가이드 편집"
-                      aria-label="상세 업무 가이드 편집"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => setIsEditing(true)}
+                        className="w-8 h-8 rounded-[4px] text-ink bg-elevated hover:bg-surface-hover-strong border border-line-strong hover:border-accent transition cursor-pointer flex items-center justify-center"
+                        title="상세 업무 가이드 편집"
+                        aria-label="상세 업무 가이드 편집"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
 
                   <div className="p-6 bg-white dark:bg-transparent">

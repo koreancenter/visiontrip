@@ -163,9 +163,9 @@ export interface BudgetItem {
 
 export interface VisionTripProject {
   id: string;
-  name: string;               // 비전트립 프로젝트명 (예: 2026 인도네시아 발리 케이웨이브 미션 선교센터 비전트립)
-  destination: string;        // 사역지 (예: 인도네시아 발리 케이웨이브 미션 선교센터)
-  country: string;            // 파견 국가 (예: 인도네시아, 태국, 캄보디아, 일본 등)
+  name: string;               // 비전트립 프로젝트명 (예: 2026 필리핀 세부 비전트립)
+  destination: string;        // 사역지 (예: 필리핀 세부 막탄 선교센터)
+  country: string;            // 파견 국가 (예: 필리핀, 인도네시아, 태국, 캄보디아 등)
   startDate: string;          // 파견 시작일 (YYYY-MM-DD)
   endDate: string;            // 파견 종료일 (YYYY-MM-DD)
   theme: string;              // 주제 말씀/표어 (예: 땅 끝까지 이르러 내 증인이 되리라 - 행 1:8)
@@ -176,16 +176,30 @@ export interface VisionTripProject {
   targetAttendeesCount: number; // 목표 파견 팀원 수
   estimatedBudget: number;    // 목표/책정 총 예산 (원)
   description: string;        // 사역 비전 및 개요
+  inviteCode: string;         // 6자리 프로젝트 참여 초대 코드 (예: CEBU26)
   createdAt: string;
   isDefault?: boolean;
 }
 
-export type UserRole = 'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'FINANCE_ADMIN' | 'LOGISTICS_ADMIN' | 'TEAM_MEMBER';
+export type UserRole = 'SUPER_ADMIN' | 'USER';
+
+export type ProjectRole = 'PROJECT_ADMIN' | 'MEMBER';
+
+export type EffectiveProjectRole = 'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'MEMBER' | 'GUEST';
+
+export interface ProjectMembership {
+  id: string;
+  userId: string;
+  projectId: string;
+  projectRole: ProjectRole;
+  duty: string;               // 사역 직책 (예: 단장, 총무, 찬양팀장)
+  joinedAt: string;           // ISO timestamp
+}
 
 export interface UserPermissions {
   canManageProjects: boolean;       // 비전트립 프로젝트 등록/수정/삭제
   canManageSchedules: boolean;      // 사역 일정 등록/수정/삭제
-  canManageMembers: boolean;        // 팀원 등록/정보 수정 및 권한 부여
+  canManageMembers: boolean;        // 팀원 등록/정보 수정 및 직책 편집
   canManageAccommodations: boolean; // 숙소 및 선교관 방 배정
   canManageVehicles: boolean;       // 이동 수송 차량 및 탑승자 배정
   canManageVenues: boolean;         // 선교지/사역지 등록 및 수정
@@ -206,8 +220,8 @@ export interface UserAccount {
   organization: string;             // 소속 교회/부서
   phone: string;                    // 비상 연락처
   isSuperAdmin?: boolean;           // 최고 관리자 여부
-  managedProjectIds?: string[];     // 관리 권한이 부여된 프로젝트 ID 목록 (프로젝트별 관리자용)
-  projectRoles?: Record<string, UserRole>; // 프로젝트별 부여 역할 매핑 (예: { 'project-bali-2026': 'PROJECT_ADMIN' })
+  managedProjectIds?: string[];     // 프로젝트 관리자(PROJECT_ADMIN) 소속 프로젝트 ID 목록
+  projectRoles?: Record<string, ProjectRole>; // 프로젝트별 부여 역할 매핑
   createdAt: string;
 }
 
@@ -232,5 +246,5 @@ export type MainTabType = 'landing' | 'dashboard' | 'schedule' | 'documents' | '
 
 export type AppStage = 'portal' | 'login' | 'app';
 
-export type DemoPersonaRole = 'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'TEAM_MEMBER';
+export type DemoPersonaRole = 'SUPER_ADMIN' | 'PROJECT_ADMIN' | 'MEMBER';
 

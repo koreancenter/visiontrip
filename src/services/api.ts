@@ -12,9 +12,11 @@ import {
   UserAccount,
   UserPermissions,
   UserRole,
+  ProjectMembership,
+  ProjectRole,
   MultiProjectCalendarEntry,
 } from '../types';
-import { DEFAULT_ROLE_PERMISSIONS } from '../utils/permissions';
+import { DEFAULT_ROLE_PERMISSIONS, normalizeInviteCodeInput } from '../utils/permissions';
 import { offlineStorage } from './offlineStorage';
 import {
   fallbackProjects,
@@ -31,6 +33,7 @@ import {
   fallbackDocuments,
   fallbackSummary,
   fallbackMultiProjectCalendar,
+  fallbackProjectMemberships,
 } from './offlineFallbackData';
 
 export interface ProjectWithStats extends VisionTripProject {
@@ -72,8 +75,18 @@ export interface DashboardSummary {
   totalBudgetEntries?: number;
 }
 
-const TOKEN_STORAGE_KEY = 'kwave_auth_token';
+const LEGACY_TOKEN_STORAGE_KEY = 'kwave_auth_token';
 const ACTIVE_PROJECT_STORAGE_KEY = 'kwave_active_project_id';
+
+// Store session token strictly in memory (never localStorage/sessionStorage)
+let inMemoryAuthToken: string | null = null;
+if (typeof window !== 'undefined') {
+  try {
+    localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 let currentRequestProjectId: string | null =
   typeof window !== 'undefined' ? localStorage.getItem(ACTIVE_PROJECT_STORAGE_KEY) : null;
@@ -98,20 +111,11 @@ export function setApiProjectId(projectId: string | null): void {
 }
 
 export function getAuthToken(): string | null {
-  if (typeof window !== 'undefined') {
-    return localStorage.getItem(TOKEN_STORAGE_KEY);
-  }
-  return null;
+  return inMemoryAuthToken;
 }
 
 export function setAuthToken(token: string | null): void {
-  if (typeof window !== 'undefined') {
-    if (token) {
-      localStorage.setItem(TOKEN_STORAGE_KEY, token);
-    } else {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
-    }
-  }
+  inMemoryAuthToken = token || null;
 }
 
 export async function authFetch(url: string, init?: RequestInit): Promise<Response> {
@@ -161,6 +165,7 @@ export interface BootstrapPayload {
   activeProjectId: string;
   projects: ProjectWithStats[];
   allProjectsCalendar?: MultiProjectCalendarEntry[];
+  projectMemberships?: ProjectMembership[];
   events: ScheduleEvent[];
   summary: DashboardSummary;
   currentUser: UserAccount | null;
@@ -233,7 +238,7 @@ export const api = {
       // Offline reset: populate storage with fresh fallback data
       await offlineStorage.saveAllData({
         projects: fallbackProjects,
-        activeProjectId: 'project-bali-2026',
+        activeProjectId: 'project-cebu-2026',
         events: fallbackEvents,
         documents: fallbackDocuments,
         attendees: fallbackAttendees,
@@ -246,6 +251,7 @@ export const api = {
         summary: fallbackSummary,
         currentUser: fallbackCurrentUser,
         allUsers: fallbackUsers,
+        projectMemberships: fallbackProjectMemberships,
       });
     }
   },
@@ -719,7 +725,7 @@ export const api = {
         : Array.isArray(data)
           ? data
           : fallbackProjectsWithStats.projects;
-      const activeId = data?.activeProjectId || projsList.find((p) => p.isActive)?.id || 'project-bali-2026';
+      const activeId = data?.activeProjectId || projsList.find((p) => p.isActive)?.id || 'project-cebu-2026';
 
       offlineStorage.set(offlineStorage.KEYS.PROJECTS, projsList).catch(() => null);
       offlineStorage.set(offlineStorage.KEYS.ACTIVE_PROJECT_ID, activeId).catch(() => null);
@@ -728,7 +734,7 @@ export const api = {
     } catch (err) {
       console.warn('[API Offline Fallback] Using local storage for /api/projects:', err);
       const cached = await offlineStorage.get<any>(offlineStorage.KEYS.PROJECTS);
-      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-bali-2026';
+      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-cebu-2026';
       const projsList: ProjectWithStats[] = Array.isArray(cached)
         ? cached
         : Array.isArray(cached?.projects)
@@ -741,7 +747,7 @@ export const api = {
   async getAllProjectsCalendar(): Promise<{ activeProjectId: string; projects: MultiProjectCalendarEntry[] }> {
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       const cached = await offlineStorage.get<MultiProjectCalendarEntry[]>(offlineStorage.KEYS.ALL_PROJECTS_CALENDAR);
-      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-bali-2026';
+      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-cebu-2026';
       return {
         activeProjectId: activeId,
         projects: Array.isArray(cached) && cached.length > 0 ? cached : fallbackMultiProjectCalendar,
@@ -755,13 +761,13 @@ export const api = {
       const entries: MultiProjectCalendarEntry[] = Array.isArray(data?.projects)
         ? data.projects
         : fallbackMultiProjectCalendar;
-      const activeId = data?.activeProjectId || 'project-bali-2026';
+      const activeId = data?.activeProjectId || 'project-cebu-2026';
       offlineStorage.set(offlineStorage.KEYS.ALL_PROJECTS_CALENDAR, entries).catch(() => null);
       return { activeProjectId: activeId, projects: entries };
     } catch (err) {
       console.warn('[API Offline Fallback] Using local storage for /api/projects/calendar:', err);
       const cached = await offlineStorage.get<MultiProjectCalendarEntry[]>(offlineStorage.KEYS.ALL_PROJECTS_CALENDAR);
-      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-bali-2026';
+      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-cebu-2026';
       return {
         activeProjectId: activeId,
         projects: Array.isArray(cached) && cached.length > 0 ? cached : fallbackMultiProjectCalendar,
@@ -778,7 +784,7 @@ export const api = {
       if (!res.ok) throw new Error('Failed to fetch active project');
       return res.json();
     } catch {
-      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-bali-2026';
+      const activeId = (await offlineStorage.get<string>(offlineStorage.KEYS.ACTIVE_PROJECT_ID)) || 'project-cebu-2026';
       const rawProjs = await offlineStorage.get<any>(offlineStorage.KEYS.PROJECTS);
       const projs: VisionTripProject[] = Array.isArray(rawProjs)
         ? rawProjs
@@ -788,6 +794,115 @@ export const api = {
       const project = projs.find((p) => p.id === activeId) || projs[0] || fallbackProjects[0];
       return { activeProjectId: activeId, project };
     }
+  },
+
+  async joinProjectByInviteCode(
+    inviteCode: string,
+    fallbackUserId?: string
+  ): Promise<{
+    success: boolean;
+    alreadyJoined: boolean;
+    message: string;
+    project: VisionTripProject;
+    membership: ProjectMembership;
+    activeProjectId: string;
+    user?: UserAccount;
+  }> {
+    const normalized = normalizeInviteCodeInput(inviteCode);
+    if (normalized.length !== 6) {
+      throw new Error('초대 코드는 영문/숫자 6자리여야 합니다.');
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.onLine && getAuthToken()) {
+      const res = await authFetch('/api/projects/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ inviteCode: normalized }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || '유효하지 않은 참여 코드입니다.');
+      }
+      return res.json();
+    }
+
+    // Offline / Demo local join fallback
+    const rawProjs = await offlineStorage.get<any>(offlineStorage.KEYS.PROJECTS);
+    const projs: VisionTripProject[] = Array.isArray(rawProjs) && rawProjs.length > 0 ? rawProjs : fallbackProjects;
+    const project = projs.find((p) => normalizeInviteCodeInput(p.inviteCode) === normalized);
+    if (!project) {
+      throw new Error('유효하지 않은 참여 코드입니다. 코드를 다시 확인해 주세요.');
+    }
+
+    const userId = fallbackUserId || (await offlineStorage.get<UserAccount>(offlineStorage.KEYS.CURRENT_USER))?.id;
+    if (!userId) {
+      throw new Error('로그인 후 프로젝트에 합류할 수 있습니다.');
+    }
+
+    const rawMemberships = await offlineStorage.get<ProjectMembership[]>(offlineStorage.KEYS.PROJECT_MEMBERSHIPS);
+    const memberships: ProjectMembership[] = Array.isArray(rawMemberships) ? [...rawMemberships] : [...fallbackProjectMemberships];
+    const existing = memberships.find((m) => m.userId === userId && m.projectId === project.id);
+    if (existing) {
+      return {
+        success: true,
+        alreadyJoined: true,
+        message: `'${project.name}' 프로젝트에 이미 참여 중입니다.`,
+        project,
+        membership: existing,
+        activeProjectId: project.id,
+      };
+    }
+
+    const membership: ProjectMembership = {
+      id: `mem-local-${Date.now()}`,
+      userId,
+      projectId: project.id,
+      projectRole: 'MEMBER',
+      duty: '참여 팀원',
+      joinedAt: new Date().toISOString(),
+    };
+    memberships.push(membership);
+    await offlineStorage.set(offlineStorage.KEYS.PROJECT_MEMBERSHIPS, memberships);
+
+    return {
+      success: true,
+      alreadyJoined: false,
+      message: `'${project.name}' 프로젝트에 참여 멤버로 합류했습니다.`,
+      project,
+      membership,
+      activeProjectId: project.id,
+    };
+  },
+
+  async updateProjectMembership(
+    projectId: string,
+    userId: string,
+    updates: { projectRole?: ProjectRole; duty?: string }
+  ): Promise<{ success: boolean; message: string; membership: ProjectMembership }> {
+    const res = await authFetch(`/api/projects/${projectId}/memberships/${userId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || '멤버십 수정에 실패했습니다.');
+    }
+    return res.json();
+  },
+
+  async removeProjectMembership(
+    projectId: string,
+    userId: string
+  ): Promise<{ success: boolean; projectId: string; userId: string }> {
+    const res = await authFetch(`/api/projects/${projectId}/memberships/${userId}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || '멤버 제외에 실패했습니다.');
+    }
+    return res.json();
   },
 
   async createProject(params: {
@@ -924,7 +1039,7 @@ export const api = {
     password: string;
     organization?: string;
     phone?: string;
-    role?: 'TEAM_MEMBER' | 'PROJECT_ADMIN';
+    role?: UserRole;
   }): Promise<{ success: boolean; message: string; user: UserAccount }> {
     const cleanName = data.name.trim();
     const cleanEmail = data.email.trim().toLowerCase();
@@ -993,13 +1108,13 @@ export const api = {
           password: rawPassword,
           organization: data.organization?.trim() || undefined,
           phone: data.phone?.trim() || undefined,
-          role: data.role || 'TEAM_MEMBER',
+          role: 'USER',
         }),
       });
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        const regErr: any = new Error(err.error || '로컬 계정 생성에 실패했습니다.');
+        const regErr: any = new Error(err.error || '계정 생성에 실패했습니다.');
         regErr.isServerResponse = true;
         throw regErr;
       }
@@ -1017,32 +1132,29 @@ export const api = {
         throw err;
       }
 
-      // Offline / local-only creation fallback
       const existingLocal = await this.getLocalAccounts();
       if (existingLocal.some((u) => u.email.toLowerCase() === cleanEmail)) {
         throw new Error('이 기기에 이미 동일한 이메일의 로컬 계정이 있습니다.');
       }
 
-      const role: UserRole = data.role === 'PROJECT_ADMIN' ? 'PROJECT_ADMIN' : 'TEAM_MEMBER';
-      const activePid = getApiProjectId() || 'project-bali-2026';
       const offlineUser: UserAccount = {
         id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         email: cleanEmail,
         name: cleanName,
-        role,
-        permissions: { ...(DEFAULT_ROLE_PERMISSIONS[role] || DEFAULT_ROLE_PERMISSIONS.TEAM_MEMBER) },
-        organization: data.organization?.trim() || '로컬 워크스페이스 팀',
+        role: 'USER',
+        permissions: { ...DEFAULT_ROLE_PERMISSIONS.MEMBER },
+        organization: data.organization?.trim() || '비전교회',
         phone: data.phone?.trim() || '',
         isSuperAdmin: false,
-        managedProjectIds: role === 'PROJECT_ADMIN' ? [activePid] : [],
-        projectRoles: role === 'PROJECT_ADMIN' ? { [activePid]: 'PROJECT_ADMIN' } : {},
+        managedProjectIds: [],
+        projectRoles: {},
         createdAt: new Date().toISOString(),
       };
 
       await persistLocalRecord(offlineUser);
       return {
         success: true,
-        message: `'${offlineUser.name}' 로컬 계정이 이 기기에 생성되었습니다 (오프라인).`,
+        message: `'${offlineUser.name}' 계정이 생성되었습니다. 참여 코드로 프로젝트에 합류해 주세요.`,
         user: offlineUser,
       };
     }
@@ -1205,7 +1317,7 @@ export const api = {
     userId: string,
     role: UserRole,
     permissions?: Partial<UserPermissions>,
-    projectRoles?: Record<string, UserRole>,
+    projectRoles?: Record<string, ProjectRole>,
     managedProjectIds?: string[]
   ): Promise<{ success: boolean; message: string; user: UserAccount }> {
     const res = await authFetch(`/api/auth/users/${userId}/permissions`, {

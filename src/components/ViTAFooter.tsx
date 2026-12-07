@@ -147,10 +147,10 @@ export function ViTAFooter({
       className="w-full bg-canvas text-ink mt-auto no-print"
     >
       <div className={containerClass}>
-        <div className="border-t border-line py-6 sm:py-8">
+        <div className="border-t border-line py-5 md:py-7">
           {/* Mobile Compact Identity + Collapsible <details> Accordions (< 768px) */}
           <div className="md:hidden">
-            <div className="pb-4 border-b border-line space-y-2.5">
+            <div className="pb-3.5 border-b border-line space-y-2">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-[4px] bg-accent text-accent-ink flex items-center justify-center font-serif lining-nums font-bold text-xs shrink-0">
@@ -177,8 +177,6 @@ export function ViTAFooter({
                   <span className="font-medium text-ink">{mask('케이웨이브 미션 사역지원팀')}</span>
                   <span aria-hidden="true" className="text-line-strong">·</span>
                   <span>고유번호 106-82-76139</span>
-                  <span aria-hidden="true" className="text-line-strong">·</span>
-                  <span>카카오톡 kwavemission</span>
                 </p>
               </div>
             </div>
@@ -306,8 +304,6 @@ export function ViTAFooter({
                 </p>
                 <p className="text-ink-muted">
                   <span>고유번호 106-82-76139</span>
-                  <span aria-hidden="true" className="mx-2 text-line-strong">·</span>
-                  <span>카카오톡 kwavemission</span>
                 </p>
                 <a
                   href="mailto:admin@kwavemission.org"
@@ -439,7 +435,7 @@ export function ViTAFooter({
           </div>
 
           {/* Bottom Colophon & Copyright Rule */}
-          <div className="mt-4 md:mt-7 pt-2 md:pt-4 md:border-t border-line flex items-center justify-between gap-3 sm:gap-4 text-[12px] text-ink-muted">
+          <div className="mt-3.5 md:mt-6 pt-3 md:pt-4 md:border-t border-line flex items-center justify-between gap-3 sm:gap-4 text-[12px] text-ink-muted">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
               <span className="tracking-wide leading-relaxed">© 2026 K-Wave Mission Support Team. All rights reserved.</span>
               <span aria-hidden="true" className="hidden sm:inline text-line-strong">·</span>

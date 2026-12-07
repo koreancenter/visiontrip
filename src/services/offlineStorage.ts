@@ -13,7 +13,9 @@ import {
   fallbackBudget,
   fallbackDocuments,
   fallbackSummary,
+  fallbackProjectMemberships,
 } from './offlineFallbackData';
+import { normalizeGlobalRole } from '../utils/permissions';
 
 export interface QueuedMutation {
   id: string;
@@ -44,6 +46,7 @@ const STORAGE_KEYS = {
   ALL_PROJECTS_CALENDAR: 'vt_allProjectsCalendar',
   CURRENT_USER: 'vt_currentUser',
   ALL_USERS: 'vt_allUsers',
+  PROJECT_MEMBERSHIPS: 'vt_project_memberships',
   LOCAL_ACCOUNTS: 'vt_local_accounts',
   MUTATIONS_QUEUE: 'vt_mutations_queue',
   LAST_SYNC: 'vt_last_sync_timestamp',
@@ -147,6 +150,7 @@ export const offlineStorage = {
     summary?: any;
     currentUser?: any;
     allUsers?: any[];
+    projectMemberships?: any[];
   }): Promise<void> {
     const promises: Promise<void>[] = [];
     if (data.projects !== undefined) promises.push(safeSet(STORAGE_KEYS.PROJECTS, data.projects));
@@ -163,6 +167,7 @@ export const offlineStorage = {
     if (data.summary !== undefined) promises.push(safeSet(STORAGE_KEYS.SUMMARY, data.summary));
     if (data.currentUser !== undefined) promises.push(safeSet(STORAGE_KEYS.CURRENT_USER, data.currentUser));
     if (data.allUsers !== undefined) promises.push(safeSet(STORAGE_KEYS.ALL_USERS, data.allUsers));
+    if (data.projectMemberships !== undefined) promises.push(safeSet(STORAGE_KEYS.PROJECT_MEMBERSHIPS, data.projectMemberships));
 
     promises.push(safeSet(STORAGE_KEYS.LAST_SYNC, Date.now()));
     await Promise.all(promises);
@@ -184,6 +189,7 @@ export const offlineStorage = {
     summary: any | null;
     currentUser: any | null;
     allUsers: any[] | null;
+    projectMemberships: any[] | null;
     lastSync: number | null;
   }> {
     const [
@@ -201,6 +207,7 @@ export const offlineStorage = {
       summary,
       currentUser,
       allUsers,
+      projectMemberships,
       lastSync,
     ] = await Promise.all([
       safeGet<any[]>(STORAGE_KEYS.PROJECTS),
@@ -217,11 +224,12 @@ export const offlineStorage = {
       safeGet<any>(STORAGE_KEYS.SUMMARY),
       safeGet<any>(STORAGE_KEYS.CURRENT_USER),
       safeGet<any[]>(STORAGE_KEYS.ALL_USERS),
+      safeGet<any[]>(STORAGE_KEYS.PROJECT_MEMBERSHIPS),
       safeGet<number>(STORAGE_KEYS.LAST_SYNC),
     ]);
 
     let normalizedProjects: any[] = [];
-    let normalizedActiveId = activeProjectId || 'project-bali-2026';
+    let normalizedActiveId = activeProjectId || 'project-cebu-2026';
 
     if (Array.isArray(projects)) {
       normalizedProjects = projects;
@@ -232,11 +240,14 @@ export const offlineStorage = {
       }
     }
 
-    if (!normalizedProjects || normalizedProjects.length === 0) {
-      // First-time or offline-boot seed guarantee
+    const hasSeededCebu = normalizedProjects.some((p) => p?.id === 'project-cebu-2026');
+    const hasValidMemberships = Array.isArray(projectMemberships) && projectMemberships.length > 0;
+
+    if (!normalizedProjects || normalizedProjects.length === 0 || !hasSeededCebu) {
+      // First-time or version-upgrade seed guarantee
       const initialSeed = {
         projects: fallbackProjects,
-        activeProjectId: 'project-bali-2026',
+        activeProjectId: 'project-cebu-2026',
         events: fallbackEvents,
         documents: fallbackDocuments,
         attendees: fallbackAttendees,
@@ -249,8 +260,8 @@ export const offlineStorage = {
         summary: fallbackSummary,
         currentUser: fallbackCurrentUser,
         allUsers: fallbackUsers,
+        projectMemberships: fallbackProjectMemberships,
       };
-      // Pre-warm local storage asynchronously
       this.saveAllData(initialSeed).catch(() => null);
 
       return {
@@ -258,6 +269,23 @@ export const offlineStorage = {
         lastSync: Date.now(),
       };
     }
+
+    const fallbackCodeById = new Map(fallbackProjects.map((fp) => [fp.id, fp.inviteCode]));
+    normalizedProjects = normalizedProjects.map((proj, idx) => ({
+      ...proj,
+      inviteCode:
+        proj.inviteCode ||
+        fallbackCodeById.get(proj.id) ||
+        `VT${String(idx + 26).padStart(4, '0')}`,
+    }));
+
+    const normalizedUsers =
+      Array.isArray(allUsers) && allUsers.length > 0
+        ? allUsers.map((u) => ({
+            ...u,
+            role: normalizeGlobalRole(u.role, u.isSuperAdmin),
+          }))
+        : fallbackUsers;
 
     return {
       projects: normalizedProjects,
@@ -272,8 +300,11 @@ export const offlineStorage = {
       tasks: Array.isArray(tasks) ? tasks : fallbackTasks,
       budget: Array.isArray(budget) ? budget : fallbackBudget,
       summary: summary || fallbackSummary,
-      currentUser: currentUser || fallbackCurrentUser,
-      allUsers: Array.isArray(allUsers) && allUsers.length > 0 ? allUsers : fallbackUsers,
+      currentUser: currentUser
+        ? { ...currentUser, role: normalizeGlobalRole(currentUser.role, currentUser.isSuperAdmin) }
+        : fallbackCurrentUser,
+      allUsers: normalizedUsers,
+      projectMemberships: hasValidMemberships ? projectMemberships : fallbackProjectMemberships,
       lastSync,
     };
   },

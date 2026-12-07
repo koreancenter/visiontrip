@@ -30,6 +30,7 @@ import {
   Search,
   Zap,
   FolderKanban,
+  KeyRound,
 } from 'lucide-react';
 import {
   MainTabType,
@@ -113,6 +114,8 @@ interface HeaderProps {
   onEnterLoginFromDemo?: () => void;
   isMobileReturnMode?: boolean;
   onReturnToMobile?: () => void;
+  canJoinViaCode?: boolean;
+  onOpenJoinProject?: () => void;
 }
 
 function getShortenedProjectTitle(name: string): string {
@@ -122,7 +125,7 @@ function getShortenedProjectTitle(name: string): string {
   return `${clean.slice(0, 20).trim()}...`;
 }
 
-const DEMO_ROLE_ORDER: DemoPersonaRole[] = ['SUPER_ADMIN', 'PROJECT_ADMIN', 'TEAM_MEMBER'];
+const DEMO_ROLE_ORDER: DemoPersonaRole[] = ['SUPER_ADMIN', 'PROJECT_ADMIN', 'MEMBER'];
 
 // Domain 5: Logistics & Docs (선교 문서·안내 + 현장 물류 서브메뉴)
 const LOGISTICS_DOCS_SUBTABS: {
@@ -171,6 +174,8 @@ export function Header({
   onEnterLoginFromDemo,
   isMobileReturnMode = false,
   onReturnToMobile,
+  canJoinViaCode = false,
+  onOpenJoinProject,
 }: HeaderProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const { isCamouflage, toggleCamouflage, mask, terms } = useSecurityCamouflage();
@@ -195,7 +200,7 @@ export function Header({
     ? effectiveAccess.effectiveRole
     : currentUser?.role || 'GUEST';
   const isTeamMemberOnly =
-    Boolean(currentUser) && effectiveRole === 'TEAM_MEMBER' && !isSuperAdmin;
+    Boolean(currentUser) && effectiveRole === 'MEMBER' && !isSuperAdmin;
 
   const canManageProjects = effectiveAccess
     ? effectiveAccess.permissions.canManageProjects
@@ -519,18 +524,33 @@ export function Header({
                         );
                       })}
                     </div>
-                    {onOpenProjectSelector && (
-                      <div className="pt-1.5 mt-1.5 border-t border-line">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsProjectDropdownOpen(false);
-                            onOpenProjectSelector();
-                          }}
-                          className="w-full px-3 py-1.5 rounded-[4px] text-[12.5px] font-bold text-accent hover:bg-surface-hover text-left transition cursor-pointer"
-                        >
-                          전체 프로젝트 목록 보기
-                        </button>
+                    {(onOpenProjectSelector || (canJoinViaCode && onOpenJoinProject)) && (
+                      <div className="pt-1.5 mt-1.5 border-t border-line space-y-1">
+                        {canJoinViaCode && onOpenJoinProject && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsProjectDropdownOpen(false);
+                              onOpenJoinProject();
+                            }}
+                            className="w-full px-3 py-1.5 rounded-[4px] text-[12.5px] font-bold text-accent bg-accent-soft hover:bg-accent hover:text-accent-ink text-left transition cursor-pointer flex items-center gap-1.5"
+                          >
+                            <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                            <span>+ 참여 코드로 프로젝트 합류</span>
+                          </button>
+                        )}
+                        {onOpenProjectSelector && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsProjectDropdownOpen(false);
+                              onOpenProjectSelector();
+                            }}
+                            className="w-full px-3 py-1.5 rounded-[4px] text-[12.5px] font-bold text-accent hover:bg-surface-hover text-left transition cursor-pointer"
+                          >
+                            전체 프로젝트 목록 보기
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -887,7 +907,11 @@ export function Header({
                             <p className="text-[12.5px] text-ink-secondary truncate">
                               {isDemoMode ? '데모 체험 · ' : ''}
                               {SHORT_ROLE_LABELS[currentUser.role]}
-                              {activeProject && !isSuperAdmin ? ` · 현 프로젝트: ${effectiveRoleLabel}` : ''}
+                              {activeProject && !isSuperAdmin
+                                ? ` · ${effectiveRoleLabel}${
+                                    effectiveAccess?.duty ? ` (${effectiveAccess.duty})` : ''
+                                  }`
+                                : ''}
                             </p>
                           </div>
                         </div>
@@ -950,6 +974,20 @@ export function Header({
                       >
                         <User className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
                         <span>내 트립 (마이페이지)</span>
+                      </button>
+                    )}
+                    {canJoinViaCode && onOpenJoinProject && (
+                      <button
+                        type="button"
+                        id="menu-join-project-btn"
+                        onClick={() => {
+                          setIsSystemMenuOpen(false);
+                          onOpenJoinProject();
+                        }}
+                        className="w-full px-3 py-2 rounded-[4px] text-left text-[14.5px] text-accent hover:bg-surface-hover-strong flex items-center gap-2.5 transition cursor-pointer font-bold"
+                      >
+                        <KeyRound className="w-4 h-4 text-accent" />
+                        <span>+ 참여 코드로 프로젝트 합류</span>
                       </button>
                     )}
                     {onOpenIntro && (
@@ -1500,7 +1538,9 @@ export function Header({
                       {currentUser
                         ? `${isDemoMode ? '데모 · ' : ''}${
                             activeProject && !isSuperAdmin
-                              ? `${SHORT_ROLE_LABELS[currentUser.role]} · ${effectiveRoleLabel}`
+                              ? `${effectiveRoleLabel}${
+                                  effectiveAccess?.duty ? ` (${effectiveAccess.duty})` : ''
+                                }`
                               : SHORT_ROLE_LABELS[currentUser.role]
                           }`
                         : '데모 체험 모드'}
@@ -1548,8 +1588,8 @@ export function Header({
               )}
 
               {activeProject && (
-                <div className="p-4 border-b border-line bg-[#F8FAFC] dark:border-line-strong dark:bg-sub">
-                  <p className="text-[11.5px] text-ink-muted font-bold mb-2">현재 활성 프로젝트</p>
+                <div className="p-4 border-b border-line bg-[#F8FAFC] dark:border-line-strong dark:bg-sub space-y-2">
+                  <p className="text-[11.5px] text-ink-muted font-bold">현재 활성 프로젝트</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -1567,6 +1607,19 @@ export function Header({
                     </div>
                     <ChevronDown className="w-4 h-4 text-ink-muted dark:text-ink-secondary shrink-0" />
                   </button>
+                  {canJoinViaCode && onOpenJoinProject && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileDrawerOpen(false);
+                        onOpenJoinProject();
+                      }}
+                      className="w-full px-3 py-2 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[12.5px] font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <KeyRound className="w-3.5 h-3.5" />
+                      <span>+ 참여 코드로 프로젝트 합류</span>
+                    </button>
+                  )}
                 </div>
               )}
 

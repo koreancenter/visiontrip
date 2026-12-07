@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { UserAccount, UserRole, UserPermissions, DemoPersonaRole } from '../types';
+import { UserAccount, UserRole, ProjectRole, UserPermissions, DemoPersonaRole } from '../types';
 import { api, setAuthToken } from '../services/api';
 import { offlineStorage } from '../services/offlineStorage';
 import { resolveDemoUserAccount } from '../utils/permissions';
@@ -38,7 +38,7 @@ export interface UseAuthSessionReturn {
     password: string;
     organization?: string;
     phone?: string;
-    role?: 'TEAM_MEMBER' | 'PROJECT_ADMIN';
+    role?: UserRole;
   }) => Promise<UserAccount>;
   handleFastSwitch: (userId: string) => Promise<UserAccount>;
   handleRegisterSuperAdmin: (data: Partial<UserAccount>) => Promise<UserAccount>;
@@ -46,7 +46,7 @@ export interface UseAuthSessionReturn {
     userId: string,
     role: UserRole,
     permissions?: Partial<UserPermissions>,
-    projectRoles?: Record<string, UserRole>,
+    projectRoles?: Record<string, ProjectRole>,
     managedProjectIds?: string[]
   ) => Promise<void>;
   handleUpdateProfile: (updates: Partial<UserAccount>) => Promise<void>;
@@ -58,7 +58,7 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [allUsers, setAllUsers] = useState<any[]>([]);
   const [isDemoMode, setIsDemoMode] = useState(false);
-  const [demoRole, setDemoRole] = useState<DemoPersonaRole>('PROJECT_ADMIN');
+  const [demoRole, setDemoRole] = useState<DemoPersonaRole>('SUPER_ADMIN');
 
   // Modals
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
@@ -95,13 +95,17 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
     return null;
   }, [currentUser, isDemoMode, demoRole, allUsers]);
 
-  const enterDemoMode = useCallback((role: DemoPersonaRole = 'PROJECT_ADMIN') => {
+  const enterDemoMode = useCallback((role: DemoPersonaRole = 'SUPER_ADMIN') => {
+    setAuthToken(null);
+    setCurrentUser(null);
     setDemoRole(role);
     setIsDemoMode(true);
     setViewModeOverride(null);
   }, []);
 
   const switchDemoRole = useCallback((role: DemoPersonaRole) => {
+    setAuthToken(null);
+    setCurrentUser(null);
     setDemoRole(role);
     setIsDemoMode(true);
     setViewModeOverride(null);
@@ -150,7 +154,7 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
     password: string;
     organization?: string;
     phone?: string;
-    role?: 'TEAM_MEMBER' | 'PROJECT_ADMIN';
+    role?: UserRole;
   }) => {
     const res = await api.registerLocalAccount(data);
     setCurrentUser(res.user);
@@ -168,7 +172,7 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
     userId: string,
     role: UserRole,
     permissions?: Partial<UserPermissions>,
-    projectRoles?: Record<string, UserRole>,
+    projectRoles?: Record<string, ProjectRole>,
     managedProjectIds?: string[]
   ) => {
     const res = await api.updateUserPermissions(userId, role, permissions, projectRoles, managedProjectIds);

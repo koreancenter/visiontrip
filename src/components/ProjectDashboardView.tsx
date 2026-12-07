@@ -23,6 +23,7 @@ import {
   Clock,
   AlertTriangle,
   Wallet,
+  KeyRound,
 } from 'lucide-react';
 import {
   VisionTripProject,
@@ -72,6 +73,8 @@ interface ProjectDashboardViewProps {
   triggerCreateModal?: boolean;
   onResetTriggerCreate?: () => void;
   effectiveAccess?: EffectiveProjectAccess;
+  canJoinViaCode?: boolean;
+  onOpenJoinProject?: () => void;
 }
 
 function parseLocalDate(dateStr?: string): Date | null {
@@ -103,9 +106,15 @@ export function ProjectDashboardView({
   triggerCreateModal,
   onResetTriggerCreate,
   effectiveAccess,
+  canJoinViaCode = false,
+  onOpenJoinProject,
 }: ProjectDashboardViewProps) {
   const { mask } = useCamouflage();
   const canManageProjects = Boolean(effectiveAccess?.permissions?.canManageProjects);
+  const canViewInviteCode = Boolean(
+    project?.inviteCode &&
+      (canManageProjects || effectiveAccess?.effectiveRole === 'PROJECT_ADMIN')
+  );
   const canToggleTasks = effectiveAccess
     ? effectiveAccess.permissions.canManageTasks
     : false;
@@ -397,6 +406,16 @@ export function ProjectDashboardView({
             <Plus className="w-5 h-5" />
           </button>
         )}
+        {canJoinViaCode && onOpenJoinProject && (
+          <button
+            type="button"
+            onClick={onOpenJoinProject}
+            className="px-4 py-2 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <KeyRound className="w-4 h-4" />
+            <span>+ 참여 코드로 프로젝트 합류</span>
+          </button>
+        )}
       </div>
     );
   }
@@ -407,7 +426,7 @@ export function ProjectDashboardView({
       <section className="bg-surface border border-line rounded-[8px] px-5 sm:px-6 py-5 shadow-xs dark:shadow-none space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex items-center gap-2 text-[12.5px] font-bold text-ink-secondary">
+            <div className="flex flex-wrap items-center gap-2 text-[12.5px] font-bold text-ink-secondary">
               <span>{mask(project.country || 'VISION TRIP')}</span>
               <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
               <span className="text-highlight">{project.status || '준비중'}</span>
@@ -415,6 +434,15 @@ export function ProjectDashboardView({
               <span className="font-mono tabular-nums text-ink-muted">
                 {project.startDate} ~ {project.endDate}
               </span>
+              {canViewInviteCode && project.inviteCode && (
+                <>
+                  <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-accent-soft text-accent border border-accent-soft-border font-mono text-[12px] font-extrabold">
+                    <KeyRound className="w-3 h-3" />
+                    참여 코드 {project.inviteCode}
+                  </span>
+                </>
+              )}
             </div>
             <h1
               className="text-[24px] sm:text-[28px] font-extrabold text-ink tracking-tight break-keep leading-tight"
@@ -525,8 +553,12 @@ export function ProjectDashboardView({
             }`}
           >
             {effectiveAccess.isReadOnlyForProject
-              ? `열람 전용 모드 (${SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]}) · 이 프로젝트에 대한 편집 권한이 지정되지 않았습니다.`
-              : `담당 권한: ${SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]} · 프로젝트 신설·복제·삭제는 최고 관리자 전용입니다.`}
+              ? `열람 전용 모드 (${SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]}${
+                  effectiveAccess.duty ? ` · ${effectiveAccess.duty}` : ''
+                }) · 일정과 명단을 열람할 수 있으며 편집 권한은 프로젝트 관리자에게 있습니다.`
+              : `담당 권한: ${SHORT_ROLE_LABELS[effectiveAccess.effectiveRole]}${
+                  effectiveAccess.duty ? ` (${effectiveAccess.duty})` : ''
+                } · 프로젝트 신설·복제·삭제 및 권한 승격은 최고 관리자 전용입니다.`}
           </div>
         )}
       </section>
