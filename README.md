@@ -77,3 +77,23 @@ npm run dev
 │   └── index.css           # 디자인 토큰(CSS Variables) 및 글로벌 스타일
 └── server.ts               # 애플리케이션 엔트리 서버
 ```
+
+---
+
+## 📄 오픈소스 라이선스 (Open Source & Infrastructure Licenses)
+
+### 1. 애플리케이션 라이선스: MIT License
+**비전트립 ViTA (Vision Trip Assistant)** 소스 코드는 [MIT License](./LICENSE) 하에 배포되며, 원저작권 표시 및 라이선스 고지를 유지하는 조건으로 자유로운 사용, 수정, 배포가 허용됩니다.
+
+### 2. 사용 인프라 및 기술 스택 라이선스
+| 영역 | 구성 요소 / 패키지 | 라이선스 |
+| :--- | :--- | :--- |
+| 런타임 & 서버 | Node.js, Express (`express`, `@types/node`, `@types/express`) | MIT |
+| 클라우드 & 웹 표준 | Google Cloud Run / Linux Container, Web App Manifest, Service Worker, IndexedDB | Apache-2.0 / GPL-2.0 / W3C Royalty-Free |
+| 웹폰트 | Google Fonts (Noto Sans KR, Noto Serif KR, Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono) | SIL Open Font License 1.1 |
+| 프론트엔드 코어 | React, React DOM (`19.x`) | MIT |
+| 언어 & 오프라인 저장 | TypeScript (`5.8.x`), `idb-keyval` (`6.3.x`) | Apache-2.0 |
+| 스타일 & 모션 | Tailwind CSS (`@tailwindcss/vite`, `autoprefixer`), Motion (`motion`) | MIT |
+| UI 아이콘 & 차트 | Lucide React (`lucide-react`) / Recharts (`recharts`) | ISC / MIT |
+| 리치 문서 에디터 | TipTap (`@tiptap/react`, `starter-kit`, `bubble-menu`, `placeholder`, `tiptap-markdown`) | MIT |
+| 빌드 & 개발 툴링 | Vite, `@vitejs/plugin-react`, `esbuild`, `tsx` / `dotenv` | MIT / BSD-2-Clause |

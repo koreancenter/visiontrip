@@ -1448,6 +1448,8 @@ export function MobileConciergeView({
                         { id: 'privacy', label: '개인정보처리방침' },
                         { id: 'terms', label: '이용약관' },
                         { id: 'opensource', label: '오픈소스(MIT)' },
+                        { id: 'techstack', label: '인프라·기술 스택' },
+                        { id: 'developer', label: '개발자·운영사' },
                       ] as const
                     ).map((item) => (
                       <button

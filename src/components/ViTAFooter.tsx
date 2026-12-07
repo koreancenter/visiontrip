@@ -25,7 +25,7 @@ interface RelatedSiteItem {
 
 const PRODUCT_NAV_ITEMS: readonly FooterNavItem[] = [
   { id: 'overview', label: '제품 소개' },
-  { id: 'techstack', label: '기술 스택' },
+  { id: 'techstack', label: '인프라 · 기술 스택' },
   { id: 'developer', label: '개발자·운영사' },
 ];
 
@@ -38,6 +38,8 @@ const POLICY_NAV_ITEMS: readonly FooterNavItem[] = [
 const COMPACT_FOOTER_ITEMS: readonly FooterNavItem[] = [
   { id: 'privacy', label: '개인정보처리방침', highlight: true },
   { id: 'terms', label: '이용약관' },
+  { id: 'opensource', label: '오픈소스(MIT)' },
+  { id: 'techstack', label: '인프라·기술 스택' },
 ];
 
 const RELATED_SITES: readonly RelatedSiteItem[] = [

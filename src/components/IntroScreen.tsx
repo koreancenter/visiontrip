@@ -85,11 +85,11 @@ const PAGES: readonly PageDefinition[] = [
   },
   {
     id: 'techstack',
-    categoryLabel: '오픈소스·운영',
-    navLabel: '기술 스택',
-    pageTitle: '사용 기술 스택 및 라이선스 고지',
+    categoryLabel: '오픈소스·인프라',
+    navLabel: '인프라 · 기술 스택',
+    pageTitle: '사용 인프라 · 기술 스택 및 라이선스 고지',
     pageSubtitle:
-      '비전트립 ViTA 구동을 위해 채택된 핵심 프레임워크, 라이브러리 및 서드파티 오픈소스 명세',
+      '비전트립 ViTA 구동을 위해 채택된 인프라, 런타임, 핵심 프레임워크 및 서드파티 오픈소스 라이선스 명세',
   },
   {
     id: 'developer',
@@ -143,39 +143,81 @@ interface TechStackRow {
 
 const TECH_STACK_LIST: readonly TechStackRow[] = [
   {
+    category: '애플리케이션 (본 앱)',
+    name: '비전트립 ViTA (Vision Trip Assistant)',
+    version: '2026 Release',
+    license: 'MIT',
+    purpose: '오프라인 우선 사역 운영 워크스페이스 전체 소스 코드 및 애플리케이션 배포 라이선스',
+  },
+  {
+    category: '서버 · 런타임 인프라',
+    name: 'Node.js (@types/node)',
+    version: 'v22.x LTS (22.20.7)',
+    license: 'MIT',
+    purpose: '서버 런타임 실행 환경 및 API 프로세스 구동',
+  },
+  {
+    category: '서버 · 런타임 인프라',
+    name: 'Express (@types/express)',
+    version: '4.22.3 (4.17.25)',
+    license: 'MIT',
+    purpose: 'REST API 라우팅, 역할 기반 접근 권한 미들웨어 및 정적 자산 서빙',
+  },
+  {
+    category: '클라우드 · 웹 표준 인프라',
+    name: 'Google Cloud Run · Linux Container',
+    version: 'Managed Container',
+    license: 'Apache-2.0 / GPL-2.0',
+    purpose: '컨테이너 기반 애플리케이션 호스팅, HTTPS 엣지 전송 및 오토스케일링 런타임',
+  },
+  {
+    category: '클라우드 · 웹 표준 인프라',
+    name: 'PWA · Service Worker · IndexedDB',
+    version: 'Web Standards',
+    license: 'W3C Royalty-Free',
+    purpose: '오프라인 캐싱, 기기 홈 화면 설치 및 네트워크 단절 시 로컬 영속화',
+  },
+  {
+    category: '클라우드 · 웹 표준 인프라',
+    name: 'Google Fonts (Noto Sans/Serif KR, Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono)',
+    version: 'Webfont CDN',
+    license: 'SIL OFL 1.1',
+    purpose: '고대비 다국어 가독성을 위한 본문·세리프·고정폭 타이포그래피 제공',
+  },
+  {
     category: '프론트엔드 코어',
     name: 'React & React DOM',
-    version: '19.0.1',
+    version: '19.3.1',
     license: 'MIT',
     purpose: '화면 구성 요소 렌더링 및 끊김 없는 단일 페이지 이동 구조',
   },
   {
     category: '프론트엔드 코어',
     name: 'TypeScript',
-    version: '5.8.2',
+    version: '5.8.3',
     license: 'Apache-2.0',
     purpose: '일정·명단·재정·권한 데이터의 정확한 형식 검증 및 안정성 유지',
   },
   {
     category: '빌드 & 스타일링',
-    name: 'Vite',
-    version: '6.2.3',
+    name: 'Vite & @vitejs/plugin-react',
+    version: '6.4.6 / 5.2.0',
     license: 'MIT',
-    purpose: '빠른 화면 로딩을 위한 리소스 패키징 및 최적화',
+    purpose: '빠른 화면 로딩을 위한 리소스 패키징, 개발 미들웨어 및 번들 최적화',
   },
   {
     category: '빌드 & 스타일링',
-    name: 'Tailwind CSS (@tailwindcss/vite)',
-    version: '4.1.14',
+    name: 'Tailwind CSS (@tailwindcss/vite, autoprefixer)',
+    version: '4.3.5 / 10.7.1',
     license: 'MIT',
-    purpose: '고대비 모던 워크스페이스 디자인 시스템 및 반응형 레이아웃 구현',
+    purpose: '6종 계절·야간 테마 디자인 시스템 및 반응형 레이아웃 구현',
   },
   {
     category: '모션 & 아이콘',
     name: 'Motion (motion/react)',
-    version: '12.23.24',
+    version: '12.43.0',
     license: 'MIT',
-    purpose: '부드러운 화면 전환 및 창 열림·닫힘 움직임 구현',
+    purpose: '부드러운 화면 전환 및 창 열림·닫힘 인터랙션 구현',
   },
   {
     category: '모션 & 아이콘',
@@ -186,38 +228,38 @@ const TECH_STACK_LIST: readonly TechStackRow[] = [
   },
   {
     category: '리치 에디터 & 차트',
-    name: 'TipTap (React / StarterKit / Markdown)',
-    version: '3.31.3',
+    name: 'TipTap (React / StarterKit / BubbleMenu / Placeholder / Markdown)',
+    version: '3.35.1 / 0.9.0',
     license: 'MIT',
     purpose: '일정 노트와 협조 공문을 깔끔하게 작성하는 문서 편집기',
   },
   {
     category: '리치 에디터 & 차트',
     name: 'Recharts',
-    version: '3.10.1',
+    version: '3.11.3',
     license: 'MIT',
     purpose: '선교 재정 수입·지출 및 프로젝트 현황 시각화 차트',
   },
   {
-    category: '로컬 보관 & 서버',
+    category: '오프라인 저장 & 툴링',
     name: 'idb-keyval',
     version: '6.3.0',
     license: 'Apache-2.0',
-    purpose: '인터넷 미연결 시 기기 내 안전 보관 및 자동 동기화 지원',
+    purpose: '인터넷 미연결 시 기기 내 IndexedDB 안전 보관 및 자동 동기화 지원',
   },
   {
-    category: '로컬 보관 & 서버',
-    name: 'Express',
-    version: '4.21.2',
+    category: '오프라인 저장 & 툴링',
+    name: 'esbuild / tsx',
+    version: '0.25.12 / 4.23.15',
     license: 'MIT',
-    purpose: '서버 요청 처리, 역할별 접근 권한 확인 및 세션 안전 관리',
+    purpose: '서버 TypeScript 실행, 프로덕션 번들링 및 빌드 최적화',
   },
   {
-    category: '런타임 & 번들러',
-    name: 'tsx / esbuild / dotenv',
-    version: '4.21.0 / 0.25.0 / 17.2.3',
-    license: 'MIT / BSD-2-Clause',
-    purpose: '서버 구동, 실행 파일 최적화 및 환경 설정 관리',
+    category: '오프라인 저장 & 툴링',
+    name: 'dotenv',
+    version: '17.4.2',
+    license: 'BSD-2-Clause',
+    purpose: '서버 환경 설정 변수 로드 및 분리 관리',
   },
 ];
 
@@ -237,7 +279,7 @@ export function IntroScreen({
   const { mask, terms } = useSecurityCamouflage();
   const [activePage, setActivePage] = useState<IntroPageId>(initialPage);
   const [selectedRoleTab, setSelectedRoleTab] = useState<DemoPersonaRole>('SUPER_ADMIN');
-  const [mobilePolicyModal, setMobilePolicyModal] = useState<'terms' | 'privacy' | null>(null);
+  const [mobilePolicyModal, setMobilePolicyModal] = useState<'terms' | 'privacy' | 'opensource' | null>(null);
 
   useEffect(() => {
     setActivePage(initialPage);
@@ -346,15 +388,21 @@ export function IntroScreen({
       onClose={() => setMobilePolicyModal(null)}
       size="lg"
       icon={<FileText className="w-4 h-4 text-accent" />}
-      title={mobilePolicyModal === 'privacy' ? '개인정보처리방침' : '이용약관'}
-      subtitle={`${terms.brandName} · ${mask('케이웨이브 미션 (K-Wave Mission)')}`}
+      title={
+        mobilePolicyModal === 'privacy'
+          ? '개인정보처리방침'
+          : mobilePolicyModal === 'opensource'
+          ? '오픈소스 라이선스 · 인프라 및 스택'
+          : '이용약관'
+      }
+      subtitle={`${terms.brandName} · ${mask('케이웨이브 미션 (K-Wave Mission)')} · MIT License`}
       subHeader={
         <div className="px-5 py-2.5 border-b border-line bg-elevated flex items-center gap-2">
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-sub border border-line w-full">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-sub border border-line w-full">
             <button
               type="button"
               onClick={() => setMobilePolicyModal('terms')}
-              className={`py-1.5 rounded-md text-[12.5px] font-semibold transition cursor-pointer ${
+              className={`py-1.5 rounded-md text-[12px] sm:text-[12.5px] font-semibold transition cursor-pointer whitespace-nowrap ${
                 mobilePolicyModal === 'terms'
                   ? 'bg-accent text-accent-ink'
                   : 'text-ink-secondary hover:text-ink'
@@ -365,13 +413,24 @@ export function IntroScreen({
             <button
               type="button"
               onClick={() => setMobilePolicyModal('privacy')}
-              className={`py-1.5 rounded-md text-[12.5px] font-semibold transition cursor-pointer ${
+              className={`py-1.5 rounded-md text-[12px] sm:text-[12.5px] font-semibold transition cursor-pointer whitespace-nowrap ${
                 mobilePolicyModal === 'privacy'
                   ? 'bg-accent text-accent-ink'
                   : 'text-ink-secondary hover:text-ink'
               }`}
             >
               개인정보처리방침
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobilePolicyModal('opensource')}
+              className={`py-1.5 rounded-md text-[12px] sm:text-[12.5px] font-semibold transition cursor-pointer whitespace-nowrap ${
+                mobilePolicyModal === 'opensource'
+                  ? 'bg-accent text-accent-ink'
+                  : 'text-ink-secondary hover:text-ink'
+              }`}
+            >
+              오픈소스 · 스택
             </button>
           </div>
         </div>
@@ -419,6 +478,78 @@ export function IntroScreen({
             문의: 케이웨이브 미션 (admin@kwavemission.org)
           </p>
         </div>
+      ) : mobilePolicyModal === 'opensource' ? (
+        <div className="space-y-5 text-[13px] text-ink-secondary leading-relaxed break-keep">
+          <section className="rounded-lg bg-elevated border border-line p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-accent block">
+                  APPLICATION LICENSE
+                </span>
+                <h3 className="text-[15px] font-bold text-ink">
+                  {terms.brandName} · MIT License
+                </h3>
+              </div>
+              <span className="px-2 py-0.5 rounded bg-accent/10 text-accent font-mono text-[11.5px] font-bold">
+                MIT
+              </span>
+            </div>
+            <p>
+              {mask(
+                '비전트립 ViTA(Vision Trip Assistant) 애플리케이션 자체 소스 코드는 MIT 오픈소스 라이선스 하에 배포되며, 저작권 및 라이선스 고지를 유지하는 조건으로 자유롭게 사용·수정·배포할 수 있습니다.'
+              )}
+            </p>
+            <pre className="rounded-md bg-surface border border-line p-3 font-mono text-[11px] leading-[1.6] text-ink whitespace-pre-wrap overflow-x-auto max-h-40">
+{`MIT License
+
+Copyright (c) 2026 K-Wave Mission (Vision Trip ViTA)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`}
+            </pre>
+          </section>
+
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-[14px] font-bold text-ink">
+                개발 인프라 및 기술 스택 라이선스 ({TECH_STACK_LIST.length - 1}종)
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobilePolicyModal(null);
+                  navigateToPage('techstack');
+                }}
+                className="text-[12px] font-semibold text-accent hover:underline underline-offset-2 inline-flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                <span>전체 표로 보기</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            </div>
+
+            <div className="divide-y divide-line rounded-lg border border-line bg-surface overflow-hidden">
+              {TECH_STACK_LIST.slice(1).map((item) => (
+                <div key={item.name} className="px-3.5 py-2.5 flex items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-semibold text-ink text-[12.5px]">{item.name}</span>
+                      <span className="font-mono text-[11px] text-ink-muted">{item.version}</span>
+                    </div>
+                    <p className="text-[11.5px] text-ink-muted leading-snug">
+                      {item.category} · {item.purpose}
+                    </p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded bg-elevated border border-line font-mono text-[11px] font-semibold text-highlight shrink-0 whitespace-nowrap">
+                    {item.license}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
       ) : (
         <div className="space-y-4 text-[13.5px] text-ink-secondary leading-relaxed break-keep">
           <section className="space-y-1">
@@ -444,7 +575,7 @@ export function IntroScreen({
           <section className="space-y-1">
             <h3 className="text-[14px] font-bold text-ink">제4조 (오픈소스 라이선스)</h3>
             <p>
-              본 소프트웨어는 MIT License 정책을 따르며, 상세 라이선스 전문은 제품 소개 포털에서 확인할 수 있습니다.
+              본 소프트웨어는 MIT License 정책을 따르며, 앱 자체 MIT 라이선스 및 사용 인프라·기술 스택의 라이선스는 상단 [오픈소스 · 스택] 탭에서 확인할 수 있습니다.
             </p>
           </section>
         </div>
@@ -568,7 +699,7 @@ export function IntroScreen({
               </div>
 
               <p className="text-[11px] text-ink-muted text-center mt-3 leading-normal">
-                <span>© ViTA</span>
+                <span>© ViTA (MIT)</span>
                 <span aria-hidden="true"> · </span>
                 <button
                   type="button"
@@ -584,6 +715,14 @@ export function IntroScreen({
                   className="hover:text-ink underline-offset-2 hover:underline cursor-pointer"
                 >
                   개인정보처리방침
+                </button>
+                <span aria-hidden="true"> · </span>
+                <button
+                  type="button"
+                  onClick={() => setMobilePolicyModal('opensource')}
+                  className="hover:text-ink underline-offset-2 hover:underline cursor-pointer"
+                >
+                  오픈소스·스택
                 </button>
               </p>
             </div>
@@ -1080,7 +1219,7 @@ export function IntroScreen({
 
             {/* Ultra-Clean Single Bottom Bar */}
             <footer className="flex justify-between items-center text-xs text-ink-muted pt-4 border-t border-line/50 shrink-0">
-              <span>{mask('© ViTA · 오프라인 우선 로컬 워크스페이스')}</span>
+              <span>{mask('© ViTA · MIT License · 오프라인 우선 로컬 워크스페이스')}</span>
               <div className="flex items-center gap-4">
                 <button
                   type="button"
@@ -1095,6 +1234,13 @@ export function IntroScreen({
                   className="hover:text-ink transition-colors cursor-pointer"
                 >
                   개인정보처리방침
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobilePolicyModal('opensource')}
+                  className="hover:text-ink transition-colors cursor-pointer"
+                >
+                  오픈소스 · 기술 스택
                 </button>
               </div>
             </footer>
@@ -1332,19 +1478,62 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`}
             </pre>
           </section>
+
+          <section className="space-y-4 pt-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="text-[20px] font-serif lining-nums font-semibold text-ink">
+                  사용 인프라 및 개발 스택 라이선스 ({TECH_STACK_LIST.length - 1}종)
+                </h3>
+                <p className="text-[14.5px] text-ink-secondary">
+                  본 앱의 개발·빌드·오프라인 실행·클라우드 호스팅에 활용된 인프라 및 서드파티 오픈소스 라이선스입니다.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigateToPage('techstack')}
+                className="text-[13.5px] font-semibold text-accent hover:underline underline-offset-4 inline-flex items-center gap-1 cursor-pointer shrink-0 self-start sm:self-auto"
+              >
+                <span>상세 명세 표 보기</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {TECH_STACK_LIST.slice(1).map((item) => (
+                <div
+                  key={item.name}
+                  className="rounded-[6px] bg-surface border border-line p-4 flex items-start justify-between gap-3"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <span className="text-[11.5px] font-medium text-ink-muted block">
+                      {item.category} · {item.version}
+                    </span>
+                    <p className="text-[14px] font-bold text-ink break-keep">{item.name}</p>
+                    <p className="text-[12.5px] text-ink-secondary leading-snug break-keep">
+                      {item.purpose}
+                    </p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded bg-elevated border border-line font-mono text-[11.5px] font-semibold text-highlight shrink-0 whitespace-nowrap">
+                    {item.license}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
       )}
 
-      {/* ================= PAGE 6: 사용 기술 스택 ================= */}
+      {/* ================= PAGE 6: 사용 인프라 및 기술 스택 ================= */}
       {activePage === 'techstack' && (
         <div className="py-12 sm:py-16 space-y-12">
           <section className="space-y-4 border-b border-line pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
               <h2 className="text-[24px] sm:text-[26px] font-serif lining-nums font-semibold text-ink tracking-tight">
-                이 앱에서 사용된 핵심 기술 스택
+                이 앱에서 사용된 인프라 및 핵심 기술 스택
               </h2>
               <p className="text-[16px] text-ink-secondary leading-[1.8]">
-                비전트립 ViTA의 안정적인 오프라인 작동, 초고속 렌더링 및 모던 워크스페이스 인터페이스를 구성하는 실제 패키지 및 오픈소스 라이선스 목록입니다.
+                비전트립 ViTA 자체(MIT License)와 서버·클라우드 인프라, 오프라인 저장소 및 UI·빌드 툴링을 구성하는 실제 패키지 라이선스 전체 목록입니다.
               </p>
             </div>
 
@@ -1381,10 +1570,10 @@ SOFTWARE.`}
             <table className="w-full text-left border-collapse min-w-[720px]">
               <thead>
                 <tr className="bg-elevated border-b border-line text-[13.5px] font-bold text-ink">
-                  <th className="py-4 px-5 w-40">영역</th>
-                  <th className="py-4 px-5 w-60">기술 / 패키지명</th>
-                  <th className="py-4 px-5 w-32">버전</th>
-                  <th className="py-4 px-5 w-32">라이선스</th>
+                  <th className="py-4 px-5 w-44">영역</th>
+                  <th className="py-4 px-5 w-64">인프라 / 패키지명</th>
+                  <th className="py-4 px-5 w-36">버전 / 환경</th>
+                  <th className="py-4 px-5 w-36">라이선스</th>
                   <th className="py-4 px-5">적용 역할</th>
                 </tr>
               </thead>
@@ -1393,10 +1582,10 @@ SOFTWARE.`}
                   <tr key={item.name} className="hover:bg-surface-hover transition">
                     <td className="py-4 px-5 font-medium text-ink-muted">{item.category}</td>
                     <td className="py-4 px-5 font-bold text-ink">{item.name}</td>
-                    <td className="py-4 px-5 font-mono tabular-nums text-ink-secondary">
+                    <td className="py-4 px-5 font-mono tabular-nums text-ink-secondary text-[13.5px]">
                       {item.version}
                     </td>
-                    <td className="py-4 px-5 font-mono tabular-nums font-semibold text-highlight">
+                    <td className="py-4 px-5 font-mono tabular-nums font-semibold text-highlight text-[13.5px]">
                       {item.license}
                     </td>
                     <td className="py-4 px-5 text-ink-secondary leading-relaxed">{item.purpose}</td>
@@ -1407,7 +1596,7 @@ SOFTWARE.`}
           </div>
 
           <div className="rounded-[6px] bg-surface border border-line p-6 sm:p-8 text-[15px] text-ink-secondary leading-[1.8]">
-            <strong className="text-ink">서드파티 라이선스 고지:</strong> 위에 명시된 모든 오픈소스 패키지는 각 저작권자의 라이선스(MIT, Apache-2.0, ISC, BSD-2-Clause) 규정을 준수하여 사용되었으며, 전체 프로젝트는{' '}
+            <strong className="text-ink">서드파티 라이선스 고지:</strong> 위에 명시된 모든 인프라·웹폰트·오픈소스 패키지는 각 저작권자의 라이선스(MIT, Apache-2.0, ISC, BSD-2-Clause, SIL OFL 1.1, W3C Royalty-Free) 규정을 준수하여 사용되었으며, 비전트립 ViTA 애플리케이션 자체는{' '}
             <strong className="text-ink">MIT License</strong>를 따릅니다.
           </div>
         </div>
@@ -1507,22 +1696,36 @@ SOFTWARE.`}
         </div>
       )}
       {activePage !== 'overview' && (
-        <footer className="flex justify-between items-center text-xs text-ink-muted pt-4 border-t border-line/50 mt-8">
-          <span>{mask('© ViTA · 오프라인 우선 로컬 워크스페이스')}</span>
-          <div className="flex items-center gap-4">
+        <footer className="flex flex-wrap justify-between items-center gap-3 text-xs text-ink-muted pt-4 border-t border-line/50 mt-8">
+          <span>{mask('© ViTA · MIT License · 오프라인 우선 로컬 워크스페이스')}</span>
+          <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
-              onClick={() => setMobilePolicyModal('terms')}
+              onClick={() => navigateToPage('terms')}
               className="hover:text-ink transition-colors cursor-pointer"
             >
               이용약관
             </button>
             <button
               type="button"
-              onClick={() => setMobilePolicyModal('privacy')}
+              onClick={() => navigateToPage('privacy')}
               className="hover:text-ink transition-colors cursor-pointer"
             >
               개인정보처리방침
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToPage('opensource')}
+              className="hover:text-ink transition-colors cursor-pointer"
+            >
+              오픈소스(MIT)
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToPage('techstack')}
+              className="hover:text-ink transition-colors cursor-pointer"
+            >
+              인프라·기술 스택
             </button>
           </div>
         </footer>
