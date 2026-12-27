@@ -208,14 +208,13 @@ export function LoginView({
       onNavigateFooterPage={(page) => (onOpenIntro ? onOpenIntro(page) : onBackToPortal())}
     >
       <div className="text-center mb-6 space-y-2 py-2">
-        <p className="text-[12.5px] text-accent font-serif italic tracking-[0.14em] uppercase">
-          ACCOUNT ACCESS · LOGIN &amp; LOGOFF
-        </p>
-        <h1 className="text-[26px] sm:text-[32px] font-serif lining-nums font-semibold tracking-tight text-ink leading-tight">
-          {mask('계정 로그인 · 워크스페이스 시작')}
+        <h1 className="text-[26px] sm:text-[32px] font-bold tracking-tight text-ink leading-tight">
+          {authMode === 'register' ? '계정 만들기' : '로그인'}
         </h1>
-        <p className="text-[14.5px] text-ink-secondary leading-relaxed max-w-md mx-auto break-keep">
-          {mask('기존 팀원 계정으로 로그인하거나, 이 기기에서 바로 사용할 로컬 계정을 생성해 시작할 수 있습니다.')}
+        <p className="text-[14.5px] text-ink-muted leading-relaxed max-w-md mx-auto break-keep">
+          {authMode === 'register'
+            ? mask('이 기기에서 바로 사용할 계정을 만들고 비전트립 워크스페이스를 시작하세요.')
+            : mask('기존 팀원 계정으로 로그인하거나 계정을 새로 만들어 시작할 수 있습니다.')}
         </p>
       </div>
 
@@ -244,10 +243,11 @@ export function LoginView({
                 <button
                   type="button"
                   onClick={onReturnToWorkspace}
-                  className="h-10 px-4 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[13px] font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                  title="워크스페이스 열기"
+                  aria-label="워크스페이스 열기"
+                  className="w-9 h-9 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center"
                 >
                   <LayoutDashboard className="w-4 h-4" />
-                  <span>워크스페이스 열기</span>
                 </button>
               )}
 
@@ -256,10 +256,11 @@ export function LoginView({
                   type="button"
                   onClick={handleLogoffClick}
                   disabled={isSubmitting}
-                  className="h-10 px-3.5 rounded-[4px] bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] dark:bg-elevated dark:hover:bg-[#271517] dark:border-line-strong dark:hover:border-[#FCA5A5]/50 dark:text-[#FCA5A5] text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+                  title="로그오프"
+                  aria-label="로그오프"
+                  className="w-9 h-9 rounded-[6px] bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] dark:bg-elevated dark:hover:bg-[#271517] dark:border-line-strong dark:hover:border-[#FCA5A5]/50 dark:text-[#FCA5A5] transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span>로그오프</span>
                 </button>
               )}
             </div>
@@ -275,7 +276,7 @@ export function LoginView({
         )}
 
         {/* Main Segmented Auth Card */}
-        <div className="bg-surface border border-line border-t-2 border-t-accent rounded-[6px] overflow-hidden shadow-xs dark:shadow-none">
+        <div className="bg-surface border border-line-strong rounded-xl overflow-hidden shadow-xs dark:shadow-none">
           {/* Mode Switch Tabs */}
           <div role="tablist" aria-label="인증 방식 선택" className="grid grid-cols-2 border-b border-line bg-elevated">
             <button
@@ -311,7 +312,7 @@ export function LoginView({
               }`}
             >
               <UserPlus className={`w-4 h-4 ${authMode === 'register' ? 'text-white dark:text-accent-ink' : 'text-ink-muted dark:text-ink-secondary'}`} />
-              <span>로컬 계정 만들기</span>
+              <span>계정 만들기</span>
             </button>
           </div>
 
@@ -409,8 +410,8 @@ export function LoginView({
                       </>
                     ) : (
                       <>
-                        <span>로그인하고 시작하기</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <LogIn className="w-4 h-4" />
+                        <span>로그인</span>
                       </>
                     )}
                   </button>
@@ -577,8 +578,7 @@ export function LoginView({
                   ) : (
                     <>
                       <UserPlus className="w-4 h-4" />
-                      <span>로컬 계정 만들고 시작하기</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <span>계정 만들기</span>
                     </>
                   )}
                 </button>
@@ -617,7 +617,7 @@ export function LoginView({
                 className="w-full pt-2 text-center text-[13px] font-semibold text-ink-secondary hover:text-ink dark:text-ink-secondary dark:hover:text-ink transition cursor-pointer inline-flex items-center justify-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>메인 화면으로 돌아가기</span>
+                <span>웰컴 화면으로 돌아가기</span>
               </button>
             </div>
           </div>

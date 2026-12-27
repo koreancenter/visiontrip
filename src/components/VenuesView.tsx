@@ -18,6 +18,7 @@ import {
   ChevronRight,
   Save,
   ClipboardList,
+  X,
 } from 'lucide-react';
 import { Venue, ScheduleEvent, Attendee, Accommodation } from '../types';
 import { UniversalActionGroup } from './UniversalActionGroup';
@@ -728,17 +729,20 @@ export function VenuesView({
                 type="button"
                 onClick={handleRequestCloseModal}
                 disabled={isSaving}
-                className="px-3.5 py-2 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-ink-secondary border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:border-line-strong text-[13.5px] font-semibold transition cursor-pointer"
+                title="취소"
+                aria-label="취소"
+                className="w-9 h-9 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-ink-secondary border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
               >
-                취소
+                <X className="w-4 h-4" />
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-4 py-2 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 shadow-xs disabled:opacity-50"
+                title={isSaving ? '저장 중...' : isNewMode ? '사역지 등록 저장' : '변경사항 저장'}
+                aria-label={isSaving ? '저장 중...' : isNewMode ? '사역지 등록 저장' : '변경사항 저장'}
+                className="w-9 h-9 rounded-[6px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center shadow-xs disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
-                <span>{isSaving ? '저장 중...' : isNewMode ? '사역지 등록 저장' : '변경사항 저장'}</span>
               </button>
             </div>
           </div>

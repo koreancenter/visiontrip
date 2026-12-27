@@ -165,6 +165,18 @@ export function computeDDay(
   };
 }
 
+export function getEffectiveProjectStatus(
+  project?: Pick<VisionTripProject, 'status' | 'startDate' | 'endDate'> | null
+): VisionTripProject['status'] {
+  if (!project) return '준비중';
+  if (project.status === '완료') return '완료';
+  if (project.startDate) {
+    const dday = computeDDay(project.startDate, project.endDate, project.status);
+    if (dday.isPast) return '완료';
+  }
+  return project.status || '준비중';
+}
+
 export interface DayProjectMatch {
   entry: MultiProjectCalendarEntry;
   color: ProjectCalendarColor;

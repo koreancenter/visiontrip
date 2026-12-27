@@ -89,10 +89,9 @@ export function DemoSandboxBanner({
             onClick={onOpenLogin}
             title="실제 계정 로그인"
             aria-label="실제 계정 로그인"
-            className="h-8 px-2.5 sm:px-3 rounded-[4px] bg-white hover:bg-[#F8FAFC] text-accent dark:bg-accent dark:hover:bg-accent-hover dark:text-accent-ink text-[12px] sm:text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="w-8 h-8 rounded-[4px] bg-white hover:bg-[#F8FAFC] text-accent dark:bg-accent dark:hover:bg-accent-hover dark:text-accent-ink transition cursor-pointer inline-flex items-center justify-center shrink-0"
           >
             <LogIn className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">실제 로그인</span>
           </button>
 
           <button

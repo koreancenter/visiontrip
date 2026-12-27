@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   Calendar,
   Users,
-  FileSpreadsheet,
   FileText,
   CheckSquare,
   Bed,
@@ -23,6 +22,7 @@ import {
   Clock,
   AlertTriangle,
   KeyRound,
+  BookOpen,
 } from 'lucide-react';
 import {
   VisionTripProject,
@@ -38,11 +38,12 @@ import {
   MainTabType,
 } from '../types';
 import { ProjectWithStats, DashboardSummary } from '../services/api';
-import { formatCurrency } from '../utils/format';
 import { useCamouflage } from '../context/CamouflageContext';
 import { EditorialCategoryBadge } from './EditorialCategoryBadge';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
 import { EffectiveProjectAccess, SHORT_ROLE_LABELS } from '../utils/permissions';
+import { getEffectiveProjectStatus } from '../utils/projectShowcase';
+import { TripHandbookModal } from './TripHandbookModal';
 
 interface ProjectDashboardViewProps {
   project: ProjectWithStats | VisionTripProject | null;
@@ -87,7 +88,6 @@ export function ProjectDashboardView({
   project,
   events = [],
   attendees = [],
-  budget = [],
   tasks = [],
   accommodations = [],
   vehicles = [],
@@ -122,6 +122,7 @@ export function ProjectDashboardView({
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isHandbookOpen, setIsHandbookOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -265,6 +266,7 @@ export function ProjectDashboardView({
         headline: '파견 일정 미정',
         detail: '시작일을 입력하면 카운트다운이 시작됩니다',
         durationText: '',
+        isPast: false,
       };
     }
 
@@ -281,6 +283,7 @@ export function ProjectDashboardView({
         headline: `출발까지 ${diffToStart}일 남음`,
         detail: `${project?.startDate} ~ ${project?.endDate || project?.startDate}`,
         durationText,
+        isPast: false,
       };
     }
 
@@ -291,20 +294,21 @@ export function ProjectDashboardView({
         headline: diffToStart === 0 ? '오늘 파견 출발일' : `현장 사역 ${currentDay}일차 진행 중`,
         detail: `${project?.startDate} ~ ${project?.endDate}`,
         durationText,
+        isPast: false,
       };
     }
 
     const daysSinceEnd = end ? Math.max(1, Math.round((today.getTime() - end.getTime()) / msPerDay)) : 0;
-    const isCompletedStatus = !project?.status || project.status === '완료';
     return {
-      label: isCompletedStatus ? `완료 +${daysSinceEnd}` : `D+${daysSinceEnd}`,
-      headline: isCompletedStatus
-        ? '파견 사역 일정 완료'
-        : `${project.status} (일정 +${daysSinceEnd}일 경과)`,
+      label: '완료',
+      headline: daysSinceEnd > 0 ? `파견 사역 일정 완료 (종료 +${daysSinceEnd}일)` : '파견 사역 일정 완료',
       detail: `${project?.startDate} ~ ${project?.endDate || project?.startDate}`,
       durationText,
+      isPast: true,
     };
-  }, [project?.startDate, project?.endDate, project?.status]);
+  }, [project?.startDate, project?.endDate]);
+
+  const displayProjectStatus = getEffectiveProjectStatus(project);
 
   // Statistics calculations
   const confirmedAttendees = useMemo(
@@ -360,13 +364,6 @@ export function ProjectDashboardView({
       .slice(0, 3);
   }, [tasks]);
 
-  // Recent budget entries
-  const recentBudgetItems = useMemo(() => {
-    return [...budget]
-      .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-      .slice(0, 4);
-  }, [budget]);
-
   if (!project) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-ink-secondary space-y-5 bg-surface border-t-2 border-t-accent border border-line rounded-[8px] p-6 shadow-xs dark:shadow-none">
@@ -390,10 +387,11 @@ export function ProjectDashboardView({
           <button
             type="button"
             onClick={onOpenJoinProject}
-            className="px-4 py-2 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+            title="참여 코드로 프로젝트 합류"
+            aria-label="참여 코드로 프로젝트 합류"
+            className="w-10 h-10 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center"
           >
             <KeyRound className="w-4 h-4" />
-            <span>+ 참여 코드로 프로젝트 합류</span>
           </button>
         )}
       </div>
@@ -409,7 +407,7 @@ export function ProjectDashboardView({
             <div className="flex flex-wrap items-center gap-2 text-[12.5px] font-bold text-ink-secondary">
               <span>{mask(project.country || 'VISION TRIP')}</span>
               <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
-              <span className="text-highlight">{project.status || '준비중'}</span>
+              <span className="text-highlight">{displayProjectStatus}</span>
               <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
               <span className="font-mono tabular-nums text-ink-muted">
                 {project.startDate} ~ {project.endDate}
@@ -456,6 +454,15 @@ export function ProjectDashboardView({
                 <Copy className="w-4 h-4" />
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setIsHandbookOpen(true)}
+              className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong text-accent hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer flex items-center justify-center"
+              title={mask('출국용 핸드북 요약 및 인쇄·PDF')}
+              aria-label={mask('출국용 핸드북 요약 및 인쇄·PDF')}
+            >
+              <BookOpen className="w-4 h-4" />
+            </button>
             <button
               type="button"
               onClick={() => window.print()}
@@ -713,12 +720,11 @@ export function ProjectDashboardView({
         </div>
       </section>
 
-      {/* 3. SECONDARY ACTIVITY FEEDS & QUICK LINKS (Clean Two-Column Grid Below, Lighter Weight) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* LEFT COLUMN: Activity Feeds (Schedule & Recent Finance) */}
-        <div className="space-y-6">
+      {/* 3. SECONDARY ACTIVITY FEEDS & QUICK LINKS */}
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           {/* Feed 1: 다가오는 사역 일정 */}
-          <div className="bg-surface border border-line rounded-[8px] overflow-hidden">
+          <div className="bg-surface border border-line rounded-[8px] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-line bg-elevated">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-ink-secondary" />
@@ -736,7 +742,9 @@ export function ProjectDashboardView({
             </div>
 
             {upcomingEvents.length === 0 ? (
-              <p className="text-[14px] text-ink-muted py-10 text-center">{mask('등록된 사역 일정이 없습니다.')}</p>
+              <p className="text-[14px] text-ink-muted py-10 text-center flex-1 flex items-center justify-center">
+                {mask('등록된 사역 일정이 없습니다.')}
+              </p>
             ) : (
               <div className="divide-y divide-line">
                 {upcomingEvents.map((evt) => (
@@ -757,114 +765,8 @@ export function ProjectDashboardView({
             )}
           </div>
 
-          {/* Feed 2: 최근 재정 입출금 내역 */}
-          <div className="bg-surface border border-line rounded-[8px] overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-line bg-elevated">
-              <div className="flex items-center gap-2">
-                <FileSpreadsheet className="w-4 h-4 text-ink-secondary" />
-                <h3 className="font-bold text-[16px] text-ink">{mask('최근 재정 집행 내역')}</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigateTab('budget')}
-                className="w-8 h-8 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer"
-                title={mask('선교 재정 장부로 이동')}
-                aria-label={mask('선교 재정 장부로 이동')}
-              >
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {recentBudgetItems.length === 0 ? (
-              <p className="text-[14px] text-ink-muted py-10 text-center">{mask('등록된 재정 내역이 없습니다.')}</p>
-            ) : (
-              <div className="divide-y divide-line">
-                {recentBudgetItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="px-5 py-3 hover:bg-surface-hover transition flex items-center justify-between gap-3 text-[14px]"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <span className="font-mono text-[12px] text-ink-muted shrink-0 tabular-nums">
-                        {item.date || '-'}
-                      </span>
-                      <p className="font-medium text-ink truncate" title={mask(item.description)}>
-                        {mask(item.description)}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      {item.income > 0 && (
-                        <p className="font-bold text-[#15803D] dark:text-[#6EE7B7] font-mono tabular-nums text-[14px]">
-                          +{formatCurrency(item.income)}
-                        </p>
-                      )}
-                      {item.expense > 0 && (
-                        <p className="font-bold text-[#B91C1C] dark:text-[#FCA5A5] font-mono tabular-nums text-[14px]">
-                          -{formatCurrency(item.expense)}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* RIGHT COLUMN: Quick Links (Logistics & Docs) + Team Roster Feed */}
-        <div className="space-y-6">
-          {/* Quick Links: 현장 물류 · 문서 바로가기 */}
-          <div className="bg-surface border border-line rounded-[8px] overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-line bg-elevated">
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-ink-secondary" />
-                <h3 className="font-bold text-[16px] text-ink">{mask('현장 물류 · 문서 빠른 이동')}</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigateTab('documents')}
-                className="w-8 h-8 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer"
-                title={mask('선교 문서·안내로 이동')}
-                aria-label={mask('선교 문서·안내로 이동')}
-              >
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="p-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {[
-                { tab: 'documents' as MainTabType, label: '선교 문서·안내', count: `${documents.length}건`, icon: FileText },
-                { tab: 'tasks' as MainTabType, label: '준비 과제·물품', count: `${totalTasksCount}건`, icon: CheckSquare },
-                { tab: 'accommodations' as MainTabType, label: '숙소', count: `${accommodations.length}곳`, icon: Bed },
-                { tab: 'vehicles' as MainTabType, label: '차량', count: `${vehicles.length}대`, icon: Car },
-                { tab: 'venues' as MainTabType, label: '예배·사역지', count: `${venues.length}곳`, icon: MapPin },
-                { tab: 'vendors' as MainTabType, label: '현지 협력처', count: `${vendors.length}처`, icon: Handshake },
-              ].map((link) => {
-                const Icon = link.icon;
-                return (
-                  <button
-                    key={link.tab}
-                    type="button"
-                    onClick={() => onNavigateTab(link.tab)}
-                    className="p-3 rounded-[6px] bg-[#F8FAFC] hover:bg-accent-soft border border-line hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover dark:border-line-strong dark:hover:border-accent text-left transition cursor-pointer group flex flex-col justify-between gap-2"
-                  >
-                    <div className="flex items-center justify-between">
-                      <Icon className="w-4 h-4 text-ink-secondary group-hover:text-accent dark:text-ink-secondary dark:group-hover:text-accent" />
-                      <span className="font-mono text-[13px] font-bold text-accent tabular-nums">
-                        {link.count}
-                      </span>
-                    </div>
-                    <span className="text-[13px] font-bold text-ink truncate">
-                      {mask(link.label)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Feed 3: 선교 팀원 및 인솔 조직 */}
-          <div className="bg-surface border border-line rounded-[8px] overflow-hidden">
+          {/* Feed 2: 선교 팀원 및 인솔 조직 */}
+          <div className="bg-surface border border-line rounded-[8px] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-line bg-elevated">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-ink-secondary" />
@@ -882,7 +784,9 @@ export function ProjectDashboardView({
             </div>
 
             {keyAttendees.length === 0 ? (
-              <p className="text-[14px] text-ink-muted py-10 text-center">{mask('등록된 선교 팀원이 없습니다.')}</p>
+              <p className="text-[14px] text-ink-muted py-10 text-center flex-1 flex items-center justify-center">
+                {mask('등록된 선교 팀원이 없습니다.')}
+              </p>
             ) : (
               <div className="divide-y divide-line">
                 {keyAttendees.map((att) => (
@@ -914,6 +818,56 @@ export function ProjectDashboardView({
                 ))}
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Quick Links: 현장 물류 · 문서 바로가기 (Full-Width 6-Column Strip) */}
+        <div className="bg-surface border border-line rounded-[8px] overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-line bg-elevated">
+            <div className="flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-ink-secondary" />
+              <h3 className="font-bold text-[16px] text-ink">{mask('현장 물류 · 문서 빠른 이동')}</h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('documents')}
+              className="w-8 h-8 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer"
+              title={mask('선교 문서·안내로 이동')}
+              aria-label={mask('선교 문서·안내로 이동')}
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {[
+              { tab: 'documents' as MainTabType, label: '선교 문서·안내', count: `${documents.length}건`, icon: FileText },
+              { tab: 'tasks' as MainTabType, label: '준비 과제·물품', count: `${totalTasksCount}건`, icon: CheckSquare },
+              { tab: 'accommodations' as MainTabType, label: '숙소', count: `${accommodations.length}곳`, icon: Bed },
+              { tab: 'vehicles' as MainTabType, label: '차량', count: `${vehicles.length}대`, icon: Car },
+              { tab: 'venues' as MainTabType, label: '예배·사역지', count: `${venues.length}곳`, icon: MapPin },
+              { tab: 'vendors' as MainTabType, label: '현지 협력처', count: `${vendors.length}처`, icon: Handshake },
+            ].map((link) => {
+              const Icon = link.icon;
+              return (
+                <button
+                  key={link.tab}
+                  type="button"
+                  onClick={() => onNavigateTab(link.tab)}
+                  className="p-3 rounded-[6px] bg-[#F8FAFC] hover:bg-accent-soft border border-line hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover dark:border-line-strong dark:hover:border-accent text-left transition cursor-pointer group flex flex-col justify-between gap-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <Icon className="w-4 h-4 text-ink-secondary group-hover:text-accent dark:text-ink-secondary dark:group-hover:text-accent" />
+                    <span className="font-mono text-[13px] font-bold text-accent tabular-nums">
+                      {link.count}
+                    </span>
+                  </div>
+                  <span className="text-[13px] font-bold text-ink truncate">
+                    {mask(link.label)}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -1271,6 +1225,19 @@ export function ProjectDashboardView({
           해당 프로젝트와 연계된 모든 사역 데이터가 삭제됩니다.
         </p>
       </BaseModal>
+
+      <TripHandbookModal
+        isOpen={isHandbookOpen}
+        onClose={() => setIsHandbookOpen(false)}
+        project={project}
+        events={events}
+        attendees={attendees}
+        tasks={tasks}
+        accommodations={accommodations}
+        vehicles={vehicles}
+        venues={venues}
+        vendors={vendors}
+      />
     </div>
   );
 }

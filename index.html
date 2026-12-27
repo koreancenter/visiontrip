@@ -3,8 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-    <title>비전트립 ViTA - 올인원 해외 단기선교 지원 시스템</title>
-    <meta name="description" content="여행 테크 스타트업 엔지니어링 기반의 비전트립 사역 관리 솔루션. 로컬 퍼스트, 보안 PIN 인증, 3단 계층형 사역 캘린더 및 현장 지원 시스템." />
+    <title>비전트립 ViTA – 해외 단기선교·비전트립 올인원 운영 플랫폼</title>
+    <meta
+      name="description"
+      content="교회와 선교단체를 위한 해외 단기선교·비전트립 통합 관리 플랫폼. 3단 사역 캘린더, 팀원·숙소·차량 배정, 선교 재정, 오프라인 우선 저장 및 보안 모드를 지금 체험해 보세요."
+    />
+    <meta
+      name="keywords"
+      content="비전트립, 단기선교, 해외선교, 선교 일정 관리, 3단 캘린더, 선교 팀원 관리, 선교 재정, 오프라인 PWA, 비전트립 ViTA, 케이웨이브 미션"
+    />
+    <meta name="author" content="케이웨이브 미션 선교지원실" />
+    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#FAF9F6" />
     <meta name="color-scheme" content="light dark" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -19,10 +28,104 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <meta property="og:title" content="비전트립 ViTA - 올인원 해외 단기선교 지원 시스템" />
-    <meta property="og:description" content="여행 테크 스타트업 엔지니어링 기반의 비전트립 사역 관리 솔루션. 로컬 퍼스트, 보안 PIN 인증, 3단 계층형 사역 캘린더 및 현장 지원 시스템." />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content="비전트립 ViTA" />
+    <meta property="og:title" content="비전트립 ViTA – 해외 단기선교·비전트립 올인원 운영 플랫폼" />
+    <meta
+      property="og:description"
+      content="교회와 선교단체를 위한 해외 단기선교·비전트립 통합 관리 플랫폼. 3단 사역 캘린더, 팀원·숙소·차량 배정, 선교 재정, 오프라인 우선 저장 및 보안 모드를 지금 체험해 보세요."
+    />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="비전트립 ViTA – 해외 단기선교·비전트립 올인원 운영 플랫폼" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="비전트립 ViTA – 해외 단기선교·비전트립 올인원 운영 플랫폼" />
+    <meta
+      name="twitter:description"
+      content="3단 사역 캘린더, 팀원·숙소·차량 배정, 선교 재정, 오프라인 우선 저장 및 보안 모드를 지원하는 비전트립 운영 플랫폼."
+    />
+    <meta name="twitter:image" content="/og-image.png" />
+    <script>
+      (function () {
+        try {
+          var url = window.location.origin + window.location.pathname;
+          var canonical = document.createElement('link');
+          canonical.rel = 'canonical';
+          canonical.href = url;
+          document.head.appendChild(canonical);
+          var ogUrl = document.createElement('meta');
+          ogUrl.setAttribute('property', 'og:url');
+          ogUrl.content = url;
+          document.head.appendChild(ogUrl);
+        } catch (e) {}
+      })();
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "비전트립 ViTA",
+            "alternateName": "Vision Trip Assistant",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "All",
+            "inLanguage": "ko",
+            "description": "교회와 선교단체를 위한 해외 단기선교·비전트립 올인원 운영 플랫폼. 3단 사역 캘린더, 팀원·숙소·차량 배정, 선교 재정, 오프라인 우선 저장 및 보안 모드를 제공합니다.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "KRW"
+            },
+            "provider": {
+              "@type": "Organization",
+              "name": "케이웨이브 미션 선교지원실",
+              "email": "admin@kwavemission.org"
+            },
+            "featureList": [
+              "3단 계층형 사역 캘린더 (월·주·일정)",
+              "선교 팀원 및 역할·권한 관리",
+              "숙소·차량·예배·사역지·현지 협력처 통합 물류",
+              "선교 재정 장부 및 공식 협조 공문",
+              "오프라인 우선 PWA 및 로컬 보안 저장",
+              "민감 지역 원클릭 보안 용어 마스킹 모드"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "인터넷이 없는 해외 선교지에서도 사용할 수 있나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "네. 비전트립 ViTA는 오프라인 우선 PWA 구조로 설계되어 인터넷이 끊긴 현장에서도 일정, 비상연락망, 숙소·차량 정보를 즉시 조회하고 편집할 수 있으며 연결 복구 시 자동 동기화됩니다."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "팀원 개인정보와 사역 데이터는 안전하게 보호되나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "모든 사역 데이터와 로컬 계정은 기기 내부 저장소에 우선 보관되며 제3자 광고나 행동 분석 트래커를 일체 포함하지 않습니다."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "민감 지역 출입국 시 화면의 선교 용어를 숨길 수 있나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "상단 보안 전환 버튼 또는 단축키(Alt+C)를 누르면 화면 내 민감한 선교 키워드를 중립적인 문화 교류 용어로 즉시 마스킹할 수 있습니다."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <script>
       (function () {
         try {

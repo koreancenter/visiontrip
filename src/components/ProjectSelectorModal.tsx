@@ -11,6 +11,7 @@ import {
 import { ProjectWithStats } from '../services/api';
 import { useSecurityCamouflage, CamouflageText } from '../context/SecurityCamouflageContext';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
+import { getEffectiveProjectStatus } from '../utils/projectShowcase';
 
 interface ProjectSelectorModalProps {
   isOpen: boolean;
@@ -123,10 +124,11 @@ export function ProjectSelectorModal({
                 onClose();
                 onOpenJoinProject();
               }}
-              className="h-10 px-3.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink text-[13px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+              title="참여 코드로 프로젝트 합류"
+              aria-label="참여 코드로 프로젝트 합류"
+              className="w-10 h-10 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer inline-flex items-center justify-center shrink-0"
             >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>+ 참여 코드로 프로젝트 합류</span>
+              <KeyRound className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -202,7 +204,7 @@ export function ProjectSelectorModal({
                         isActive ? 'text-ink-secondary' : 'text-ink-muted'
                       }`}
                     >
-                      {project.status}
+                      {getEffectiveProjectStatus(project)}
                     </span>
                     {canManageProjects && project.inviteCode && (
                       <>

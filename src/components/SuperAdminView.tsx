@@ -20,7 +20,8 @@ import {
   Calendar,
   List,
   Pencil,
-  Users as UsersIcon,
+  Wallet,
+  UserCog,
 } from 'lucide-react';
 import {
   UserAccount,
@@ -47,6 +48,7 @@ import {
 import { formatCurrency } from '../utils/format';
 import {
   formatDateRangeDot,
+  getEffectiveProjectStatus,
   getProjectColor,
 } from '../utils/projectShowcase';
 
@@ -259,9 +261,10 @@ export function SuperAdminView({
       (sum, p) => sum + (p.stats?.currentBudgetBalance ?? 0),
       0
     );
-    const activeTripCount = safeProjects.filter(
-      (p) => p.status === '진행중' || p.status === '준비중'
-    ).length;
+    const activeTripCount = safeProjects.filter((p) => {
+      const effectiveStatus = getEffectiveProjectStatus(p);
+      return effectiveStatus === '진행중' || effectiveStatus === '준비중';
+    }).length;
 
     return {
       totalProjects: safeProjects.length,
@@ -850,23 +853,29 @@ export function SuperAdminView({
                             <button
                               type="button"
                               onClick={() => handleSelectProjectAndJump(project.id, 'schedule')}
-                              className="px-2.5 py-1.5 text-[12px] font-bold text-ink hover:bg-accent hover:text-accent-ink transition cursor-pointer whitespace-nowrap"
+                              className="w-8 h-8 flex items-center justify-center text-ink-secondary hover:bg-accent hover:text-accent-ink transition cursor-pointer"
+                              title="사역 일정 관리"
+                              aria-label="사역 일정 관리"
                             >
-                              일정
+                              <Calendar className="w-3.5 h-3.5" />
                             </button>
                             <button
                               type="button"
                               onClick={() => handleSelectProjectAndJump(project.id, 'attendees')}
-                              className="px-2.5 py-1.5 text-[12px] font-bold text-ink border-l border-line-strong hover:bg-accent hover:text-accent-ink transition cursor-pointer whitespace-nowrap"
+                              className="w-8 h-8 flex items-center justify-center text-ink-secondary border-l border-line-strong hover:bg-accent hover:text-accent-ink transition cursor-pointer"
+                              title="팀원 관리"
+                              aria-label="팀원 관리"
                             >
-                              팀원
+                              <Users className="w-3.5 h-3.5" />
                             </button>
                             <button
                               type="button"
                               onClick={() => handleSelectProjectAndJump(project.id, 'budget')}
-                              className="px-2.5 py-1.5 text-[12px] font-bold text-ink border-l border-line-strong hover:bg-accent hover:text-accent-ink transition cursor-pointer whitespace-nowrap"
+                              className="w-8 h-8 flex items-center justify-center text-ink-secondary border-l border-line-strong hover:bg-accent hover:text-accent-ink transition cursor-pointer"
+                              title="선교 재정 관리"
+                              aria-label="선교 재정 관리"
                             >
-                              재정
+                              <Wallet className="w-3.5 h-3.5" />
                             </button>
                           </div>
 
@@ -880,7 +889,7 @@ export function SuperAdminView({
                             title="팀 리더 및 권한 배정"
                             aria-label="팀 리더 및 권한 배정"
                           >
-                            <UsersIcon className="w-3.5 h-3.5" />
+                            <UserCog className="w-3.5 h-3.5" />
                           </button>
 
                           {onUpdateProject && (

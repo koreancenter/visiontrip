@@ -42,7 +42,12 @@ import {
   SHORT_ROLE_LABELS,
   isUserSuperAdmin,
 } from '../utils/permissions';
-import { getProjectColor, formatDateRangeDot } from '../utils/projectShowcase';
+import {
+  getProjectColor,
+  formatDateRangeDot,
+  getEffectiveProjectStatus,
+} from '../utils/projectShowcase';
+import { TripHandbookModal } from './TripHandbookModal';
 
 interface MyPageViewProps {
   currentUser: UserAccount;
@@ -97,6 +102,7 @@ export function MyPageView({
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
   const [activatingProjectId, setActivatingProjectId] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [isHandbookOpen, setIsHandbookOpen] = useState(false);
   const [editPhone, setEditPhone] = useState(currentUser.phone || linkedAttendee?.phone || '');
   const [editPassword, setEditPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -286,6 +292,17 @@ export function MyPageView({
                 <KeyRound className="w-4 h-4 text-accent" />
               </button>
             )}
+            {showingDetail && (
+              <button
+                type="button"
+                onClick={() => setIsHandbookOpen(true)}
+                className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+                title="출국용 핸드북 요약 및 인쇄·PDF"
+                aria-label="출국용 핸드북 요약 및 인쇄·PDF"
+              >
+                <BookOpen className="w-4 h-4 text-accent" />
+              </button>
+            )}
             <button
               type="button"
               onClick={onRefresh}
@@ -361,6 +378,12 @@ export function MyPageView({
                         <span className="font-mono tabular-nums text-ink-muted">
                           {formatDateRangeDot(proj.startDate, proj.endDate)}
                         </span>
+                        {getEffectiveProjectStatus(proj) === '완료' && (
+                          <>
+                            <span aria-hidden="true" className="text-ink-muted">·</span>
+                            <span className="text-highlight">완료</span>
+                          </>
+                        )}
                         {isActive && (
                           <span className="px-1.5 py-0.5 rounded-[3px] bg-accent text-accent-ink text-[11px] font-bold">
                             선택됨
@@ -396,93 +419,71 @@ export function MyPageView({
         </section>
       ) : (
         <>
-          {/* Active Project Briefing Strip for Member Detail */}
+          {/* Simplified Active Project Briefing Strip */}
           {activeProject && (
             <section
               aria-label="참여 중인 비전트립 요약"
-              className="bg-surface border-t-2 border-t-accent border-x border-b border-line shadow-xs dark:shadow-none rounded-[6px] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+              className="bg-surface border border-line rounded-[6px] px-5 py-4 flex items-center justify-between gap-4"
             >
-              <div className="space-y-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-ink-secondary">
-                  <span className="text-accent">{mask('참여 중인 프로젝트')}</span>
-                  <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
+              <div className="space-y-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] font-bold text-ink-secondary">
                   <span className="text-ink">{mask(activeProject.country || activeProject.destination)}</span>
-                  <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
-                  <span className="font-mono tabular-nums">{activeProject.startDate} ~ {activeProject.endDate}</span>
+                  <span aria-hidden="true" className="text-ink-muted">·</span>
+                  <span className="text-highlight">{getEffectiveProjectStatus(activeProject)}</span>
+                  <span aria-hidden="true" className="text-ink-muted">·</span>
+                  <span className="font-mono tabular-nums text-ink-muted">
+                    {formatDateRangeDot(activeProject.startDate, activeProject.endDate)}
+                  </span>
                 </div>
-                <h2 className="text-[20px] sm:text-[22px] font-extrabold text-ink tracking-tight truncate">
+                <h2 className="text-[18px] sm:text-[20px] font-extrabold text-ink tracking-tight truncate">
                   {mask(activeProject.name)}
                 </h2>
                 {activeProject.leaderName && (
-                  <p className="text-[13.5px] text-ink-secondary">
+                  <p className="text-[13px] text-ink-secondary truncate">
                     {mask('인솔 담당')}: <strong className="text-ink">{activeProject.leaderName}</strong>
                     {activeProject.leaderContact ? ` (${activeProject.leaderContact})` : ''}
                   </p>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {onNavigateTab && (
                 <button
                   type="button"
-                  onClick={() => setViewMode('list')}
-                  className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
-                  title="소속 프로젝트 목록으로 돌아가기"
-                  aria-label="소속 프로젝트 목록으로 돌아가기"
+                  onClick={() => onNavigateTab('schedule')}
+                  className="w-9 h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center shrink-0"
+                  title={mask('전체 사역 일정')}
+                  aria-label={mask('전체 사역 일정')}
                 >
-                  <ArrowLeft className="w-4 h-4" />
+                  <Calendar className="w-4 h-4" />
                 </button>
-                {onNavigateTab && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigateTab('schedule')}
-                    className="px-4 py-2 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink text-[13.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
-                  >
-                    <span>{mask('전체 사역 일정')}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
+              )}
             </section>
           )}
 
-      {/* Main Profile Info Card */}
-      <div className="bg-surface border-t-2 border-t-accent border-x border-b border-line shadow-xs dark:shadow-none rounded-[6px] p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-accent-soft border-accent-soft-border text-accent dark:bg-accent-soft border dark:border-accent dark:text-accent font-extrabold text-xl flex items-center justify-center">
-              {currentUser.name.slice(0, 1)}
-            </div>
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h3 className="text-[20px] sm:text-[24px] font-bold text-ink">{currentUser.name}</h3>
-                <span className="text-[#CBD5E1] dark:text-ink" aria-hidden="true">·</span>
-                <span className="text-[15px] font-bold text-accent">
-                  {mask(displayRoleLabel)}
-                </span>
-                {linkedAttendee?.trainingStatus && (
-                  <>
-                    <span className="text-[#CBD5E1] dark:text-ink" aria-hidden="true">·</span>
-                    <span className="text-[12.5px] text-highlight bg-highlight-soft border border-highlight-border font-bold rounded-[4px] px-2.5 py-0.5">
-                      {linkedAttendee.trainingStatus}
-                    </span>
-                  </>
-                )}
-              </div>
-              <p className="text-[15px] text-ink-secondary mt-1 font-medium leading-relaxed">{mask(currentUser.organization)}</p>
-            </div>
+      {/* Simplified Main Profile Info Card */}
+      <div className="bg-surface border border-line rounded-[6px] p-5 sm:p-6">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-accent-soft border border-accent-soft-border text-accent font-extrabold text-lg flex items-center justify-center shrink-0">
+            {currentUser.name.slice(0, 1)}
           </div>
-
-          {!isDemoMode && (
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              className="p-2.5 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
-              title="프로필 수정"
-              aria-label="프로필 수정"
-            >
-              <Pencil className="w-4 h-4" />
-            </button>
-          )}
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-[19px] sm:text-[21px] font-bold text-ink">{currentUser.name}</h3>
+              <span className="text-ink-muted" aria-hidden="true">·</span>
+              <span className="text-[14px] font-bold text-accent">
+                {mask(displayRoleLabel)}
+              </span>
+              {linkedAttendee?.trainingStatus && (
+                <>
+                  <span className="text-ink-muted" aria-hidden="true">·</span>
+                  <span className="text-[12px] text-highlight font-bold">
+                    {linkedAttendee.trainingStatus}
+                  </span>
+                </>
+              )}
+            </div>
+            <p className="text-[14px] text-ink-secondary mt-0.5 truncate">{mask(currentUser.organization)}</p>
+          </div>
         </div>
 
         {/* Detailed Profile Grid */}
@@ -890,6 +891,17 @@ export function MyPageView({
           </div>
         </div>
       </BaseModal>
+
+      <TripHandbookModal
+        isOpen={isHandbookOpen}
+        onClose={() => setIsHandbookOpen(false)}
+        project={activeProject}
+        events={events}
+        attendees={attendees}
+        tasks={tasks}
+        accommodations={accommodations}
+        vehicles={vehicles}
+      />
     </div>
   );
 }

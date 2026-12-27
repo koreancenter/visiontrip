@@ -16,6 +16,7 @@ import {
   pickInitialCalendarDate,
   formatDateRangeDot,
   formatDateWithWeekdayKo,
+  getEffectiveProjectStatus,
   DayProjectMatch,
 } from '../utils/projectShowcase';
 
@@ -481,7 +482,7 @@ export function ViTAMultiProjectCalendar({
                             <span>{mask(project.country)}</span>
                           </span>
                           <span aria-hidden="true" className="text-ink-muted">·</span>
-                          <span>{project.status}</span>
+                          <span>{getEffectiveProjectStatus(project)}</span>
                           {project.targetGroup && (
                             <>
                               <span aria-hidden="true" className="text-ink-muted">·</span>
@@ -533,9 +534,11 @@ export function ViTAMultiProjectCalendar({
                         <button
                           type="button"
                           onClick={() => onSelectProjectAndNavigate(project.id, 'schedule')}
-                          className="h-8 px-3 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent text-[12.5px] font-bold transition cursor-pointer whitespace-nowrap"
+                          title={`일정표 보기 (${entry.events?.length || project.stats?.totalEvents || 0}건)`}
+                          aria-label={`일정표 보기 (${entry.events?.length || project.stats?.totalEvents || 0}건)`}
+                          className="w-8 h-8 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent transition cursor-pointer inline-flex items-center justify-center shrink-0"
                         >
-                          일정표 보기 ({entry.events?.length || project.stats?.totalEvents || 0}건)
+                          <CalendarIcon className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
