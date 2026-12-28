@@ -1,7 +1,14 @@
 import { Router, Response } from 'express';
 import { store } from '../store';
 import { UserRole, UserPermissions } from '../../src/types';
-import { generateAuthToken, sanitizeUser, verifyPassword, hashPassword } from '../security';
+import {
+  generateAuthToken,
+  generateTemporaryPin,
+  sanitizeUser,
+  verifyPassword,
+  hashPassword,
+} from '../security';
+import { asOptionalString, asTrimmedString, isValidEmail, pickAllowedFields } from '../validation';
 import { AuthenticatedRequest, requireAuth, requireSuperAdmin } from '../middleware/authMiddleware';
 
 const router = Router();
@@ -37,12 +44,26 @@ router.post('/auth/register-super-admin', (req: AuthenticatedRequest, res: Respo
     }
   }
 
+  const cleanName = asTrimmedString(name, '', 120);
+  const cleanEmail = asTrimmedString(email, '', 200).toLowerCase();
+  const cleanPassword = asOptionalString(password, 200);
+
+  if (!cleanName || !cleanEmail || !isValidEmail(cleanEmail)) {
+    return res.status(400).json({ error: '유효한 관리자 성명과 이메일을 입력해 주세요.' });
+  }
+  if (!existingSuperAdmin && (!cleanPassword || cleanPassword.length < 4)) {
+    return res.status(400).json({ error: '최고 관리자 비밀번호는 4자리 이상 입력해야 합니다.' });
+  }
+  if (cleanPassword && cleanPassword.length < 4) {
+    return res.status(400).json({ error: '비밀번호는 4자리 이상 입력해야 합니다.' });
+  }
+
   const superAdmin = store.registerSuperAdmin({
-    name: name.trim(),
-    email: email.trim(),
-    password: password ? String(password).trim() : 'admin',
-    organization: organization ? organization.trim() : '비전트립 선교본부',
-    phone: phone ? phone.trim() : '',
+    name: cleanName,
+    email: cleanEmail,
+    ...(cleanPassword ? { password: cleanPassword } : {}),
+    organization: asTrimmedString(organization, '비전트립 선교본부', 200),
+    phone: asTrimmedString(phone, '', 60),
   });
 
   const token = generateAuthToken(superAdmin);
@@ -229,8 +250,30 @@ router.put('/auth/users/:id/profile', requireAuth, (req: AuthenticatedRequest, r
     return res.status(403).json({ error: '본인의 프로필 또는 최고 관리자만 수정할 수 있습니다.' });
   }
 
+  const allowedUpdates = pickAllowedFields(req.body, [
+    'name',
+    'phone',
+    'email',
+    'organization',
+    'password',
+  ]);
+  const cleanEmail = allowedUpdates.email !== undefined ? asTrimmedString(allowedUpdates.email, '', 200).toLowerCase() : undefined;
+  if (cleanEmail !== undefined && !isValidEmail(cleanEmail)) {
+    return res.status(400).json({ error: '유효한 이메일 주소를 입력해 주세요.' });
+  }
+  const cleanPassword = allowedUpdates.password !== undefined ? asTrimmedString(allowedUpdates.password, '', 200) : undefined;
+  if (cleanPassword !== undefined && cleanPassword.length > 0 && cleanPassword.length < 4) {
+    return res.status(400).json({ error: '비밀번호는 4자리 이상이어야 합니다.' });
+  }
+
   try {
-    const updated = store.updateUserProfile(id, req.body);
+    const updated = store.updateUserProfile(id, {
+      ...(allowedUpdates.name !== undefined ? { name: asTrimmedString(allowedUpdates.name, '', 120) } : {}),
+      ...(allowedUpdates.phone !== undefined ? { phone: asTrimmedString(allowedUpdates.phone, '', 60) } : {}),
+      ...(cleanEmail !== undefined ? { email: cleanEmail } : {}),
+      ...(allowedUpdates.organization !== undefined ? { organization: asTrimmedString(allowedUpdates.organization, '', 200) } : {}),
+      ...(cleanPassword ? { password: cleanPassword } : {}),
+    });
     res.json({
       success: true,
       message: '프로필 정보가 수정되었습니다.',
@@ -249,10 +292,12 @@ router.post('/auth/users/:id/reset-pin', requireSuperAdmin, (req: AuthenticatedR
     return res.status(404).json({ error: '사용자를 찾을 수 없습니다.' });
   }
 
-  user.password = hashPassword('1234');
+  const temporaryPin = generateTemporaryPin();
+  user.password = hashPassword(temporaryPin);
   res.json({
     success: true,
-    message: `'${user.name}'님의 비밀번호(PIN)가 1234로 초기화되었습니다.`,
+    temporaryPin,
+    message: `'${user.name}'님의 임시 비밀번호(PIN)가 ${temporaryPin}로 재발급되었습니다. 로그인 후 즉시 변경하도록 안내해 주세요.`,
   });
 });
 

@@ -549,6 +549,8 @@ export function ViTAMultiProjectCalendar({
                         <img
                           src={imageUrl}
                           alt={mask(project.name)}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           onError={() => setFailedImages((prev) => ({ ...prev, [project.id]: true }))}
                           className="w-full h-full object-cover"

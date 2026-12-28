@@ -20,7 +20,7 @@ interface PermissionsManageModalProps {
     projectRoles?: Record<string, ProjectRole>,
     managedProjectIds?: string[]
   ) => Promise<void>;
-  onResetPin: (userId: string) => Promise<void>;
+  onResetPin: (userId: string) => Promise<{ temporaryPin?: string; message?: string } | void>;
   onOpenFullConsole?: () => void;
 }
 
@@ -132,8 +132,9 @@ export function PermissionsManageModal({
     if (!pinResetTargetUser) return;
     try {
       setIsResettingPin(true);
-      await onResetPin(pinResetTargetUser.id);
-      setMessage(`'${pinResetTargetUser.name}' 팀원의 비밀번호(PIN)가 1234로 초기화되었습니다.`);
+      const res = await onResetPin(pinResetTargetUser.id);
+      const pinText = res && res.temporaryPin ? `임시 PIN: ${res.temporaryPin}` : '임시 PIN이 재발급되었습니다';
+      setMessage(`'${pinResetTargetUser.name}' 팀원의 ${pinText}. 로그인 후 변경하도록 안내해 주세요.`);
       setPinResetTargetUser(null);
     } catch (err: any) {
       setMessage(`오류: ${err.message}`);
@@ -293,7 +294,7 @@ export function PermissionsManageModal({
                     variant="secondary"
                     onClick={() => setPinResetTargetUser(selectedUser)}
                     icon={<Key className="w-4 h-4" />}
-                    label="비밀번호(PIN) 1234로 초기화"
+                    label="임시 비밀번호(PIN) 재발급"
                   />
                 </div>
 
@@ -416,8 +417,8 @@ export function PermissionsManageModal({
         zIndexClass="z-[60]"
         preventClose={isResettingPin}
         icon={<Key className="w-4 h-4 text-accent" />}
-        title="비밀번호(PIN) 초기화 확인"
-        subtitle="기본값(1234)으로 즉시 재설정됩니다"
+        title="임시 비밀번호(PIN) 재발급 확인"
+        subtitle="6자리 무작위 임시 PIN으로 즉시 재설정됩니다"
         footerActions={
           <>
             <ModalIconActionButton
@@ -432,17 +433,13 @@ export function PermissionsManageModal({
               onClick={handleConfirmResetPin}
               disabled={isResettingPin}
               icon={<Check className={`w-4 h-4 ${isResettingPin ? 'animate-spin' : ''}`} />}
-              label="1234로 초기화"
+              label="임시 PIN 재발급"
             />
           </>
         }
       >
         <p className="text-sm text-ink-secondary leading-relaxed">
-          <strong className="text-ink">'{pinResetTargetUser?.name}'</strong> 팀원의 비밀번호/PIN을 기본값(
-          <code className="px-1.5 py-0.5 bg-sub border border-line-strong rounded font-mono text-accent font-bold">
-            1234
-          </code>
-          )으로 초기화하시겠습니까?
+          <strong className="text-ink">'{pinResetTargetUser?.name}'</strong> 팀원의 비밀번호/PIN을 무작위 6자리 임시 PIN으로 재발급하시겠습니까? 재발급된 번호는 완료 안내에 1회 표시됩니다.
         </p>
       </BaseModal>
     </>

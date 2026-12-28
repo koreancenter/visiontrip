@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { Venue, Vendor } from '../../src/types';
 import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
+import { pickAllowedFields } from '../validation';
 
 const router = Router();
 
@@ -35,7 +36,25 @@ router.put('/venues/:id', requirePermission('canManageVenues'), (req: Request, r
   if (idx === -1) {
     return res.status(404).json({ error: '선교지/사역지 정보를 찾을 수 없습니다.' });
   }
-  store.venues[idx] = { ...store.venues[idx], ...req.body, id };
+  const allowed = pickAllowedFields(req.body, [
+    'name',
+    'facilityType',
+    'capacity',
+    'address',
+    'managerName',
+    'managerContact',
+    'equipment',
+    'rentalFee',
+    'status',
+    'notes',
+  ]);
+  store.venues[idx] = {
+    ...store.venues[idx],
+    ...allowed,
+    ...(allowed.capacity !== undefined ? { capacity: Math.max(0, Number(allowed.capacity) || 0) } : {}),
+    ...(allowed.rentalFee !== undefined ? { rentalFee: Math.max(0, Number(allowed.rentalFee) || 0) } : {}),
+    id,
+  };
   res.json(store.venues[idx]);
 });
 
@@ -74,7 +93,23 @@ router.put('/vendors/:id', requirePermission('canManageVendors'), (req: Request,
   if (idx === -1) {
     return res.status(404).json({ error: '거래처 정보를 찾을 수 없습니다.' });
   }
-  store.vendors[idx] = { ...store.vendors[idx], ...req.body, id };
+  const allowed = pickAllowedFields(req.body, [
+    'name',
+    'category',
+    'contactPerson',
+    'phone',
+    'email',
+    'contractStatus',
+    'contractAmount',
+    'deliverables',
+    'memo',
+  ]);
+  store.vendors[idx] = {
+    ...store.vendors[idx],
+    ...allowed,
+    ...(allowed.contractAmount !== undefined ? { contractAmount: Math.max(0, Number(allowed.contractAmount) || 0) } : {}),
+    id,
+  };
   res.json(store.vendors[idx]);
 });
 

@@ -10,6 +10,7 @@ import {
   requireProjectRead,
   requireSuperAdmin,
 } from '../middleware/authMiddleware';
+import { pickAllowedFields } from '../validation';
 
 const router = Router();
 
@@ -21,34 +22,7 @@ router.get('/projects', requireAuth, (req: AuthenticatedRequest, res: Response) 
     ? candidateId
     : visibleProjects[0]?.id || '';
 
-  const projectsWithStats = visibleProjects.map((project) => {
-    const dataset = store.getDataset(project.id);
-    const totalEvents = dataset.events.length;
-    const totalAttendees = dataset.attendees.length;
-    const confirmedAttendees = dataset.attendees.filter(
-      (a) => a.status === '참여확정' || a.status === '현지합류'
-    ).length;
-    const totalTasks = dataset.tasks.length;
-    const completedTasks = dataset.tasks.filter((t) => t.status === '완료').length;
-    const totalBudgetIncome = dataset.budget.reduce((sum, b) => sum + (Number(b.income) || 0), 0);
-    const totalBudgetExpense = dataset.budget.reduce((sum, b) => sum + (Number(b.expense) || 0), 0);
-    const currentBudgetBalance = totalBudgetIncome - totalBudgetExpense;
-
-    return {
-      ...project,
-      isActive: project.id === currentProjectId,
-      stats: {
-        totalEvents,
-        totalAttendees,
-        confirmedAttendees,
-        totalTasks,
-        completedTasks,
-        totalBudgetIncome,
-        totalBudgetExpense,
-        currentBudgetBalance,
-      },
-    };
-  });
+  const projectsWithStats = store.getProjectsWithStats(visibleProjects, currentProjectId);
 
   res.json({
     activeProjectId: currentProjectId,
@@ -64,37 +38,12 @@ router.get('/projects/calendar', requireAuth, (req: AuthenticatedRequest, res: R
     ? candidateId
     : visibleProjects[0]?.id || '';
 
-  const calendarEntries = visibleProjects.map((project) => {
-    const dataset = store.getDataset(project.id);
-    const totalEvents = dataset.events.length;
-    const totalAttendees = dataset.attendees.length;
-    const confirmedAttendees = dataset.attendees.filter(
-      (a) => a.status === '참여확정' || a.status === '현지합류'
-    ).length;
-    const totalTasks = dataset.tasks.length;
-    const completedTasks = dataset.tasks.filter((t) => t.status === '완료').length;
-    const totalBudgetIncome = dataset.budget.reduce((sum, b) => sum + (Number(b.income) || 0), 0);
-    const totalBudgetExpense = dataset.budget.reduce((sum, b) => sum + (Number(b.expense) || 0), 0);
-    const currentBudgetBalance = totalBudgetIncome - totalBudgetExpense;
-
-    return {
-      project: {
-        ...project,
-        isActive: project.id === currentProjectId,
-        stats: {
-          totalEvents,
-          totalAttendees,
-          confirmedAttendees,
-          totalTasks,
-          completedTasks,
-          totalBudgetIncome,
-          totalBudgetExpense,
-          currentBudgetBalance,
-        },
-      },
-      events: dataset.events,
-    };
-  });
+  const calendarEntries = store.getProjectsWithStats(visibleProjects, currentProjectId).map(
+    (project) => ({
+      project,
+      events: store.getDataset(project.id).events,
+    })
+  );
 
   res.json({
     activeProjectId: currentProjectId,
@@ -267,7 +216,24 @@ router.delete('/projects/:id/memberships/:userId', requireSuperAdmin, (req: Auth
 router.put('/projects/:id', requirePermission('canManageProjects'), (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
   try {
-    const updated = store.updateProject(id, req.body);
+    const allowed = pickAllowedFields(req.body, [
+      'name',
+      'destination',
+      'country',
+      'startDate',
+      'endDate',
+      'theme',
+      'targetGroup',
+      'leaderName',
+      'leaderContact',
+      'status',
+      'targetAttendeesCount',
+      'estimatedBudget',
+      'description',
+      'inviteCode',
+      'isDefault',
+    ]);
+    const updated = store.updateProject(id, allowed);
     res.json({
       success: true,
       message: '프로젝트 정보가 수정되었습니다.',

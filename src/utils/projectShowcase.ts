@@ -57,14 +57,12 @@ import baliShowcaseImg from '../assets/images/mission_bali_showcase_179515145347
 import chiangmaiShowcaseImg from '../assets/images/mission_chiangmai_showcase_1795151453758.webp';
 import cambodiaShowcaseImg from '../assets/images/mission_cambodia_showcase_1795151454082.webp';
 import outreachShowcaseImg from '../assets/images/mission_outreach_showcase_1795151453745.webp';
-import briefingBannerImg from '../assets/images/mission_briefing_banner_1795151453514.webp';
 
 export const SHOWCASE_IMAGES = {
   bali: baliShowcaseImg,
   chiangmai: chiangmaiShowcaseImg,
   cambodia: cambodiaShowcaseImg,
   outreach: outreachShowcaseImg,
-  briefing: briefingBannerImg,
 } as const;
 
 export function getProjectColor(index: number): ProjectCalendarColor {

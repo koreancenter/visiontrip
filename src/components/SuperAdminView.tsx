@@ -82,7 +82,7 @@ interface SuperAdminViewProps {
     projectRoles?: Record<string, ProjectRole>,
     managedProjectIds?: string[]
   ) => Promise<void>;
-  onResetPin: (userId: string) => Promise<void>;
+  onResetPin: (userId: string) => Promise<{ temporaryPin?: string; message?: string } | void>;
   onFastSwitch: (userId: string) => Promise<void>;
   onOpenSuperAdminRegister: () => void;
   onResetData: () => void;
@@ -365,10 +365,11 @@ export function SuperAdminView({
     }
     try {
       setIsActionRunning(true);
-      await onResetPin(pinResetTarget.id);
+      const res = await onResetPin(pinResetTarget.id);
+      const pinText = res && res.temporaryPin ? `임시 PIN: ${res.temporaryPin}` : '임시 PIN이 재발급되었습니다';
       setStatusMessage({
         type: 'success',
-        text: `'${pinResetTarget.name}'님의 비밀번호(PIN)가 1234로 초기화되었습니다.`,
+        text: `'${pinResetTarget.name}'님의 ${pinText}. 로그인 후 즉시 변경하도록 안내해 주세요.`,
       });
       setPinResetTarget(null);
     } catch (err: any) {
@@ -1075,8 +1076,8 @@ export function SuperAdminView({
                       type="button"
                       onClick={() => setPinResetTarget(selectedUser)}
                       className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong hover:border-accent text-ink-secondary dark:text-ink flex items-center justify-center transition cursor-pointer"
-                      title="비밀번호(PIN) 1234로 초기화"
-                      aria-label="비밀번호(PIN) 1234로 초기화"
+                      title="임시 비밀번호(PIN) 재발급"
+                      aria-label="임시 비밀번호(PIN) 재발급"
                     >
                       <Key className="w-4 h-4" />
                     </button>
@@ -1308,8 +1309,8 @@ export function SuperAdminView({
         size="sm"
         preventClose={isActionRunning}
         icon={<Key className="w-4 h-4" />}
-        title="비밀번호(PIN) 초기화 확인"
-        subtitle="기본값(1234)으로 즉시 재설정됩니다"
+        title="임시 비밀번호(PIN) 재발급 확인"
+        subtitle="6자리 무작위 임시 PIN으로 즉시 재설정됩니다"
         footerActions={
           <>
             <ModalIconActionButton
@@ -1324,17 +1325,13 @@ export function SuperAdminView({
               onClick={handleConfirmResetPin}
               disabled={isActionRunning}
               icon={<Check className={`w-4 h-4 ${isActionRunning ? 'animate-spin' : ''}`} />}
-              label="1234로 초기화 확인"
+              label="임시 PIN 재발급 확인"
             />
           </>
         }
       >
         <p className="text-sm text-ink-secondary leading-relaxed">
-          <strong className="text-ink">'{pinResetTarget?.name}'</strong> 계정의 로그인 PIN을{' '}
-          <code className="px-1.5 py-0.5 bg-sub border border-line-strong rounded font-mono font-bold text-accent">
-            1234
-          </code>
-          로 초기화하시겠습니까?
+          <strong className="text-ink">'{pinResetTarget?.name}'</strong> 계정의 로그인 PIN을 무작위 6자리 임시 PIN으로 재발급하시겠습니까? 재발급된 번호는 완료 메시지에 1회 표시됩니다.
         </p>
       </BaseModal>
 

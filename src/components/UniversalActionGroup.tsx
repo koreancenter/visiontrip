@@ -86,7 +86,7 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
           className={`p-2 rounded-[4px] transition cursor-pointer flex items-center justify-center border ${
             mode === 'edit'
               ? 'bg-accent-soft text-accent border-accent-soft-border hover:bg-surface-hover-strong dark:border-accent dark:hover:bg-surface-hover-strong'
-              : 'bg-white text-ink border-line-strong hover:border-accent hover:bg-sub dark:bg-elevated dark:text-ink dark:border-line-strong dark:hover:border-accent dark:hover:bg-surface-hover-strong'
+              : 'bg-surface text-ink border-line-strong hover:border-accent hover:bg-sub dark:bg-elevated dark:hover:bg-surface-hover-strong'
           }`}
         >
           {mode === 'edit' ? (
@@ -123,7 +123,7 @@ export const UniversalActionGroup: React.FC<UniversalActionGroupProps> = ({
           id="btn-action-delete"
           onClick={onDelete}
           disabled={deleteDisabled}
-          className="p-2 rounded-[4px] bg-white text-ink-muted border-line-strong hover:text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FECACA] dark:bg-elevated dark:text-ink-secondary dark:hover:text-[#FCA5A5] dark:hover:bg-[#271517] dark:hover:border-[#FCA5A5]/45 border dark:border-line-strong transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center"
+          className="p-2 rounded-[4px] bg-surface text-ink-muted border-line-strong hover:text-status-coral hover:bg-status-coral-soft hover:border-status-coral-border dark:bg-elevated dark:text-ink-secondary dark:hover:text-status-coral dark:hover:bg-status-coral-soft dark:hover:border-status-coral-border border transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center"
           title={deleteTitle || deleteLabel}
           aria-label={deleteTitle || deleteLabel}
         >

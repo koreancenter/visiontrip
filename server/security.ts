@@ -1,30 +1,53 @@
 import crypto from 'crypto';
 import { UserAccount } from '../src/types';
 
-const TOKEN_SECRET = process.env.AUTH_SECRET || 'kwave-mission-ultra-luxury-token-secret-2026';
+// Use configured AUTH_SECRET or generate an ephemeral per-process secret in memory
+const TOKEN_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(32).toString('hex');
+const PBKDF2_ITERATIONS = 100000;
+const PBKDF2_KEYLEN = 64;
+const PBKDF2_DIGEST = 'sha512';
 
 /**
- * PBKDF2 Password Hashing
+ * Generates a cryptographically random 6-digit temporary PIN.
+ */
+export function generateTemporaryPin(): string {
+  return String(crypto.randomInt(100000, 1000000));
+}
+
+/**
+ * PBKDF2 Password Hashing (100,000 iterations, SHA-512)
  */
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.pbkdf2Sync(password, salt, 10000, 64, 'sha512').toString('hex');
-  return `pbkdf2$${salt}$${hash}`;
+  const hash = crypto.pbkdf2Sync(password, salt, PBKDF2_ITERATIONS, PBKDF2_KEYLEN, PBKDF2_DIGEST).toString('hex');
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${salt}$${hash}`;
 }
 
 export function verifyPassword(password: string, storedHash: string): boolean {
-  if (!storedHash) return false;
-
-  // Support legacy plain text during initial runtime migration
-  if (!storedHash.startsWith('pbkdf2$')) {
-    return password === storedHash;
-  }
+  if (!storedHash || !storedHash.startsWith('pbkdf2$')) return false;
 
   const parts = storedHash.split('$');
-  if (parts.length !== 3) return false;
+  let iterations = 10000;
+  let salt = '';
+  let originalHash = '';
 
-  const [, salt, originalHash] = parts;
-  const hash = crypto.pbkdf2Sync(password, salt, 10000, 64, 'sha512').toString('hex');
+  if (parts.length === 4) {
+    iterations = Number(parts[1]);
+    salt = parts[2];
+    originalHash = parts[3];
+    if (!Number.isInteger(iterations) || iterations < 10000 || !salt || !originalHash) {
+      return false;
+    }
+  } else if (parts.length === 3) {
+    // Support previously hashed 3-part PBKDF2 records without ever allowing plaintext
+    salt = parts[1];
+    originalHash = parts[2];
+    if (!salt || !originalHash) return false;
+  } else {
+    return false;
+  }
+
+  const hash = crypto.pbkdf2Sync(password, salt, iterations, PBKDF2_KEYLEN, PBKDF2_DIGEST).toString('hex');
 
   const bufOriginal = Buffer.from(originalHash, 'hex');
   const bufCurrent = Buffer.from(hash, 'hex');

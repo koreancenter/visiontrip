@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { api, DashboardSummary, ProjectWithStats, setApiProjectId, getAuthToken } from '../services/api';
 import { offlineStorage } from '../services/offlineStorage';
 import { useOfflineSync } from './useOfflineSync';
+import { useFeedback } from '../context/FeedbackContext';
 import {
   ScheduleEvent,
   Attendee,
@@ -44,6 +45,7 @@ export function useVisionTripData(
   onUserHydrated?: (user: UserAccount | null, users: any[]) => void,
   isMobileScreen: boolean = false
 ) {
+  const { confirm: confirmDialog, notify } = useFeedback();
   const [projects, setProjects] = useState<ProjectWithStats[]>([]);
   const [allProjectsCalendar, setAllProjectsCalendar] = useState<MultiProjectCalendarEntry[]>(fallbackMultiProjectCalendar);
   const [projectMemberships, setProjectMemberships] = useState<ProjectMembership[]>(fallbackProjectMemberships);
@@ -585,14 +587,21 @@ export function useVisionTripData(
   };
 
   const handleResetData = async () => {
-    if (!confirm('초기 비전트립 사역 샘플 데이터로 복원하시겠습니까?')) return;
+    const ok = await confirmDialog({
+      title: '샘플 데이터 복원',
+      message: '초기 비전트립 사역 샘플 데이터로 복원하시겠습니까? 현재 변경 사항이 초기화됩니다.',
+      confirmLabel: '복원',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       setIsResetting(true);
       await api.resetData();
       await loadData();
+      notify('초기 샘플 데이터로 복원되었습니다.', 'success');
     } catch (err) {
       console.error('Reset failed:', err);
-      alert('초기화 중 오류가 발생했습니다.');
+      notify('초기화 중 오류가 발생했습니다.', 'error');
     } finally {
       setIsResetting(false);
     }
@@ -843,7 +852,6 @@ export function useVisionTripData(
   };
 
   const handleDeleteAttendee = async (id: string) => {
-    if (!confirm('이 참석자를 삭제하시겠습니까?')) return;
     setAttendees((prev) => {
       const next = prev.filter((a) => a.id !== id);
       offlineStorage.set(offlineStorage.KEYS.ATTENDEES, next);
@@ -934,7 +942,6 @@ export function useVisionTripData(
   };
 
   const handleDeleteAccommodation = async (id: string) => {
-    if (!confirm('이 숙소/객실을 삭제하시겠습니까?')) return;
     setAccommodations((prev) => {
       const next = prev.filter((a) => a.id !== id);
       offlineStorage.set(offlineStorage.KEYS.ACCOMMODATIONS, next);
@@ -1131,7 +1138,6 @@ export function useVisionTripData(
   };
 
   const handleDeleteVenue = async (id: string) => {
-    if (!confirm('이 장소를 삭제하시겠습니까?')) return;
     setVenues((prev) => {
       const next = prev.filter((v) => v.id !== id);
       offlineStorage.set(offlineStorage.KEYS.VENUES, next);
@@ -1227,7 +1233,6 @@ export function useVisionTripData(
   };
 
   const handleDeleteVendor = async (id: string) => {
-    if (!confirm('이 거래처/협력처를 삭제하시겠습니까?')) return;
     setVendors((prev) => {
       const next = prev.filter((v) => v.id !== id);
       offlineStorage.set(offlineStorage.KEYS.VENDORS, next);
@@ -1355,7 +1360,6 @@ export function useVisionTripData(
   };
 
   const handleDeleteTask = async (id: string) => {
-    if (!confirm('이 할 일을 삭제하시겠습니까?')) return;
     setTasks((prev) => {
       const next = prev.filter((t) => t.id !== id);
       offlineStorage.set(offlineStorage.KEYS.TASKS, next);

@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, FormEvent } from 'react';
+import { useFeedback } from '../context/FeedbackContext';
 import {
   MapPin,
   Plus,
@@ -56,6 +57,7 @@ export function VenuesView({
   onDirtyChange,
   canEdit = true,
 }: VenuesViewProps) {
+  const { confirm: confirmDialog } = useFeedback();
   const { mask } = useCamouflage();
   const safeVenues = Array.isArray(venues) ? venues : [];
 
@@ -272,7 +274,13 @@ export function VenuesView({
 
   const handleDelete = async () => {
     if (!selectedVenue) return;
-    if (window.confirm(`'${selectedVenue.name}' 선교지를 삭제하시겠습니까?`)) {
+    const ok = await confirmDialog({
+      title: '선교지 삭제',
+      message: `'${selectedVenue.name}' 선교지를 삭제하시겠습니까?`,
+      confirmLabel: '삭제',
+      tone: 'danger',
+    });
+    if (ok) {
       await onDeleteVenue(selectedVenue.id);
       showNotification(`'${selectedVenue.name}' 선교지가 삭제되었습니다.`);
       setSelectedId(null);

@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { store, computeRunningBalances } from '../store';
 import { BudgetItem } from '../../src/types';
 import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
+import { pickAllowedFields } from '../validation';
 
 const router = Router();
 
@@ -70,9 +71,17 @@ router.put('/budget/:id', requirePermission('canManageFinances'), (req: Request,
   const updatedIncome = req.body.income !== undefined ? Math.max(0, Number(req.body.income) || 0) : current.income;
   const updatedExpense = req.body.expense !== undefined ? Math.max(0, Number(req.body.expense) || 0) : current.expense;
 
+  const allowed = pickAllowedFields(req.body, [
+    'date',
+    'description',
+    'income',
+    'expense',
+    'remarks',
+    'category',
+  ]);
   store.budget[idx] = {
     ...current,
-    ...req.body,
+    ...allowed,
     income: updatedIncome,
     expense: updatedExpense,
     id,

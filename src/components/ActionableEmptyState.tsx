@@ -83,7 +83,7 @@ export function ActionableEmptyState({
               disabled={secondaryAction.disabled}
               className={`${
                 compact ? 'px-3.5 py-2 text-[13px]' : 'px-4 py-2.5 text-[14px]'
-              } rounded-[6px] bg-white hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent font-semibold transition cursor-pointer inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
+              } rounded-[6px] bg-surface hover:bg-surface-hover-strong text-ink border border-line-strong hover:border-accent dark:bg-elevated font-semibold transition cursor-pointer inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {secondaryAction.icon}
               <span>{secondaryAction.label}</span>

@@ -8,14 +8,25 @@ import {
   CheckSquare,
   X,
   ChevronLeft,
-  Search,
-  Sparkles,
-  CornerDownLeft,
+  Grid2x2,
+  Table2,
+  ListChecks,
+  Minus,
+  Quote,
 } from 'lucide-react';
 import { Attendee, Accommodation, Vehicle, Venue, Vendor, Task } from '../types';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
 
-export type MentionCategory = 'all' | 'attendee' | 'accommodation' | 'vehicle' | 'venue' | 'vendor' | 'task';
+export type MentionCategory =
+  | 'all'
+  | 'attendee'
+  | 'accommodation'
+  | 'vehicle'
+  | 'venue'
+  | 'vendor'
+  | 'task';
+
+export type SlashBlockAction = 'table' | 'taskList' | 'hr' | 'blockquote';
 
 export interface MentionItem {
   id: string;
@@ -32,52 +43,27 @@ export interface CategoryOption {
   name: string;
   command: string;
   icon: React.ComponentType<{ className?: string }>;
-  description: string;
 }
 
 export const MENTION_CATEGORIES: CategoryOption[] = [
-  {
-    id: 'attendee',
-    name: '팀원',
-    command: '/팀원',
-    icon: Users,
-    description: '비전트립 팀원 멘션 (사역 역할, 소속, 연락처)',
-  },
-  {
-    id: 'accommodation',
-    name: '숙소',
-    command: '/숙소',
-    icon: Hotel,
-    description: '선교센터 및 게스트하우스 배정 정보 (룸타입, 정원)',
-  },
-  {
-    id: 'vehicle',
-    name: '차량',
-    command: '/차량',
-    icon: Car,
-    description: '선교 밴 및 이동 차량 정보 (차종, 번호, 정원, 기사)',
-  },
-  {
-    id: 'venue',
-    name: '선교지',
-    command: '/선교지',
-    icon: MapPin,
-    description: '현지 방문 사역지 및 교회 (시설유형, 수용인원, 담당사역자)',
-  },
-  {
-    id: 'vendor',
-    name: '동역자',
-    command: '/동역자',
-    icon: Briefcase,
-    description: '협력 선교사 및 현지 파트너 (사역구분, 담당자, 연락처)',
-  },
-  {
-    id: 'task',
-    name: '과제',
-    command: '/과제',
-    icon: CheckSquare,
-    description: '준비 과제 및 사역 물품 체크리스트 (- [ ] 과제 등록)',
-  },
+  { id: 'attendee', name: '팀원', command: '/팀원', icon: Users },
+  { id: 'accommodation', name: '숙소', command: '/숙소', icon: Hotel },
+  { id: 'vehicle', name: '차량', command: '/차량', icon: Car },
+  { id: 'venue', name: '선교지', command: '/선교지', icon: MapPin },
+  { id: 'vendor', name: '동역자', command: '/동역자', icon: Briefcase },
+  { id: 'task', name: '과제', command: '/과제', icon: CheckSquare },
+];
+
+export const SLASH_BLOCK_ACTIONS: {
+  id: SlashBlockAction;
+  name: string;
+  command: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: 'table', name: '표 삽입', command: '/표', icon: Table2 },
+  { id: 'taskList', name: '체크리스트', command: '/체크', icon: ListChecks },
+  { id: 'blockquote', name: '인용구', command: '/인용', icon: Quote },
+  { id: 'hr', name: '구분선', command: '/선', icon: Minus },
 ];
 
 interface SlashMentionDropdownProps {
@@ -89,6 +75,7 @@ interface SlashMentionDropdownProps {
   selectedIndex: number;
   onSelectCategory: (cat: MentionCategory) => void;
   onSelectItem: (item: MentionItem) => void;
+  onSelectBlockAction?: (action: SlashBlockAction) => void;
   onClose: () => void;
 }
 
@@ -101,6 +88,7 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
   selectedIndex,
   onSelectCategory,
   onSelectItem,
+  onSelectBlockAction,
   onClose,
 }) => {
   const { mask } = useSecurityCamouflage();
@@ -116,7 +104,8 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
 
   if (!isOpen) return null;
 
-  const activeCatOption = MENTION_CATEGORIES.find((c) => c.id === currentCategory);
+  const isRootMode = currentCategory === 'all' && !searchTerm;
+  const blockActions = onSelectBlockAction ? SLASH_BLOCK_ACTIONS : [];
 
   return (
     <div
@@ -125,263 +114,179 @@ export const SlashMentionDropdown: React.FC<SlashMentionDropdownProps> = ({
         top: `${Math.max(8, position.top)}px`,
         left: `${Math.max(8, position.left)}px`,
       }}
-      className="absolute z-50 w-[min(450px,calc(100%-16px))] max-h-[380px] bg-surface border border-line-strong dark:border-accent rounded-[6px] text-ink shadow-xl dark:shadow-2xl overflow-hidden flex flex-col select-none"
+      className="absolute z-50 w-[min(296px,calc(100%-16px))] max-h-[304px] bg-surface border border-line-strong dark:border-accent rounded-[6px] text-ink shadow-xl overflow-hidden flex flex-col select-none"
     >
-      {/* Header Bar */}
-      <div className="flex items-center justify-between px-3.5 py-2.5 bg-elevated border-b border-line">
-        <div className="flex items-center gap-2 min-w-0">
-          {currentCategory !== 'all' ? (
-            <>
-              <button
-                type="button"
-                onClick={() => onSelectCategory('all')}
-                className="p-1 text-ink bg-white hover:bg-[#F1F5F9] border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0"
-                title="카테고리 목록으로 돌아가기"
-                aria-label="카테고리 목록으로 돌아가기"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              <div className="flex items-center gap-1.5 font-bold text-[14px] text-ink truncate">
-                {activeCatOption && <activeCatOption.icon className="w-4 h-4 shrink-0 text-accent" />}
-                <span className="truncate">{mask(activeCatOption?.name)} 멘션</span>
-              </div>
-            </>
-          ) : (
-            <div className="flex items-center gap-1.5 font-bold text-[14px] text-ink">
-              <Sparkles className="w-4 h-4 text-accent" />
-              <span>슬래시(/) 멘션 입력</span>
-            </div>
+      {/* Minimal Icon-Only Category Filter Strip */}
+      <div className="flex items-center justify-between gap-1 px-2 py-1.5 bg-elevated border-b border-line">
+        <div className="flex items-center gap-0.5 overflow-x-auto custom-scrollbar">
+          {currentCategory !== 'all' && (
+            <button
+              type="button"
+              onClick={() => onSelectCategory('all')}
+              className="w-7 h-7 text-ink-secondary hover:text-ink hover:bg-surface-hover-strong rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0"
+              title="전체 보기"
+              aria-label="전체 보기"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
           )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-[13px] text-ink-muted font-mono hidden sm:inline">단어 단위 검색</span>
           <button
             type="button"
-            onClick={onClose}
-            className="p-1 text-ink-secondary hover:text-ink hover:bg-[#F1F5F9] border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover border dark:border-line-strong dark:hover:border-line-strong rounded-[4px] transition cursor-pointer flex items-center justify-center"
-            title="닫기 (Esc)"
-            aria-label="닫기 (Esc)"
+            onClick={() => onSelectCategory('all')}
+            title="전체"
+            aria-label="전체"
+            className={`w-7 h-7 rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0 ${
+              currentCategory === 'all'
+                ? 'bg-accent text-accent-ink'
+                : 'text-ink-secondary hover:text-ink hover:bg-surface-hover-strong'
+            }`}
           >
-            <X className="w-3.5 h-3.5" />
+            <Grid2x2 className="w-3.5 h-3.5" />
           </button>
+          {MENTION_CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
+            const isActive = currentCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => onSelectCategory(cat.id)}
+                title={mask(cat.name)}
+                aria-label={mask(cat.name)}
+                className={`w-7 h-7 rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0 ${
+                  isActive
+                    ? 'bg-accent text-accent-ink'
+                    : 'text-ink-secondary hover:text-ink hover:bg-surface-hover-strong'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+              </button>
+            );
+          })}
         </div>
-      </div>
 
-      {/* Category Quick Tabs */}
-      <div className="flex items-center gap-1.5 p-2.5 bg-surface border-b border-line overflow-x-auto custom-scrollbar">
         <button
           type="button"
-          onClick={() => onSelectCategory('all')}
-          className={`px-3 py-1 text-[13px] font-bold rounded-[4px] transition cursor-pointer shrink-0 border ${
-            currentCategory === 'all'
-              ? 'bg-accent text-accent-ink border-accent'
-              : 'text-ink-secondary bg-[#F8FAFC] border-line hover:text-ink hover:border-line-strong dark:text-ink-secondary dark:bg-elevated dark:border-line-strong dark:hover:text-ink dark:hover:border-line-strong'
-          }`}
+          onClick={onClose}
+          className="w-7 h-7 text-ink-muted hover:text-ink hover:bg-surface-hover-strong rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0"
+          title="닫기 (Esc)"
+          aria-label="닫기"
         >
-          전체
+          <X className="w-3.5 h-3.5" />
         </button>
-        {MENTION_CATEGORIES.map((cat) => {
-          const Icon = cat.icon;
-          const isActive = currentCategory === cat.id;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => onSelectCategory(cat.id)}
-              className={`flex items-center gap-1 px-3 py-1 text-[13px] font-bold rounded-[4px] transition cursor-pointer shrink-0 border ${
-                isActive
-                  ? 'bg-accent text-accent-ink border-accent'
-                  : 'text-ink-secondary bg-[#F8FAFC] border-line hover:text-ink hover:border-line-strong dark:text-ink-secondary dark:bg-elevated dark:border-line-strong dark:hover:text-ink dark:hover:border-line-strong'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{mask(cat.name)}</span>
-            </button>
-          );
-        })}
       </div>
 
-      {searchTerm && (
-        <div className="px-3.5 py-2.5 bg-accent-soft dark:bg-highlight-soft border-b border-accent-soft-border text-[13px] text-ink flex items-center justify-between">
-          <div className="flex items-center gap-1.5 truncate">
-            <Search className="w-3.5 h-3.5 shrink-0 text-accent" />
-            <span className="truncate font-medium">
-              단어 검색: <strong className="font-extrabold text-accent">"{searchTerm}"</strong>
-            </span>
-          </div>
-          <span className="text-[13px] font-bold shrink-0 ml-2 font-mono tabular-nums text-accent">
-            {items.length}건 검색됨
-          </span>
-        </div>
-      )}
+      {/* Compact Single-Line List */}
+      <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-1">
+        {isRootMode ? (
+          <div className="space-y-0.5">
+            {blockActions.length > 0 && (
+              <>
+                <div className="px-2 pt-1 pb-0.5 text-[11px] font-bold text-ink-muted">
+                  블록
+                </div>
+                {blockActions.map((act, idx) => {
+                  const Icon = act.icon;
+                  const isSelected = selectedIndex === idx;
+                  return (
+                    <button
+                      key={act.id}
+                      type="button"
+                      data-selected={isSelected}
+                      onClick={() => onSelectBlockAction?.(act.id)}
+                      className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-[4px] text-left transition cursor-pointer ${
+                        isSelected
+                          ? 'bg-accent-soft text-accent'
+                          : 'text-ink hover:bg-surface-hover'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Icon className="w-3.5 h-3.5 shrink-0 text-accent" />
+                        <span className="text-[13px] font-semibold truncate">{act.name}</span>
+                      </span>
+                      <span className="text-[11px] font-mono text-ink-muted shrink-0">
+                        {act.command}
+                      </span>
+                    </button>
+                  );
+                })}
+                <div className="my-1 border-t border-line" />
+              </>
+            )}
 
-      {/* Main List */}
-      <div
-        ref={listRef}
-        className="flex-1 min-h-0 overflow-y-auto custom-scrollbar divide-y divide-line"
-      >
-        {currentCategory === 'all' && !searchTerm ? (
-          <div className="p-2 space-y-1">
-            <div className="px-2.5 py-1.5 text-[12px] font-bold text-ink-muted uppercase tracking-wider">
-              멘션할 항목 카테고리 선택
+            <div className="px-2 pt-0.5 pb-0.5 text-[11px] font-bold text-ink-muted">
+              멘션
             </div>
             {MENTION_CATEGORIES.map((cat, idx) => {
               const Icon = cat.icon;
-              const isSelected = selectedIndex === idx;
+              const rowIndex = blockActions.length + idx;
+              const isSelected = selectedIndex === rowIndex;
               return (
-                <div
+                <button
                   key={cat.id}
+                  type="button"
                   data-selected={isSelected}
                   onClick={() => onSelectCategory(cat.id)}
-                  className={`flex items-center justify-between px-3 py-3 min-h-[52px] rounded-[4px] cursor-pointer transition ${
+                  className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-[4px] text-left transition cursor-pointer ${
                     isSelected
-                      ? 'bg-accent-soft text-ink ring-1 ring-inset ring-accent/25 dark:bg-highlight-soft dark:text-ink dark:ring-accent/30'
-                      : 'hover:bg-surface-hover text-ink'
+                      ? 'bg-accent-soft text-accent'
+                      : 'text-ink hover:bg-surface-hover'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`w-8 h-8 flex items-center justify-center shrink-0 rounded-[4px] border ${
-                        isSelected
-                          ? 'bg-accent text-accent-ink border-accent'
-                          : 'bg-[#F8FAFC] text-accent border-line dark:bg-elevated dark:text-accent dark:border-line-strong'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[15px] font-bold">{mask(cat.name)}</span>
-                        <code
-                          className={`text-[13px] font-mono px-1.5 py-0.5 rounded-[4px] border ${
-                            isSelected
-                              ? 'bg-white border-accent-soft-border text-accent dark:bg-sub dark:border-accent dark:text-accent'
-                              : 'bg-[#F8FAFC] border-line text-ink-secondary dark:bg-elevated dark:border-line-strong dark:text-ink-secondary'
-                          }`}
-                        >
-                          {mask(cat.command)}
-                        </code>
-                      </div>
-                      <p className={`text-[13px] truncate mt-0.5 ${isSelected ? 'text-ink-secondary' : 'text-ink-muted'}`}>
-                        {mask(cat.description)}
-                      </p>
-                    </div>
-                  </div>
-                  <CornerDownLeft className={`w-4 h-4 shrink-0 ml-2 ${isSelected ? 'text-accent' : 'text-ink-muted'}`} />
-                </div>
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Icon className="w-3.5 h-3.5 shrink-0 text-ink-secondary" />
+                    <span className="text-[13px] font-semibold truncate">{mask(cat.name)}</span>
+                  </span>
+                  <span className="text-[11px] font-mono text-ink-muted shrink-0">
+                    {mask(cat.command)}
+                  </span>
+                </button>
               );
             })}
           </div>
         ) : items.length === 0 ? (
-          <div className="py-8 px-4 text-center text-ink-muted space-y-2">
-            <Search className="w-6 h-6 mx-auto text-ink-muted stroke-[1.5]" />
-            <p className="text-[15px] font-bold text-ink">
-              일치하는 단어의 {mask(activeCatOption?.name || '항목')}이 없습니다.
-            </p>
-            <p className="text-[13px] text-ink-muted">
-              글자가 아닌 단어 단위로 검색됩니다 (예: 성명, 기관명, 시설명).
-            </p>
+          <div className="py-6 px-3 text-center text-[13px] text-ink-muted">
+            검색 결과 없음
           </div>
         ) : (
-          items.map((item, idx) => {
-            const isSelected = selectedIndex === idx;
-            const catOption = MENTION_CATEGORIES.find((c) => c.id === item.category);
-            const Icon = catOption?.icon || Users;
-
-            return (
-              <div
-                key={`${item.category}-${item.id}`}
-                data-selected={isSelected}
-                onClick={() => onSelectItem(item)}
-                className={`flex items-start justify-between px-3.5 py-3 min-h-[52px] cursor-pointer transition ${
-                  isSelected
-                    ? 'bg-accent-soft text-ink ring-1 ring-inset ring-accent/25 dark:bg-highlight-soft dark:text-ink dark:ring-accent/30'
-                    : 'hover:bg-surface-hover text-ink'
-                }`}
-              >
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <div
-                    className={`w-8 h-8 flex items-center justify-center shrink-0 mt-0.5 rounded-[4px] border ${
-                      isSelected
-                        ? 'bg-accent text-accent-ink border-accent'
-                        : 'bg-[#F8FAFC] text-accent border-line dark:bg-elevated dark:text-accent dark:border-line-strong'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[15px] font-bold truncate">{mask(item.title)}</span>
-                      {item.badge && (
-                        <span
-                          className={`text-[12px] font-bold px-1.5 py-0.5 rounded-[4px] border ${
-                            isSelected
-                              ? 'bg-accent text-accent-ink border-accent'
-                              : 'bg-[#F8FAFC] text-ink-secondary border-line dark:bg-elevated dark:text-ink-secondary dark:border-line-strong'
-                          }`}
-                        >
-                          {mask(item.badge)}
-                        </span>
-                      )}
-                      {currentCategory === 'all' && catOption && (
-                        <span
-                          className={`text-[12px] px-1.5 py-0.5 rounded-[4px] border ${
-                            isSelected
-                              ? 'text-accent bg-white border-accent-soft-border dark:text-accent dark:bg-sub dark:border-accent'
-                              : 'text-ink-muted bg-[#F8FAFC] border-line dark:text-ink-muted dark:bg-elevated dark:border-line-strong'
-                          }`}
-                        >
-                          {mask(catOption.name)}
-                        </span>
-                      )}
-                    </div>
-                    <p className={`text-[13px] truncate mt-0.5 ${isSelected ? 'text-ink-secondary' : 'text-ink-muted'}`}>
-                      {mask(item.subtitle)}
-                    </p>
-                    {item.extra && (
-                      <p className={`text-[13px] font-mono truncate mt-0.5 ${isSelected ? 'text-accent/90' : 'text-ink-muted'}`}>
-                        {mask(item.extra)}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className={`shrink-0 flex items-center gap-1 text-[13px] mt-1 ml-2 ${isSelected ? 'text-accent' : 'text-ink-muted'}`}>
-                  <CornerDownLeft className="w-4 h-4" />
-                </div>
-              </div>
-            );
-          })
+          <div className="space-y-0.5">
+            {items.map((item, idx) => {
+              const isSelected = selectedIndex === idx;
+              const catOption = MENTION_CATEGORIES.find((c) => c.id === item.category);
+              const Icon = catOption?.icon || Users;
+              return (
+                <button
+                  key={`${item.category}-${item.id}`}
+                  type="button"
+                  data-selected={isSelected}
+                  onClick={() => onSelectItem(item)}
+                  className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-[4px] text-left transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-accent-soft text-accent'
+                      : 'text-ink hover:bg-surface-hover'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Icon className="w-3.5 h-3.5 shrink-0 text-ink-secondary" />
+                    <span className="text-[13px] font-semibold truncate">{mask(item.title)}</span>
+                  </span>
+                  {item.badge && (
+                    <span className="text-[11px] text-ink-muted truncate max-w-[90px] shrink-0">
+                      {mask(item.badge)}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         )}
       </div>
 
-      {/* Footer / Shortcuts Help */}
-      <div className="px-3.5 py-2.5 bg-elevated border-t border-line text-[13px] text-ink-muted flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span>
-            <kbd className="px-1.5 py-0.5 bg-white border-line-strong text-ink dark:bg-elevated border dark:border-line-strong rounded-[4px] font-mono dark:text-ink">
-              ↑
-            </kbd>
-            <kbd className="px-1.5 py-0.5 bg-white border-line-strong text-ink dark:bg-elevated border dark:border-line-strong rounded-[4px] font-mono dark:text-ink ml-0.5">
-              ↓
-            </kbd>{' '}
-            이동
-          </span>
-          <span>
-            <kbd className="px-1.5 py-0.5 bg-white border-line-strong text-ink dark:bg-elevated border dark:border-line-strong rounded-[4px] font-mono dark:text-ink">
-              Enter
-            </kbd>{' '}
-            선택
-          </span>
-          <span>
-            <kbd className="px-1.5 py-0.5 bg-white border-line-strong text-ink dark:bg-elevated border dark:border-line-strong rounded-[4px] font-mono dark:text-ink">
-              Esc
-            </kbd>{' '}
-            닫기
-          </span>
-        </div>
-        <span className="text-ink-secondary font-bold hidden sm:inline">문장 첫머리 / 지원</span>
+      {/* Minimal Key Hint Bar */}
+      <div className="px-2.5 py-1 bg-elevated border-t border-line flex items-center justify-end gap-2 text-[11px] font-mono text-ink-muted">
+        <span>↑↓</span>
+        <span>↵</span>
+        <span>Esc</span>
       </div>
     </div>
   );

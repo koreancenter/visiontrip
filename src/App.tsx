@@ -981,6 +981,7 @@ export default function App() {
               events={scopedEvents}
               attendees={scopedAttendees}
               accommodations={scopedAccommodations}
+              vehicles={scopedVehicles}
               venues={scopedVenues}
               vendors={scopedVendors}
               tasks={scopedTasks}

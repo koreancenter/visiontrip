@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { FileText, Plus, Sparkles, Eye } from 'lucide-react';
+import { useFeedback } from '../context/FeedbackContext';
 import {
   OfficialDocument,
   ScheduleEvent,
   Attendee,
   Accommodation,
+  Vehicle,
   Venue,
   Vendor,
   Task,
@@ -17,12 +19,14 @@ import { DocumentEditor } from './documents/DocumentEditor';
 import { DocumentEmailModal, EmailFormState } from './documents/DocumentEmailModal';
 import { DOCUMENT_TEMPLATES } from './documents/documentTemplates';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
+import { stripHtmlForPlainText } from '../utils/documentText';
 
 interface DocumentsViewProps {
   documents?: OfficialDocument[];
   events?: ScheduleEvent[];
   attendees?: Attendee[];
   accommodations?: Accommodation[];
+  vehicles?: Vehicle[];
   venues?: Venue[];
   vendors?: Vendor[];
   tasks?: Task[];
@@ -50,6 +54,7 @@ export function DocumentsView({
   events = [],
   attendees = [],
   accommodations = [],
+  vehicles = [],
   venues = [],
   vendors = [],
   tasks = [],
@@ -61,10 +66,12 @@ export function DocumentsView({
   onDirtyChange,
   canEdit = true,
 }: DocumentsViewProps) {
+  const { confirm: confirmDialog, notify } = useFeedback();
   const safeDocs = Array.isArray(documents) ? documents : [];
   const safeEvents = Array.isArray(events) ? events : [];
   const safeAttendees = Array.isArray(attendees) ? attendees : [];
   const safeAccommodations = Array.isArray(accommodations) ? accommodations : [];
+  const safeVehicles = Array.isArray(vehicles) ? vehicles : [];
   const safeVenues = Array.isArray(venues) ? venues : [];
   const safeVendors = Array.isArray(vendors) ? vendors : [];
   const safeTasks = Array.isArray(tasks) ? tasks : [];
@@ -132,7 +139,7 @@ export function DocumentsView({
         (doc.docNumber || '').toLowerCase().includes(q) ||
         (doc.recipientName || '').toLowerCase().includes(q) ||
         (doc.recipientEmail || '').toLowerCase().includes(q) ||
-        (doc.content || '').toLowerCase().includes(q);
+        stripHtmlForPlainText(doc.content).toLowerCase().includes(q);
       if (!match) return false;
     }
     return true;
@@ -146,7 +153,22 @@ export function DocumentsView({
       : docForm.title !== editingDoc?.title ||
         docForm.content !== editingDoc?.content ||
         docForm.recipientName !== editingDoc?.recipientName ||
-        docForm.status !== editingDoc?.status);
+        docForm.recipientEmail !== editingDoc?.recipientEmail ||
+        docForm.recipientPhone !== editingDoc?.recipientPhone ||
+        docForm.senderName !== editingDoc?.senderName ||
+        docForm.senderContact !== editingDoc?.senderContact ||
+        docForm.senderAddress !== editingDoc?.senderAddress ||
+        docForm.via !== editingDoc?.via ||
+        docForm.dispatchDate !== editingDoc?.dispatchDate ||
+        docForm.category !== editingDoc?.category ||
+        docForm.status !== editingDoc?.status ||
+        docForm.showSeal !== editingDoc?.showSeal ||
+        docForm.sealText !== editingDoc?.sealText ||
+        docForm.docFontFamily !== editingDoc?.docFontFamily ||
+        docForm.docFontSize !== editingDoc?.docFontSize ||
+        docForm.docLineHeight !== editingDoc?.docLineHeight ||
+        docForm.docMarginPreset !== editingDoc?.docMarginPreset ||
+        JSON.stringify(docForm.attachments || []) !== JSON.stringify(editingDoc?.attachments || []));
 
   const forwardSaveFn = useCallback(async () => {
     if (isEditing) {
@@ -187,10 +209,15 @@ export function DocumentsView({
   };
 
   // Open Create Mode
-  const handleOpenCreate = () => {
+  const handleOpenCreate = async () => {
     if (!canEdit) return;
     if (isEditing && isDocDirty) {
-      if (!confirm('수정 중인 내용이 저장되지 않았습니다. 신규 공문 작성을 시작하시겠습니까?')) {
+      const ok = await confirmDialog({
+        title: '작성 취소 확인',
+        message: '수정 중인 내용이 저장되지 않았습니다. 신규 공문 작성을 시작하시겠습니까?',
+        confirmLabel: '계속 작성',
+      });
+      if (!ok) {
         return;
       }
     }
@@ -219,9 +246,14 @@ export function DocumentsView({
   };
 
   // Open Create Mode pre-filled with Standard Template
-  const handleOpenCreateFromTemplate = () => {
+  const handleOpenCreateFromTemplate = async () => {
     if (isEditing && isDocDirty) {
-      if (!confirm('수정 중인 내용이 저장되지 않았습니다. 템플릿으로 새 공문 작성을 시작하시겠습니까?')) {
+      const ok = await confirmDialog({
+        title: '작성 취소 확인',
+        message: '수정 중인 내용이 저장되지 않았습니다. 템플릿으로 새 공문 작성을 시작하시겠습니까?',
+        confirmLabel: '템플릿 열기',
+      });
+      if (!ok) {
         return;
       }
     }
@@ -266,9 +298,15 @@ export function DocumentsView({
   };
 
   // Cancel Edit Mode
-  const handleCancelEdit = () => {
+  const handleCancelEdit = async () => {
     if (isDocDirty) {
-      if (!confirm('수정 중인 내용이 저장되지 않았습니다. 취소하시겠습니까?')) {
+      const ok = await confirmDialog({
+        title: '수정 취소 확인',
+        message: '수정 중인 내용이 저장되지 않았습니다. 취소하시겠습니까?',
+        confirmLabel: '취소하기',
+        tone: 'danger',
+      });
+      if (!ok) {
         return;
       }
     }
@@ -282,7 +320,7 @@ export function DocumentsView({
   // Save Document
   const handleSaveDoc = async () => {
     if (!docForm.title?.trim() || !docForm.recipientName?.trim()) {
-      alert('공문 제목과 수신처는 필수 입력 항목입니다.');
+      notify('공문 제목과 수신처는 필수 입력 항목입니다.', 'error');
       return;
     }
 
@@ -305,7 +343,7 @@ export function DocumentsView({
       setIsEditing(false);
       setIsNewMode(false);
     } catch (err: any) {
-      alert(`저장 실패: ${err.message || '알 수 없는 오류'}`);
+      notify(`저장 실패: ${err.message || '알 수 없는 오류'}`, 'error');
     } finally {
       setIsSaving(false);
     }
@@ -313,7 +351,13 @@ export function DocumentsView({
 
   // Delete Document
   const handleDeleteDoc = async (id: string) => {
-    if (!confirm('정말로 이 공식 문서를 영구 삭제하시겠습니까?')) return;
+    const ok = await confirmDialog({
+      title: '공식 문서 삭제',
+      message: '정말로 이 공식 문서를 영구 삭제하시겠습니까?',
+      confirmLabel: '삭제',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await onDeleteDocument(id);
       setIsEditing(false);
@@ -324,7 +368,7 @@ export function DocumentsView({
       }
       showNotification('공문이 삭제되었습니다.');
     } catch (err: any) {
-      alert(`삭제 실패: ${err.message || '알 수 없는 오류'}`);
+      notify(`삭제 실패: ${err.message || '알 수 없는 오류'}`, 'error');
     }
   };
 
@@ -333,11 +377,39 @@ export function DocumentsView({
     window.print();
   };
 
+  // Duplicate Document
+  const handleDuplicateDoc = async (doc: OfficialDocument) => {
+    if (!canEdit) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const randNum = Math.floor(1000 + Math.random() * 9000);
+    const copyData: Partial<OfficialDocument> = {
+      ...doc,
+      id: undefined,
+      docNumber: `VT-CP-${today.slice(0, 4)}-${randNum}`,
+      title: `${doc.title} (사본)`,
+      status: '초안',
+      dispatchDate: today,
+      sentAt: undefined,
+      sentChannels: [],
+      lastEmailLogs: [],
+    };
+    try {
+      const created = await onAddDocument(copyData);
+      if (created && (created as any).id) {
+        setSelectedDocId((created as any).id);
+      }
+      showNotification('공문 사본이 생성되었습니다.');
+    } catch (err: any) {
+      notify(`복제 실패: ${err.message || '알 수 없는 오류'}`, 'error');
+    }
+  };
+
   // Copy Kakao text
   const handleCopyKakao = async () => {
     if (!selectedDoc) return;
+    const plainBody = stripHtmlForPlainText(selectedDoc.content);
     const text = mask(
-      `[선교 공식 공문 안내]\n\n문서번호: ${selectedDoc.docNumber}\n시행일자: ${selectedDoc.dispatchDate}\n제목: ${selectedDoc.title}\n수신: ${selectedDoc.recipientName}\n발신: ${selectedDoc.senderName} (${selectedDoc.senderContact})\n\n[본문 내용 요약]\n${selectedDoc.content?.slice(0, 300)}...\n\n자세한 공문 전문과 첨부파일은 비전트립 선교 행정 시스템에서 확인 가능합니다.`
+      `[선교 공식 공문 안내]\n\n문서번호: ${selectedDoc.docNumber}\n시행일자: ${selectedDoc.dispatchDate}\n제목: ${selectedDoc.title}\n수신: ${selectedDoc.recipientName}\n발신: ${selectedDoc.senderName} (${selectedDoc.senderContact})\n\n[본문 내용 요약]\n${plainBody.slice(0, 300)}${plainBody.length > 300 ? '...' : ''}\n\n자세한 공문 전문과 첨부파일은 비전트립 선교 행정 시스템에서 확인 가능합니다.`
     );
 
     try {
@@ -347,7 +419,7 @@ export function DocumentsView({
       setTimeout(() => setCopiedKakao(false), 2500);
       onMarkChannel(selectedDoc.id, 'kakaotalk');
     } catch {
-      alert('클립보드 복사에 실패했습니다.');
+      notify('클립보드 복사에 실패했습니다.', 'error');
     }
   };
 
@@ -360,7 +432,7 @@ export function DocumentsView({
         `[Official Document]\nDoc No: ${selectedDoc.docNumber}\nDate: ${selectedDoc.dispatchDate}\nSubject: ${selectedDoc.title}\nTo: ${selectedDoc.recipientName}\nFrom: ${selectedDoc.senderName}\n\nPlease review the official letter sent by Delegation Operation Team.\n\nThank you!`
       )
     );
-    window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank');
+    window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     onMarkChannel(selectedDoc.id, 'whatsapp');
   };
 
@@ -368,7 +440,7 @@ export function DocumentsView({
   const handleSendEmailSubmit = async () => {
     if (!selectedDoc) return;
     if (!emailForm.toEmail.trim()) {
-      alert('받는 사람 이메일을 입력하세요.');
+      notify('받는 사람 이메일을 입력하세요.', 'error');
       return;
     }
 
@@ -392,7 +464,7 @@ export function DocumentsView({
         setEmailSuccessMsg(null);
       }, 2000);
     } catch (err: any) {
-      alert(`이메일 발송 실패: ${err.message || '네트워크 오류'}`);
+      notify(`이메일 발송 실패: ${err.message || '네트워크 오류'}`, 'error');
     } finally {
       setIsSendingEmail(false);
     }
@@ -459,9 +531,14 @@ export function DocumentsView({
             documents={filteredDocs}
             totalCount={safeDocs.length}
             selectedDocId={selectedDoc?.id || ''}
-            onSelectDoc={(doc) => {
+            onSelectDoc={async (doc) => {
               if (isEditing && isDocDirty) {
-                if (!confirm('수정 중인 내용이 저장되지 않았습니다. 다른 공문을 여시겠습니까?')) {
+                const ok = await confirmDialog({
+                  title: '작성 취소 확인',
+                  message: '수정 중인 내용이 저장되지 않았습니다. 다른 공문을 여시겠습니까?',
+                  confirmLabel: '이동',
+                });
+                if (!ok) {
                   return;
                 }
               }
@@ -495,8 +572,10 @@ export function DocumentsView({
               isSaving={isSaving}
               saveNotice={saveNotice}
               onBackToList={() => setMobileShowDetail(false)}
+              events={safeEvents}
               attendees={safeAttendees}
               accommodations={safeAccommodations}
+              vehicles={safeVehicles}
               venues={safeVenues}
               vendors={safeVendors}
               tasks={safeTasks}
@@ -505,6 +584,7 @@ export function DocumentsView({
             <DocumentPreview
               document={selectedDoc}
               onOpenEdit={handleOpenEdit}
+              onDuplicateDoc={handleDuplicateDoc}
               onDeleteDoc={handleDeleteDoc}
               onOpenEmailModal={() => setIsEmailModalOpen(true)}
               onPrint={handlePrint}

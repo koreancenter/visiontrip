@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef, FormEvent } from 'react';
+import { useFeedback } from '../context/FeedbackContext';
 import {
   Bed,
   Plus,
@@ -39,6 +40,7 @@ export function AccommodationsView({
   onDirtyChange,
   canEdit = true,
 }: AccommodationsViewProps) {
+  const { confirm: confirmDialog } = useFeedback();
   const safeAccs = Array.isArray(accommodations) ? accommodations : [];
   const safeAttendees = Array.isArray(attendees) ? attendees : [];
 
@@ -353,7 +355,13 @@ export function AccommodationsView({
   // Delete Handler
   const handleDelete = async () => {
     if (!selectedAcc) return;
-    if (window.confirm(`'${selectedAcc.name} (${selectedAcc.roomNumber || selectedAcc.roomType})' 객실을 삭제하시겠습니까?`)) {
+    const ok = await confirmDialog({
+      title: '숙소 객실 삭제',
+      message: `'${selectedAcc.name} (${selectedAcc.roomNumber || selectedAcc.roomType})' 객실을 삭제하시겠습니까?`,
+      confirmLabel: '삭제',
+      tone: 'danger',
+    });
+    if (ok) {
       await onDeleteAccommodation(selectedAcc.id);
       showNotification(`'${selectedAcc.name}' 객실이 삭제되었습니다.`);
       setSelectedId(null);

@@ -695,7 +695,7 @@ export function Header({
                     <span className="xl:hidden absolute -top-1 -right-1 w-2 h-2 rounded-full bg-status-amber" />
                   )}
                   {pendingSyncCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#B91C1C] text-white dark:bg-[#FCA5A5] dark:text-accent-ink font-bold text-[10px] flex items-center justify-center leading-none">
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-status-coral text-white dark:text-accent-ink font-bold text-[11px] flex items-center justify-center leading-none tabular-nums">
                       {pendingSyncCount > 9 ? '9+' : pendingSyncCount}
                     </span>
                   )}
@@ -1835,10 +1835,10 @@ export function Header({
               </div>
             </div>
 
-            <div className="p-4 border-t border-line bg-[#F8FAFC] dark:border-line-strong dark:bg-sub space-y-3">
+            <div className="p-4 border-t border-line bg-elevated dark:border-line-strong dark:bg-sub space-y-3">
               <div className="flex items-center justify-between text-[12.5px] text-ink-secondary px-1">
                 <span className="flex items-center gap-1.5 font-medium">
-                  <span className={`w-2 h-2 rounded-full ${!isOnline ? 'bg-status-amber' : 'bg-[#15803D] dark:bg-[#6EE7B7]'}`} />
+                  <span className={`w-2 h-2 rounded-full ${!isOnline ? 'bg-status-amber' : 'bg-status-emerald'}`} />
                   {!isOnline ? '오프라인 모드' : '서버 실시간 연동'}
                 </span>
                 {onManualSync && (
@@ -1865,7 +1865,7 @@ export function Header({
                         onOpenLogin();
                       }
                     }}
-                    className="flex-1 py-2 bg-white hover:bg-[#F1F5F9] border border-line-strong text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong rounded-[4px] text-[14px] font-bold dark:text-ink text-center transition cursor-pointer"
+                    className="flex-1 py-2 bg-surface hover:bg-surface-hover-strong border border-line-strong text-ink dark:bg-elevated rounded-[4px] text-[14px] font-bold text-center transition cursor-pointer"
                   >
                     {isDemoMode ? '실제 로그인' : '계정 전환'}
                   </button>

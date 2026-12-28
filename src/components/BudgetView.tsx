@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, ChangeEvent } from 'react';
+import { useState, useMemo, useRef, ChangeEvent, lazy, Suspense } from 'react';
 import { BudgetItem } from '../types';
 import {
   FileSpreadsheet,
@@ -8,7 +8,9 @@ import {
 } from 'lucide-react';
 import { formatCurrency } from '../utils/format';
 import { ViewHeader } from './ViewHeader';
-import { BudgetStats } from './budget/BudgetStats';
+const BudgetStats = lazy(() =>
+  import('./budget/BudgetStats').then((m) => ({ default: m.BudgetStats }))
+);
 import { BudgetQuickAdd } from './budget/BudgetQuickAdd';
 import { BudgetTable } from './budget/BudgetTable';
 import { BudgetImportModal } from './budget/BudgetImportModal';
@@ -116,7 +118,7 @@ export function BudgetView({
   };
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-4 pb-10">
       {/* Minimalist Unified Header */}
       <ViewHeader
         id="budget-view-header"
@@ -203,13 +205,21 @@ export function BudgetView({
       />
 
       {/* Spreadsheet / Ledger Container */}
-      <div className="bg-surface border border-line border-t-2 border-t-accent rounded-[6px] shadow-xs dark:shadow-none overflow-hidden">
+      <div className="bg-surface border border-line rounded-[6px] shadow-xs dark:shadow-none overflow-hidden">
         {/* 1. Visual KPI Stats & Mobile-Optimized Collapsible Analytics */}
-        <BudgetStats
-          budget={budget}
-          totals={totals}
-          allocatedTargetBudget={overallEventBudget || 25000000}
-        />
+        <Suspense
+          fallback={
+            <div className="h-[112px] px-4 sm:px-6 flex items-center justify-center text-[13px] text-ink-muted border-b border-line bg-elevated">
+              재정 통계 불러오는 중...
+            </div>
+          }
+        >
+          <BudgetStats
+            budget={budget}
+            totals={totals}
+            allocatedTargetBudget={overallEventBudget || 25000000}
+          />
+        </Suspense>
 
         {/* 3. Quick Input Row */}
         {canEdit && <BudgetQuickAdd onAddBudgetItem={onAddBudgetItem} />}

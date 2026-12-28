@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { OfficialDocument } from '../../src/types';
 import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
+import { pickAllowedFields } from '../validation';
 
 const router = Router();
 
@@ -83,9 +84,36 @@ router.put('/documents/:id', requirePermission('canManageDocuments'), (req: Requ
   }
 
   const current = store.documents[idx];
+  const allowed = pickAllowedFields(req.body, [
+    'docNumber',
+    'title',
+    'category',
+    'targetType',
+    'recipientName',
+    'recipientEmail',
+    'recipientPhone',
+    'senderName',
+    'senderContact',
+    'senderAddress',
+    'via',
+    'dispatchDate',
+    'status',
+    'content',
+    'attachments',
+    'linkedEventIds',
+    'sentChannels',
+    'lastEmailLogs',
+    'sentAt',
+    'notes',
+    'showSeal',
+    'sealText',
+    'docFontFamily',
+    'docFontSize',
+    'docLineHeight',
+  ]);
   store.documents[idx] = {
     ...current,
-    ...req.body,
+    ...allowed,
     id,
   };
   res.json(store.documents[idx]);

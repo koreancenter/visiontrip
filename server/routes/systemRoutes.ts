@@ -143,32 +143,7 @@ router.get('/bootstrap', (req: AuthenticatedRequest, res: Response) => {
   const activeDataset = currentProjectId ? store.getDataset(currentProjectId) : null;
   const visibleMemberships = store.getMembershipsForVisibleProjects(req.user);
 
-  const projectsWithStats = visibleProjects.map((project) => {
-    const ds = store.getDataset(project.id);
-    const totalEvents = ds.events.length;
-    const totalAttendees = ds.attendees.length;
-    const confirmedAttendees = ds.attendees.filter(
-      (a) => a.status === '참여확정' || a.status === '현지합류'
-    ).length;
-    const totalTasks = ds.tasks.length;
-    const completedTasks = ds.tasks.filter((t) => t.status === '완료').length;
-    const totalBudgetIncome = ds.budget.reduce((sum, b) => sum + (Number(b.income) || 0), 0);
-    const totalBudgetExpense = ds.budget.reduce((sum, b) => sum + (Number(b.expense) || 0), 0);
-    return {
-      ...project,
-      isActive: project.id === currentProjectId,
-      stats: {
-        totalEvents,
-        totalAttendees,
-        confirmedAttendees,
-        totalTasks,
-        completedTasks,
-        totalBudgetIncome,
-        totalBudgetExpense,
-        currentBudgetBalance: totalBudgetIncome - totalBudgetExpense,
-      },
-    };
-  });
+  const projectsWithStats = store.getProjectsWithStats(visibleProjects, currentProjectId);
 
   const allProjectsCalendar =
     mode === 'mobile'

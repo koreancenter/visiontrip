@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, FormEvent } from 'react';
+import { useFeedback } from '../context/FeedbackContext';
 import {
   Handshake,
   Plus,
@@ -49,6 +50,7 @@ export function VendorsView({
   onDirtyChange,
   canEdit = true,
 }: VendorsViewProps) {
+  const { confirm: confirmDialog } = useFeedback();
   const { mask } = useCamouflage();
   const safeVendors = Array.isArray(vendors) ? vendors : [];
 
@@ -291,7 +293,13 @@ export function VendorsView({
 
   const handleDelete = async () => {
     if (!selectedVendor) return;
-    if (window.confirm(`'${selectedVendor.name}' 협력 선교사 정보를 삭제하시겠습니까?`)) {
+    const ok = await confirmDialog({
+      title: '협력 선교사 삭제',
+      message: `'${selectedVendor.name}' 협력 선교사 정보를 삭제하시겠습니까?`,
+      confirmLabel: '삭제',
+      tone: 'danger',
+    });
+    if (ok) {
       await onDeleteVendor(selectedVendor.id);
       showNotification(`'${selectedVendor.name}' 선교사가 삭제되었습니다.`);
       setSelectedId(null);

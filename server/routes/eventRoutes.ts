@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { ScheduleEvent } from '../../src/types';
 import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
+import { pickAllowedFields } from '../validation';
 
 const router = Router();
 
@@ -117,11 +118,32 @@ router.put('/events/:id/archive', requirePermission('canManageSchedules'), (req:
 // Batch update events
 router.put('/events-batch-update', requirePermission('canManageSchedules'), (req: Request, res: Response) => {
   const { updates }: { updates: ScheduleEvent[] } = req.body;
+  const EVENT_ALLOWED_KEYS = [
+    'title',
+    'date',
+    'startTime',
+    'endTime',
+    'location',
+    'contact',
+    'memo',
+    'category',
+    'status',
+    'order',
+    'assignedStaff',
+    'venueId',
+    'vendorId',
+    'isArchived',
+    'archivedAt',
+    'qtPassage',
+    'prayerTopic',
+  ] as const;
   if (Array.isArray(updates)) {
     updates.forEach((u) => {
+      if (!u || typeof u.id !== 'string') return;
       const idx = store.events.findIndex((e) => e.id === u.id);
       if (idx !== -1) {
-        store.events[idx] = { ...store.events[idx], ...u };
+        const allowed = pickAllowedFields(u, EVENT_ALLOWED_KEYS);
+        store.events[idx] = { ...store.events[idx], ...allowed, id: store.events[idx].id };
       }
     });
   }
@@ -164,7 +186,26 @@ router.put('/events/:id', requirePermission('canManageSchedules'), (req: Request
   if (idx === -1) {
     return res.status(404).json({ error: '일정을 찾을 수 없습니다.' });
   }
-  store.events[idx] = { ...store.events[idx], ...req.body, id };
+  const allowed = pickAllowedFields(req.body, [
+    'title',
+    'date',
+    'startTime',
+    'endTime',
+    'location',
+    'contact',
+    'memo',
+    'category',
+    'status',
+    'order',
+    'assignedStaff',
+    'venueId',
+    'vendorId',
+    'isArchived',
+    'archivedAt',
+    'qtPassage',
+    'prayerTopic',
+  ]);
+  store.events[idx] = { ...store.events[idx], ...allowed, id };
   res.json(store.events[idx]);
 });
 

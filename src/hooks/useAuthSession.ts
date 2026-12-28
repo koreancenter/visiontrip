@@ -50,7 +50,7 @@ export interface UseAuthSessionReturn {
     managedProjectIds?: string[]
   ) => Promise<void>;
   handleUpdateProfile: (updates: Partial<UserAccount>) => Promise<void>;
-  handleResetPin: (userId: string) => Promise<void>;
+  handleResetPin: (userId: string) => Promise<{ temporaryPin?: string; message?: string }>;
   handleLogout: () => Promise<void>;
 }
 
@@ -191,8 +191,9 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
   }, [currentUser, onDataRefresh]);
 
   const handleResetPin = useCallback(async (userId: string) => {
-    await api.resetUserPin(userId);
+    const res = await api.resetUserPin(userId);
     if (onDataRefresh) await onDataRefresh();
+    return { temporaryPin: res?.temporaryPin, message: res?.message };
   }, [onDataRefresh]);
 
   const handleLogout = useCallback(async () => {
@@ -203,7 +204,7 @@ export function useAuthSession(onDataRefresh?: () => Promise<void> | void): UseA
       setCurrentUser(null);
       setIsDemoMode(false);
       setViewModeOverride(null);
-      await offlineStorage.delete(offlineStorage.KEYS.CURRENT_USER);
+      await offlineStorage.clearSensitiveCache();
     }
   }, []);
 

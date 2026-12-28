@@ -172,7 +172,7 @@ export function JoinProjectModal({
                     </div>
                   </div>
                   {alreadyJoined && (
-                    <span className="px-1.5 py-0.5 rounded bg-elevated border border-line text-[10px] font-bold text-ink-muted shrink-0">
+                    <span className="px-1.5 py-0.5 rounded bg-elevated border border-line text-[11px] font-bold text-ink-muted shrink-0">
                       합류됨
                     </span>
                   )}

@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, FormEvent, MouseEvent } from 'react';
+import { useFeedback } from '../context/FeedbackContext';
 import {
   CheckSquare,
   Plus,
@@ -103,6 +104,7 @@ export function TasksView({
   onDirtyChange,
   canEdit = true,
 }: TasksViewProps) {
+  const { confirm: confirmDialog } = useFeedback();
   const { mask } = useSecurityCamouflage();
   const safeTasks = Array.isArray(tasks) ? tasks : [];
   const safeEvents = Array.isArray(events) ? events : [];
@@ -422,7 +424,13 @@ export function TasksView({
   // Delete Handler
   const handleDelete = async () => {
     if (!selectedTask) return;
-    if (window.confirm(`'${selectedTask.title}' 할 일을 삭제하시겠습니까?`)) {
+    const ok = await confirmDialog({
+      title: '준비 과제 삭제',
+      message: `'${selectedTask.title}' 할 일을 삭제하시겠습니까?`,
+      confirmLabel: '삭제',
+      tone: 'danger',
+    });
+    if (ok) {
       await onDeleteTask(selectedTask.id);
       showNotification(`'${selectedTask.title}' 할 일이 삭제되었습니다.`);
       setSelectedId(null);

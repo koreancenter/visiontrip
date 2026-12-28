@@ -390,7 +390,7 @@ export function LoginView({
                           <span className="block text-[12px] font-bold text-ink truncate">
                             {demo.label}
                           </span>
-                          <span className="block text-[10.5px] font-mono text-ink-muted truncate">
+                          <span className="block text-[11px] font-mono text-ink-muted truncate">
                             {demo.id}
                           </span>
                         </button>

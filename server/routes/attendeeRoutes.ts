@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { Attendee, Accommodation } from '../../src/types';
 import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
+import { pickAllowedFields } from '../validation';
 
 const router = Router();
 
@@ -64,7 +65,28 @@ router.put('/attendees/:id', requirePermission('canManageMembers'), (req: Reques
 
   const prevAccId = store.attendees[idx].accommodationId;
   const prevVehId = store.attendees[idx].vehicleId;
-  const updated = { ...store.attendees[idx], ...req.body, id };
+  const allowed = pickAllowedFields(req.body, [
+    'name',
+    'englishName',
+    'dateOfBirth',
+    'organization',
+    'position',
+    'role',
+    'phone',
+    'email',
+    'status',
+    'accommodationId',
+    'roomNumber',
+    'vehicleId',
+    'dietaryReq',
+    'passportNumber',
+    'passportExpiry',
+    'visaStatus',
+    'emergencyContact',
+    'trainingStatus',
+    'notes',
+  ]);
+  const updated = { ...store.attendees[idx], ...allowed, id };
   store.attendees[idx] = updated;
 
   // Sync accommodation change
@@ -141,7 +163,33 @@ router.put('/accommodations/:id', requirePermission('canManageAccommodations'), 
   if (idx === -1) {
     return res.status(404).json({ error: '숙소 정보를 찾을 수 없습니다.' });
   }
-  store.accommodations[idx] = { ...store.accommodations[idx], ...req.body, id };
+  const allowed = pickAllowedFields(req.body, [
+    'name',
+    'roomType',
+    'roomNumber',
+    'capacity',
+    'checkIn',
+    'checkOut',
+    'contact',
+    'address',
+    'assignedAttendeeIds',
+    'costPerNight',
+    'status',
+  ]);
+  store.accommodations[idx] = {
+    ...store.accommodations[idx],
+    ...allowed,
+    ...(allowed.capacity !== undefined ? { capacity: Math.max(0, Number(allowed.capacity) || 0) } : {}),
+    ...(allowed.costPerNight !== undefined ? { costPerNight: Math.max(0, Number(allowed.costPerNight) || 0) } : {}),
+    ...(allowed.assignedAttendeeIds !== undefined
+      ? {
+          assignedAttendeeIds: Array.isArray(allowed.assignedAttendeeIds)
+            ? allowed.assignedAttendeeIds.filter((x): x is string => typeof x === 'string')
+            : store.accommodations[idx].assignedAttendeeIds,
+        }
+      : {}),
+    id,
+  };
   res.json(store.accommodations[idx]);
 });
 

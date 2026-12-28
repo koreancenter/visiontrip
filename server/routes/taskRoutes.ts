@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { Task } from '../../src/types';
 import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
+import { pickAllowedFields } from '../validation';
 
 const router = Router();
 
@@ -45,9 +46,20 @@ router.put('/tasks/:id', requirePermission('canManageTasks'), (req: Request, res
     completedAt = undefined;
   }
 
+  const allowed = pickAllowedFields(req.body, [
+    'title',
+    'dueDate',
+    'dueTime',
+    'priority',
+    'status',
+    'category',
+    'assignee',
+    'relatedEventId',
+    'description',
+  ]);
   store.tasks[idx] = {
     ...current,
-    ...req.body,
+    ...allowed,
     id,
     completedAt,
   };

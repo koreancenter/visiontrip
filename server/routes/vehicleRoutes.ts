@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { store } from '../store';
 import { Vehicle } from '../../src/types';
 import { requirePermission, requireProjectRead } from '../middleware/authMiddleware';
+import { pickAllowedFields } from '../validation';
 
 const router = Router();
 
@@ -45,14 +46,33 @@ router.put('/vehicles/:id', requirePermission('canManageVehicles'), (req: Reques
     return res.status(404).json({ error: '차량 정보를 찾을 수 없습니다.' });
   }
 
+  const allowed = pickAllowedFields(req.body, [
+    'name',
+    'model',
+    'licensePlate',
+    'capacity',
+    'type',
+    'driverName',
+    'driverContact',
+    'rentalCompany',
+    'departureLocation',
+    'destination',
+    'operationDate',
+    'departureTime',
+    'returnTime',
+    'assignedAttendeeIds',
+    'cost',
+    'status',
+    'notes',
+  ]);
   const updated: Vehicle = {
     ...store.vehicles[idx],
-    ...req.body,
+    ...allowed,
     id,
-    capacity: req.body.capacity !== undefined ? Number(req.body.capacity) : store.vehicles[idx].capacity,
-    cost: req.body.cost !== undefined ? Number(req.body.cost) : store.vehicles[idx].cost,
+    capacity: req.body.capacity !== undefined ? Math.max(0, Number(req.body.capacity) || 0) : store.vehicles[idx].capacity,
+    cost: req.body.cost !== undefined ? Math.max(0, Number(req.body.cost) || 0) : store.vehicles[idx].cost,
     assignedAttendeeIds: Array.isArray(req.body.assignedAttendeeIds)
-      ? req.body.assignedAttendeeIds
+      ? req.body.assignedAttendeeIds.filter((x: unknown): x is string => typeof x === 'string')
       : store.vehicles[idx].assignedAttendeeIds,
   };
 

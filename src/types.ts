@@ -147,6 +147,15 @@ export interface OfficialDocument {
     subject?: string;
   }[];
   notes?: string;             // 비고 및 특이사항
+  via?: string;               // 경유 (예: 대외협력처 / 선교위원회 사무국)
+  senderAddress?: string;     // 발신 주소
+  showSeal?: boolean;         // 직인 표시 여부 (기본값: true)
+  sealText?: string;          // 직인 중앙 문구 (기본값: '공 식')
+  showLetterhead?: boolean;   // 상단 영문 기관 레터헤드 표시 여부 (기본값: true)
+  docFontFamily?: 'sans' | 'serif';
+  docFontSize?: 'sm' | 'md' | 'lg';
+  docLineHeight?: 'compact' | 'normal' | 'relaxed';
+  docMarginPreset?: 'narrow' | 'normal' | 'wide';
 }
 
 export interface BudgetItem {

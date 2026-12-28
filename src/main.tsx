@@ -4,6 +4,7 @@ import App from './App';
 import { CamouflageProvider } from './context/CamouflageContext';
 import { FieldPowerProvider } from './context/FieldPowerContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { FeedbackProvider } from './context/FeedbackContext';
 import './index.css';
 
 // PWA Service Worker management
@@ -42,7 +43,9 @@ createRoot(document.getElementById('root')!).render(
     <ThemeProvider>
       <FieldPowerProvider>
         <CamouflageProvider>
-          <App />
+          <FeedbackProvider>
+            <App />
+          </FeedbackProvider>
         </CamouflageProvider>
       </FieldPowerProvider>
     </ThemeProvider>

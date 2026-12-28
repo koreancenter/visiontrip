@@ -337,4 +337,24 @@ export const offlineStorage = {
   async clearMutations(): Promise<void> {
     await safeSet(STORAGE_KEYS.MUTATIONS_QUEUE, []);
   },
+
+  async clearSensitiveCache(): Promise<void> {
+    const keysToRemove = [
+      STORAGE_KEYS.CURRENT_USER,
+      STORAGE_KEYS.ALL_USERS,
+      STORAGE_KEYS.ATTENDEES,
+      STORAGE_KEYS.ACCOMMODATIONS,
+      STORAGE_KEYS.DOCUMENTS,
+      STORAGE_KEYS.BUDGET,
+      STORAGE_KEYS.PROJECT_MEMBERSHIPS,
+      STORAGE_KEYS.EVENTS,
+      STORAGE_KEYS.TASKS,
+      STORAGE_KEYS.VEHICLES,
+      STORAGE_KEYS.VENUES,
+      STORAGE_KEYS.VENDORS,
+      STORAGE_KEYS.SUMMARY,
+      STORAGE_KEYS.ALL_PROJECTS_CALENDAR,
+    ];
+    await Promise.all(keysToRemove.map((key) => safeDel(key)));
+  },
 };

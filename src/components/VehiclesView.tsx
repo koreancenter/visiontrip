@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef, FormEvent } from 'react';
+import { useFeedback } from '../context/FeedbackContext';
 import {
   Car,
   Plus,
@@ -68,6 +69,7 @@ export function VehiclesView({
   onDirtyChange,
   canEdit = true,
 }: VehiclesViewProps) {
+  const { confirm: confirmDialog } = useFeedback();
   const { mask } = useSecurityCamouflage();
   const safeVehicles = Array.isArray(vehicles) ? vehicles : [];
   const safeAttendees = Array.isArray(attendees) ? attendees : [];
@@ -351,7 +353,13 @@ export function VehiclesView({
 
   const handleDelete = async () => {
     if (!selectedId) return;
-    if (!confirm('이 차량 정보를 삭제하시겠습니까?')) return;
+    const ok = await confirmDialog({
+      title: '수송 차량 삭제',
+      message: '이 차량 정보를 삭제하시겠습니까?',
+      confirmLabel: '삭제',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await onDeleteVehicle(selectedId);
       setSelectedId(null);

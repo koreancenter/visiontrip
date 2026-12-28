@@ -2025,7 +2025,7 @@ export function MobileConciergeView({
               <span aria-hidden="true" className="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-accent" />
             )}
             <Calendar className="w-5 h-5" />
-            <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">오늘 일정</span>
+            <span className="text-[11.5px] font-bold tracking-tight whitespace-nowrap">오늘 일정</span>
           </button>
 
           {/* Tab 2: Logistics */}
@@ -2045,7 +2045,7 @@ export function MobileConciergeView({
               <span aria-hidden="true" className="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-accent" />
             )}
             <Bed className="w-5 h-5" />
-            <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
+            <span className="text-[11.5px] font-bold tracking-tight whitespace-nowrap">
               {isAdminFieldView ? '현장 배정' : '숙소·차량'}
             </span>
           </button>
@@ -2081,12 +2081,12 @@ export function MobileConciergeView({
             <div className="relative">
               <CheckSquare className="w-5 h-5" />
               {pendingTaskCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-accent text-accent-ink text-[10px] font-extrabold flex items-center justify-center leading-none tabular-nums">
+                <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-ink text-[11px] font-extrabold flex items-center justify-center leading-none tabular-nums">
                   {pendingTaskCount > 9 ? '9+' : pendingTaskCount}
                 </span>
               )}
             </div>
-            <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
+            <span className="text-[11.5px] font-bold tracking-tight whitespace-nowrap">
               {isAdminFieldView ? '전체 과제' : '내 준비물'}
             </span>
           </button>
@@ -2108,7 +2108,7 @@ export function MobileConciergeView({
               <span aria-hidden="true" className="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-accent" />
             )}
             <Phone className="w-5 h-5" />
-            <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
+            <span className="text-[11.5px] font-bold tracking-tight whitespace-nowrap">
               {isAdminFieldView ? '팀·비상망' : '비상연락'}
             </span>
           </button>

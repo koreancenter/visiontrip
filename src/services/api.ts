@@ -1348,7 +1348,7 @@ export const api = {
     return res.json();
   },
 
-  async resetUserPin(userId: string): Promise<{ success: boolean; message: string }> {
+  async resetUserPin(userId: string): Promise<{ success: boolean; message: string; temporaryPin?: string }> {
     const res = await authFetch(`/api/auth/users/${userId}/reset-pin`, {
       method: 'POST',
     });

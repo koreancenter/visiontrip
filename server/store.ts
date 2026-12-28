@@ -438,6 +438,37 @@ class EventOpsStore {
     this.getDataset().budget = val;
   }
 
+  public getProjectStats(projectId: string) {
+    const ds = this.getDataset(projectId);
+    const totalEvents = ds.events.length;
+    const totalAttendees = ds.attendees.length;
+    const confirmedAttendees = ds.attendees.filter(
+      (a) => a.status === '참여확정' || a.status === '현지합류'
+    ).length;
+    const totalTasks = ds.tasks.length;
+    const completedTasks = ds.tasks.filter((t) => t.status === '완료').length;
+    const totalBudgetIncome = ds.budget.reduce((sum, b) => sum + (Number(b.income) || 0), 0);
+    const totalBudgetExpense = ds.budget.reduce((sum, b) => sum + (Number(b.expense) || 0), 0);
+    return {
+      totalEvents,
+      totalAttendees,
+      confirmedAttendees,
+      totalTasks,
+      completedTasks,
+      totalBudgetIncome,
+      totalBudgetExpense,
+      currentBudgetBalance: totalBudgetIncome - totalBudgetExpense,
+    };
+  }
+
+  public getProjectsWithStats(projects: VisionTripProject[], currentProjectId: string) {
+    return projects.map((project) => ({
+      ...project,
+      isActive: project.id === currentProjectId,
+      stats: this.getProjectStats(project.id),
+    }));
+  }
+
   // Project Management API methods
   public getActiveProject(explicitProjectId?: string): VisionTripProject {
     const targetId = this.getEffectiveProjectId(explicitProjectId);
@@ -630,11 +661,15 @@ class EventOpsStore {
       return existing;
     }
 
+    if (!data.password || !data.password.trim()) {
+      throw new Error('최고 관리자 비밀번호가 필요합니다.');
+    }
+
     const newSuper: UserAccount = {
       id: `admin-${Date.now()}`,
       email: data.email || 'director@visionchurch.kr',
       name: data.name || '최고 관리자',
-      password: hashPassword(data.password || 'admin'),
+      password: hashPassword(data.password.trim()),
       role: 'SUPER_ADMIN',
       permissions: { ...DEFAULT_PERMISSIONS.SUPER_ADMIN },
       organization: data.organization || '비전트립 선교본부',
@@ -819,7 +854,8 @@ class EventOpsStore {
     const isValid = verifyPassword(password, user.password);
     if (!isValid) return null;
 
-    if (!user.password?.startsWith('pbkdf2$')) {
+    // Seamlessly upgrade older 3-part PBKDF2 hashes (10k iterations) to 4-part (100k iterations)
+    if (!user.password?.startsWith('pbkdf2$100000$')) {
       user.password = hashPassword(password);
     }
 

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { OfficialDocument, Attendee, ScheduleEvent } from '../../types';
 import { useSecurityCamouflage } from '../../context/SecurityCamouflageContext';
+import { stripHtmlForPlainText } from '../../utils/documentText';
 import { BaseModal, ModalIconActionButton } from '../BaseModal';
 
 export interface EmailFormState {
@@ -58,7 +59,7 @@ export const DocumentEmailModal: React.FC<DocumentEmailModalProps> = ({
   const mailtoHref = `mailto:${encodeURIComponent(emailForm.toEmail)}?subject=${encodeURIComponent(
     mask(emailForm.subject)
   )}&body=${encodeURIComponent(
-    `${mask(emailForm.customMessage)}\n\n[공문 본문]\n${mask(document.content)}`
+    `${mask(emailForm.customMessage)}\n\n[공문 본문]\n${mask(stripHtmlForPlainText(document.content))}`
   )}`;
 
   return (

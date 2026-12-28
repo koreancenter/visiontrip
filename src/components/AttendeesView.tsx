@@ -898,7 +898,7 @@ export function AttendeesView({
                         <div className="flex items-center gap-2">
                           <span>{name}</span>
                           {isSuper && (
-                            <span className="px-1.5 py-0.5 rounded bg-highlight-soft text-highlight border border-highlight-border text-[10.5px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-highlight-soft text-highlight border border-highlight-border text-[11px] font-bold">
                               관리자
                             </span>
                           )}
