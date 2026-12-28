@@ -443,8 +443,8 @@ export function TasksView({
     switch (p) {
       case '긴급':
         return {
-          dot: 'bg-[#B91C1C] dark:bg-[#FCA5A5]',
-          text: inverted ? 'text-[#B91C1C] dark:text-[#FCA5A5] font-bold' : 'text-[#B91C1C] dark:text-[#FCA5A5] font-bold',
+          dot: 'bg-status-coral',
+          text: inverted ? 'text-status-coral font-bold' : 'text-status-coral font-bold',
         };
       case '높음':
         return {
@@ -453,8 +453,8 @@ export function TasksView({
         };
       case '보통':
         return {
-          dot: 'bg-[#1E3A8A] dark:bg-[#93C5FD]',
-          text: inverted ? 'text-[#1E3A8A] dark:text-[#93C5FD] font-medium' : 'text-[#1E3A8A] dark:text-[#93C5FD] font-semibold',
+          dot: 'bg-status-blue',
+          text: inverted ? 'text-status-blue font-medium' : 'text-status-blue font-semibold',
         };
       default:
         return {
@@ -469,15 +469,15 @@ export function TasksView({
     switch (status) {
       case '완료':
         return (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#15803D] dark:text-ink">
-            <span className="w-2 h-2 rounded-full bg-[#15803D] dark:bg-[#6EE7B7]" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-status-emerald dark:text-ink">
+            <span className="w-2 h-2 rounded-full bg-status-emerald" />
             완료
           </span>
         );
       case '진행중':
         return (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#1E3A8A] dark:text-[#93C5FD]">
-            <span className="w-2 h-2 rounded-full bg-[#1E3A8A] dark:bg-[#93C5FD]" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-status-blue">
+            <span className="w-2 h-2 rounded-full bg-status-blue" />
             진행중
           </span>
         );
@@ -507,10 +507,10 @@ export function TasksView({
         badge={`총 ${totalTasks}건`}
         stats={
           <div className="flex items-center gap-3 text-[14px] text-ink-secondary font-mono tabular-nums">
-            <span>완료 <strong className="text-[#15803D] dark:text-[#6EE7B7] font-extrabold">{completedTasks}건</strong></span>
-            <span className="text-[#CBD5E1] dark:text-ink">|</span>
-            <span>진행중 <strong className="text-[#1E3A8A] dark:text-[#93C5FD] font-extrabold">{inProgressTasks}건</strong></span>
-            <span className="text-[#CBD5E1] dark:text-ink">|</span>
+            <span>완료 <strong className="text-status-emerald font-extrabold">{completedTasks}건</strong></span>
+            <span className="text-line-strong">|</span>
+            <span>진행중 <strong className="text-status-blue font-extrabold">{inProgressTasks}건</strong></span>
+            <span className="text-line-strong">|</span>
             <span>대기 <strong className="text-ink font-extrabold">{pendingTasks}건</strong></span>
           </div>
         }
@@ -696,7 +696,7 @@ export function TasksView({
                       } ${
                         isCompleted
                           ? 'bg-accent border-accent text-accent-ink'
-                          : 'border-[#94A3B8] dark:border-line-strong hover:border-accent bg-white dark:bg-sub'
+                          : 'border-line-strong dark:border-line-strong hover:border-accent bg-surface dark:bg-sub'
                       }`}
                       title={!canEdit ? '열람 전용' : isCompleted ? '완료 취소' : '완료 처리'}
                       aria-label={!canEdit ? '열람 전용' : isCompleted ? '완료 취소' : '완료 처리'}
@@ -803,7 +803,7 @@ export function TasksView({
                         className={`w-8 h-8 rounded-[4px] border transition cursor-pointer flex items-center justify-center ${
                           selectedTask.status === '완료'
                             ? 'bg-accent border-accent text-accent-ink'
-                            : 'bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-accent dark:text-ink'
+                            : 'bg-surface hover:bg-surface-hover-strong border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-accent dark:text-ink'
                         }`}
                         title={selectedTask.status === '완료' ? '완료 취소' : '업무 완료'}
                         aria-label={selectedTask.status === '완료' ? '완료 취소' : '업무 완료'}
@@ -819,14 +819,14 @@ export function TasksView({
           {/* Feedback Toast Banner */}
           {saveNotice && (
             <div className="px-6 py-3 bg-accent-soft dark:bg-highlight-soft border-b border-accent-soft-border text-accent dark:text-ink text-[14px] font-bold flex items-center gap-2">
-              <Check className="w-4 h-4 text-[#15803D] dark:text-accent shrink-0 stroke-[2.5]" />
+              <Check className="w-4 h-4 text-status-emerald dark:text-accent shrink-0 stroke-[2.5]" />
               <span>{saveNotice}</span>
             </div>
           )}
 
           {error && (
-            <div className="px-6 py-3 bg-[#FEF2F2] dark:bg-status-coral-soft border-b border-[#FECACA] dark:border-[#FCA5A5]/40 text-[#B91C1C] dark:text-[#FCA5A5] text-[14px] font-semibold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5] shrink-0" />
+            <div className="px-6 py-3 bg-status-coral-soft dark:bg-status-coral-soft border-b border-status-coral-border dark:border-status-coral-border text-status-coral text-[14px] font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-status-coral shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -870,7 +870,7 @@ export function TasksView({
                   <div className="space-y-4">
                     <div>
                       <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">
-                        할 일 제목 <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                        할 일 제목 <span className="text-status-coral">*</span>
                       </label>
                       <input
                         type="text"
@@ -938,7 +938,7 @@ export function TasksView({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">
-                        마감일자 <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                        마감일자 <span className="text-status-coral">*</span>
                       </label>
                       <input
                         type="date"
@@ -1010,7 +1010,7 @@ export function TasksView({
                     </span>
                   </div>
 
-                  <div className="border border-line-strong rounded-[6px] overflow-hidden bg-white dark:bg-sub">
+                  <div className="border border-line-strong rounded-[6px] overflow-hidden bg-surface dark:bg-sub">
                     <UniversalRichEditor
                       content={formDescription}
                       onChange={setFormDescription}
@@ -1068,7 +1068,7 @@ export function TasksView({
                         } ${
                           selectedTask?.status === '완료'
                             ? 'bg-accent border-accent text-accent-ink'
-                            : 'border-[#94A3B8] dark:border-line-strong bg-white dark:bg-sub hover:border-accent'
+                            : 'border-line-strong dark:border-line-strong bg-surface dark:bg-sub hover:border-accent'
                         }`}
                         title={!canEdit ? '열람 전용' : selectedTask?.status === '완료' ? '완료 취소' : '업무 완료 처리'}
                         aria-label={!canEdit ? '열람 전용' : selectedTask?.status === '완료' ? '완료 취소' : '업무 완료 처리'}
@@ -1098,7 +1098,7 @@ export function TasksView({
                               </span>
                             );
                           })()}
-                          <span className="text-[#CBD5E1] dark:text-ink" aria-hidden="true">|</span>
+                          <span className="text-line-strong" aria-hidden="true">|</span>
                           <span className="text-ink-secondary font-semibold">분야: {mask(selectedTask?.category)}</span>
                         </div>
                       </div>
@@ -1110,7 +1110,7 @@ export function TasksView({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-[15px]">
-                    <div className="bg-white dark:bg-sub p-4 rounded-[6px] border border-line">
+                    <div className="bg-surface dark:bg-sub p-4 rounded-[6px] border border-line">
                       <span className="text-ink-muted block text-[13px] font-bold mb-1.5">마감 기한</span>
                       <span className="font-extrabold text-ink flex items-center gap-1.5 font-mono tabular-nums">
                         <Clock className="w-4 h-4 text-accent" />
@@ -1118,7 +1118,7 @@ export function TasksView({
                       </span>
                     </div>
 
-                    <div className="bg-white dark:bg-sub p-4 rounded-[6px] border border-line">
+                    <div className="bg-surface dark:bg-sub p-4 rounded-[6px] border border-line">
                       <span className="text-ink-muted block text-[13px] font-bold mb-1.5">담당자(스태프)</span>
                       <span className="font-extrabold text-ink flex items-center gap-1.5">
                         <User className="w-4 h-4 text-accent" />
@@ -1126,14 +1126,14 @@ export function TasksView({
                       </span>
                     </div>
 
-                    <div className="bg-white dark:bg-sub p-4 rounded-[6px] border border-line">
+                    <div className="bg-surface dark:bg-sub p-4 rounded-[6px] border border-line">
                       <span className="text-ink-muted block text-[13px] font-bold mb-1.5">
                         {selectedTask?.completedAt ? '완료 일시' : '상태'}
                       </span>
                       <span className="font-bold text-ink flex items-center gap-1.5 truncate">
                         {selectedTask?.completedAt ? (
                           <>
-                            <CheckCircle2 className="w-4 h-4 text-[#15803D] dark:text-[#6EE7B7]" />
+                            <CheckCircle2 className="w-4 h-4 text-status-emerald" />
                             <span className="text-[13px] font-mono tabular-nums text-ink-secondary">
                               {new Date(selectedTask.completedAt).toLocaleString('ko-KR', {
                                 month: 'numeric',
@@ -1152,9 +1152,9 @@ export function TasksView({
 
                   {/* 연계 행사 카드 */}
                   {relatedEvent && (
-                    <div className="bg-white dark:bg-sub p-4 rounded-[6px] border border-line text-[15px]">
+                    <div className="bg-surface dark:bg-sub p-4 rounded-[6px] border border-line text-[15px]">
                       <div className="flex items-center gap-1.5 text-ink font-bold mb-2 text-[14px]">
-                        <Calendar className="w-4 h-4 text-[#1E3A8A] dark:text-[#93C5FD]" />
+                        <Calendar className="w-4 h-4 text-status-blue" />
                         <span>연계된 행사 일정</span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">

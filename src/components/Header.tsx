@@ -591,7 +591,7 @@ export function Header({
                             className={`w-full text-left px-3 py-2 rounded-[4px] transition cursor-pointer flex items-center justify-between gap-2 border ${
                               isActive
                                 ? 'bg-accent-soft border-accent-soft-border text-accent dark:bg-elevated dark:border-accent dark:text-ink font-bold'
-                                : 'border-transparent text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink'
+                                : 'border-transparent text-ink-secondary hover:bg-surface-hover hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink'
                             }`}
                           >
                             <span className="text-[13.5px] truncate flex-1 tracking-tight" title={mask(proj.name)}>
@@ -647,8 +647,8 @@ export function Header({
                   !isOnline
                     ? 'bg-status-amber'
                     : isSyncing
-                    ? 'bg-[#1E3A8A] dark:bg-[#93C5FD]'
-                    : 'bg-[#15803D] dark:bg-[#6EE7B7]'
+                    ? 'bg-status-blue'
+                    : 'bg-status-emerald'
                 }`}
                 title={
                   !isOnline
@@ -672,7 +672,7 @@ export function Header({
                   id="manual-offline-sync-btn"
                   onClick={onManualSync}
                   disabled={isSyncing || (!isOnline && pendingSyncCount === 0)}
-                  className="relative w-7 h-7 rounded-[4px] text-ink-secondary hover:text-ink bg-white hover:bg-[#F8FAFC] border border-line-strong hover:border-accent dark:text-ink-secondary dark:hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-line-strong transition cursor-pointer disabled:opacity-40 flex items-center justify-center shrink-0"
+                  className="relative w-7 h-7 rounded-[4px] text-ink-secondary hover:text-ink bg-surface hover:bg-surface-hover border border-line-strong hover:border-accent dark:text-ink-secondary dark:hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-line-strong transition cursor-pointer disabled:opacity-40 flex items-center justify-center shrink-0"
                   title={
                     isSyncing
                       ? '서버와 데이터 동기화 진행 중...'
@@ -731,7 +731,7 @@ export function Header({
                         className={`h-full px-2 text-[11.5px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
                           isActive
                             ? 'bg-accent text-accent-ink'
-                            : 'text-ink-secondary hover:text-ink hover:bg-[#F8FAFC] dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
+                            : 'text-ink-secondary hover:text-ink hover:bg-surface-hover dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover-strong'
                         }`}
                       >
                         {spec.shortLabel}
@@ -743,7 +743,7 @@ export function Header({
                   <button
                     type="button"
                     onClick={() => (onEnterLoginFromDemo ? onEnterLoginFromDemo() : onOpenLogin?.())}
-                    className="w-7 h-7 rounded-[4px] bg-white hover:bg-[#F8FAFC] text-accent border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-accent dark:border-line-strong transition cursor-pointer flex items-center justify-center shrink-0"
+                    className="w-7 h-7 rounded-[4px] bg-surface hover:bg-surface-hover text-accent border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-accent dark:border-line-strong transition cursor-pointer flex items-center justify-center shrink-0"
                     title="실제 계정 로그인"
                     aria-label="실제 계정 로그인"
                   >
@@ -754,7 +754,7 @@ export function Header({
                   <button
                     type="button"
                     onClick={onBackToPortal}
-                    className="hidden md:flex w-7 h-7 rounded-[4px] bg-white hover:bg-[#F8FAFC] text-ink-secondary hover:text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:hover:text-accent dark:border-line-strong transition cursor-pointer items-center justify-center shrink-0"
+                    className="hidden md:flex w-7 h-7 rounded-[4px] bg-surface hover:bg-surface-hover text-ink-secondary hover:text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:hover:text-accent dark:border-line-strong transition cursor-pointer items-center justify-center shrink-0"
                     title="메인 포털로 돌아가기"
                     aria-label="메인 포털로 돌아가기"
                   >
@@ -1117,7 +1117,7 @@ export function Header({
                         className={`text-[11px] px-2 py-0.5 font-bold border rounded-[3px] shrink-0 ${
                           isDataSaverActive
                             ? 'bg-accent text-accent-ink border-accent'
-                            : 'bg-[#F8FAFC] text-ink-secondary border-line-strong dark:bg-elevated dark:text-ink-secondary dark:border-line-strong'
+                            : 'bg-elevated text-ink-secondary border-line-strong dark:bg-elevated dark:text-ink-secondary dark:border-line-strong'
                         }`}
                       >
                         {dataSaverPreference === 'auto'
@@ -1280,7 +1280,7 @@ export function Header({
                             onLogout();
                             setIsSystemMenuOpen(false);
                           }}
-                          className="w-full px-3 py-2 rounded-[4px] text-left text-[14.5px] text-[#B91C1C] dark:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#271517] flex items-center gap-2.5 transition cursor-pointer font-semibold"
+                          className="w-full px-3 py-2 rounded-[4px] text-left text-[14.5px] text-status-coral hover:bg-status-coral-soft dark:hover:bg-status-coral-soft flex items-center gap-2.5 transition cursor-pointer font-semibold"
                         >
                           <LogOut className="w-4 h-4" />
                           <span>{isDemoMode ? '데모 종료 (로그오프)' : '로그오프'}</span>
@@ -1297,7 +1297,7 @@ export function Header({
               type="button"
               id="mobile-hamburger-btn"
               onClick={() => setIsMobileDrawerOpen(true)}
-              className="md:hidden w-7 h-7 rounded-[4px] text-ink bg-white hover:bg-[#F8FAFC] border border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer flex items-center justify-center shrink-0"
+              className="md:hidden w-7 h-7 rounded-[4px] text-ink bg-surface hover:bg-surface-hover border border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer flex items-center justify-center shrink-0"
               title="전체 사역 및 시스템 메뉴 열기"
               aria-label="전체 사역 및 시스템 메뉴 열기"
             >
@@ -1418,7 +1418,7 @@ export function Header({
               <button
                 type="button"
                 onClick={onSwitchToMobileMode}
-                className="hidden lg:inline-flex w-8 h-8 rounded-[6px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink-secondary hover:text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:hover:text-ink dark:border-line-strong transition cursor-pointer shrink-0 items-center justify-center"
+                className="hidden lg:inline-flex w-8 h-8 rounded-[6px] bg-elevated hover:bg-surface-hover-strong text-ink-secondary hover:text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:hover:text-ink dark:border-line-strong transition cursor-pointer shrink-0 items-center justify-center"
                 title={isTeamMemberOnly ? '모바일 팀 멤버 현장 뷰로 전환' : '모바일 현장 운영 뷰로 전환'}
                 aria-label={isTeamMemberOnly ? '모바일 팀 멤버 현장 뷰로 전환' : '모바일 현장 운영 뷰로 전환'}
               >
@@ -1433,7 +1433,7 @@ export function Header({
       {isMobileDrawerOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="fixed inset-0 bg-[#0F172A]/45 dark:bg-black/70 backdrop-blur-[2px] transition-opacity"
+            className="fixed inset-0 bg-slate-900/45 dark:bg-black/70 backdrop-blur-[2px] transition-opacity"
             onClick={() => setIsMobileDrawerOpen(false)}
             aria-hidden="true"
           />
@@ -1465,7 +1465,7 @@ export function Header({
                 <button
                   type="button"
                   onClick={() => setIsMobileDrawerOpen(false)}
-                  className="w-8 h-8 rounded-[4px] text-ink-muted hover:text-ink hover:bg-[#F1F5F9] border border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover dark:border-line-strong transition cursor-pointer flex items-center justify-center"
+                  className="w-8 h-8 rounded-[4px] text-ink-muted hover:text-ink hover:bg-surface-hover-strong border border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover dark:border-line-strong transition cursor-pointer flex items-center justify-center"
                   title="메뉴 닫기"
                   aria-label="메뉴 닫기"
                 >
@@ -1524,7 +1524,7 @@ export function Header({
               )}
 
               {activeProject && (
-                <div className="p-4 border-b border-line bg-[#F8FAFC] dark:border-line-strong dark:bg-sub space-y-2">
+                <div className="p-4 border-b border-line bg-elevated dark:border-line-strong dark:bg-sub space-y-2">
                   <p className="text-[11.5px] text-ink-muted font-bold">현재 활성 프로젝트</p>
                   <button
                     type="button"
@@ -1535,7 +1535,7 @@ export function Header({
                       );
                       if (onOpenProjectSelector) onOpenProjectSelector();
                     }}
-                    className="w-full text-left p-2.5 bg-white hover:bg-[#F1F5F9] border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong rounded-[4px] flex items-center justify-between text-[14px] transition cursor-pointer"
+                    className="w-full text-left p-2.5 bg-surface hover:bg-surface-hover-strong border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong rounded-[4px] flex items-center justify-between text-[14px] transition cursor-pointer"
                   >
                     <div className="truncate pr-2">
                       <p className="font-bold text-ink truncate">{mask(activeProject.name)}</p>
@@ -1587,7 +1587,7 @@ export function Header({
                         className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
                           isActive
                             ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
-                            : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
+                            : 'text-ink-secondary hover:bg-surface-hover hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
                         }`}
                       >
                         <span className="flex items-center gap-2.5">
@@ -1619,7 +1619,7 @@ export function Header({
                           className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
                             isActive
                               ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
-                              : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
+                              : 'text-ink-secondary hover:bg-surface-hover hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
                           }`}
                         >
                           <span className="flex items-center gap-2.5">
@@ -1648,7 +1648,7 @@ export function Header({
                           className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
                             isActive
                               ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
-                              : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
+                              : 'text-ink-secondary hover:bg-surface-hover hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
                           }`}
                         >
                           <span className="flex items-center gap-2.5">
@@ -1679,7 +1679,7 @@ export function Header({
                           className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
                             isActive
                               ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
-                              : 'text-ink-secondary hover:bg-[#F8FAFC] hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
+                              : 'text-ink-secondary hover:bg-surface-hover hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
                           }`}
                         >
                           <span className="flex items-center gap-2.5">
@@ -1740,7 +1740,7 @@ export function Header({
                     className={`text-[11.5px] px-2 py-0.5 font-bold border rounded-[3px] ${
                       isDataSaverActive
                         ? 'bg-accent text-accent-ink border-accent'
-                        : 'bg-[#F8FAFC] text-ink-secondary border-line-strong dark:bg-elevated dark:text-ink-secondary dark:border-line-strong'
+                        : 'bg-elevated text-ink-secondary border-line-strong dark:bg-elevated dark:text-ink-secondary dark:border-line-strong'
                     }`}
                   >
                     {dataSaverPreference === 'auto'
@@ -1877,7 +1877,7 @@ export function Header({
                       setIsMobileDrawerOpen(false);
                       onLogout();
                     }}
-                    className="flex-1 py-2 text-[14px] font-bold text-[#B91C1C] hover:bg-[#FEF2F2] border border-[#FECACA] dark:text-[#FCA5A5] dark:hover:bg-[#271517] dark:border-[#FCA5A5]/35 rounded-[4px] text-center transition cursor-pointer"
+                    className="flex-1 py-2 text-[14px] font-bold text-status-coral hover:bg-status-coral-soft border border-status-coral-border rounded-[4px] text-center transition cursor-pointer"
                   >
                     {isDemoMode ? '데모 종료' : '로그오프'}
                   </button>

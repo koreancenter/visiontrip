@@ -406,15 +406,15 @@ export function ProjectDashboardView({
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 text-[12.5px] font-bold text-ink-secondary">
               <span>{mask(project.country || 'VISION TRIP')}</span>
-              <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
+              <span aria-hidden="true" className="text-line-strong">·</span>
               <span className="text-highlight">{displayProjectStatus}</span>
-              <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
+              <span aria-hidden="true" className="text-line-strong">·</span>
               <span className="font-mono tabular-nums text-ink-muted">
                 {project.startDate} ~ {project.endDate}
               </span>
               {canViewInviteCode && project.inviteCode && (
                 <>
-                  <span aria-hidden="true" className="text-[#CBD5E1] dark:text-ink">·</span>
+                  <span aria-hidden="true" className="text-line-strong">·</span>
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-accent-soft text-accent border border-accent-soft-border font-mono text-[12px] font-extrabold">
                     <KeyRound className="w-3 h-3" />
                     참여 코드 {project.inviteCode}
@@ -447,7 +447,7 @@ export function ProjectDashboardView({
               <button
                 type="button"
                 onClick={() => onDuplicateProject(project.id)}
-                className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink transition cursor-pointer flex items-center justify-center"
+                className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink transition cursor-pointer flex items-center justify-center"
                 title="프로젝트 복제"
                 aria-label="프로젝트 복제"
               >
@@ -457,7 +457,7 @@ export function ProjectDashboardView({
             <button
               type="button"
               onClick={() => setIsHandbookOpen(true)}
-              className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong text-accent hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong text-accent hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer flex items-center justify-center"
               title={mask('출국용 핸드북 요약 및 인쇄·PDF')}
               aria-label={mask('출국용 핸드북 요약 및 인쇄·PDF')}
             >
@@ -466,7 +466,7 @@ export function ProjectDashboardView({
             <button
               type="button"
               onClick={() => window.print()}
-              className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong text-ink-secondary hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink-secondary dark:hover:text-ink transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong text-ink-secondary hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink-secondary dark:hover:text-ink transition cursor-pointer flex items-center justify-center"
               title={mask('사역 대시보드 인쇄 및 PDF 저장')}
               aria-label={mask('사역 대시보드 인쇄 및 PDF 저장')}
             >
@@ -476,7 +476,7 @@ export function ProjectDashboardView({
               type="button"
               onClick={onRefresh}
               disabled={isRefreshing}
-              className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong text-ink-secondary hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink-secondary dark:hover:text-ink transition cursor-pointer flex items-center justify-center disabled:opacity-40"
+              className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong text-ink-secondary hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink-secondary dark:hover:text-ink transition cursor-pointer flex items-center justify-center disabled:opacity-40"
               title="데이터 새로고침"
               aria-label="데이터 새로고침"
             >
@@ -486,7 +486,7 @@ export function ProjectDashboardView({
               <button
                 type="button"
                 onClick={() => setIsDeleteModalOpen(true)}
-                className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#FEF2F2] border border-line-strong hover:border-[#FECACA] text-ink-secondary hover:text-[#B91C1C] dark:bg-elevated dark:hover:bg-[#271517] dark:border-line-strong dark:hover:border-[#FCA5A5]/50 dark:text-ink-secondary dark:hover:text-[#FCA5A5] transition cursor-pointer flex items-center justify-center"
+                className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-status-coral-soft border border-line-strong hover:border-status-coral-border text-ink-secondary hover:text-status-coral dark:bg-elevated dark:hover:bg-status-coral-soft dark:border-line-strong dark:hover:border-status-coral-border dark:text-ink-secondary dark:hover:text-status-coral transition cursor-pointer flex items-center justify-center"
                 title="프로젝트 삭제"
                 aria-label="프로젝트 삭제"
               >
@@ -535,7 +535,7 @@ export function ProjectDashboardView({
           <div
             className={`px-3.5 py-2 border rounded-[4px] text-[13px] font-medium ${
               effectiveAccess.isReadOnlyForProject
-                ? 'bg-[#F8FAFC] border-line text-ink-secondary dark:bg-elevated dark:border-line-strong dark:text-ink-secondary'
+                ? 'bg-elevated border-line text-ink-secondary dark:bg-elevated dark:border-line-strong dark:text-ink-secondary'
                 : 'bg-highlight-soft border-highlight-border text-highlight dark:border-line-strong dark:text-accent'
             }`}
           >
@@ -610,8 +610,8 @@ export function ProjectDashboardView({
         <div
           className={`bg-surface border-t-[3px] ${
             urgentTasksCount > 0
-              ? 'border-t-[#B91C1C] dark:border-t-[#FCA5A5]'
-              : 'border-t-accent dark:border-t-[#6EE7B7]'
+              ? 'border-t-status-coral'
+              : 'border-t-accent dark:border-t-status-emerald'
           } border-x border-b border-line-strong rounded-[8px] p-6 shadow-sm dark:shadow-none flex flex-col justify-between gap-4`}
         >
           <div className="flex items-start justify-between gap-3">
@@ -620,8 +620,8 @@ export function ProjectDashboardView({
                 <AlertTriangle
                   className={`w-4 h-4 shrink-0 ${
                     urgentTasksCount > 0
-                      ? 'text-[#B91C1C] dark:text-[#FCA5A5]'
-                      : 'text-[#15803D] dark:text-[#6EE7B7]'
+                      ? 'text-status-coral'
+                      : 'text-status-emerald'
                   }`}
                 />
                 <span>긴급 · 우선 준비 과제</span>
@@ -630,8 +630,8 @@ export function ProjectDashboardView({
                 <span
                   className={`text-[34px] font-extrabold font-mono tabular-nums leading-none ${
                     urgentTasksCount > 0
-                      ? 'text-[#B91C1C] dark:text-[#FCA5A5]'
-                      : 'text-[#15803D] dark:text-[#6EE7B7]'
+                      ? 'text-status-coral'
+                      : 'text-status-emerald'
                   }`}
                 >
                   {urgentTasksCount}
@@ -644,7 +644,7 @@ export function ProjectDashboardView({
             <button
               type="button"
               onClick={() => onNavigateTab('tasks')}
-              className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-accent dark:text-ink flex items-center justify-center transition cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-accent dark:text-ink flex items-center justify-center transition cursor-pointer shrink-0"
               title="준비 과제 전체 관리로 이동"
               aria-label="준비 과제 전체 관리로 이동"
             >
@@ -654,7 +654,7 @@ export function ProjectDashboardView({
 
           <div className="flex-1 space-y-2 py-1">
             {urgentTasks.length === 0 ? (
-              <p className="text-[14px] text-[#15803D] dark:text-[#6EE7B7] font-semibold py-3">
+              <p className="text-[14px] text-status-emerald font-semibold py-3">
                 대기 중인 긴급 과제가 없습니다. 모든 준비가 순조롭습니다.
               </p>
             ) : (
@@ -668,7 +668,7 @@ export function ProjectDashboardView({
                       type="button"
                       onClick={() => canToggleTasks && onToggleTask(tsk.id)}
                       disabled={!canToggleTasks}
-                      className="w-4.5 h-4.5 rounded-[3px] border border-[#94A3B8] dark:border-line-strong bg-surface hover:border-accent flex items-center justify-center shrink-0 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                      className="w-4.5 h-4.5 rounded-[3px] border border-line-strong dark:border-line-strong bg-surface hover:border-accent flex items-center justify-center shrink-0 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                       title={
                         !canToggleTasks
                           ? '과제 완료 처리는 팀 리더만 가능합니다'
@@ -680,7 +680,7 @@ export function ProjectDashboardView({
                           : `${mask(tsk.title)} 완료 처리`
                       }
                     >
-                      {tsk.status === '완료' && <Check className="w-3 h-3 text-[#15803D] dark:text-[#6EE7B7]" />}
+                      {tsk.status === '완료' && <Check className="w-3 h-3 text-status-emerald" />}
                     </button>
                     <span
                       className="text-[13.5px] font-semibold text-ink truncate"
@@ -692,7 +692,7 @@ export function ProjectDashboardView({
                   <span
                     className={`text-[11.5px] font-extrabold shrink-0 ${
                       tsk.priority === '긴급'
-                        ? 'text-[#B91C1C] dark:text-[#FCA5A5]'
+                        ? 'text-status-coral'
                         : tsk.priority === '높음'
                         ? 'text-status-amber'
                         : 'text-ink-secondary'
@@ -712,7 +712,7 @@ export function ProjectDashboardView({
             </div>
             <div className="w-full h-1.5 bg-line dark:bg-elevated rounded-full overflow-hidden">
               <div
-                className="h-full bg-accent dark:bg-[#6EE7B7] transition-all duration-300"
+                className="h-full bg-accent dark:bg-status-emerald transition-all duration-300"
                 style={{ width: `${Math.min(100, tasksRate)}%` }}
               />
             </div>
@@ -733,7 +733,7 @@ export function ProjectDashboardView({
               <button
                 type="button"
                 onClick={() => onNavigateTab('schedule')}
-                className="w-8 h-8 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 rounded-[4px] bg-surface hover:bg-surface-hover-strong border border-line-strong hover:border-accent text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer"
                 title={mask('사역 일정 전체보기')}
                 aria-label={mask('사역 일정 전체보기')}
               >
@@ -775,7 +775,7 @@ export function ProjectDashboardView({
               <button
                 type="button"
                 onClick={() => onNavigateTab('attendees')}
-                className="w-8 h-8 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 rounded-[4px] bg-surface hover:bg-surface-hover-strong border border-line-strong hover:border-accent text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer"
                 title={mask('선교 팀원 전체 명단으로 이동')}
                 aria-label={mask('선교 팀원 전체 명단으로 이동')}
               >
@@ -808,7 +808,7 @@ export function ProjectDashboardView({
                     <span
                       className={`text-[12.5px] font-bold shrink-0 ${
                         att.status === '참여확정'
-                          ? 'text-[#15803D] dark:text-[#6EE7B7]'
+                          ? 'text-status-emerald'
                           : 'text-ink-secondary'
                       }`}
                     >
@@ -831,7 +831,7 @@ export function ProjectDashboardView({
             <button
               type="button"
               onClick={() => onNavigateTab('documents')}
-              className="w-8 h-8 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 rounded-[4px] bg-surface hover:bg-surface-hover-strong border border-line-strong hover:border-accent text-ink-secondary dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer"
               title={mask('선교 문서·안내로 이동')}
               aria-label={mask('선교 문서·안내로 이동')}
             >
@@ -854,7 +854,7 @@ export function ProjectDashboardView({
                   key={link.tab}
                   type="button"
                   onClick={() => onNavigateTab(link.tab)}
-                  className="p-3 rounded-[6px] bg-[#F8FAFC] hover:bg-accent-soft border border-line hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover dark:border-line-strong dark:hover:border-accent text-left transition cursor-pointer group flex flex-col justify-between gap-2"
+                  className="p-3 rounded-[6px] bg-elevated hover:bg-accent-soft border border-line hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover dark:border-line-strong dark:hover:border-accent text-left transition cursor-pointer group flex flex-col justify-between gap-2"
                 >
                   <div className="flex items-center justify-between">
                     <Icon className="w-4 h-4 text-ink-secondary group-hover:text-accent dark:text-ink-secondary dark:group-hover:text-accent" />
@@ -1198,7 +1198,7 @@ export function ProjectDashboardView({
         onClose={() => setIsDeleteModalOpen(false)}
         size="sm"
         preventClose={isSubmitting}
-        icon={<Trash2 className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5]" />}
+        icon={<Trash2 className="w-4 h-4 text-status-coral" />}
         title="비전트립 프로젝트 삭제 확인"
         subtitle="이 작업은 되돌릴 수 없습니다"
         footerActions={
