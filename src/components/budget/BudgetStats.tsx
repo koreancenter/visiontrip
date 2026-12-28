@@ -51,7 +51,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
     if (totals.netBalance < 0) {
       return {
         label: '예산 초과',
-        textClass: 'text-[#B91C1C] dark:text-[#FCA5A5] font-bold',
+        textClass: 'text-status-coral font-bold',
       };
     }
     if (rawExpenseRate > 85) {
@@ -62,7 +62,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
     }
     return {
       label: '정상 집행',
-      textClass: 'text-[#15803D] dark:text-[#6EE7B7] font-bold',
+      textClass: 'text-status-emerald font-bold',
     };
   }, [totals.netBalance, rawExpenseRate]);
 
@@ -150,10 +150,10 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
         <div className="grid grid-cols-3 lg:flex lg:items-center gap-2 sm:gap-3 lg:gap-4 min-w-0">
           <div className="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 min-w-0">
             <span className="text-[11.5px] font-semibold text-ink-muted flex items-center gap-1 shrink-0">
-              <TrendingUp className="w-3.5 h-3.5 text-[#15803D] dark:text-[#6EE7B7] shrink-0" />
+              <TrendingUp className="w-3.5 h-3.5 text-status-emerald shrink-0" />
               <span>수입</span>
             </span>
-            <strong className="text-[13.5px] sm:text-[15px] font-extrabold font-mono tabular-nums text-[#15803D] dark:text-[#6EE7B7] truncate">
+            <strong className="text-[13.5px] sm:text-[15px] font-extrabold font-mono tabular-nums text-status-emerald truncate">
               +₩{formatCurrency(totals.totalIncome)}
             </strong>
           </div>
@@ -162,10 +162,10 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 min-w-0">
             <span className="text-[11.5px] font-semibold text-ink-muted flex items-center gap-1 shrink-0">
-              <TrendingDown className="w-3.5 h-3.5 text-[#B91C1C] dark:text-[#FCA5A5] shrink-0" />
+              <TrendingDown className="w-3.5 h-3.5 text-status-coral shrink-0" />
               <span>지출</span>
             </span>
-            <strong className="text-[13.5px] sm:text-[15px] font-extrabold font-mono tabular-nums text-[#B91C1C] dark:text-[#FCA5A5] truncate">
+            <strong className="text-[13.5px] sm:text-[15px] font-extrabold font-mono tabular-nums text-status-coral truncate">
               -₩{formatCurrency(totals.totalExpense)}
             </strong>
           </div>
@@ -179,7 +179,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
             </span>
             <strong
               className={`text-[13.5px] sm:text-[15px] font-extrabold font-mono tabular-nums truncate ${
-                totals.netBalance < 0 ? 'text-[#B91C1C] dark:text-[#FCA5A5]' : 'text-ink'
+                totals.netBalance < 0 ? 'text-status-coral' : 'text-ink'
               }`}
             >
               ₩{formatCurrency(totals.netBalance)}
@@ -204,7 +204,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
                 style={{ width: `${clampedExpenseRate}%` }}
                 className={`h-full transition-all duration-300 ${
                   totals.netBalance < 0
-                    ? 'bg-[#B91C1C] dark:bg-[#FCA5A5]'
+                    ? 'bg-status-coral'
                     : rawExpenseRate > 85
                     ? 'bg-status-amber'
                     : 'bg-accent'
@@ -220,7 +220,7 @@ export function BudgetStats({ budget, totals, allocatedTargetBudget = 25000000 }
             className={`w-8 h-8 rounded-[4px] border transition cursor-pointer flex items-center justify-center shrink-0 ${
               showCharts
                 ? 'bg-accent text-accent-ink border-accent'
-                : 'bg-[#F8FAFC] text-ink border-line-strong hover:bg-[#F1F5F9] hover:border-accent dark:bg-elevated dark:text-ink dark:border-line-strong dark:hover:bg-surface-hover-strong dark:hover:border-accent'
+                : 'bg-elevated text-ink border-line-strong hover:bg-surface-hover-strong hover:border-accent dark:bg-elevated dark:text-ink dark:border-line-strong dark:hover:bg-surface-hover-strong dark:hover:border-accent'
             }`}
             title={showCharts ? '통계 차트 접기' : '통계 차트 보기'}
             aria-label={showCharts ? '통계 차트 접기' : '통계 차트 보기'}

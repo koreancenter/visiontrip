@@ -258,7 +258,7 @@ export function LoginView({
                   disabled={isSubmitting}
                   title="로그오프"
                   aria-label="로그오프"
-                  className="w-9 h-9 rounded-[6px] bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] dark:bg-elevated dark:hover:bg-[#271517] dark:border-line-strong dark:hover:border-[#FCA5A5]/50 dark:text-[#FCA5A5] transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
+                  className="w-9 h-9 rounded-[6px] bg-status-coral-soft hover:opacity-90 border border-status-coral-border text-status-coral dark:bg-elevated dark:hover:bg-status-coral-soft dark:border-line-strong dark:hover:border-status-coral-border dark:text-status-coral transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -269,8 +269,8 @@ export function LoginView({
 
         {/* Logoff / Status Notice */}
         {notice && (
-          <div className="p-3.5 rounded-[4px] bg-[#F0FDF4] dark:bg-surface border border-[#BBF7D0] dark:border-line-strong text-ink text-[13.5px] font-semibold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#15803D] dark:text-accent shrink-0" />
+          <div className="p-3.5 rounded-[4px] bg-status-emerald-soft dark:bg-surface border border-status-emerald-border dark:border-line-strong text-ink text-[13.5px] font-semibold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-status-emerald dark:text-accent shrink-0" />
             <span>{notice}</span>
           </div>
         )}
@@ -290,7 +290,7 @@ export function LoginView({
               className={`py-3 px-4 text-[14px] transition cursor-pointer inline-flex items-center justify-center gap-2 ${
                 authMode === 'login'
                   ? 'bg-accent text-accent-ink font-bold'
-                  : 'text-ink-secondary font-semibold hover:text-ink hover:bg-[#F1F5F9] dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover'
+                  : 'text-ink-secondary font-semibold hover:text-ink hover:bg-surface-hover-strong dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover'
               }`}
             >
               <LogIn className={`w-4 h-4 ${authMode === 'login' ? 'text-white dark:text-accent-ink' : 'text-ink-muted dark:text-ink-secondary'}`} />
@@ -308,7 +308,7 @@ export function LoginView({
               className={`py-3 px-4 text-[14px] transition cursor-pointer inline-flex items-center justify-center gap-2 border-l border-line ${
                 authMode === 'register'
                   ? 'bg-accent text-accent-ink font-bold'
-                  : 'text-ink-secondary font-semibold hover:text-ink hover:bg-[#F1F5F9] dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover'
+                  : 'text-ink-secondary font-semibold hover:text-ink hover:bg-surface-hover-strong dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover'
               }`}
             >
               <UserPlus className={`w-4 h-4 ${authMode === 'register' ? 'text-white dark:text-accent-ink' : 'text-ink-muted dark:text-ink-secondary'}`} />
@@ -318,7 +318,7 @@ export function LoginView({
 
           <div className="p-6 sm:p-7 space-y-6">
             {error && (
-              <div className="p-3 rounded-[4px] bg-[#FEF2F2] dark:bg-status-coral-soft border border-[#FECACA] dark:border-[#FCA5A5]/40 text-[#B91C1C] dark:text-[#FCA5A5] text-[13.5px] font-semibold leading-relaxed">
+              <div className="p-3 rounded-[4px] bg-status-coral-soft border border-status-coral-border text-status-coral text-[13.5px] font-semibold leading-relaxed">
                 {error}
               </div>
             )}
@@ -455,7 +455,7 @@ export function LoginView({
                           <button
                             type="button"
                             onClick={() => handleRemoveSavedLocalAccount(acc.id)}
-                            className="w-8 h-8 rounded-[4px] border border-line-strong hover:border-[#FECACA] bg-white hover:bg-[#FEF2F2] text-ink-muted hover:text-[#B91C1C] dark:border-line-strong dark:hover:border-[#FCA5A5]/50 dark:bg-surface dark:hover:bg-[#271517] dark:text-ink-secondary dark:hover:text-[#FCA5A5] flex items-center justify-center shrink-0 cursor-pointer transition"
+                            className="w-8 h-8 rounded-[4px] border border-line-strong hover:border-status-coral-border bg-white hover:bg-status-coral-soft text-ink-muted hover:text-status-coral dark:border-line-strong dark:hover:border-status-coral-border dark:bg-surface dark:hover:bg-status-coral-soft dark:text-ink-secondary dark:hover:text-status-coral flex items-center justify-center shrink-0 cursor-pointer transition"
                             title="이 기기 목록에서 제거"
                             aria-label={`${acc.name} 로컬 계정 목록에서 제거`}
                           >
@@ -479,7 +479,7 @@ export function LoginView({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="space-y-1.5">
                     <label htmlFor="reg-name" className="text-[13px] font-semibold text-ink block">
-                      성명 <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                      성명 <span className="text-status-coral">*</span>
                     </label>
                     <input
                       id="reg-name"
@@ -494,7 +494,7 @@ export function LoginView({
 
                   <div className="space-y-1.5">
                     <label htmlFor="reg-email" className="text-[13px] font-semibold text-ink block">
-                      이메일 (로그인 ID) <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                      이메일 (로그인 ID) <span className="text-status-coral">*</span>
                     </label>
                     <input
                       id="reg-email"
@@ -511,7 +511,7 @@ export function LoginView({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="space-y-1.5">
                     <label htmlFor="reg-password" className="text-[13px] font-semibold text-ink block">
-                      비밀번호 또는 4자리 PIN <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                      비밀번호 또는 4자리 PIN <span className="text-status-coral">*</span>
                     </label>
                     <input
                       id="reg-password"
@@ -590,7 +590,7 @@ export function LoginView({
               <button
                 type="button"
                 onClick={onOpenSuperAdminRegister}
-                className="w-full px-4 py-2.5 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-line-strong dark:text-ink text-[13.5px] font-semibold transition cursor-pointer flex items-center justify-between gap-2"
+                className="w-full px-4 py-2.5 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-line-strong dark:text-ink text-[13.5px] font-semibold transition cursor-pointer flex items-center justify-between gap-2"
               >
                 <span className="inline-flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-accent" />
@@ -602,7 +602,7 @@ export function LoginView({
               <button
                 type="button"
                 onClick={onEnterDemo}
-                className="w-full px-4 py-2.5 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-line-strong dark:text-ink text-[13.5px] font-semibold transition cursor-pointer flex items-center justify-between gap-2"
+                className="w-full px-4 py-2.5 rounded-[4px] bg-elevated hover:bg-surface-hover-strong border border-line-strong hover:border-accent text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-line-strong dark:text-ink text-[13.5px] font-semibold transition cursor-pointer flex items-center justify-between gap-2"
               >
                 <span className="inline-flex items-center gap-2">
                   <Eye className="w-4 h-4 text-accent dark:text-ink" />

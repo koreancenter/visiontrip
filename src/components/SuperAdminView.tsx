@@ -574,7 +574,7 @@ export function SuperAdminView({
             <button
               type="button"
               onClick={() => onNavigateTab('dashboard')}
-              className="px-5 py-2.5 bg-white hover:bg-[#F1F5F9] text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong rounded-[4px] text-[14px] font-bold transition cursor-pointer whitespace-nowrap"
+              className="px-5 py-2.5 bg-surface hover:bg-surface-hover-strong text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong rounded-[4px] text-[14px] font-bold transition cursor-pointer whitespace-nowrap"
             >
               프로젝트 대시보드로 돌아가기
             </button>
@@ -649,7 +649,7 @@ export function SuperAdminView({
             <button
               type="button"
               onClick={onRefresh}
-              className="w-9 h-9 rounded-[4px] bg-white hover:bg-[#F1F5F9] border border-line-strong text-ink-secondary hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-[4px] bg-surface hover:bg-surface-hover-strong border border-line-strong text-ink-secondary hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:text-ink flex items-center justify-center transition cursor-pointer shrink-0"
               title="콘솔 데이터 새로고침"
               aria-label="콘솔 데이터 새로고침"
             >
@@ -718,8 +718,8 @@ export function SuperAdminView({
               <div
                 className={`px-3 py-1.5 text-[12.5px] font-semibold rounded-[4px] border ${
                   statusMessage.type === 'error'
-                    ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA] dark:bg-status-coral-soft dark:text-[#FCA5A5] dark:border-[#FCA5A5]/40'
-                    : 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] dark:bg-status-emerald-soft dark:text-[#6EE7B7] dark:border-[#6EE7B7]/35'
+                    ? 'bg-status-coral-soft text-status-coral border-status-coral-border dark:bg-status-coral-soft dark:text-status-coral dark:border-status-coral-border'
+                    : 'bg-status-emerald-soft text-status-emerald border-status-emerald-border'
                 }`}
               >
                 {statusMessage.text}
@@ -922,7 +922,7 @@ export function SuperAdminView({
                             type="button"
                             onClick={() => setDeleteProjectTarget(project)}
                             disabled={safeProjects.length <= 1}
-                            className="w-8 h-8 rounded-[4px] bg-elevated hover:bg-[#FEF2F2] dark:hover:bg-[#271517] border border-line-strong hover:border-[#FECACA] dark:hover:border-[#FCA5A5]/50 text-ink-secondary hover:text-[#B91C1C] dark:hover:text-[#FCA5A5] flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                            className="w-8 h-8 rounded-[4px] bg-elevated hover:bg-status-coral-soft border border-line-strong hover:border-status-coral-border dark:hover:border-status-coral-border text-ink-secondary hover:text-status-coral dark:hover:text-status-coral flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                             title={safeProjects.length <= 1 ? '최소 1개의 프로젝트는 유지되어야 합니다' : '프로젝트 삭제'}
                             aria-label="프로젝트 삭제"
                           >
@@ -995,7 +995,7 @@ export function SuperAdminView({
                     }}
                     className={`w-full text-left px-4 py-3.5 transition cursor-pointer flex items-center justify-between gap-2 ${
                       isSelected
-                        ? 'bg-accent-soft dark:bg-elevated text-ink ring-1 ring-inset ring-[#A7F3D0] dark:ring-accent/30'
+                        ? 'bg-accent-soft dark:bg-elevated text-ink ring-1 ring-inset ring-accent-soft-border dark:ring-accent/30'
                         : 'bg-surface hover:bg-surface-hover text-ink'
                     }`}
                   >
@@ -1148,7 +1148,7 @@ export function SuperAdminView({
                                   ? 'bg-accent-soft text-accent border-accent-soft-border dark:bg-accent-soft dark:text-accent dark:border-accent'
                                   : isAssigned
                                   ? 'bg-white text-ink border-line-strong dark:bg-elevated dark:text-ink'
-                                  : 'bg-[#F8FAFC] text-ink-secondary border-line-strong dark:bg-elevated dark:text-ink-secondary dark:border-line-strong'
+                                  : 'bg-elevated text-ink-secondary border-line-strong dark:bg-elevated dark:text-ink-secondary dark:border-line-strong'
                               }`}
                             >
                               <option value="NONE" className="bg-white text-ink dark:bg-surface dark:text-ink">미소속</option>
@@ -1272,13 +1272,13 @@ export function SuperAdminView({
             </div>
           </div>
 
-          <div className="bg-surface border-t-2 border-t-[#B91C1C] dark:border-t-[#FCA5A5]/70 border-x border-b border-line rounded-[6px] p-6 space-y-5 flex flex-col justify-between shadow-xs dark:shadow-none">
+          <div className="bg-surface border-t-2 border-t-status-coral/70 border-x border-b border-line rounded-[6px] p-6 space-y-5 flex flex-col justify-between shadow-xs dark:shadow-none">
             <div className="space-y-3">
               <h3 className="text-[20px] font-extrabold text-ink">초기 샘플 데이터 복원</h3>
               <p className="text-[14.5px] text-ink-secondary leading-relaxed break-keep">
                 모든 프로젝트(세부·발리·치앙마이·캄보디아), 사역 일정, 팀원, 재정 및 멤버십 권한 설정을 초기 샘플 데이터로 복원합니다. 시연 전 데이터 정리 시 사용할 수 있습니다.
               </p>
-              <div className="p-4 bg-[#FEF2F2] dark:bg-status-coral-soft border border-[#FECACA] dark:border-[#FCA5A5]/40 rounded-[4px] text-[13.5px] text-[#B91C1C] dark:text-[#FCA5A5] font-semibold leading-relaxed">
+              <div className="p-4 bg-status-coral-soft border border-status-coral-border rounded-[4px] text-[13.5px] text-status-coral font-semibold leading-relaxed">
                 주의: 초기화 실행 시 새로 추가하거나 수정한 프로젝트·일정·권한 배정 내역이 초기 시드 상태로 되돌아갑니다.
               </div>
             </div>
@@ -1293,7 +1293,7 @@ export function SuperAdminView({
                 disabled={isResetting}
                 title="초기 샘플 데이터 복원 실행"
                 aria-label="초기 샘플 데이터 복원 실행"
-                className="w-9 h-9 rounded-[4px] bg-[#FEF2F2] hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white dark:bg-status-coral-soft dark:hover:bg-[#FCA5A5] dark:text-[#FCA5A5] dark:hover:text-accent-ink border border-[#FECACA] dark:border-[#FCA5A5]/45 transition cursor-pointer inline-flex items-center justify-center disabled:opacity-40"
+                className="w-9 h-9 rounded-[4px] bg-status-coral-soft hover:bg-status-coral text-status-coral hover:text-white dark:hover:text-accent-ink border border-status-coral-border transition cursor-pointer inline-flex items-center justify-center disabled:opacity-40"
               >
                 <RotateCcw className={`w-4 h-4 ${isResetting ? 'animate-spin' : ''}`} />
               </button>
@@ -1341,7 +1341,7 @@ export function SuperAdminView({
         onClose={() => !isActionRunning && setDeleteProjectTarget(null)}
         size="sm"
         preventClose={isActionRunning}
-        icon={<Trash2 className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5]" />}
+        icon={<Trash2 className="w-4 h-4 text-status-coral" />}
         title="비전트립 프로젝트 삭제 확인"
         subtitle="해당 프로젝트의 모든 일정·팀원·재정 데이터가 함께 삭제됩니다"
         footerActions={

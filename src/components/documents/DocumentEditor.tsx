@@ -189,7 +189,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
           <button
             type="button"
             onClick={onBackToList}
-            className="lg:hidden p-2 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer shrink-0"
+            className="lg:hidden p-2 rounded-[4px] text-ink bg-surface hover:bg-surface-hover-strong border border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer shrink-0"
             title="목록으로 돌아가기"
             aria-label="목록으로 돌아가기"
           >
@@ -224,7 +224,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
               <button
                 type="button"
                 onClick={() => setIsA4PreviewOpen(true)}
-                className="w-8 h-8 rounded-[4px] text-ink-secondary hover:text-accent bg-white hover:bg-[#F1F5F9] border border-line-strong dark:text-ink-secondary dark:hover:text-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer flex items-center justify-center"
+                className="w-8 h-8 rounded-[4px] text-ink-secondary hover:text-accent bg-surface hover:bg-surface-hover-strong border border-line-strong dark:text-ink-secondary dark:hover:text-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer flex items-center justify-center"
                 title="A4 용지 미리보기"
                 aria-label="A4 용지 미리보기"
               >
@@ -233,7 +233,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
               <button
                 type="button"
                 onClick={onCancelEdit}
-                className="w-8 h-8 rounded-[4px] text-ink-secondary hover:text-ink bg-white hover:bg-[#F1F5F9] border border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer flex items-center justify-center"
+                className="w-8 h-8 rounded-[4px] text-ink-secondary hover:text-ink bg-surface hover:bg-surface-hover-strong border border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer flex items-center justify-center"
                 title="수정 취소"
                 aria-label="수정 취소"
               >
@@ -342,7 +342,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
       </div>
 
       {/* Word Processor Canvas Area */}
-      <div className="p-4 sm:p-6 max-h-[calc(100vh-260px)] overflow-y-auto custom-scrollbar bg-[#F1F5F9] dark:bg-canvas flex-1">
+      <div className="p-4 sm:p-6 max-h-[calc(100vh-260px)] overflow-y-auto custom-scrollbar bg-sub dark:bg-canvas flex-1">
         {/* Save feedback banner */}
         {saveNotice && (
           <div className="mb-4 px-4 py-3 bg-highlight-soft border border-highlight-border text-ink dark:bg-highlight-soft dark:border-accent dark:text-ink text-[14px] font-bold rounded-[4px] flex items-center gap-2">
@@ -352,7 +352,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
         )}
 
         {/* Printable Letterhead Paper Sheet */}
-        <div className="bg-white dark:bg-sub rounded-[6px] border border-line-strong border-t-4 border-t-accent shadow-sm dark:shadow-none p-5 sm:p-9 relative">
+        <div className="bg-surface dark:bg-sub rounded-[6px] border border-line-strong border-t-4 border-t-accent shadow-sm dark:shadow-none p-5 sm:p-9 relative">
           {/* Quick Template Presets for New Document */}
           {isNewMode && (
             <div className="mb-6 p-4 bg-elevated border border-line border-t-2 border-t-accent rounded-[6px]">
@@ -366,7 +366,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                     key={idx}
                     type="button"
                     onClick={() => handleApplyTemplate(idx)}
-                    className="px-2.5 py-1.5 bg-white hover:bg-[#F1F5F9] text-ink border-line-strong hover:border-accent dark:bg-surface dark:hover:bg-surface-hover-strong dark:text-ink text-[12px] font-bold rounded-[4px] border dark:border-line-strong dark:hover:border-accent transition cursor-pointer"
+                    className="px-2.5 py-1.5 bg-surface hover:bg-surface-hover-strong text-ink border-line-strong hover:border-accent dark:bg-surface dark:hover:bg-surface-hover-strong dark:text-ink text-[12px] font-bold rounded-[4px] border dark:border-line-strong dark:hover:border-accent transition cursor-pointer"
                   >
                     {mask(tmpl.name)}
                   </button>
@@ -460,7 +460,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5 border-t border-line">
               <div>
                 <label className="font-bold text-ink-secondary text-[12px] block mb-1">
-                  수신처 / 수신인 <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                  수신처 / 수신인 <span className="text-status-coral">*</span>
                 </label>
                 <input
                   type="text"
@@ -505,7 +505,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
               </div>
               <div className="sm:col-span-2">
                 <label className="font-bold text-ink-secondary text-[12px] block mb-1">
-                  제 목 <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                  제 목 <span className="text-status-coral">*</span>
                 </label>
                 <input
                   type="text"
@@ -594,7 +594,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                   <button
                     type="button"
                     onClick={() => handleRemoveAttachment(idx)}
-                    className="text-ink-muted hover:text-[#B91C1C] dark:hover:text-[#FCA5A5] p-1 rounded-[4px] transition cursor-pointer flex items-center justify-center"
+                    className="text-ink-muted hover:text-status-coral dark:hover:text-status-coral p-1 rounded-[4px] transition cursor-pointer flex items-center justify-center"
                     title="첨부파일 삭제"
                     aria-label="첨부파일 삭제"
                   >
@@ -615,7 +615,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
             </div>
 
             {showSeal && (
-              <div className="relative w-20 h-20 rounded-full border-2 border-[#B91C1C]/70 text-[#B91C1C] bg-[#FEF2F2]/70 dark:border-[#FCA5A5]/70 dark:text-[#FCA5A5] dark:bg-status-coral-soft flex flex-col items-center justify-center p-1 font-serif text-[11px] font-bold text-center leading-tight select-none rotate-[-6deg] shrink-0">
+              <div className="relative w-20 h-20 rounded-full border-2 border-[#B91C1C]/70 text-[#B91C1C] bg-status-coral-soft/70 dark:border-[#FCA5A5]/70 dark:text-status-coral dark:bg-status-coral-soft flex flex-col items-center justify-center p-1 font-serif text-[11px] font-bold text-center leading-tight select-none rotate-[-6deg] shrink-0">
                 <div className="tracking-wider">대한민국</div>
                 <div className="border-t border-b border-[#B91C1C]/70 dark:border-[#FCA5A5]/70 my-0.5 py-0.5 w-full text-center font-extrabold">
                   {sealText || '공 식'}

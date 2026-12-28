@@ -532,9 +532,9 @@ export function ScheduleView({
               <span>
                 이번 달 <strong className="text-ink font-extrabold font-mono tabular-nums">{monthEventsCount}</strong>건
               </span>
-              <span className="text-[#CBD5E1] dark:text-ink">|</span>
+              <span className="text-line-strong">|</span>
               <span>
-                미완료 지난일정 <strong className="text-[#B91C1C] dark:text-[#FCA5A5] font-extrabold font-mono tabular-nums">{pastUncompletedEvents.length}</strong>건
+                미완료 지난일정 <strong className="text-status-coral font-extrabold font-mono tabular-nums">{pastUncompletedEvents.length}</strong>건
               </span>
             </span>
           ) : (
@@ -551,7 +551,7 @@ export function ScheduleView({
                 type="button"
                 id="btn-schedule-manage-past"
                 onClick={() => setIsManagePastModalOpen(true)}
-                className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+                className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-surface-hover-strong text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
                 title={mask('지난 일정 자동 완료 및 보관함 관리')}
                 aria-label={mask('지난 일정 자동 완료 및 보관함 관리')}
               >
@@ -631,7 +631,7 @@ export function ScheduleView({
                   }
                 })
               }
-              className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-surface-hover-strong text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
               title="이전 달"
               aria-label="이전 달"
             >
@@ -655,7 +655,7 @@ export function ScheduleView({
                   }
                 })
               }
-              className="w-9 h-9 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] bg-elevated hover:bg-surface-hover-strong text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
               title="다음 달"
               aria-label="다음 달"
             >
@@ -687,7 +687,7 @@ export function ScheduleView({
               }
               className={`px-3 py-1.5 rounded-[4px] text-[13.5px] font-bold transition cursor-pointer whitespace-nowrap ${
                 isValidDateStr(projectStartDate)
-                  ? 'bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink'
+                  ? 'bg-elevated hover:bg-surface-hover-strong text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink'
                   : 'ml-1 bg-accent hover:bg-accent-hover text-accent-ink'
               }`}
             >
@@ -726,10 +726,10 @@ export function ScheduleView({
                   key={col.label}
                   className={`pt-2.5 border-t-2 text-[14px] font-extrabold tracking-wide flex items-center justify-between ${
                     col.isSunday
-                      ? 'border-t-[#B91C1C] text-[#B91C1C] dark:border-t-[#FCA5A5] dark:text-[#FCA5A5]'
+                      ? 'border-t-status-coral text-status-coral'
                       : col.isSaturday
-                      ? 'border-t-[#1E3A8A] text-[#1E3A8A] dark:border-t-[#93C5FD] dark:text-[#93C5FD]'
-                      : 'border-t-[#CBD5E1] text-ink dark:border-t-line-strong dark:text-ink'
+                      ? 'border-t-status-blue text-status-blue'
+                      : 'border-t-line-strong text-ink'
                   }`}
                 >
                   <span>{col.label}</span>
@@ -769,10 +769,10 @@ export function ScheduleView({
                         }}
                         className={`min-h-[164px] p-3 flex flex-col border-t-2 border-b border-x border-line dark:border-x-transparent dark:border-b-line rounded-b-[4px] transition ${
                           isSunday
-                            ? 'border-t-[#B91C1C]/70 dark:border-t-[#FCA5A5]/70'
+                            ? 'border-t-status-coral/70'
                             : isSaturday
-                            ? 'border-t-[#1E3A8A]/60 dark:border-t-[#93C5FD]/60'
-                            : 'border-t-[#CBD5E1] dark:border-t-line-strong'
+                            ? 'border-t-status-blue/60'
+                            : 'border-t-line-strong'
                         } ${
                           isDragTarget
                             ? 'bg-highlight-soft ring-2 ring-inset ring-highlight dark:ring-accent/40'
@@ -780,7 +780,7 @@ export function ScheduleView({
                             ? 'bg-accent-soft dark:bg-elevated'
                             : day.isCurrentMonth
                             ? 'bg-elevated'
-                            : 'bg-[#F1F5F9]/70 dark:bg-canvas/70'
+                            : 'bg-sub/70 dark:bg-canvas/70'
                         }`}
                       >
                         {/* Day Cell Top Bar: Clear 15px Date Number + Icon-Only Add Button */}
@@ -791,9 +791,9 @@ export function ScheduleView({
                                 !day.isCurrentMonth
                                   ? 'text-ink-muted/60'
                                   : isSunday
-                                  ? 'text-[#B91C1C] dark:text-[#FCA5A5]'
+                                  ? 'text-status-coral'
                                   : isSaturday
-                                  ? 'text-[#1E3A8A] dark:text-[#93C5FD]'
+                                  ? 'text-status-blue'
                                   : 'text-ink'
                               }`}
                             >
@@ -839,7 +839,7 @@ export function ScheduleView({
                                 className={`group p-2.5 rounded-[4px] border text-left transition cursor-pointer select-none ${
                                   isEventActive
                                     ? 'border-accent ring-1 ring-accent/25 bg-accent-soft dark:border-accent dark:ring-accent/30 dark:bg-highlight-soft'
-                                    : 'border-line bg-white hover:border-accent hover:bg-[#F8FAFC] dark:border-line-strong dark:bg-surface dark:hover:border-accent dark:hover:bg-surface-hover'
+                                    : 'border-line bg-white hover:border-accent hover:bg-surface-hover dark:border-line-strong dark:bg-surface dark:hover:border-accent dark:hover:bg-surface-hover'
                                 } ${draggingEventId === evt.id ? 'opacity-40' : ''}`}
                               >
                                 <div className="flex items-start gap-2">
@@ -851,7 +851,7 @@ export function ScheduleView({
                                     <div className="flex items-center justify-between gap-1 text-[13px] font-mono tabular-nums text-ink-secondary">
                                       <span>{evt.startTime}</span>
                                       {evt.status === '완료' && (
-                                        <Check className="w-3.5 h-3.5 text-[#15803D] dark:text-[#6EE7B7] shrink-0" />
+                                        <Check className="w-3.5 h-3.5 text-status-emerald shrink-0" />
                                       )}
                                     </div>
                                     <p
@@ -889,7 +889,7 @@ export function ScheduleView({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleCloseDrawer}
-              className="fixed inset-0 bg-[#0F172A]/45 dark:bg-black/65"
+              className="fixed inset-0 bg-slate-900/45 dark:bg-black/65"
               aria-hidden="true"
             />
 
@@ -926,7 +926,7 @@ export function ScheduleView({
                   type="button"
                   id="btn-close-schedule-drawer"
                   onClick={handleCloseDrawer}
-                  className="w-9 h-9 bg-white hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0"
+                  className="w-9 h-9 bg-surface hover:bg-surface-hover-strong text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent rounded-[4px] transition cursor-pointer flex items-center justify-center shrink-0"
                   title="일정 상세 닫기"
                   aria-label="일정 상세 닫기"
                 >
@@ -998,7 +998,7 @@ export function ScheduleView({
         onClose={() => setEventToDelete(null)}
         size="sm"
         zIndexClass="z-[60]"
-        icon={<AlertTriangle className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5]" />}
+        icon={<AlertTriangle className="w-4 h-4 text-status-coral" />}
         title="일정 삭제 확인"
         subtitle="선택한 사역 일정을 영구적으로 삭제합니다"
         footerActions={

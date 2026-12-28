@@ -225,13 +225,13 @@ export function MyPageView({
               <span>
                 {mask('배정 사역:')} <strong className="text-ink font-bold">{myEvents.length}건</strong>
               </span>
-              <span className="text-[#CBD5E1] dark:text-ink">|</span>
+              <span className="text-line-strong">|</span>
               <span>
                 담당 과제: <strong className="text-ink font-bold">{myTasks.length}건</strong>
               </span>
               {myAccommodation && (
                 <>
-                  <span className="text-[#CBD5E1] dark:text-ink">|</span>
+                  <span className="text-line-strong">|</span>
                   <span>
                     숙소: <strong className="text-ink font-bold">{mask(myAccommodation.name)} ({myAccommodation.roomNumber})</strong>
                   </span>
@@ -252,7 +252,7 @@ export function MyPageView({
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+                className="p-2.5 rounded-[4px] text-ink bg-surface hover:bg-surface-hover-strong border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
                 title="소속 프로젝트 목록으로 돌아가기"
                 aria-label="소속 프로젝트 목록으로 돌아가기"
               >
@@ -263,7 +263,7 @@ export function MyPageView({
               <button
                 type="button"
                 onClick={onOpenSuperAdminConsole || onOpenPermissionsManage}
-                className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+                className="p-2.5 rounded-[4px] text-ink bg-surface hover:bg-surface-hover-strong border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
                 title={onOpenSuperAdminConsole ? '관리자 통합 콘솔 열기' : '팀원 권한 부여 관리'}
                 aria-label={onOpenSuperAdminConsole ? '관리자 통합 콘솔 열기' : '팀원 권한 부여 관리'}
               >
@@ -285,7 +285,7 @@ export function MyPageView({
               <button
                 type="button"
                 onClick={onOpenJoinProject}
-                className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+                className="p-2.5 rounded-[4px] text-ink bg-surface hover:bg-surface-hover-strong border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
                 title="참여 코드로 프로젝트 합류"
                 aria-label="참여 코드로 프로젝트 합류"
               >
@@ -296,7 +296,7 @@ export function MyPageView({
               <button
                 type="button"
                 onClick={() => setIsHandbookOpen(true)}
-                className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+                className="p-2.5 rounded-[4px] text-ink bg-surface hover:bg-surface-hover-strong border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
                 title="출국용 핸드북 요약 및 인쇄·PDF"
                 aria-label="출국용 핸드북 요약 및 인쇄·PDF"
               >
@@ -306,7 +306,7 @@ export function MyPageView({
             <button
               type="button"
               onClick={onRefresh}
-              className="p-2.5 rounded-[4px] text-ink bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+              className="p-2.5 rounded-[4px] text-ink bg-surface hover:bg-surface-hover-strong border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
               title="마이페이지 새로고침"
               aria-label="마이페이지 새로고침"
             >
@@ -315,7 +315,7 @@ export function MyPageView({
             <button
               type="button"
               onClick={onLogout}
-              className="p-2.5 rounded-[4px] text-[#B91C1C] bg-[#FEF2F2] hover:bg-[#FEE2E2] border-[#FECACA] dark:text-[#FCA5A5] dark:bg-status-coral-soft dark:hover:bg-[#321A1D] border dark:border-[#FCA5A5]/40 transition cursor-pointer flex items-center justify-center"
+              className="p-2.5 rounded-[4px] text-status-coral bg-status-coral-soft hover:opacity-90 border-status-coral-border dark:text-status-coral dark:bg-status-coral-soft dark:hover:bg-status-coral-soft border dark:border-status-coral-border transition cursor-pointer flex items-center justify-center"
               title={isDemoMode ? '데모 체험 종료 및 로그인 화면으로' : '로그오프'}
               aria-label={isDemoMode ? '데모 체험 종료 및 로그인 화면으로' : '로그오프'}
             >
@@ -488,7 +488,7 @@ export function MyPageView({
 
         {/* Detailed Profile Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-6 border-t border-line text-[15px]">
-          <div className="p-4 bg-[#F8FAFC] border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
+          <div className="p-4 bg-elevated border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
             <span className="text-[13px] text-ink-muted flex items-center gap-1.5 font-medium">
               <Phone className="w-3.5 h-3.5 text-accent" /> 연락처
             </span>
@@ -497,7 +497,7 @@ export function MyPageView({
             </span>
           </div>
 
-          <div className="p-4 bg-[#F8FAFC] border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
+          <div className="p-4 bg-elevated border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
             <span className="text-[13px] text-ink-muted flex items-center gap-1.5 font-medium">
               <Mail className="w-3.5 h-3.5 text-accent" /> 이메일
             </span>
@@ -506,16 +506,16 @@ export function MyPageView({
             </span>
           </div>
 
-          <div className="p-4 bg-[#F8FAFC] border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
+          <div className="p-4 bg-elevated border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
             <span className="text-[13px] text-ink-muted flex items-center gap-1.5 font-medium">
-              <HeartPulse className="w-3.5 h-3.5 text-[#B91C1C] dark:text-[#FCA5A5]" /> 국내 비상연락망
+              <HeartPulse className="w-3.5 h-3.5 text-status-coral" /> 국내 비상연락망
             </span>
             <span className="font-bold text-ink mt-1.5 block truncate font-mono tabular-nums text-[15px]">
               {linkedAttendee?.emergencyContact || '미등록'}
             </span>
           </div>
 
-          <div className="p-4 bg-[#F8FAFC] border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
+          <div className="p-4 bg-elevated border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
             <span className="text-[13px] text-ink-muted block font-medium">식단 / 특이사항</span>
             <span className="font-bold text-ink mt-1.5 block truncate text-[15px]">
               {linkedAttendee?.dietaryReq || '특이사항 없음'}
@@ -524,7 +524,7 @@ export function MyPageView({
         </div>
 
         {linkedAttendee?.notes && (
-          <div className="mt-5 p-4 bg-[#F8FAFC] border-line dark:bg-elevated border dark:border-line-strong rounded-[4px] text-[15px] text-ink-secondary leading-relaxed">
+          <div className="mt-5 p-4 bg-elevated border-line dark:bg-elevated border dark:border-line-strong rounded-[4px] text-[15px] text-ink-secondary leading-relaxed">
             <strong className="font-bold text-accent mr-2">{mask('개인 사역 및 기도제목:')}</strong>
             <span>{mask(linkedAttendee.notes)}</span>
           </div>
@@ -698,7 +698,7 @@ export function MyPageView({
                           }
                         >
                           <CheckCircle2
-                            className={`w-5 h-5 ${t.status === '완료' ? 'text-[#15803D] dark:text-[#6EE7B7]' : 'text-ink-muted'}`}
+                            className={`w-5 h-5 ${t.status === '완료' ? 'text-status-emerald' : 'text-ink-muted'}`}
                           />
                         </button>
                         <div className="min-w-0 flex-1">
@@ -748,7 +748,7 @@ export function MyPageView({
 
               {myAccommodation ? (
                 <div className="space-y-5 text-[15px]">
-                  <div className="p-5 bg-[#F8FAFC] border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
+                  <div className="p-5 bg-elevated border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
                     <div className="font-bold text-ink text-[18px]">{mask(myAccommodation.name)}</div>
                     <div className="flex items-center gap-2 text-ink-secondary mt-2 text-[14px]">
                       <span>호실: <strong className="text-accent">{myAccommodation.roomNumber}</strong></span>
@@ -769,7 +769,7 @@ export function MyPageView({
                         {roommates.map((r) => (
                           <span
                             key={r.id}
-                            className="px-3 py-1.5 bg-[#F8FAFC] text-ink border-line dark:bg-elevated dark:text-ink font-semibold text-[13px] border dark:border-line-strong rounded-[4px]"
+                            className="px-3 py-1.5 bg-elevated text-ink border-line dark:bg-elevated dark:text-ink font-semibold text-[13px] border dark:border-line-strong rounded-[4px]"
                           >
                             {r.name} ({mask(r.role)})
                           </span>
@@ -797,7 +797,7 @@ export function MyPageView({
 
               {myVehicle ? (
                 <div className="space-y-5 text-[15px]">
-                  <div className="p-5 bg-[#F8FAFC] border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
+                  <div className="p-5 bg-elevated border-line dark:bg-elevated border dark:border-line-strong rounded-[4px]">
                     <div className="font-bold text-ink text-[18px]">{mask(myVehicle.name)}</div>
                     <div className="flex items-center gap-2 text-ink-secondary mt-2 text-[14px]">
                       <span>차종: <strong className="text-ink">{myVehicle.model}</strong></span>
@@ -817,7 +817,7 @@ export function MyPageView({
                       {fellowPassengers.map((p) => (
                         <span
                           key={p.id}
-                          className="px-3 py-1.5 bg-[#F8FAFC] text-ink border-line dark:bg-elevated dark:text-ink font-semibold text-[13px] border dark:border-line-strong rounded-[4px]"
+                          className="px-3 py-1.5 bg-elevated text-ink border-line dark:bg-elevated dark:text-ink font-semibold text-[13px] border dark:border-line-strong rounded-[4px]"
                         >
                           {p.name}
                         </span>

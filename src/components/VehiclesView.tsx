@@ -407,15 +407,15 @@ export function VehiclesView({
     switch (status) {
       case '운행중':
         return (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#15803D] dark:text-[#6EE7B7]">
-            <span className="w-2 h-2 rounded-full bg-[#15803D] dark:bg-[#6EE7B7]" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-status-emerald">
+            <span className="w-2 h-2 rounded-full bg-status-emerald" />
             운행중
           </span>
         );
       case '배차완료':
         return (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#1E3A8A] dark:text-[#93C5FD]">
-            <span className="w-2 h-2 rounded-full bg-[#1E3A8A] dark:bg-[#93C5FD]" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-status-blue">
+            <span className="w-2 h-2 rounded-full bg-status-blue" />
             배차완료
           </span>
         );
@@ -428,8 +428,8 @@ export function VehiclesView({
         );
       case '정비중':
         return (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#B91C1C] dark:text-[#FCA5A5]">
-            <span className="w-2 h-2 rounded-full bg-[#B91C1C] dark:bg-[#FCA5A5]" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-status-coral">
+            <span className="w-2 h-2 rounded-full bg-status-coral" />
             정비중
           </span>
         );
@@ -518,7 +518,7 @@ export function VehiclesView({
               type="button"
               id="btn-print-vehicles"
               onClick={() => window.print()}
-              className="w-9 h-9 rounded-[4px] text-ink-secondary hover:text-ink bg-white hover:bg-[#F1F5F9] border border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-[4px] text-ink-secondary hover:text-ink bg-surface hover:bg-surface-hover-strong border border-line-strong hover:border-accent dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong dark:hover:border-accent transition cursor-pointer flex items-center justify-center"
               title="차량 운행 및 배차 목록 인쇄"
               aria-label="차량 운행 및 배차 목록 인쇄"
             >
@@ -542,7 +542,7 @@ export function VehiclesView({
 
       {saveNotice && (
         <div className="px-4 py-3 bg-accent-soft border border-accent-soft-border text-accent dark:bg-highlight-soft dark:border-accent dark:text-ink text-[14px] font-bold rounded-[6px] flex items-center gap-2">
-          <Check className="w-4 h-4 text-[#15803D] dark:text-accent shrink-0" />
+          <Check className="w-4 h-4 text-status-emerald dark:text-accent shrink-0" />
           <span>{saveNotice}</span>
         </div>
       )}
@@ -708,7 +708,7 @@ export function VehiclesView({
               <button
                 type="button"
                 onClick={() => setMobileShowDetail(false)}
-                className="w-8 h-8 text-ink-secondary hover:text-ink bg-white hover:bg-[#F1F5F9] border border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong rounded-[4px] flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 text-ink-secondary hover:text-ink bg-surface hover:bg-surface-hover-strong border border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong rounded-[4px] flex items-center justify-center transition cursor-pointer"
                 title="목록으로 돌아가기"
                 aria-label="목록으로 돌아가기"
               >
@@ -833,7 +833,7 @@ export function VehiclesView({
                       </div>
 
                       <div className="flex items-start gap-2">
-                        <MapPin className="w-4 h-4 text-[#15803D] dark:text-[#6EE7B7] shrink-0 mt-1" />
+                        <MapPin className="w-4 h-4 text-status-emerald shrink-0 mt-1" />
                         <div className="min-w-0">
                           <span className="text-[13px] text-ink-muted font-bold block">도착지 / 행선지</span>
                           <span className="font-bold text-ink text-[15px]">
@@ -905,7 +905,7 @@ export function VehiclesView({
                   </div>
 
                   {assignedAttendees.length === 0 ? (
-                    <div className="py-6 text-center text-ink-muted text-[15px] bg-white dark:bg-sub border border-line rounded-[4px]">
+                    <div className="py-6 text-center text-ink-muted text-[15px] bg-surface dark:bg-sub border border-line rounded-[4px]">
                       현재 이 차량에 배정된 탑승객이 없습니다.
                     </div>
                   ) : (
@@ -913,7 +913,7 @@ export function VehiclesView({
                       {assignedAttendees.map((att) => (
                         <div
                           key={att.id}
-                          className="p-3.5 min-h-[54px] border border-line bg-white dark:bg-sub rounded-[4px] flex items-center justify-between gap-2"
+                          className="p-3.5 min-h-[54px] border border-line bg-surface dark:bg-sub rounded-[4px] flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
@@ -937,7 +937,7 @@ export function VehiclesView({
                             <button
                               type="button"
                               onClick={() => handleRemovePassengerFromPreview(att.id)}
-                              className="w-7 h-7 text-ink-muted hover:text-[#B91C1C] hover:bg-[#FEF2F2] border border-transparent hover:border-[#FECACA] dark:text-ink-muted dark:hover:text-[#FCA5A5] dark:hover:bg-[#271517] dark:hover:border-[#FCA5A5]/40 rounded-[4px] transition cursor-pointer shrink-0 flex items-center justify-center"
+                              className="w-7 h-7 text-ink-muted hover:text-status-coral hover:bg-status-coral-soft border border-transparent hover:border-status-coral-border dark:text-ink-muted dark:hover:text-status-coral dark:hover:bg-status-coral-soft dark:hover:border-status-coral-border rounded-[4px] transition cursor-pointer shrink-0 flex items-center justify-center"
                               title="탑승자 명단에서 제외"
                               aria-label="탑승자 명단에서 제외"
                             >
@@ -1005,7 +1005,7 @@ export function VehiclesView({
                 <button
                   type="button"
                   onClick={() => setActiveModalTab(activeModalTab === 'passengers' ? 'route' : 'spec')}
-                  className="px-3 py-2 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
+                  className="px-3 py-2 rounded-[6px] bg-surface hover:bg-surface-hover-strong text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>이전 단계</span>
@@ -1015,7 +1015,7 @@ export function VehiclesView({
                 <button
                   type="button"
                   onClick={() => setActiveModalTab(activeModalTab === 'spec' ? 'route' : 'passengers')}
-                  className="px-3 py-2 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-accent border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-accent dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
+                  className="px-3 py-2 rounded-[6px] bg-surface hover:bg-surface-hover-strong text-accent border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-accent dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
                 >
                   <span>다음 단계</span>
                   <ChevronRight className="w-4 h-4" />
@@ -1030,7 +1030,7 @@ export function VehiclesView({
                 disabled={isSaving}
                 title="취소"
                 aria-label="취소"
-                className="w-9 h-9 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-ink-secondary border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
+                className="w-9 h-9 rounded-[6px] bg-surface hover:bg-surface-hover-strong text-ink-secondary border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1049,7 +1049,7 @@ export function VehiclesView({
       >
         <div className="space-y-4">
           {error && (
-            <div className="flex items-center gap-2 p-3 text-[13.5px] font-bold text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] dark:text-[#FCA5A5] dark:bg-status-coral-soft dark:border-[#FCA5A5]/45 rounded-[6px]">
+            <div className="flex items-center gap-2 p-3 text-[13.5px] font-bold text-status-coral bg-status-coral-soft border border-status-coral-border dark:text-status-coral dark:bg-status-coral-soft dark:border-status-coral-border rounded-[6px]">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -1060,7 +1060,7 @@ export function VehiclesView({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[14.5px]">
               <div>
                 <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">
-                  차량 식별명 <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                  차량 식별명 <span className="text-status-coral">*</span>
                 </label>
                 <input
                   type="text"
@@ -1112,7 +1112,7 @@ export function VehiclesView({
 
               <div>
                 <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">
-                  승차 정원 (인원수) <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                  승차 정원 (인원수) <span className="text-status-coral">*</span>
                 </label>
                 <input
                   type="number"
@@ -1295,7 +1295,7 @@ export function VehiclesView({
                 <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">
                   운행 지침 및 특이사항 (마크다운)
                 </label>
-                <div className="border border-line-strong rounded-[6px] overflow-hidden bg-white dark:bg-sub">
+                <div className="border border-line-strong rounded-[6px] overflow-hidden bg-surface dark:bg-sub">
                   <MarkdownToolbar
                     textareaRef={textareaRef}
                     content={formNotes}
@@ -1312,7 +1312,7 @@ export function VehiclesView({
                       }}
                       onKeyDown={handleSlashKeyDown}
                       placeholder="운행 루트, 차량 비표, 비상 연락망 등을 입력하세요."
-                      className="w-full p-3.5 text-[14px] bg-white dark:bg-sub text-ink placeholder-ink-muted dark:placeholder-ink-muted focus:outline-hidden font-mono leading-relaxed resize-none"
+                      className="w-full p-3.5 text-[14px] bg-surface dark:bg-sub text-ink placeholder-ink-muted dark:placeholder-ink-muted focus:outline-hidden font-mono leading-relaxed resize-none"
                     />
                     {isSlashOpen && (
                       <SlashMentionDropdown

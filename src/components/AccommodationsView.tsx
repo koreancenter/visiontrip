@@ -374,15 +374,15 @@ export function AccommodationsView({
     switch (status) {
       case '배정여유':
         return (
-          <span className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${inverted ? 'text-[#1E3A8A] dark:text-[#93C5FD]' : 'text-[#15803D] dark:text-[#6EE7B7]'}`}>
-            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-[#1E3A8A] dark:bg-[#93C5FD]' : 'bg-[#15803D] dark:bg-[#6EE7B7]'}`} />
+          <span className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${inverted ? 'text-status-blue' : 'text-status-emerald'}`}>
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-status-blue' : 'bg-status-emerald'}`} />
             배정여유
           </span>
         );
       case '배정완료':
         return (
-          <span className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${inverted ? 'text-accent' : 'text-[#1E3A8A] dark:text-[#93C5FD]'}`}>
-            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-accent' : 'bg-[#1E3A8A] dark:bg-[#93C5FD]'}`} />
+          <span className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${inverted ? 'text-accent' : 'text-status-blue'}`}>
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-accent' : 'bg-status-blue'}`} />
             배정완료
           </span>
         );
@@ -412,9 +412,9 @@ export function AccommodationsView({
         stats={
           <div className="flex items-center gap-2 text-[14px] text-ink-secondary">
             <span>정원 <strong className="text-ink font-extrabold font-mono tabular-nums">{totalCapacity}명</strong></span>
-            <span className="text-[#CBD5E1] dark:text-ink-muted">·</span>
+            <span className="text-line-strong-muted">·</span>
             <span>배정 <strong className="text-ink font-extrabold font-mono tabular-nums">{totalAssignedAttendees}명</strong></span>
-            <span className="text-[#CBD5E1] dark:text-ink-muted">·</span>
+            <span className="text-line-strong-muted">·</span>
             <span>잔여 <strong className="text-accent font-extrabold font-mono tabular-nums">{Math.max(0, totalCapacity - totalAssignedAttendees)}석</strong></span>
           </div>
         }
@@ -571,8 +571,8 @@ export function AccommodationsView({
               )}
 
               {error && (
-                <div className="shrink-0 px-4 py-3 bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C] dark:bg-status-coral-soft border dark:border-[#FCA5A5]/45 rounded-[4px] dark:text-[#FCA5A5] text-[14px] font-bold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5] shrink-0" />
+                <div className="shrink-0 px-4 py-3 bg-status-coral-soft border-status-coral-border text-status-coral dark:bg-status-coral-soft border dark:border-status-coral-border rounded-[4px] dark:text-status-coral text-[14px] font-bold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-status-coral shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
@@ -586,7 +586,7 @@ export function AccommodationsView({
                       <button
                         type="button"
                         onClick={() => setMobileShowDetail(false)}
-                        className="lg:hidden w-8 h-8 text-ink bg-white hover:bg-[#F1F5F9] border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong rounded-[4px] flex items-center justify-center transition cursor-pointer"
+                        className="lg:hidden w-8 h-8 text-ink bg-surface hover:bg-surface-hover-strong border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong rounded-[4px] flex items-center justify-center transition cursor-pointer"
                         title="목록으로 돌아가기"
                         aria-label="목록으로 돌아가기"
                       >
@@ -621,7 +621,7 @@ export function AccommodationsView({
                         <span className="text-accent font-extrabold text-[15px]">{selectedAcc.roomType}</span>
                         {selectedAcc.roomNumber && (
                           <>
-                            <span className="text-[#CBD5E1] dark:text-ink-muted">·</span>
+                            <span className="text-line-strong-muted">·</span>
                             <span className="text-ink-secondary font-mono tabular-nums font-semibold text-[15px]">{selectedAcc.roomNumber}호실</span>
                           </>
                         )}
@@ -714,7 +714,7 @@ export function AccommodationsView({
                       <button
                         type="button"
                         onClick={() => setMobileShowDetail(false)}
-                        className="lg:hidden w-8 h-8 text-ink bg-white hover:bg-[#F1F5F9] border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong rounded-[4px] flex items-center justify-center transition cursor-pointer"
+                        className="lg:hidden w-8 h-8 text-ink bg-surface hover:bg-surface-hover-strong border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong rounded-[4px] flex items-center justify-center transition cursor-pointer"
                         title="목록으로 돌아가기"
                         aria-label="목록으로 돌아가기"
                       >
@@ -752,7 +752,7 @@ export function AccommodationsView({
                             onClick={() => {
                               if (selectedAcc) loadAccommodation(selectedAcc);
                             }}
-                            className="w-8 h-8 text-ink-secondary hover:text-ink bg-white hover:bg-[#F1F5F9] border-line-strong hover:border-accent dark:text-ink-secondary dark:hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent rounded-[4px] transition cursor-pointer flex items-center justify-center"
+                            className="w-8 h-8 text-ink-secondary hover:text-ink bg-surface hover:bg-surface-hover-strong border-line-strong hover:border-accent dark:text-ink-secondary dark:hover:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong border dark:border-line-strong dark:hover:border-accent rounded-[4px] transition cursor-pointer flex items-center justify-center"
                             title="수정 취소"
                             aria-label="수정 취소"
                           >

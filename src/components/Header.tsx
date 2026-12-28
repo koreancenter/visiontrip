@@ -13,12 +13,8 @@ import {
   FileSpreadsheet,
   User,
   ShieldCheck,
-  UserPlus,
   LogIn,
-  LogOut,
   Smartphone,
-  RotateCcw,
-  Download,
   ChevronDown,
   X,
   Menu,
@@ -27,7 +23,6 @@ import {
   Compass,
   Shield,
   Search,
-  Zap,
   FolderKanban,
   KeyRound,
   Eye,
@@ -36,20 +31,11 @@ import {
   MainTabType,
   VisionTripProject,
   UserAccount,
-  ScheduleEvent,
-  Attendee,
-  Task,
-  OfficialDocument,
-  Accommodation,
-  Vehicle,
-  Venue,
-  Vendor,
   DemoPersonaRole,
 } from '../types';
 import { ProjectWithStats } from '../services/api';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useSecurityCamouflage } from '../context/SecurityCamouflageContext';
-import { useFieldPower } from '../context/FieldPowerContext';
 import { ThemeSelector } from './ThemeSelector';
 import { BaseModal, ModalIconActionButton } from './BaseModal';
 import { IntroPageId } from './ViTAFooter';
@@ -61,25 +47,15 @@ import {
   ROLE_PERMISSION_STATUS_PILLS,
   isUserSuperAdmin,
 } from '../utils/permissions';
-
-interface SearchableData {
-  events: ScheduleEvent[];
-  attendees: Attendee[];
-  tasks: Task[];
-  documents: OfficialDocument[];
-  accommodations: Accommodation[];
-  vehicles: Vehicle[];
-  venues: Venue[];
-  vendors: Vendor[];
-}
-
-interface SearchMatchItem {
-  id: string;
-  tab: MainTabType;
-  categoryLabel: string;
-  title: string;
-  subtitle: string;
-}
+import {
+  DEMO_ROLE_ORDER,
+  LOGISTICS_DOCS_SUBTABS,
+  SearchableData,
+  SearchMatchItem,
+  getShortenedProjectTitle,
+} from './header/headerConstants';
+import { HeaderSystemMenu } from './header/HeaderSystemMenu';
+import { HeaderMobileDrawer } from './header/HeaderMobileDrawer';
 
 interface HeaderProps {
   currentTab: MainTabType;
@@ -119,30 +95,7 @@ interface HeaderProps {
   onOpenJoinProject?: () => void;
 }
 
-function getShortenedProjectTitle(name: string): string {
-  if (!name) return '';
-  const clean = name.replace(/\.\.\.$/, '').trim();
-  if (clean.length <= 22) return clean;
-  return `${clean.slice(0, 20).trim()}...`;
-}
 
-const DEMO_ROLE_ORDER: DemoPersonaRole[] = ['SUPER_ADMIN', 'PROJECT_ADMIN', 'MEMBER'];
-
-// Domain 5: Logistics & Docs (선교 문서·안내 + 현장 물류 서브메뉴)
-const LOGISTICS_DOCS_SUBTABS: {
-  id: MainTabType;
-  label: string;
-  shortLabel: string;
-  icon: typeof FileText;
-  group: 'docs' | 'logistics';
-}[] = [
-  { id: 'documents', label: '선교 문서·안내', shortLabel: '문서·안내', icon: FileText, group: 'docs' },
-  { id: 'accommodations', label: '숙소', shortLabel: '숙소', icon: Bed, group: 'logistics' },
-  { id: 'vehicles', label: '차량', shortLabel: '차량', icon: Car, group: 'logistics' },
-  { id: 'vendors', label: '현지 협력처', shortLabel: '현지 협력처', icon: Handshake, group: 'logistics' },
-  { id: 'venues', label: '예배·사역지', shortLabel: '예배·사역지', icon: MapPin, group: 'logistics' },
-  { id: 'tasks', label: '준비 과제·물품', shortLabel: '준비 과제', icon: CheckSquare, group: 'logistics' },
-];
 
 export function Header({
   currentTab,
@@ -180,20 +133,11 @@ export function Header({
 }: HeaderProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const { isCamouflage, toggleCamouflage, mask, terms } = useSecurityCamouflage();
-  const {
-    effectiveType,
-    isSlowNetwork,
-    dataSaverPreference,
-    isDataSaverActive,
-    cycleDataSaverPreference,
-  } = useFieldPower();
-
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const [isSystemMenuOpen, setIsSystemMenuOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
-  const [showMoreSystemTools, setShowMoreSystemTools] = useState(false);
 
   const isSuperAdmin = isUserSuperAdmin(currentUser);
   const effectiveRole = effectiveAccess
@@ -968,327 +912,37 @@ export function Header({
               </button>
 
               {isSystemMenuOpen && (
-                <div className="absolute top-full right-0 mt-1.5 w-76 bg-surface border border-line rounded-[6px] shadow-xl dark:shadow-2xl py-2 z-50">
-                  {currentUser ? (
-                    <div className="px-4 py-3 border-b border-line mb-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-full bg-accent text-accent-ink font-bold text-[13px] flex items-center justify-center shrink-0">
-                            {currentUser.name.slice(0, 1)}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-bold text-[15px] text-ink truncate">{currentUser.name}</p>
-                            <p className="text-[12.5px] text-ink-secondary truncate">
-                              {isDemoMode ? '데모 체험 · ' : ''}
-                              {SHORT_ROLE_LABELS[currentUser.role]}
-                              {activeProject && !isSuperAdmin
-                                ? ` · ${effectiveRoleLabel}${
-                                    effectiveAccess?.duty ? ` (${effectiveAccess.duty})` : ''
-                                  }`
-                                : ''}
-                            </p>
-                          </div>
-                        </div>
-                        {isSuperAdmin && (
-                          <span className="px-2 py-0.5 text-[11px] font-bold bg-highlight-soft text-highlight border border-highlight-border rounded-[3px]">
-                            ADMIN
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    onOpenLogin && (
-                      <div className="px-4 py-3 border-b border-line mb-1">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onOpenLogin();
-                            setIsSystemMenuOpen(false);
-                          }}
-                          className="w-full py-2 text-center text-[14.5px] font-bold bg-accent hover:bg-accent-hover text-accent-ink rounded-[4px] transition cursor-pointer"
-                        >
-                          팀원 로그인
-                        </button>
-                      </div>
-                    )
-                  )}
-
-                  {canManageProjects && !isDemoMode && onTriggerCreateProject && (
-                    <div className="px-2 py-1.5 border-b border-line">
-                      <button
-                        type="button"
-                        id="menu-create-project-btn"
-                        onClick={() => {
-                          setIsSystemMenuOpen(false);
-                          onTriggerCreateProject();
-                        }}
-                        className="w-full px-3 py-2 rounded-[4px] text-left text-[14.5px] font-bold text-accent hover:bg-surface-hover-strong flex items-center justify-between transition cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <Plus className="w-4 h-4 text-accent" />
-                          <span>새 프로젝트 만들기</span>
-                        </div>
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="px-2 py-2">
-                    {currentUser && !isSuperAdmin && (
-                      <button
-                        type="button"
-                        id="menu-mypage-btn"
-                        onClick={() => {
-                          onTabChange('mypage');
-                          setIsSystemMenuOpen(false);
-                        }}
-                        className="w-full px-3 py-2 rounded-[4px] text-left text-[14px] text-ink hover:bg-surface-hover-strong flex items-center gap-2.5 transition cursor-pointer font-medium"
-                      >
-                        <User className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
-                        <span>내 트립 (마이페이지)</span>
-                      </button>
-                    )}
-                    {canJoinViaCode && onOpenJoinProject && (
-                      <button
-                        type="button"
-                        id="menu-join-project-btn"
-                        onClick={() => {
-                          setIsSystemMenuOpen(false);
-                          onOpenJoinProject();
-                        }}
-                        className="w-full px-3 py-2 rounded-[4px] text-left text-[14px] text-accent hover:bg-surface-hover-strong flex items-center gap-2.5 transition cursor-pointer font-bold"
-                      >
-                        <KeyRound className="w-4 h-4 text-accent" />
-                        <span>+ 참여 코드로 프로젝트 합류</span>
-                      </button>
-                    )}
-                    {onSwitchToMobileMode && (
-                      <button
-                        type="button"
-                        id="menu-switch-mobile-btn"
-                        onClick={() => {
-                          onSwitchToMobileMode();
-                          setIsSystemMenuOpen(false);
-                        }}
-                        className="w-full px-3 py-2 rounded-[4px] text-left text-[14px] text-ink hover:bg-surface-hover-strong flex items-center gap-2.5 transition cursor-pointer font-medium"
-                      >
-                        <Smartphone className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
-                        <span>{isTeamMemberOnly ? '모바일 팀 멤버 현장 뷰' : '모바일 현장 운영 뷰'}</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      id="menu-camouflage-toggle-btn"
-                      onClick={() => {
-                        toggleCamouflage();
-                        setIsSystemMenuOpen(false);
-                      }}
-                      className="w-full px-3 py-2 rounded-[4px] text-left text-[14px] text-ink hover:bg-surface-hover-strong flex items-center justify-between transition cursor-pointer font-medium"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Shield className={`w-4 h-4 ${isCamouflage ? 'text-highlight' : 'text-ink-muted dark:text-ink-secondary'}`} />
-                        <span>보안 모드 (용어 마스킹)</span>
-                      </div>
-                      <span
-                        className={`text-[11px] px-2 py-0.5 font-bold border rounded-[3px] ${
-                          isCamouflage
-                            ? 'bg-highlight text-white border-highlight dark:bg-accent dark:text-accent-ink dark:border-accent'
-                            : 'bg-elevated text-ink-secondary border-line-strong'
-                        }`}
-                      >
-                        {isCamouflage ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      id="menu-datasaver-cycle-btn"
-                      onClick={cycleDataSaverPreference}
-                      className="w-full px-3 py-2 rounded-[4px] text-left text-[14px] text-ink hover:bg-surface-hover-strong flex items-center justify-between transition cursor-pointer font-medium"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Zap className={`w-4 h-4 shrink-0 ${isDataSaverActive ? 'text-highlight' : 'text-ink-muted dark:text-ink-secondary'}`} />
-                        <span className="truncate">
-                          데이터 절약
-                          {isSlowNetwork && effectiveType !== 'unknown'
-                            ? ` (${effectiveType.toUpperCase()})`
-                            : ''}
-                        </span>
-                      </div>
-                      <span
-                        className={`text-[11px] px-2 py-0.5 font-bold border rounded-[3px] shrink-0 ${
-                          isDataSaverActive
-                            ? 'bg-accent text-accent-ink border-accent'
-                            : 'bg-elevated text-ink-secondary border-line-strong dark:bg-elevated dark:text-ink-secondary dark:border-line-strong'
-                        }`}
-                      >
-                        {dataSaverPreference === 'auto'
-                          ? isDataSaverActive
-                            ? '자동(ON)'
-                            : '자동'
-                          : dataSaverPreference === 'on'
-                          ? '항상 ON'
-                          : '항상 OFF'}
-                      </span>
-                    </button>
-                    {isSuperAdmin && currentTab !== 'permissions' && (
-                      <button
-                        type="button"
-                        id="menu-super-admin-console-btn"
-                        onClick={() => {
-                          if (onOpenSuperAdminConsole) onOpenSuperAdminConsole();
-                          else onTabChange('permissions');
-                          setIsSystemMenuOpen(false);
-                        }}
-                        className="w-full px-3 py-2 rounded-[4px] text-left text-[14px] text-accent hover:bg-surface-hover-strong flex items-center gap-2.5 transition cursor-pointer font-bold"
-                      >
-                        <ShieldCheck className="w-4 h-4 text-accent" />
-                        <span>통합 콘솔로 이동</span>
-                      </button>
-                    )}
-                    {isSuperAdmin && onOpenPermissionsManage && (
-                      <button
-                        type="button"
-                        id="menu-permissions-manage-btn"
-                        onClick={() => {
-                          onOpenPermissionsManage();
-                          setIsSystemMenuOpen(false);
-                        }}
-                        className="w-full px-3 py-2 rounded-[4px] text-left text-[14px] text-ink hover:bg-surface-hover-strong flex items-center gap-2.5 transition cursor-pointer font-medium"
-                      >
-                        <ShieldCheck className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
-                        <span>팀원별 권한 빠른 설정</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="px-2 py-2 border-t border-line">
-                    <div className="px-3 py-1 text-[11.5px] font-bold text-ink-muted tracking-wider">
-                      워크스페이스 테마 · 사계절
-                    </div>
-                    <div className="px-1.5 py-1.5">
-                      <ThemeSelector
-                        variant="grid"
-                        onSelect={() => setIsSystemMenuOpen(false)}
-                      />
-                    </div>
-                  </div>
-
-                  {(onOpenIntro || (!isInstalled && (isInstallable || isIOS)) || isSuperAdmin) && (
-                    <div className="px-2 py-1.5 border-t border-line">
-                      <button
-                        type="button"
-                        onClick={() => setShowMoreSystemTools((prev) => !prev)}
-                        aria-expanded={showMoreSystemTools}
-                        className="w-full px-3 py-1.5 rounded-[4px] text-left text-[12.5px] font-bold text-ink-muted hover:text-ink hover:bg-surface-hover flex items-center justify-between transition cursor-pointer"
-                      >
-                        <span>환경 · 시스템 더보기</span>
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 transition-transform ${
-                            showMoreSystemTools ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </button>
-                      {showMoreSystemTools && (
-                        <div className="mt-1 space-y-0.5">
-                          {onOpenIntro && (
-                            <button
-                              type="button"
-                              id="menu-open-intro-btn"
-                              onClick={() => {
-                                onOpenIntro('overview');
-                                setIsSystemMenuOpen(false);
-                              }}
-                              className="w-full px-3 py-2 rounded-[4px] text-left text-[13.5px] text-ink hover:bg-surface-hover-strong flex items-center gap-2.5 transition cursor-pointer font-medium"
-                            >
-                              <Compass className="w-4 h-4 text-accent" />
-                              <span>제품 소개 · 정책 포털</span>
-                            </button>
-                          )}
-                          {!isInstalled && (isInstallable || isIOS) && (
-                            <button
-                              type="button"
-                              id="menu-pwa-install-btn"
-                              onClick={() => {
-                                setIsSystemMenuOpen(false);
-                                if (isIOS) setShowIOSGuide(true);
-                                else install();
-                              }}
-                              className="w-full px-3 py-2 rounded-[4px] text-left text-[13.5px] text-ink hover:bg-surface-hover-strong flex items-center gap-2.5 transition cursor-pointer font-medium"
-                            >
-                              <Download className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
-                              <span>홈 화면에 앱 설치 (PWA)</span>
-                            </button>
-                          )}
-                          {isSuperAdmin && onOpenSuperAdminRegister && (
-                            <button
-                              type="button"
-                              id="menu-super-admin-reg-btn"
-                              onClick={() => {
-                                onOpenSuperAdminRegister();
-                                setIsSystemMenuOpen(false);
-                              }}
-                              className="w-full px-3 py-2 rounded-[4px] text-left text-[13.5px] text-ink hover:bg-surface-hover-strong flex items-center gap-2.5 transition cursor-pointer font-medium"
-                            >
-                              <UserPlus className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
-                              <span>관리자 등록/설정</span>
-                            </button>
-                          )}
-                          {isSuperAdmin && !isDemoMode && (
-                            <button
-                              type="button"
-                              id="menu-reset-data-btn"
-                              onClick={() => {
-                                setIsSystemMenuOpen(false);
-                                onResetData();
-                              }}
-                              disabled={isResetting}
-                              className="w-full px-3 py-2 rounded-[4px] text-left text-[13.5px] text-ink hover:bg-surface-hover-strong flex items-center gap-2.5 transition cursor-pointer disabled:opacity-30 font-medium"
-                            >
-                              <RotateCcw className={`w-4 h-4 text-ink-muted dark:text-ink-secondary ${isResetting ? 'animate-spin' : ''}`} />
-                              <span>초기 샘플 데이터 복원</span>
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {(onOpenLogin || onEnterLoginFromDemo || onLogout) && (
-                    <div className="px-2 py-2 border-t border-line">
-                      {(isDemoMode ? onEnterLoginFromDemo || onOpenLogin : isSuperAdmin && onOpenLogin) && (
-                        <button
-                          type="button"
-                          id="menu-switch-login-btn"
-                          onClick={() => {
-                            if (isDemoMode && onEnterLoginFromDemo) {
-                              onEnterLoginFromDemo();
-                            } else if (onOpenLogin) {
-                              onOpenLogin();
-                            }
-                            setIsSystemMenuOpen(false);
-                          }}
-                          className="w-full px-3 py-2 rounded-[4px] text-left text-[14.5px] text-ink hover:bg-surface-hover-strong flex items-center gap-2.5 transition cursor-pointer font-medium"
-                        >
-                          <LogIn className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
-                          <span>{isDemoMode ? '실제 계정 로그인' : '계정 전환'}</span>
-                        </button>
-                      )}
-                      {onLogout && (
-                        <button
-                          type="button"
-                          id="menu-logout-btn"
-                          onClick={() => {
-                            onLogout();
-                            setIsSystemMenuOpen(false);
-                          }}
-                          className="w-full px-3 py-2 rounded-[4px] text-left text-[14.5px] text-status-coral hover:bg-status-coral-soft dark:hover:bg-status-coral-soft flex items-center gap-2.5 transition cursor-pointer font-semibold"
-                        >
-                          <LogOut className="w-4 h-4" />
-                          <span>{isDemoMode ? '데모 종료 (로그오프)' : '로그오프'}</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
+                <HeaderSystemMenu
+                  currentTab={currentTab}
+                  onTabChange={onTabChange}
+                  currentUser={currentUser}
+                  activeProject={activeProject}
+                  effectiveAccess={effectiveAccess}
+                  effectiveRoleLabel={effectiveRoleLabel}
+                  isSuperAdmin={isSuperAdmin}
+                  isTeamMemberOnly={isTeamMemberOnly}
+                  canManageProjects={canManageProjects}
+                  canJoinViaCode={canJoinViaCode}
+                  isDemoMode={isDemoMode}
+                  isResetting={isResetting}
+                  isInstalled={isInstalled}
+                  isInstallable={isInstallable}
+                  isIOS={isIOS}
+                  onClose={() => setIsSystemMenuOpen(false)}
+                  onOpenLogin={onOpenLogin}
+                  onEnterLoginFromDemo={onEnterLoginFromDemo}
+                  onLogout={onLogout}
+                  onTriggerCreateProject={onTriggerCreateProject}
+                  onOpenJoinProject={onOpenJoinProject}
+                  onSwitchToMobileMode={onSwitchToMobileMode}
+                  onOpenSuperAdminConsole={onOpenSuperAdminConsole}
+                  onOpenPermissionsManage={onOpenPermissionsManage}
+                  onOpenSuperAdminRegister={onOpenSuperAdminRegister}
+                  onOpenIntro={onOpenIntro}
+                  onResetData={onResetData}
+                  onShowIOSGuide={() => setShowIOSGuide(true)}
+                  onInstallPWA={install}
+                />
               )}
             </div>
 
@@ -1429,464 +1083,44 @@ export function Header({
         </div>
       </div>
 
-      {/* MOBILE SLIDE-OUT DRAWER (Organized into the 5 Operational Domains) */}
-      {isMobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div
-            className="fixed inset-0 bg-slate-900/45 dark:bg-black/70 backdrop-blur-[2px] transition-opacity"
-            onClick={() => setIsMobileDrawerOpen(false)}
-            aria-hidden="true"
-          />
-
-          <div className="fixed right-0 top-0 bottom-0 w-[300px] sm:w-[340px] bg-surface border-l border-line shadow-2xl flex flex-col justify-between overflow-y-auto">
-            <div>
-              <div className="flex items-center justify-between p-4 border-b border-line">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-[4px] bg-accent text-accent-ink flex items-center justify-center font-serif lining-nums font-bold text-sm tracking-tight shrink-0">
-                    V
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-bold text-[15px] text-ink truncate">
-                      {currentUser?.name || terms.brandName}
-                    </p>
-                    <p className="text-[12.5px] text-ink-secondary truncate">
-                      {currentUser
-                        ? `${isDemoMode ? '데모 · ' : ''}${
-                            activeProject && !isSuperAdmin
-                              ? `${effectiveRoleLabel}${
-                                  effectiveAccess?.duty ? ` (${effectiveAccess.duty})` : ''
-                                }`
-                              : SHORT_ROLE_LABELS[currentUser.role]
-                          }`
-                        : '데모 체험 모드'}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsMobileDrawerOpen(false)}
-                  className="w-8 h-8 rounded-[4px] text-ink-muted hover:text-ink hover:bg-surface-hover-strong border border-line-strong dark:text-ink-secondary dark:hover:text-ink dark:hover:bg-surface-hover dark:border-line-strong transition cursor-pointer flex items-center justify-center"
-                  title="메뉴 닫기"
-                  aria-label="메뉴 닫기"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="px-4 py-2 border-b border-line bg-sub/60">
-                <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11.5px] font-bold ${
-                    effectiveRole === 'SUPER_ADMIN'
-                      ? 'bg-highlight-soft text-highlight border-highlight-border'
-                      : effectiveRole === 'PROJECT_ADMIN'
-                      ? 'bg-accent-soft text-accent border-accent-soft-border'
-                      : 'bg-elevated text-ink-secondary border-line-strong'
-                  }`}
-                >
-                  {effectiveRole === 'SUPER_ADMIN' ? (
-                    <ShieldCheck className="w-3 h-3 shrink-0" />
-                  ) : effectiveRole === 'PROJECT_ADMIN' ? (
-                    <LayoutDashboard className="w-3 h-3 shrink-0" />
-                  ) : (
-                    <Eye className="w-3 h-3 shrink-0" />
-                  )}
-                  <span>{mask(roleStatusPillLabel)}</span>
-                </span>
-              </div>
-
-              {isDemoMode && onSwitchDemoRole && (
-                <div className="p-4 border-b border-line bg-highlight-soft dark:border-line-strong dark:bg-sub space-y-2">
-                  <p className="text-[11.5px] font-bold text-highlight">데모 역할 전환</p>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {DEMO_ROLE_ORDER.map((role) => {
-                      const spec = DEMO_PERSONAS[role];
-                      const isActive = demoRole === role;
-                      return (
-                        <button
-                          key={role}
-                          type="button"
-                          onClick={() => {
-                            onSwitchDemoRole(role);
-                            setIsMobileDrawerOpen(false);
-                          }}
-                          className={`py-1.5 rounded-[4px] text-[12px] font-bold border transition cursor-pointer ${
-                            isActive
-                              ? 'bg-accent text-accent-ink border-accent'
-                              : 'bg-white text-ink-secondary border-line-strong dark:bg-elevated dark:text-ink-secondary dark:border-line-strong'
-                          }`}
-                        >
-                          {spec.shortLabel}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {activeProject && (
-                <div className="p-4 border-b border-line bg-elevated dark:border-line-strong dark:bg-sub space-y-2">
-                  <p className="text-[11.5px] text-ink-muted font-bold">현재 활성 프로젝트</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      onTabChange(
-                        isSuperAdmin ? 'permissions' : isTeamMemberOnly ? 'mypage' : 'dashboard'
-                      );
-                      if (onOpenProjectSelector) onOpenProjectSelector();
-                    }}
-                    className="w-full text-left p-2.5 bg-surface hover:bg-surface-hover-strong border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong rounded-[4px] flex items-center justify-between text-[14px] transition cursor-pointer"
-                  >
-                    <div className="truncate pr-2">
-                      <p className="font-bold text-ink truncate">{mask(activeProject.name)}</p>
-                      {activeProject.country && (
-                        <p className="text-[12px] text-highlight mt-0.5">{mask(activeProject.country)}</p>
-                      )}
-                    </div>
-                    <ChevronDown className="w-4 h-4 text-ink-muted dark:text-ink-secondary shrink-0" />
-                  </button>
-                  {canJoinViaCode && onOpenJoinProject && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsMobileDrawerOpen(false);
-                        onOpenJoinProject();
-                      }}
-                      title="참여 코드로 프로젝트 합류"
-                      aria-label="참여 코드로 프로젝트 합류"
-                      className="w-full h-9 rounded-[4px] bg-accent hover:bg-accent-hover text-accent-ink transition cursor-pointer flex items-center justify-center"
-                    >
-                      <KeyRound className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {/* Role-Tailored Domains in Mobile Drawer */}
-              {isTeamMemberOnly ? (
-                <div className="p-4 border-b border-line space-y-1">
-                  <div className="px-1 mb-2 text-[11.5px] font-bold text-ink-muted tracking-wider">
-                    팀 멤버 워크스페이스
-                  </div>
-                  {[
-                    { id: 'mypage' as MainTabType, label: '내 트립', icon: User },
-                    { id: 'schedule' as MainTabType, label: '사역 일정', icon: Calendar },
-                    { id: 'attendees' as MainTabType, label: '선교 팀원', icon: Users },
-                    { id: 'documents' as MainTabType, label: '안내 문서', icon: FileText },
-                  ].map((item) => {
-                    const isActive = currentTab === item.id;
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          onTabChange(item.id);
-                          setIsMobileDrawerOpen(false);
-                        }}
-                        className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
-                          isActive
-                            ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
-                            : 'text-ink-secondary hover:bg-surface-hover hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <Icon className="w-4 h-4" />
-                          <span>{mask(item.label)}</span>
-                        </span>
-                        {isActive && <Check className="w-4 h-4" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <>
-                  <div className="p-4 border-b border-line space-y-1">
-                    <div className="px-1 mb-2 text-[11.5px] font-bold text-ink-muted tracking-wider">
-                      {mask('5대 운영 도메인')}
-                    </div>
-                    {dashboardSubTabs.map((sub) => {
-                      const isActive = currentTab === sub.id;
-                      const Icon = sub.icon;
-                      return (
-                        <button
-                          key={sub.id}
-                          type="button"
-                          onClick={() => {
-                            onTabChange(sub.id);
-                            setIsMobileDrawerOpen(false);
-                          }}
-                          className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
-                            isActive
-                              ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
-                              : 'text-ink-secondary hover:bg-surface-hover hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <Icon className="w-4 h-4" />
-                            <span>{mask(sub.label)}</span>
-                          </span>
-                          {isActive && <Check className="w-4 h-4" />}
-                        </button>
-                      );
-                    })}
-                    {[
-                      { id: 'schedule' as MainTabType, label: '사역 일정', icon: Calendar },
-                      { id: 'attendees' as MainTabType, label: '선교 팀원', icon: Users },
-                      { id: 'budget' as MainTabType, label: '선교 재정', icon: FileSpreadsheet },
-                    ].map((item) => {
-                      const isActive = currentTab === item.id;
-                      const Icon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            onTabChange(item.id);
-                            setIsMobileDrawerOpen(false);
-                          }}
-                          className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
-                            isActive
-                              ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
-                              : 'text-ink-secondary hover:bg-surface-hover hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <Icon className="w-4 h-4" />
-                            <span>{mask(item.label)}</span>
-                          </span>
-                          {isActive && <Check className="w-4 h-4" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="p-4 border-b border-line space-y-1">
-                    <div className="px-1 mb-2 text-[11.5px] font-bold text-ink-muted tracking-wider">
-                      {mask('선교 문서·안내 및 현장 물류')}
-                    </div>
-                    {LOGISTICS_DOCS_SUBTABS.map((tab) => {
-                      const isActive = currentTab === tab.id;
-                      const Icon = tab.icon;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => {
-                            onTabChange(tab.id);
-                            setIsMobileDrawerOpen(false);
-                          }}
-                          className={`w-full px-3 py-2 rounded-[4px] text-[14.5px] flex items-center justify-between transition cursor-pointer ${
-                            isActive
-                              ? 'bg-accent-soft text-accent border border-accent-soft-border dark:bg-elevated dark:text-accent dark:border-accent font-bold'
-                              : 'text-ink-secondary hover:bg-surface-hover hover:text-ink dark:text-ink-secondary dark:hover:bg-surface-hover dark:hover:text-ink font-medium'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <Icon className="w-4 h-4" />
-                            <span>{mask(tab.label)}</span>
-                          </span>
-                          {isActive && <Check className="w-4 h-4" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-
-              <div className="p-4 border-b border-line space-y-2">
-                <div className="px-1 text-[11.5px] font-bold text-ink-muted tracking-wider">
-                  워크스페이스 테마 · 사계절
-                </div>
-                <ThemeSelector variant="grid" />
-              </div>
-
-              <div className="p-4 space-y-1">
-                <div className="px-1 mb-2 text-[11.5px] font-bold text-ink-muted tracking-wider">
-                  시스템 도구
-                </div>
-                <button
-                  type="button"
-                  onClick={() => toggleCamouflage()}
-                  className="w-full px-3 py-2 rounded-[4px] text-[14px] text-ink hover:bg-surface-hover flex items-center justify-between transition cursor-pointer font-medium"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Shield className={`w-4 h-4 ${isCamouflage ? 'text-highlight' : 'text-ink-muted dark:text-ink-secondary'}`} />
-                    <span>보안 모드 (용어 마스킹)</span>
-                  </div>
-                  <span
-                    className={`text-[11.5px] px-2 py-0.5 font-bold border rounded-[3px] ${
-                      isCamouflage
-                        ? 'bg-highlight text-white border-highlight dark:bg-accent dark:text-accent-ink dark:border-accent'
-                        : 'bg-elevated text-ink-secondary border-line-strong'
-                    }`}
-                  >
-                    {isCamouflage ? 'ON' : 'OFF'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={cycleDataSaverPreference}
-                  className="w-full px-3 py-2 rounded-[4px] text-[14px] text-ink hover:bg-surface-hover flex items-center justify-between transition cursor-pointer font-medium"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Zap className={`w-4 h-4 ${isDataSaverActive ? 'text-highlight' : 'text-ink-muted dark:text-ink-secondary'}`} />
-                    <span>
-                      데이터 절약
-                      {effectiveType !== 'unknown' ? ` (${effectiveType.toUpperCase()})` : ''}
-                    </span>
-                  </div>
-                  <span
-                    className={`text-[11.5px] px-2 py-0.5 font-bold border rounded-[3px] ${
-                      isDataSaverActive
-                        ? 'bg-accent text-accent-ink border-accent'
-                        : 'bg-elevated text-ink-secondary border-line-strong dark:bg-elevated dark:text-ink-secondary dark:border-line-strong'
-                    }`}
-                  >
-                    {dataSaverPreference === 'auto'
-                      ? isDataSaverActive
-                        ? '자동(ON)'
-                        : '자동'
-                      : dataSaverPreference === 'on'
-                      ? '항상 ON'
-                      : '항상 OFF'}
-                  </span>
-                </button>
-                {onSwitchToMobileMode && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      onSwitchToMobileMode();
-                    }}
-                    className="w-full px-3 py-2 rounded-[4px] text-[14px] text-ink hover:bg-surface-hover flex items-center gap-2.5 transition cursor-pointer font-medium"
-                  >
-                    <Smartphone className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
-                    <span>{isTeamMemberOnly ? '모바일 팀 멤버 현장 뷰' : '모바일 현장 운영 뷰'}</span>
-                  </button>
-                )}
-                {!isInstalled && (isInstallable || isIOS) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      if (isIOS) setShowIOSGuide(true);
-                      else install();
-                    }}
-                    className="w-full px-3 py-2 rounded-[4px] text-[14px] text-ink hover:bg-surface-hover flex items-center gap-2.5 transition cursor-pointer font-medium"
-                  >
-                    <Download className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
-                    <span>홈 화면에 앱 설치 (PWA)</span>
-                  </button>
-                )}
-                {isSuperAdmin && onOpenPermissionsManage && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      onOpenPermissionsManage();
-                    }}
-                    className="w-full px-3 py-2 rounded-[4px] text-[14px] text-ink hover:bg-surface-hover flex items-center gap-2.5 transition cursor-pointer font-medium"
-                  >
-                    <ShieldCheck className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
-                    <span>팀원별 권한 빠른 설정</span>
-                  </button>
-                )}
-                {isSuperAdmin && onOpenSuperAdminRegister && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      onOpenSuperAdminRegister();
-                    }}
-                    className="w-full px-3 py-2 rounded-[4px] text-[14px] text-ink hover:bg-surface-hover flex items-center gap-2.5 transition cursor-pointer font-medium"
-                  >
-                    <UserPlus className="w-4 h-4 text-ink-muted dark:text-ink-secondary" />
-                    <span>관리자 등록/설정</span>
-                  </button>
-                )}
-                {onOpenIntro && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      onOpenIntro('overview');
-                    }}
-                    className="w-full px-3 py-2 rounded-[4px] text-[14px] text-ink hover:bg-surface-hover flex items-center gap-2.5 transition cursor-pointer font-medium"
-                  >
-                    <Compass className="w-4 h-4 text-accent" />
-                    <span>제품 소개 · 정책 포털</span>
-                  </button>
-                )}
-                {isSuperAdmin && !isDemoMode && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      onResetData();
-                    }}
-                    disabled={isResetting}
-                    className="w-full px-3 py-2 rounded-[4px] text-[14px] text-ink hover:bg-surface-hover flex items-center gap-2.5 transition cursor-pointer disabled:opacity-30 font-medium"
-                  >
-                    <RotateCcw className={`w-4 h-4 text-ink-muted dark:text-ink-secondary ${isResetting ? 'animate-spin' : ''}`} />
-                    <span>초기 샘플 데이터 복원</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="p-4 border-t border-line bg-elevated dark:border-line-strong dark:bg-sub space-y-3">
-              <div className="flex items-center justify-between text-[12.5px] text-ink-secondary px-1">
-                <span className="flex items-center gap-1.5 font-medium">
-                  <span className={`w-2 h-2 rounded-full ${!isOnline ? 'bg-status-amber' : 'bg-status-emerald'}`} />
-                  {!isOnline ? '오프라인 모드' : '서버 실시간 연동'}
-                </span>
-                {onManualSync && (
-                  <button
-                    type="button"
-                    onClick={onManualSync}
-                    disabled={isSyncing}
-                    className="text-accent font-bold hover:underline cursor-pointer disabled:opacity-50"
-                  >
-                    {isSyncing ? '동기화 중...' : '지금 동기화'}
-                  </button>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2 pt-2 border-t border-line">
-                {(isDemoMode ? onEnterLoginFromDemo || onOpenLogin : isSuperAdmin && onOpenLogin) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      if (isDemoMode && onEnterLoginFromDemo) {
-                        onEnterLoginFromDemo();
-                      } else if (onOpenLogin) {
-                        onOpenLogin();
-                      }
-                    }}
-                    className="flex-1 py-2 bg-surface hover:bg-surface-hover-strong border border-line-strong text-ink dark:bg-elevated rounded-[4px] text-[14px] font-bold text-center transition cursor-pointer"
-                  >
-                    {isDemoMode ? '실제 로그인' : '계정 전환'}
-                  </button>
-                )}
-                {onLogout && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      onLogout();
-                    }}
-                    className="flex-1 py-2 text-[14px] font-bold text-status-coral hover:bg-status-coral-soft border border-status-coral-border rounded-[4px] text-center transition cursor-pointer"
-                  >
-                    {isDemoMode ? '데모 종료' : '로그오프'}
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <HeaderMobileDrawer
+        isOpen={isMobileDrawerOpen}
+        onClose={() => setIsMobileDrawerOpen(false)}
+        currentTab={currentTab}
+        onTabChange={onTabChange}
+        currentUser={currentUser}
+        activeProject={activeProject}
+        effectiveAccess={effectiveAccess}
+        effectiveRole={effectiveRole}
+        effectiveRoleLabel={effectiveRoleLabel}
+        roleStatusPillLabel={roleStatusPillLabel}
+        isSuperAdmin={isSuperAdmin}
+        isTeamMemberOnly={isTeamMemberOnly}
+        canJoinViaCode={canJoinViaCode}
+        isDemoMode={isDemoMode}
+        demoRole={demoRole}
+        onSwitchDemoRole={onSwitchDemoRole}
+        dashboardSubTabs={dashboardSubTabs}
+        isOnline={isOnline}
+        isSyncing={isSyncing}
+        isResetting={isResetting}
+        isInstalled={isInstalled}
+        isInstallable={isInstallable}
+        isIOS={isIOS}
+        onManualSync={onManualSync}
+        onOpenProjectSelector={onOpenProjectSelector}
+        onOpenJoinProject={onOpenJoinProject}
+        onSwitchToMobileMode={onSwitchToMobileMode}
+        onOpenPermissionsManage={onOpenPermissionsManage}
+        onOpenSuperAdminRegister={onOpenSuperAdminRegister}
+        onOpenIntro={onOpenIntro}
+        onResetData={onResetData}
+        onShowIOSGuide={() => setShowIOSGuide(true)}
+        onInstallPWA={install}
+        onEnterLoginFromDemo={onEnterLoginFromDemo}
+        onOpenLogin={onOpenLogin}
+        onLogout={onLogout}
+      />
 
       {/* iOS PWA Install Guide Modal */}
       <BaseModal

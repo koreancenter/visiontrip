@@ -235,7 +235,7 @@ export function ViTAMultiProjectCalendar({
               <button
                 type="button"
                 onClick={handlePrevMonth}
-                className="w-8 h-8 rounded-[4px] flex items-center justify-center border border-line-strong hover:border-accent bg-[#F8FAFC] hover:bg-sub dark:hover:bg-surface-hover-strong text-ink transition cursor-pointer"
+                className="w-8 h-8 rounded-[4px] flex items-center justify-center border border-line-strong hover:border-accent bg-elevated hover:bg-sub dark:hover:bg-surface-hover-strong text-ink transition cursor-pointer"
                 title="이전 달"
                 aria-label="이전 달"
               >
@@ -247,7 +247,7 @@ export function ViTAMultiProjectCalendar({
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="w-8 h-8 rounded-[4px] flex items-center justify-center border border-line-strong hover:border-accent bg-[#F8FAFC] hover:bg-sub dark:hover:bg-surface-hover-strong text-ink transition cursor-pointer"
+                className="w-8 h-8 rounded-[4px] flex items-center justify-center border border-line-strong hover:border-accent bg-elevated hover:bg-sub dark:hover:bg-surface-hover-strong text-ink transition cursor-pointer"
                 title="다음 달"
                 aria-label="다음 달"
               >
@@ -259,7 +259,7 @@ export function ViTAMultiProjectCalendar({
               <button
                 type="button"
                 onClick={() => jumpToDate(todayStr)}
-                className="px-2.5 h-8 rounded-[4px] text-[12px] font-bold border border-line-strong hover:border-accent text-ink bg-[#F8FAFC] hover:bg-sub dark:hover:bg-surface-hover-strong transition cursor-pointer whitespace-nowrap"
+                className="px-2.5 h-8 rounded-[4px] text-[12px] font-bold border border-line-strong hover:border-accent text-ink bg-elevated hover:bg-sub dark:hover:bg-surface-hover-strong transition cursor-pointer whitespace-nowrap"
               >
                 오늘
               </button>
@@ -282,9 +282,9 @@ export function ViTAMultiProjectCalendar({
                 key={wd}
                 className={`text-[12px] font-bold tracking-wider ${
                   idx === 0
-                    ? 'text-[#B91C1C] dark:text-[#FCA5A5]'
+                    ? 'text-status-coral'
                     : idx === 6
-                    ? 'text-[#1E3A8A] dark:text-[#93C5FD]'
+                    ? 'text-status-blue'
                     : 'text-ink-muted'
                 }`}
               >
@@ -320,8 +320,8 @@ export function ViTAMultiProjectCalendar({
                     isSelected
                       ? 'bg-accent text-accent-ink font-extrabold ring-1 ring-accent dark:ring-accent/30'
                       : matchCount > 0
-                      ? 'hover:bg-[#F1F5F9] text-ink dark:hover:bg-surface-hover dark:text-ink'
-                      : 'hover:bg-[#F8FAFC] text-ink-muted dark:hover:bg-surface-hover dark:text-ink-muted'
+                      ? 'hover:bg-surface-hover-strong text-ink dark:hover:bg-surface-hover dark:text-ink'
+                      : 'hover:bg-surface-hover text-ink-muted dark:hover:bg-surface-hover dark:text-ink-muted'
                   }`}
                 >
                   <span
@@ -329,9 +329,9 @@ export function ViTAMultiProjectCalendar({
                       isSelected
                         ? 'text-accent-ink font-extrabold'
                         : isSunday
-                        ? 'text-[#B91C1C] dark:text-[#FCA5A5] font-bold'
+                        ? 'text-status-coral font-bold'
                         : isSaturday
-                        ? 'text-[#1E3A8A] dark:text-[#93C5FD] font-bold'
+                        ? 'text-status-blue font-bold'
                         : matchCount > 0
                         ? 'text-ink font-bold'
                         : 'text-ink-muted font-medium'
@@ -447,7 +447,7 @@ export function ViTAMultiProjectCalendar({
                   <button
                     type="button"
                     onClick={() => jumpToDate(initialDate)}
-                    className="px-3.5 py-1.5 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent text-[13px] font-bold transition cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-[4px] bg-elevated hover:bg-surface-hover-strong text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent text-[13px] font-bold transition cursor-pointer"
                   >
                     가장 가까운 사역일로 이동
                   </button>
@@ -536,7 +536,7 @@ export function ViTAMultiProjectCalendar({
                           onClick={() => onSelectProjectAndNavigate(project.id, 'schedule')}
                           title={`일정표 보기 (${entry.events?.length || project.stats?.totalEvents || 0}건)`}
                           aria-label={`일정표 보기 (${entry.events?.length || project.stats?.totalEvents || 0}건)`}
-                          className="w-8 h-8 rounded-[4px] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent transition cursor-pointer inline-flex items-center justify-center shrink-0"
+                          className="w-8 h-8 rounded-[4px] bg-elevated hover:bg-surface-hover-strong text-ink border border-line-strong hover:border-accent dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong dark:hover:border-accent transition cursor-pointer inline-flex items-center justify-center shrink-0"
                         >
                           <CalendarIcon className="w-4 h-4" />
                         </button>
@@ -544,7 +544,7 @@ export function ViTAMultiProjectCalendar({
                     </div>
 
                     {/* Clean Minimalist Thumbnail */}
-                    <div className="relative bg-[#F1F5F9] dark:bg-canvas overflow-hidden border border-line rounded-[4px] w-full sm:w-[136px] shrink-0 aspect-[16/9] sm:aspect-auto min-h-[104px]">
+                    <div className="relative bg-sub dark:bg-canvas overflow-hidden border border-line rounded-[4px] w-full sm:w-[136px] shrink-0 aspect-[16/9] sm:aspect-auto min-h-[104px]">
                       {!isImageFailed ? (
                         <img
                           src={imageUrl}

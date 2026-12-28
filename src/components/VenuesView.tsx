@@ -294,10 +294,10 @@ export function VenuesView({
         return (
           <span
             className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${
-              inverted ? 'text-white dark:text-ink' : 'text-[#15803D] dark:text-[#6EE7B7]'
+              inverted ? 'text-white dark:text-ink' : 'text-status-emerald'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-[#15803D] dark:bg-[#6EE7B7]" />
+            <span className="w-2 h-2 rounded-full bg-status-emerald" />
             사역확정
           </span>
         );
@@ -305,10 +305,10 @@ export function VenuesView({
         return (
           <span
             className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-              inverted ? 'text-white dark:text-ink' : 'text-[#1E3A8A] dark:text-[#93C5FD]'
+              inverted ? 'text-white dark:text-ink' : 'text-status-blue'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-[#1E3A8A] dark:bg-[#93C5FD]" />
+            <span className="w-2 h-2 rounded-full bg-status-blue" />
             일정조율중
           </span>
         );
@@ -362,7 +362,7 @@ export function VenuesView({
           <div className="flex items-center gap-3 text-[14px] text-ink-secondary">
             <span>
               {mask('사역확정')}{' '}
-              <strong className="text-[#15803D] dark:text-[#6EE7B7] font-extrabold font-mono tabular-nums">
+              <strong className="text-status-emerald font-extrabold font-mono tabular-nums">
                 {confirmedVenues}개소
               </strong>
             </span>
@@ -557,7 +557,7 @@ export function VenuesView({
                     <button
                       type="button"
                       onClick={() => setMobileShowDetail(false)}
-                      className="lg:hidden p-2 rounded-[4px] text-ink-secondary hover:text-ink bg-white hover:bg-[#F1F5F9] border border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer"
+                      className="lg:hidden p-2 rounded-[4px] text-ink-secondary hover:text-ink bg-surface hover:bg-surface-hover-strong border border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer"
                       title="목록으로 돌아가기"
                       aria-label="목록으로 돌아가기"
                     >
@@ -648,7 +648,7 @@ export function VenuesView({
                           .map((item, idx) => (
                             <span
                               key={idx}
-                              className="px-3 py-1 bg-white dark:bg-sub text-ink border border-line-strong rounded-[4px] text-[13px] font-semibold"
+                              className="px-3 py-1 bg-surface dark:bg-sub text-ink border border-line-strong rounded-[4px] text-[13px] font-semibold"
                             >
                               {item}
                             </span>
@@ -714,7 +714,7 @@ export function VenuesView({
                 <button
                   type="button"
                   onClick={() => setActiveModalTab(activeModalTab === 'notes' ? 'ops' : 'basic')}
-                  className="px-3 py-2 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
+                  className="px-3 py-2 rounded-[6px] bg-surface hover:bg-surface-hover-strong text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>이전 단계</span>
@@ -724,7 +724,7 @@ export function VenuesView({
                 <button
                   type="button"
                   onClick={() => setActiveModalTab(activeModalTab === 'basic' ? 'ops' : 'notes')}
-                  className="px-3 py-2 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-accent border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-accent dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
+                  className="px-3 py-2 rounded-[6px] bg-surface hover:bg-surface-hover-strong text-accent border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-accent dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
                 >
                   <span>다음 단계</span>
                   <ChevronRight className="w-4 h-4" />
@@ -739,7 +739,7 @@ export function VenuesView({
                 disabled={isSaving}
                 title="취소"
                 aria-label="취소"
-                className="w-9 h-9 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-ink-secondary border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
+                className="w-9 h-9 rounded-[6px] bg-surface hover:bg-surface-hover-strong text-ink-secondary border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -758,7 +758,7 @@ export function VenuesView({
       >
         <div className="space-y-4">
           {error && (
-            <div className="px-4 py-3 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] dark:bg-status-coral-soft dark:border-[#FCA5A5]/45 dark:text-[#FCA5A5] text-[13.5px] font-semibold rounded-[6px] flex items-center gap-2">
+            <div className="px-4 py-3 bg-status-coral-soft border border-status-coral-border text-status-coral dark:bg-status-coral-soft dark:border-status-coral-border dark:text-status-coral text-[13.5px] font-semibold rounded-[6px] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -769,7 +769,7 @@ export function VenuesView({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[14.5px]">
               <div className="sm:col-span-2">
                 <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">
-                  {mask('사역지/선교지명')} <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                  {mask('사역지/선교지명')} <span className="text-status-coral">*</span>
                 </label>
                 <input
                   type="text"
@@ -890,7 +890,7 @@ export function VenuesView({
 
           {/* TAB 3: Rich Notes & Checklist */}
           <ModalTabPanel tabId="notes" activeTab={activeModalTab} idPrefix="venue-form" keepMounted>
-            <div className="border border-line rounded-[6px] overflow-hidden bg-white dark:bg-sub">
+            <div className="border border-line rounded-[6px] overflow-hidden bg-surface dark:bg-sub">
               <UniversalRichEditor
                 content={formNotes}
                 onChange={setFormNotes}

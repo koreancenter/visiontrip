@@ -314,10 +314,10 @@ export function VendorsView({
         return (
           <span
             className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${
-              inverted ? 'text-white dark:text-ink' : 'text-[#15803D] dark:text-[#6EE7B7]'
+              inverted ? 'text-white dark:text-ink' : 'text-status-emerald'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-[#15803D] dark:bg-[#6EE7B7]" />
+            <span className="w-2 h-2 rounded-full bg-status-emerald" />
             사역협력확정
           </span>
         );
@@ -325,10 +325,10 @@ export function VendorsView({
         return (
           <span
             className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-              inverted ? 'text-white dark:text-ink' : 'text-[#1E3A8A] dark:text-[#93C5FD]'
+              inverted ? 'text-white dark:text-ink' : 'text-status-blue'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-[#1E3A8A] dark:bg-[#93C5FD]" />
+            <span className="w-2 h-2 rounded-full bg-status-blue" />
             요청서검토
           </span>
         );
@@ -373,7 +373,7 @@ export function VendorsView({
                 {confirmedPartners}개처
               </strong>
             </span>
-            <span className="text-[#CBD5E1] dark:text-ink">|</span>
+            <span className="text-line-strong">|</span>
             <span>
               {mask('사역 지원비/후원금')}{' '}
               <strong className="text-accent font-extrabold font-mono tabular-nums">
@@ -544,8 +544,8 @@ export function VendorsView({
               )}
 
               {error && (
-                <div className="shrink-0 px-4 py-3 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] dark:bg-status-coral-soft dark:border-[#FCA5A5]/40 dark:text-[#FCA5A5] text-[14px] font-semibold rounded-[4px] flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5] shrink-0" />
+                <div className="shrink-0 px-4 py-3 bg-status-coral-soft border border-status-coral-border text-status-coral dark:bg-status-coral-soft dark:border-status-coral-border dark:text-status-coral text-[14px] font-semibold rounded-[4px] flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-status-coral shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
@@ -556,7 +556,7 @@ export function VendorsView({
                   <button
                     type="button"
                     onClick={() => setMobileShowDetail(false)}
-                    className="lg:hidden p-2 rounded-[4px] text-ink-secondary hover:text-ink bg-white hover:bg-[#F1F5F9] border border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer"
+                    className="lg:hidden p-2 rounded-[4px] text-ink-secondary hover:text-ink bg-surface hover:bg-surface-hover-strong border border-line-strong dark:text-ink dark:bg-elevated dark:hover:bg-surface-hover-strong dark:border-line-strong transition cursor-pointer"
                     title="목록으로 돌아가기"
                     aria-label="목록으로 돌아가기"
                   >
@@ -596,7 +596,7 @@ export function VendorsView({
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-6 bg-elevated border border-line rounded-[6px] text-[15px]">
                     <div>
                       <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">
-                        {mask('선교사 / 기관명')} <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                        {mask('선교사 / 기관명')} <span className="text-status-coral">*</span>
                       </label>
                       <input
                         type="text"
@@ -693,7 +693,7 @@ export function VendorsView({
                     </div>
                   </div>
 
-                  <div className="flex-1 flex flex-col min-h-[260px] border border-line rounded-[6px] overflow-hidden bg-white dark:bg-sub">
+                  <div className="flex-1 flex flex-col min-h-[260px] border border-line rounded-[6px] overflow-hidden bg-surface dark:bg-sub">
                     <UniversalRichEditor
                       content={formMemo}
                       onChange={setFormMemo}
@@ -770,7 +770,7 @@ export function VendorsView({
                   {/* Prayer Topic & Notes */}
                   <div className="p-6 bg-elevated rounded-[6px] border border-line border-t-2 border-t-accent min-h-[200px]">
                     <h3 className="text-[14px] font-extrabold text-ink mb-4 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-line">
-                      <Heart className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5]" />
+                      <Heart className="w-4 h-4 text-status-coral" />
                       {mask('선교사 기도제목 및 동역 메모')}
                     </h3>
                     {selectedVendor?.memo ? (

@@ -674,22 +674,22 @@ export function AttendeesView({
     switch (status) {
       case '참여확정':
         return (
-          <span className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${inverted ? 'text-highlight' : 'text-[#15803D] dark:text-[#6EE7B7]'}`}>
-            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-highlight dark:bg-accent' : 'bg-[#15803D] dark:bg-[#6EE7B7]'}`} />
+          <span className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${inverted ? 'text-highlight' : 'text-status-emerald'}`}>
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-highlight dark:bg-accent' : 'bg-status-emerald'}`} />
             참여확정
           </span>
         );
       case '현지합류':
         return (
-          <span className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${inverted ? 'text-highlight' : 'text-[#1E3A8A] dark:text-[#93C5FD]'}`}>
-            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-highlight dark:bg-accent' : 'bg-[#1E3A8A] dark:bg-[#93C5FD]'}`} />
+          <span className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${inverted ? 'text-highlight' : 'text-status-blue'}`}>
+            <span className={`w-2 h-2 rounded-full ${inverted ? 'bg-highlight dark:bg-accent' : 'bg-status-blue'}`} />
             현지합류
           </span>
         );
       case '보류/취소':
         return (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#B91C1C] dark:text-[#FCA5A5]">
-            <span className="w-2 h-2 rounded-full bg-[#B91C1C] dark:bg-[#FCA5A5]" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-status-coral">
+            <span className="w-2 h-2 rounded-full bg-status-coral" />
             보류/취소
           </span>
         );
@@ -739,11 +739,11 @@ export function AttendeesView({
         stats={
           <div className="flex flex-wrap items-center gap-2.5 text-[14px] text-ink-secondary">
             <span>참여확정 <strong className="text-ink font-extrabold font-mono tabular-nums">{confirmedCount}명</strong></span>
-            <span className="text-[#CBD5E1] dark:text-ink">·</span>
+            <span className="text-line-strong">·</span>
             <span>훈련 이수 <strong className="text-ink font-extrabold font-mono tabular-nums">{trainedCount}명</strong></span>
             {canViewInviteCode && activeProject?.inviteCode && (
               <>
-                <span className="text-[#CBD5E1] dark:text-ink">·</span>
+                <span className="text-line-strong">·</span>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[4px] bg-accent-soft border border-accent-soft-border text-ink">
                   <KeyRound className="w-3.5 h-3.5 text-accent shrink-0" />
                   <span className="text-[12.5px] font-semibold text-ink-secondary">참여 코드</span>
@@ -775,7 +775,7 @@ export function AttendeesView({
                   setBatchError('');
                   setIsBatchModalOpen(true);
                 }}
-                className="w-9 h-9 rounded-[4px] bg-white hover:bg-[#F1F5F9] text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong transition cursor-pointer flex items-center justify-center"
+                className="w-9 h-9 rounded-[4px] bg-surface hover:bg-surface-hover-strong text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong transition cursor-pointer flex items-center justify-center"
                 title="엑셀 / CSV 팀원 일괄 등록"
                 aria-label="엑셀 / CSV 팀원 일괄 등록"
               >
@@ -818,7 +818,7 @@ export function AttendeesView({
       {/* Feedback Notice Banner */}
       {saveNotice && (
         <div className="px-4 py-3 rounded-[6px] bg-accent-soft dark:bg-highlight-soft border border-accent-soft-border text-accent dark:text-ink text-[14px] font-bold flex items-center gap-2">
-          <Check className="w-4 h-4 text-[#15803D] dark:text-accent shrink-0" />
+          <Check className="w-4 h-4 text-status-emerald dark:text-accent shrink-0" />
           <span>{saveNotice}</span>
         </div>
       )}
@@ -1003,7 +1003,7 @@ export function AttendeesView({
                                   name,
                                 })
                               }
-                              className="w-7 h-7 rounded-[4px] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] dark:bg-elevated dark:hover:bg-[#271517] dark:text-[#FCA5A5] dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center"
+                              className="w-7 h-7 rounded-[4px] bg-status-coral-soft hover:opacity-90 text-status-coral border border-status-coral-border dark:bg-elevated dark:hover:bg-status-coral-soft dark:text-status-coral dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center"
                               title="프로젝트 멤버십 해제"
                               aria-label={`${name} 프로젝트 멤버십 해제`}
                             >
@@ -1402,7 +1402,7 @@ export function AttendeesView({
                 <button
                   type="button"
                   onClick={() => setActiveModalTab(activeModalTab === 'care' ? 'travel' : 'basic')}
-                  className="px-3 py-2 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
+                  className="px-3 py-2 rounded-[6px] bg-surface hover:bg-surface-hover-strong text-ink border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>이전 단계</span>
@@ -1412,7 +1412,7 @@ export function AttendeesView({
                 <button
                   type="button"
                   onClick={() => setActiveModalTab(activeModalTab === 'basic' ? 'travel' : 'care')}
-                  className="px-3 py-2 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-accent border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-accent dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
+                  className="px-3 py-2 rounded-[6px] bg-surface hover:bg-surface-hover-strong text-accent border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-accent dark:border-line-strong text-[13px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
                 >
                   <span>다음 단계</span>
                   <ChevronRight className="w-4 h-4" />
@@ -1427,7 +1427,7 @@ export function AttendeesView({
                 disabled={isSaving}
                 title="취소"
                 aria-label="취소"
-                className="w-9 h-9 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-ink-secondary border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
+                className="w-9 h-9 rounded-[6px] bg-surface hover:bg-surface-hover-strong text-ink-secondary border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1446,7 +1446,7 @@ export function AttendeesView({
       >
         <div className="space-y-4">
           {formError && (
-            <div className="px-4 py-3 rounded-[6px] bg-[#FEF2F2] dark:bg-status-coral-soft border border-[#FECACA] dark:border-[#FCA5A5]/50 text-[#B91C1C] dark:text-[#FCA5A5] text-[13.5px] font-bold flex items-center gap-2">
+            <div className="px-4 py-3 rounded-[6px] bg-status-coral-soft border border-status-coral-border text-status-coral text-[13.5px] font-bold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
@@ -1457,7 +1457,7 @@ export function AttendeesView({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[14.5px]">
               <div>
                 <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">
-                  성명 <span className="text-[#B91C1C] dark:text-[#FCA5A5]">*</span>
+                  성명 <span className="text-status-coral">*</span>
                 </label>
                 <input
                   type="text"
@@ -1716,7 +1716,7 @@ export function AttendeesView({
                 <label className="block text-[13px] font-bold text-ink-secondary mb-1.5">
                   {mask('사역 준비 메모 & 개인 기도제목')}
                 </label>
-                <div className="flex flex-col min-h-[160px] border border-line-strong rounded-[6px] overflow-hidden bg-white dark:bg-sub">
+                <div className="flex flex-col min-h-[160px] border border-line-strong rounded-[6px] overflow-hidden bg-surface dark:bg-sub">
                   <MarkdownToolbar
                     textareaRef={textareaRef}
                     content={formNotes}
@@ -1733,7 +1733,7 @@ export function AttendeesView({
                       }}
                       onKeyDown={handleSlashKeyDown}
                       placeholder={mask(`사역 준비 메모 및 개인 기도제목을 입력하세요. ('/' 입력 시 숙소·사역지 멘션)`)}
-                      className="w-full h-full p-4 text-[14px] bg-white dark:bg-sub text-ink placeholder-ink-muted dark:placeholder-ink-muted focus:outline-hidden resize-none font-mono leading-relaxed"
+                      className="w-full h-full p-4 text-[14px] bg-surface dark:bg-sub text-ink placeholder-ink-muted dark:placeholder-ink-muted focus:outline-hidden resize-none font-mono leading-relaxed"
                     />
                     <SlashMentionDropdown
                       isOpen={isSlashOpen}
@@ -1772,7 +1772,7 @@ export function AttendeesView({
               disabled={isBatchImporting}
               title="취소"
               aria-label="취소"
-              className="w-9 h-9 rounded-[6px] bg-white hover:bg-[#F1F5F9] text-ink-secondary border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
+              className="w-9 h-9 rounded-[6px] bg-surface hover:bg-surface-hover-strong text-ink-secondary border border-line-strong dark:bg-elevated dark:hover:bg-surface-hover-strong dark:text-ink-secondary dark:border-line-strong transition cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1791,7 +1791,7 @@ export function AttendeesView({
       >
         <div className="space-y-4">
           {batchError && (
-            <div className="px-4 py-2.5 rounded-[6px] bg-[#FEF2F2] dark:bg-status-coral-soft border border-[#FECACA] dark:border-[#FCA5A5]/50 text-[#B91C1C] dark:text-[#FCA5A5] text-[13px] font-bold flex items-center gap-2">
+            <div className="px-4 py-2.5 rounded-[6px] bg-status-coral-soft border border-status-coral-border text-status-coral text-[13px] font-bold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{batchError}</span>
             </div>
@@ -1820,7 +1820,7 @@ export function AttendeesView({
               <button
                 type="button"
                 onClick={() => batchFileInputRef.current?.click()}
-                className="px-3 py-1.5 rounded-[4px] bg-white hover:bg-[#F1F5F9] text-ink border border-line-strong dark:bg-surface dark:text-ink dark:border-line-strong font-semibold inline-flex items-center gap-1.5 cursor-pointer transition"
+                className="px-3 py-1.5 rounded-[4px] bg-surface hover:bg-surface-hover-strong text-ink border border-line-strong dark:bg-surface dark:text-ink dark:border-line-strong font-semibold inline-flex items-center gap-1.5 cursor-pointer transition"
               >
                 <FolderOpen className="w-3.5 h-3.5" />
                 <span>CSV 파일 선택</span>
@@ -1859,7 +1859,7 @@ export function AttendeesView({
         isOpen={Boolean(deleteAttendeeTarget)}
         onClose={() => setDeleteAttendeeTarget(null)}
         size="sm"
-        icon={<Trash2 className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5]" />}
+        icon={<Trash2 className="w-4 h-4 text-status-coral" />}
         title="선교 팀원 삭제 확인"
         subtitle="명단에서 해당 팀원의 인적·배정 정보를 삭제합니다."
         footerActions={
@@ -1889,7 +1889,7 @@ export function AttendeesView({
         isOpen={Boolean(removeMembershipTarget)}
         onClose={() => setRemoveMembershipTarget(null)}
         size="sm"
-        icon={<UserMinus className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5]" />}
+        icon={<UserMinus className="w-4 h-4 text-status-coral" />}
         title="프로젝트 멤버십 해제 확인"
         subtitle="해당 계정의 현재 프로젝트 접근 권한을 제거합니다."
         footerActions={
